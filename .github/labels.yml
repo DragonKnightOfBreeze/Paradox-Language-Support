@@ -62,7 +62,7 @@
 
 - name: config-system
   color: 7EE82C
-  description: Involves the plugin's config system
+  description: Plugin's CWT config system (matching, schemas; excludes general CWT language features)
 
 - name: config-maintenance
   color: 27ba4b
@@ -101,25 +101,26 @@
   description: Endless milestones scattered throughout the infinite journey
 
 # --- Game (Major Active Games) ---
+# Apply only when strongly tied to game engine/runtime/game-specific config behavior, not incidental repro samples.
 - name: game:stellaris
   color: 1d76db
-  description: Related to Stellaris
+  description: Stellaris-specific engine, runtime, or config behavior
 
 - name: game:ck3
   color: 1d76db
-  description: Related to Crusader Kings III
+  description: Crusader Kings III-specific engine, runtime, or config behavior
 
 - name: game:hoi4
   color: 1d76db
-  description: Related to Hearts of Iron IV
+  description: Hearts of Iron IV-specific engine, runtime, or config behavior
 
 - name: game:vic3
   color: 1d76db
-  description: Related to Victoria 3
+  description: Victoria 3-specific engine, runtime, or config behavior
 
 - name: game:eu5
   color: 1d76db
-  description: Related to Europa Universalis V
+  description: Europa Universalis V-specific engine, runtime, or config behavior
 
 # --- Disposition / Status ---
 - name: duplicate

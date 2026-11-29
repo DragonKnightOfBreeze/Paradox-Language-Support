@@ -15,6 +15,9 @@ Follow this workflow when investigating, reproducing, fixing, and documenting Gi
   - `regression`: self-inflicted breakage of previously working plugin behavior caused by recent code changes.
   - `game-compatibility`: breakage or drift triggered by an upstream Paradox game or engine update (e.g., Stellaris 4.6 removing BOM in `common/name_lists`, new Vic3/EU5 syntax).
   - `ide-compatibility`: breakage or deprecation triggered by an IntelliJ Platform, EAP, or Kotlin compiler/runtime upgrade.
+  - `game:<id>`: apply only when strongly tied to that game's engine behavior, runtime quirks, or game-specific config semantics (e.g., EU5/Vic3 `INJECT:` rules, Stellaris 4.6 BOM change). Do not attach `game:<id>` when a specific game is only an incidental reproducer for a general plugin/CWT issue, or when a game-inspired feature is designed as general compatibility.
+  - `config-system` vs CWT language: reserve `config-system` for CWT rule matching, schemas, and config context; pure `.cwt` file syntax, folding, or presentation issues belong to `language-infrastructure` / `language-features` / `ui`.
+  - `bug` + `enhancement`: may be paired when an infrastructure issue bridges defect fixing and capability expansion (e.g., UTF-8 BOM tolerance in JSON parsing).
 
 ## 2. Diagnosis and Reproduction
 
