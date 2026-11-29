@@ -107,7 +107,7 @@ class Issue464Test : BasePlatformTestCase(), ChronicleTestScope {
         }!!
         val builder = buildDocumentation {
             image(relatedUrl)
-            image(textIconUrl)
+            image(textIconUrl, textIcon = true)
         }
 
         val textHeight = 18

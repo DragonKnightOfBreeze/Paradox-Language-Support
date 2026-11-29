@@ -171,7 +171,7 @@ class ParadoxLocalisationTextQuickDocRenderContext(
             if (!iconResolveResult.canResolve()) return@run
             // 图片尺寸由渲染/展示层处理；这里只记录 URL，避免在 readAction 中读取图片或 Icon
             val iconUrl = iconResolveResult.resolveUrl(element.project, textIcon = true) ?: return@run
-            builder.image(iconUrl)
+            builder.image(iconUrl, textIcon = true)
             return
         }
         // 回退：直接显示原始文本（点击其中的相关文本也能跳转到相关声明，但不显示为超链接）
