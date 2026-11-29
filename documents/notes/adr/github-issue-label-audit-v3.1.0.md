@@ -3,7 +3,7 @@
 > - 模块：工程治理与工作流 > GitHub 工作流
 > - 版本：v3.1.0
 > - 日期：2026-11-29
-> - 状态：已采纳
+> - 状态：已实施
 > - 标签：`github-workflows` / `labels` / `triage` / `issue-audit` / `convergence`
 > - 关联文档：[github-workflow-v3.1.0.md](github-workflow-v3.1.0.md) / [github-workflows.md](../proposals/github-workflows.md) / [report-issue-label-audit-3.1.0.md](../reports/report-issue-label-audit-3.1.0.md)
 
@@ -69,7 +69,7 @@
 - 使用 `gh label list` 统计实际使用情况，确认 `game:vic3`、`game:eu5`、`game:ck3`、`game:stellaris`、`ui`、`extensions` 已从 0 变为非零，`game:hoi4` 与 `ai` 仍为 0 且有明确说明。
 - 专项复查 `#438` 已移除 `unreproducible`，`#433` 未加 `duplicate` 且已补 `enhancement` 并保持 Open。
 
-线上标签更新作为后续收尾步骤单独执行，不在本次文档提交范围内。
+线上标签更新已按上述两批次共 62 个 Issue 全部执行完毕，并通过全量 248 个 Issue 核验（0 失败，在用标签 30 个）。
 
 ## 配套上游规则同步
 
@@ -80,6 +80,6 @@
 
 ## 影响与后续
 
-- 本次 ADR 记录的是**审计结论、归因准则与执行范围**，不包含线上 Issue 写操作；线上更新与执行后核验按报告第 6 章单独推进。
+- 本次 ADR 记录的审计结论、归因准则与执行清单已完成线上同步与核验闭环。
 - 标签体系从“有清单”进一步推进到“有稳定归因口径”，后续新增 Issue 与历史 Issue 复查均可复用同一套判定标准，减少 `game:*` 机械回填与 `config-system` 泛化。
 - 本 ADR 与 [github-workflow-v3.1.0.md](github-workflow-v3.1.0.md) 互补：后者记录标签与模板的声明化建设，本 ADR 记录存量 Issue 的归因收敛与执行边界。
