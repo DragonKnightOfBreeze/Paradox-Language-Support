@@ -49,7 +49,7 @@ types = {
     ## starts_with = $scalar
     ## graph_related_types = $any
     type[$type$] = {
-        #### The top-level keys to skip (supports multiple groups, case-insensitive, wildcards compatible). Used for rule matching.
+        #### The top-level keys to skip (supports multiple groups, case-insensitive, wildcards compatible). Used for config matching.
         skip_root_key = { $scalar }
         #### The base type name, if present, indicates inheriting part of the semantics of another type.
         base_type = $type$
@@ -65,7 +65,7 @@ types = {
         path_pattern = $scalar
         #### The name field key (used to parse the definition name). If empty string, forces anonymity; if `-`, parses from property value; otherwise parses from the sub-property value of the corresponding name (case-insensitive).
         name_field = $scalar
-        #### The type key prefix (a separate string before the type key, case-insensitive). Used for rule matching.
+        #### The type key prefix (a separate string before the type key, case-insensitive). Used for config matching.
         type_key_prefix = $scalar
         #### Whether to parse the definition name from the filename. Defaults to `no`.
         name_from_file = $bool
