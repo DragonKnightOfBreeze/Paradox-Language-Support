@@ -10,7 +10,7 @@
 ## 3.1.0
 
 - [x] 将插件主仓库许可证从 MIT 迁移至 GNU GPL-3.0，自此版本起生效 / Switch the plugin repository license from MIT to GNU GPL-3.0, effective from this version
-- [x] 将最低支持平台版本升级至 IntelliJ IDEA 2026.3 (`263`)，语言基线升级至 Kotlin 2.4.21-RC 与协程 1.11.0-intellij-1，编译目标与运行环境提升至 JDK 25 / Bump minimum supported platform baseline to IntelliJ IDEA 2026.3 (`263`), Kotlin to 2.4.21-RC, kotlinx-coroutines to 1.11.0-intellij-1, and compile target/runtime to JDK 25
+- [x] 将最低支持平台版本升级至 IntelliJ IDEA 2026.3 (`263`)，语言基线升级至 Kotlin 2.4.21-RC，编译目标与运行环境提升至 JDK 25 / Bump minimum supported platform baseline to IntelliJ IDEA 2026.3 (`263`), Kotlin to 2.4.21-RC, and compile target/runtime to JDK 25
 - [x] 迁移至现代 IntelliJ 263 平台 API，清理过时的 252-262 兼容分支与反射兜底，并修正运行时类型契约与折叠选区行为 / Migrate to modern IntelliJ 263 platform APIs, clean legacy 252-262 compatibility branches and reflection fallbacks, and fix runtime type contracts and folding selection behavior
 - [x] 重整维护者文档架构与代理引导体系，废除 `ai-notes/` 双轨制并拆分路线图、提案、评估、测试与基准测试专册 / Reorganize maintainer documentation and agent guidance, deprecating `ai-notes/` and splitting roadmap, proposals, evaluations, testing, and benchmarking guides
 - [x] 将代理配置目录标准化为 `.agents/` 并落地首批项目级 Skill（`release`、`grammar-kit-codegen`、`issue-triage`） / Standardize agent configuration under `.agents/` and add initial project skills (`release`, `grammar-kit-codegen`, `issue-triage`)
