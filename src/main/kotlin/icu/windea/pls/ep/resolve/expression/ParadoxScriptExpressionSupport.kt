@@ -34,14 +34,6 @@ interface ParadoxScriptExpressionSupport {
 
     fun supports(dataType: CwtDataType): Boolean
 
-    /**
-     * 语义级别的代码高亮的语言功能入口。
-     * 如果返回 `true`，则表示此 EP 适用，因而终止遍历 EP。
-     */
-    fun annotate(element: ParadoxExpressionElement, text: String, rangeInExpression: TextRange, config: CwtConfig<*>, holder: AnnotationHolder): Boolean {
-        return false
-    }
-
     fun resolve(element: ParadoxExpressionElement, text: String, rangeInExpression: TextRange, config: CwtConfig<*>, role: ParadoxExpressionRole): PsiElement? {
         return null
     }
@@ -54,19 +46,31 @@ interface ParadoxScriptExpressionSupport {
         return emptyList()
     }
 
+    /**
+     * 语义级别的代码高亮的语言功能入口。
+     * 如果返回 `true`，则表示此 EP 适用，因而终止遍历 EP。
+     */
+    fun annotate(element: ParadoxExpressionElement, text: String, rangeInExpression: TextRange, config: CwtConfig<*>, holder: AnnotationHolder): Boolean {
+        return false
+    }
+
     fun complete(context: ParadoxCompletionContext, result: CompletionResultSet) {}
 
     companion object INSTANCE {
         @JvmField val EP_NAME = ExtensionPointName<ParadoxScriptExpressionSupport>("icu.windea.pls.scriptExpressionSupport")
-        @JvmField val CACHE = LazyValue<Map<CwtDataType, List<ParadoxScriptExpressionSupport>>>()
 
-        fun get(dataType: CwtDataType): List<ParadoxScriptExpressionSupport> = CACHE.get()?.get(dataType).orEmpty()
+        fun get(dataType: CwtDataType): List<ParadoxScriptExpressionSupport> = getFromCache(dataType)
 
         // region Implementations
 
+        @JvmField val CACHE = LazyValue<Map<CwtDataType, List<ParadoxScriptExpressionSupport>>>()
+
         init {
-            CACHE.initialize { computeCache() }
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { computeCache() } }
+        }
+
+        private fun getFromCache(dataType: CwtDataType): List<ParadoxScriptExpressionSupport> {
+            return CACHE.initialize { computeCache() }.get(dataType).orEmpty()
         }
 
         private fun computeCache(): Map<CwtDataType, List<ParadoxScriptExpressionSupport>> {

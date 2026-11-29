@@ -35,11 +35,12 @@ import icu.windea.pls.model.type.ParadoxExpressionType
  *
  * @property id 唯一标识符。
  * @property isReference 是否为引用类型（表达式引用了特定目标，如定义、本地化、文件路径等）。
- * @property priority 静态优先级。脚本表达式会优先匹配优先级更高的数据表达式。优先级默认为 0.0。
- * @property priorityProvider 动态优先级提供者。根据具体的数据表达式和规则组动态计算优先级。优先级默认为 0.0。
+ * @property priority 静态优先级。脚本表达式会优先匹配优先级更高的数据表达式。优先级默认为 [CwtDataTypePriorities.DEFAULT]。
+ * @property priorityProvider 动态优先级提供者。根据具体的数据表达式和规则组动态计算优先级。优先级默认为 [CwtDataTypePriorities.DEFAULT]。
  *
  * @see CwtDataTypes
  * @see CwtDataTypeSets
+ * @see CwtDataTypePriorities
  * @see CwtDataExpression
  * @see CwtDataExpressionSupport
  * @see ParadoxExpression
@@ -59,7 +60,7 @@ class CwtDataType private constructor(
     override fun toString() = "CwtDataType(id=$id)"
 
     class Builder(
-        private val id: String
+        private val id: String,
     ) {
         private var isReference: Boolean = false
         private var priority: Double? = null
@@ -69,15 +70,14 @@ class CwtDataType private constructor(
         fun withPriority(value: Double) = apply { priority = value }
         fun withPriority(value: (CwtDataExpression, CwtConfigGroup) -> Double) = apply { priorityProvider = value }
 
-        fun build(): CwtDataType = CwtDataType(id, isReference, priority, priorityProvider).also { _entries[id] = it }
+        fun build(): CwtDataType = CwtDataType(id, isReference, priority, priorityProvider).also { entries[id] = it }
         inline fun build(block: Builder.() -> Unit): CwtDataType = also { block() }.build()
     }
 
     companion object {
-        private val _entries = mutableMapOf<String, CwtDataType>()
-
         @JvmStatic
-        val entries: Map<String, CwtDataType> get() = _entries
+        val entries: Map<String, CwtDataType>
+            field = mutableMapOf<String, CwtDataType>()
 
         @JvmStatic
         fun builder(id: String): Builder = Builder(id)

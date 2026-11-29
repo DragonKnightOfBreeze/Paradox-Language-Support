@@ -74,6 +74,7 @@ import javax.swing.JPanel
 import javax.swing.JScrollPane
 import javax.swing.ScrollPaneConstants
 import javax.swing.SwingConstants
+import javax.swing.SwingUtilities
 import javax.swing.event.ChangeEvent
 import javax.swing.event.ChangeListener
 import kotlin.math.ceil
@@ -151,16 +152,18 @@ class ImageEditorUI(
 
 
         // toolbar is disabled in embedded mode
-        var toolbarPanel: JComponent? = null
-        if (!isEmbedded) {
+        val toolbarPanel: JComponent? = if (!isEmbedded) {
             val actionManager = ActionManager.getInstance()
             val actionGroup = actionManager.getAction(ImageEditorActions.GROUP_TOOLBAR) as ActionGroup
             val actionToolbar = actionManager.createActionToolbar(ImageEditorActions.ACTION_PLACE, actionGroup, true)
             actionToolbar.targetComponent = this
 
-            toolbarPanel = actionToolbar.component
-            toolbarPanel.setBackground(JBColor.lazy { getBackground() ?: UIUtil.getPanelBackground() })
-            toolbarPanel.addMouseListener(FocusRequester())
+            actionToolbar.component.apply {
+                setBackground(JBColor.lazy { getBackground() ?: UIUtil.getPanelBackground() })
+                addMouseListener(FocusRequester())
+            }
+        } else {
+            null
         }
 
         val errorLabel = JLabel(
@@ -174,8 +177,8 @@ class ImageEditorUI(
         contentPanel.add(errorPanel, ERROR_PANEL)
 
         val topPanel: JPanel = NonOpaquePanel(BorderLayout())
-        if (!isEmbedded) {
-            topPanel.add(toolbarPanel!!, BorderLayout.WEST)
+        if (toolbarPanel != null) {
+            topPanel.add(toolbarPanel, BorderLayout.WEST)
             infoLabel = JLabel(null as String?, SwingConstants.RIGHT)
             infoLabel!!.setBorder(JBUI.Borders.emptyRight(2))
             topPanel.add(infoLabel!!, BorderLayout.EAST)
@@ -534,10 +537,9 @@ class ImageEditorUI(
         }
     }
 
-    @Suppress("DEPRECATION")
     private inner class FocusRequester : MouseAdapter() {
         override fun mousePressed(e: MouseEvent) {
-            IdeFocusManager.getGlobalInstance().doWhenFocusSettlesDown { IdeFocusManager.getGlobalInstance().requestFocus(this@ImageEditorUI, true) }
+            SwingUtilities.invokeLater { IdeFocusManager.getGlobalInstance().requestFocus(this@ImageEditorUI, true) }
         }
     }
 

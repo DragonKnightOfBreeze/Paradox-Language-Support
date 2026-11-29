@@ -2,9 +2,9 @@ package icu.windea.pls.lang.analysis
 
 import com.intellij.openapi.util.Key
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.util.containers.CollectionFactory
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
 import icu.windea.pls.core.util.KeyRegistry
+import icu.windea.pls.core.util.cache.CacheBuilder
 import icu.windea.pls.core.util.getValue
 import icu.windea.pls.core.util.provideDelegate
 import icu.windea.pls.core.util.registerKey
@@ -23,11 +23,11 @@ object ParadoxAnalysisDataManager {
         // 直接保存到文件级别的用户数据（注意：尝试获取时不会立即初始化）
 
         /** 用于在根目录级别保存根信息（[ParadoxRootInfo]）。 */
-        val cachedRootInfo by registerKey<LazyValue<ParadoxRootInfo>>(this)
+        val cachedRootInfo by registerKey<LazyValue<ParadoxRootInfo?>>(this)
         /** 用于在文件级别保存文件信息（[ParadoxFileInfo]）。 */
-        val cachedFileInfo by registerKey<LazyValue<ParadoxFileInfo>>(this)
+        val cachedFileInfo by registerKey<LazyValue<ParadoxFileInfo?>>(this)
         /** 用于在文件级别保存语言环境规则（[CwtLocaleConfig]）。 */
-        val cachedLocaleConfig by registerKey<LazyValue<CwtLocaleConfig>>(this)
+        val cachedLocaleConfig by registerKey<LazyValue<CwtLocaleConfig?>>(this)
 
         /** 用于为文件注入根信息（[ParadoxRootInfo]）。 */
         val injectedRootInfo by registerKey<ParadoxRootInfo>(this)
@@ -39,7 +39,7 @@ object ParadoxAnalysisDataManager {
         val injectedRootKeys by registerKey<List<String>>(this)
     }
 
-    val trackedFiles: ConcurrentMap<VirtualFile, Boolean> = CollectionFactory.createConcurrentWeakIdentityMap()
+    val trackedFiles: ConcurrentMap<VirtualFile, Boolean> = CacheBuilder().weakKeys().build<VirtualFile, Boolean>().asMap()
 
     /** 是否直接根据文件扩展名决定是否需要将文件类型重载为对应的文件类型（[ParadoxFileType]）。可用于集成测试。 */
     @Volatile var useDefaultFileExtensions: Boolean = false

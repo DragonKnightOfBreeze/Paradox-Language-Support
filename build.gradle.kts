@@ -106,6 +106,7 @@ dependencies {
         testFramework(TestFrameworkType.Platform)
 
         bundledPlugins("com.intellij.platform.images")
+        bundledPlugins("com.intellij.modules.jna")
         bundledPlugins("com.intellij.modules.json")
         bundledPlugins("org.intellij.plugins.markdown")
         bundledPlugins("com.intellij.diagram")
@@ -149,7 +150,7 @@ dependencies {
     implementation("org.javassist:javassist:3.33.0-GA")
 
     // kotlinx-serialization - https://github.com/Kotlin/kotlinx.serialization
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     // AI integration
 
@@ -249,14 +250,11 @@ kotlin {
             "-Xno-call-assertions", // disable not-null check to optimize performance
             "-Xno-receiver-assertions", // disable not-null check to optimize performance
             "-Xno-param-assertions", // disable not-null check to optimize performance
-            "-Xjvm-default=all",
-            "-Xinline-classes",
-            "-Xcontext-parameters",
-            "-Xannotation-default-target=param-property", // see: https://kotlinlang.org/docs/whatsnew22.html#new-defaulting-rules-for-use-site-annotation-targets
+            "-jvm-default=no-compatibility", // equivalent to the deprecated -Xjvm-default=all (default methods without compatibility bridges)
             "-XXLanguage:+MultiDollarInterpolation",
-            // "-Xwhen-expressions=indy", // see: https://kotlinlang.org/docs/whatsnew2220.html#kotlin-jvm-support-invokedynamic-with-when-expressions
-            // -Xname-based-destructuring=only-syntax //see: https://kotlinlang.org/docs/whatsnew2320.html#name-based-destructuring
-            // "-Xcollection-literals", // https://kotlinlang.org/docs/whatsnew24.html#support-for-collection-literals
+            "-Xwhen-expressions=indy", // see: https://kotlinlang.org/docs/whatsnew2220.html#kotlin-jvm-support-invokedynamic-with-when-expressions
+            "-Xname-based-destructuring=only-syntax", // see: https://kotlinlang.org/docs/whatsnew2320.html#name-based-destructuring
+            "-Xcollection-literals", // see: https://kotlinlang.org/docs/whatsnew24.html#support-for-collection-literals
         )
     }
 }
@@ -275,7 +273,7 @@ tasks {
     }
     jar {
         // Include project docs and license
-        from("README_zh.md", "README.md", "LICENSE")
+        from("README_zh.md", "README.md", "LICENSE", "NOTICE")
         // Exclude specific files
         excludesInJar.forEach { exclude(it) }
     }
@@ -355,38 +353,42 @@ tasks {
     lexerTasks.forEach { (taskName, sourcePath) ->
         register<GenerateLexerTask>(taskName) {
             group = "grammar kit"
+            description = "Generate the lexer for ${sourcePath.substringAfterLast('/')}."
             sourceFile.set(file(sourcePath))
             targetRootOutputDir.set(file("src/main/gen"))
             purgeOldFiles.set(false)
             skeleton.set(file("idea-flex.skeleton"))
-            classpath = classpath + configurations[Configurations.INTELLIJ_PLATFORM_JFLEX]
+            classpath += configurations[Configurations.INTELLIJ_PLATFORM_JFLEX]
         }
     }
     parserTasks.forEach { (taskName, sourcePath, outputPaths) ->
         val (pathToParser, pathToPsiRoot) = outputPaths
         register<GenerateParserTask>(taskName) {
             group = "grammar kit"
+            description = "Generate the parser for ${sourcePath.substringAfterLast('/')}."
             sourceFile.set(file(sourcePath))
             targetRootOutputDir.set(file("src/main/gen"))
             purgeOldFiles.set(false)
             this.pathToParser.set(pathToParser)
             this.pathToPsiRoot.set(pathToPsiRoot)
-            classpath = classpath +
-                configurations[Configurations.INTELLIJ_PLATFORM_GRAMMAR_KIT] +
+            classpath += configurations[Configurations.INTELLIJ_PLATFORM_GRAMMAR_KIT] +
                 configurations[Configurations.INTELLIJ_PLATFORM_CLASSPATH]
         }
     }
 
     register("generateLexers") {
         group = "grammar kit"
+        description = "Generate all lexers."
         dependsOn(lexerTasks.map { it.first })
     }
     register("generateParsers") {
         group = "grammar kit"
+        description = "Generate all parsers."
         dependsOn(parserTasks.map { it.first })
     }
     register("generateGrammars") {
         group = "grammar kit"
+        description = "Generate all lexers and parsers."
         dependsOn("generateLexers", "generateParsers")
     }
 

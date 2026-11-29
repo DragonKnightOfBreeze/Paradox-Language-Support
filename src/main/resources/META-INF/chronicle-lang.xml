@@ -47,7 +47,7 @@
     <additionalLibraryRootsProvider implementation="icu.windea.pls.lang.roots.CwtConfigGroupLibraryProvider"/>
     <additionalLibraryRootsProvider implementation="icu.windea.pls.lang.roots.ParadoxLibraryProvider"/>
     <vfs.asyncListener implementation="icu.windea.pls.lang.ParadoxFileListener"/>
-    <utf8BomOptionProvider implementation="icu.windea.pls.lang.ParadoxUtf8BomOptionProvider"/>
+    <utf8BomOptionProvider implementation="icu.windea.pls.lang.vfs.ParadoxUtf8BomOptionProvider"/>
 
     <projectViewPane implementation="icu.windea.pls.lang.projectView.CwtConfigFilesViewPane"/>
     <projectViewPane implementation="icu.windea.pls.lang.projectView.ParadoxFilesViewPane"/>
@@ -263,20 +263,34 @@
         implementationClass="icu.windea.pls.lang.codeInsight.hints.csv.ParadoxDefinitionReferenceInfoSettingsProvider"
         providerId="paradox.csv.definitionReferenceInfo"/>
 
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_SCRIPT" implementationClass="icu.windea.pls.lang.codeInsight.hints.script.ParadoxScriptedVariableHintTextHintsProvider"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_SCRIPT" implementationClass="icu.windea.pls.lang.codeInsight.hints.script.ParadoxDefinitionHintTextHintsProvider"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_SCRIPT" implementationClass="icu.windea.pls.lang.codeInsight.hints.script.ParadoxDefinitionReferenceHintTextHintsProvider"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_SCRIPT" implementationClass="icu.windea.pls.lang.codeInsight.hints.script.ParadoxLocalisationReferenceHintsProvider"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_SCRIPT" implementationClass="icu.windea.pls.lang.codeInsight.hints.script.ParadoxModifierIconHintsProvider"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_SCRIPT" implementationClass="icu.windea.pls.lang.codeInsight.hints.script.ParadoxModifierPresentableNameHintsProvider"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_SCRIPT" implementationClass="icu.windea.pls.lang.codeInsight.hints.script.ParadoxComplexEnumValueHintTextHintsProvider"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_SCRIPT" implementationClass="icu.windea.pls.lang.codeInsight.hints.script.ParadoxDynamicValueHintTextHintsProvider"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_SCRIPT" implementationClass="icu.windea.pls.lang.codeInsight.hints.script.ParadoxScopeContextInfoHintsProvider"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_LOCALISATION" implementationClass="icu.windea.pls.lang.codeInsight.hints.localisation.ParadoxLocalisationIconHintsProvider"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_LOCALISATION" implementationClass="icu.windea.pls.lang.codeInsight.hints.localisation.ParadoxLocalisationReferenceHintsProvider"
                                settingsKeyId="paradox.localisation.localisationReference" isEnabledByDefault="false"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_CSV" implementationClass="icu.windea.pls.lang.codeInsight.hints.csv.ParadoxDefinitionReferenceHintTextHintsProvider"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_CSV" implementationClass="icu.windea.pls.lang.codeInsight.hints.csv.ParadoxComplexEnumValueHintTextHintsProvider"/>
+    <!--suppress UnstableExtensionsUsage -->
     <codeInsight.inlayProvider language="PARADOX_CSV" implementationClass="icu.windea.pls.lang.codeInsight.hints.csv.ParadoxDynamicValueHintTextHintsProvider"/>
 
     <codeInsight.lineMarkerProvider language="PARADOX_SCRIPT" implementationClass="icu.windea.pls.lang.codeInsight.markers.script.ParadoxScriptedVariableLineMarkerProvider"/>
@@ -342,6 +356,8 @@
     <gotoSymbolContributor implementation="icu.windea.pls.lang.navigation.ParadoxLocalisationChooseByNameContributor"/>
     <gotoSymbolContributor implementation="icu.windea.pls.lang.navigation.ParadoxSyncedLocalisationChooseByNameContributor"/>
 
+    <!-- Migration to `SeItemsProviderFactory` is deferred: on the 263 baseline that API is still `@ApiStatus.Experimental`, so keep the legacy `searchEverywhereContributor` for now. -->
+    <!--suppress PluginXmlValidity -->
     <searchEverywhereContributor implementation="icu.windea.pls.lang.navigation.ParadoxTargetByTextSearchContributor$Factory"/>
 
     <lang.refactoringSupport language="PARADOX" implementationClass="icu.windea.pls.lang.refactoring.ParadoxRefactoringSupportProvider"/>
@@ -382,9 +398,7 @@
 
     <languageStubDefinition language="PARADOX_SCRIPT" implementationClass="icu.windea.pls.lang.index.stubs.ParadoxScriptStubDefinition"/>
     <languageStubDefinition language="PARADOX_LOCALISATION" implementationClass="icu.windea.pls.lang.index.stubs.ParadoxLocalisationStubDefinition"/>
-    <!--suppress PluginXmlValidity -->
     <stubElementRegistryExtension implementation="icu.windea.pls.lang.index.stubs.ParadoxScriptStubRegistry"/>
-    <!--suppress PluginXmlValidity -->
     <stubElementRegistryExtension implementation="icu.windea.pls.lang.index.stubs.ParadoxLocalisationStubRegistry"/>
 
     <stubIndex implementation="icu.windea.pls.lang.index.ParadoxScriptedVariableNameIndex"/>
@@ -450,26 +464,26 @@
   <extensions defaultExtensionNs="com.intellij">
     <customizableActionGroupProvider implementation="icu.windea.pls.lang.ui.floating.ParadoxLocalisationFloatingToolbarCustomizableGroupProvider"/>
 
-    <!--suppress PluginXmlValidity -->
+    <!--suppress UnstableExtensionsUsage -->
     <lang.floatingToolbar language="CWT" minimal="true"/>
-    <!--suppress PluginXmlValidity -->
+    <!--suppress UnstableExtensionsUsage -->
     <lang.floatingToolbar language="PARADOX_SCRIPT" minimal="true"/>
-    <!--suppress PluginXmlValidity -->
+    <!--suppress UnstableExtensionsUsage -->
     <lang.floatingToolbar language="PARADOX_LOCALISATION" minimal="true" actionGroup="Pls.Localisation.Toolbar.Floating"/>
-    <!--suppress PluginXmlValidity -->
+    <!--suppress UnstableExtensionsUsage -->
     <lang.floatingToolbar language="PARADOX_CSV" minimal="true"/>
   </extensions>
 
   <!-- registry keys -->
   <extensions defaultExtensionNs="com.intellij">
     <!-- Note that HTML is not available in registry key descriptions -->
-    <registryKey key="chronicle.settings.presentableTextLimit" defaultValue="36" description="See PlsInternalSettings on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
-    <registryKey key="chronicle.settings.maxImageSizeForQuickDoc" defaultValue="300" description="See PlsInternalSettings on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
-    <registryKey key="chronicle.settings.localisationTextFontSizeForQuickDoc" defaultValue="18" description="See PlsInternalSettings on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
-    <registryKey key="chronicle.settings.textIconSizeLimitForQuickDoc" defaultValue="36" description="See PlsInternalSettings on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
-    <registryKey key="chronicle.settings.localisationLengthLimitForInlay" defaultValue="60" description="See PlsInternalSettings on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
-    <registryKey key="chronicle.settings.iconHeightLimitForInlay" defaultValue="36" description="See PlsInternalSettings on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
-    <registryKey key="chronicle.settings.defaultScriptedVariableName" defaultValue="var" description="See PlsInternalSettings on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
+    <registryKey key="chronicle.settings.presentableTextLimit" defaultValue="36" description="See `ChronicleInternalSettings` on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
+    <registryKey key="chronicle.settings.maxImageSizeForQuickDoc" defaultValue="300" description="See `ChronicleInternalSettings` on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
+    <registryKey key="chronicle.settings.localisationTextFontSizeForQuickDoc" defaultValue="18" description="See `ChronicleInternalSettings` on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
+    <registryKey key="chronicle.settings.textIconSizeLimitForQuickDoc" defaultValue="36" description="See `ChronicleInternalSettings` on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
+    <registryKey key="chronicle.settings.localisationLengthLimitForInlay" defaultValue="60" description="See `ChronicleInternalSettings` on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
+    <registryKey key="chronicle.settings.iconHeightLimitForInlay" defaultValue="36" description="See `ChronicleInternalSettings` on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
+    <registryKey key="chronicle.settings.defaultScriptedVariableName" defaultValue="var" description="See `ChronicleInternalSettings` on https://github.com/DragonKnightOfBreeze/Paradox-Language-Support"/>
   </extensions>
 
   <extensions defaultExtensionNs="com.intellij">

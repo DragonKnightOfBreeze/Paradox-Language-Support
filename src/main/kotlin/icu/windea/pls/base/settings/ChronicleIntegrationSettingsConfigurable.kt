@@ -210,6 +210,8 @@ class ChronicleIntegrationSettingsConfigurable : BoundConfigurable(ChronicleBase
 
         fun getTigerSettingsMap(settings: ChronicleIntegrationSettings.State) = buildMap {
             put(ParadoxGameType.Ck3, tupleOf("ck3-tiger", settings.lint::ck3TigerPath, settings.lint::ck3TigerConfPath))
+            put(ParadoxGameType.Eu5, tupleOf("eu5-tiger", settings.lint::eu5TigerPath, settings.lint::eu5TigerConfPath))
+            put(ParadoxGameType.Hoi4, tupleOf("hoi4-tiger", settings.lint::hoi4TigerPath, settings.lint::hoi4TigerConfPath))
             put(ParadoxGameType.Ir, tupleOf("imperator-tiger", settings.lint::irTigerPath, settings.lint::irTigerConfPath))
             put(ParadoxGameType.Vic3, tupleOf("vic3-tiger", settings.lint::vic3TigerPath, settings.lint::vic3TigerConfPath))
         }
@@ -221,7 +223,6 @@ class ChronicleIntegrationSettingsConfigurable : BoundConfigurable(ChronicleBase
             return builder.warning(ChronicleBaseBundle.message("settings.integrations.lint.tigerPath.invalid"))
         }
 
-        @Suppress("UNUSED_PARAMETER")
         fun validateTigerConfPath(builder: ValidationInfoBuilder, button: TextFieldWithBrowseButton, gameType: ParadoxGameType): ValidationInfo? {
             val path = button.text.parsePath() ?: return null
             val tool = LintToolProvider.EP_NAME.extensionList.findIsInstance<TigerLintToolProvider> { it.isAvailable(gameType) } ?: return null

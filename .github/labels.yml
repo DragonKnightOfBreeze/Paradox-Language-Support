@@ -1,0 +1,165 @@
+# Declarative GitHub label manifest for Paradox Chronicle.
+# Grouped by semantic dimension: Kind, Cause, Area, Game, Disposition, and Automation.
+
+# --- Kind ---
+- name: bug
+  color: d73a4a
+  description: Something isn't working
+
+- name: enhancement
+  color: a2eeef
+  description: New feature or request
+
+- name: documentation
+  color: 0075ca
+  description: Improvements or additions to documentation
+
+- name: question
+  color: d876e3
+  description: Further information is requested
+
+- name: discuss
+  color: 8ee4ca
+  description: Discuss for some topic
+
+- name: help-wanted
+  color: 008672
+  description: Extra attention is needed
+
+# --- Cause / Trigger ---
+- name: regression
+  color: 005636
+  description: Previously working behavior broken by recent plugin changes
+
+- name: game-compatibility
+  color: bfe5bf
+  description: Compatibility with game updates or engine versions, changes and behaviors
+
+- name: ide-compatibility
+  color: d4c5f9
+  description: Compatibility with IDE or platform versions, changes and behaviors
+
+- name: false-positives
+  color: a71641
+  description: False-positive diagnostics, inspections, or parser errors
+
+- name: performance
+  color: C83A9A
+  description: Performance sensitive
+
+# --- Area / Subsystem ---
+- name: language-infrastructure
+  color: e6f727
+  description: Support for various custom languages at basic and low level (e.g., lexers and parsers)
+
+- name: language-constructs
+  color: a3be98
+  description: Support for various language constructs (e.g., complex expressions)
+
+- name: language-features
+  color: 60383a
+  description: Support for various language features (e.g., inspections)
+
+- name: config-maintenance
+  color: 27ba4b
+  description: Need to make cwt configs files up-to-date and fixed first
+
+- name: config-system
+  color: 7EE82C
+  description: Involves the plugin's config system (schemas, matching, and resolution)
+
+- name: matching-and-resolution
+  color: 625eff
+  description: Involves the plugin's core semantic logic
+
+- name: ep-system
+  color: 009ded
+  description: Involves the plugin's extension point system
+
+- name: caching-and-tracking
+  color: b8b4fe
+  description: Caches, vfs listeners, modification trackers, etc.
+
+- name: ui
+  color: e99695
+  description: UI components, icons, rendering, diagrams, and quick documentation visuals
+
+- name: extensions
+  color: 006b75
+  description: Extension integrations such as Markdown, JSON, and Diagrams
+
+- name: ai
+  color: 5319e7
+  description: AI module, prompts, model providers, and AI-assisted features
+
+- name: integrations
+  color: 40CC97
+  description: Integrate with other tools
+
+- name: completeness
+  color: c5def5
+  description: Endless milestones scattered throughout the infinite journey
+
+# --- Game (Major Active Games) ---
+# Apply only when strongly tied to game engine/runtime/config-specific behavior, not incidental repro samples.
+- name: game:stellaris
+  color: 1d76db
+  description: Related to Stellaris (specific engine, runtime or config behavior)
+
+- name: game:ck3
+  color: 1d76db
+  description: Related to Crusader Kings III (specific engine, runtime or config behavior)
+
+- name: game:hoi4
+  color: 1d76db
+  description: Related to Hearts of Iron IV (specific engine, runtime or config behavior)
+
+- name: game:vic3
+  color: 1d76db
+  description: Related to Victoria 3 (specific engine, runtime or config behavior)
+
+- name: game:eu5
+  color: 1d76db
+  description: Related to Europa Universalis V (specific engine, runtime or config behavior)
+
+# --- Disposition / Status ---
+- name: duplicate
+  color: cfd3d7
+  description: This issue or pull request already exists
+
+- name: invalid
+  color: e4e669
+  description: This doesn't seem right
+
+- name: wontfix
+  color: ffffff
+  description: This will not be worked on
+
+- name: not-planned
+  color: DAE7E6
+  description: Not planned to support or schedule for now
+
+- name: unreproducible
+  color: DAE7E6
+  description: Cannot or rare to reproduce
+
+- name: known-issue
+  color: AB2885
+  description: Hard or impossible to implement or fix
+
+- name: designed-so
+  color: 092F63
+  description: Intentional behavior or limitation by design
+
+# --- Automation (Dependabot) ---
+- name: dependencies
+  color: 0366d6
+  description: Pull requests that update a dependency file
+
+- name: github_actions
+  color: 000000
+  description: Pull requests that update GitHub Actions code
+
+- name: java
+  color: ffa221
+  description: Pull requests that update java code

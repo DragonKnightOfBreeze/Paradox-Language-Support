@@ -36,8 +36,8 @@ Please read the relevant material before opening an issue or a pull request. A l
   - Built on VuePress 2, and provides documentation in both Chinese and English.
 - Maintainer documents (under `documents/`):
   - [`documents/README.md`](documents/README.md) and [`documents/README_zh.md`](documents/README_zh.md)
-  - Development guidelines: [`documents/notes/guidelines.md`](documents/notes/guidelines.md)
-  - Project roadmap: [`documents/notes/roadmap.md`](documents/notes/roadmap.md)
+  - Development guidelines: [`documents/notes/guidelines.md`](documents/notes/guidelines.md) (with [`testing.md`](documents/notes/guidelines/testing.md) and [`benchmarking.md`](documents/notes/guidelines/benchmarking.md))
+  - Project roadmap & proposals: [`documents/notes/roadmap.md`](documents/notes/roadmap.md) and [`documents/notes/proposals.md`](documents/notes/proposals.md)
   - Architecture decision records: [`documents/notes/adr.md`](documents/notes/adr.md)
   - Primarily written in Simplified Chinese for core maintenance efficiency.
   - Non-Chinese contributors are encouraged to use AI assistants or translation engines, while English contributions to maintainer notes are also welcome.
@@ -84,7 +84,7 @@ The trick is to extend rather than rewrite: follow existing reference points lik
 
 The project uses **Gradle** with the **IntelliJ Platform Gradle Plugin**.
 
-- Requirements: **JDK 21** (the build uses `kotlin.jvmToolchain(21)`) and the Gradle wrapper.
+- Requirements: **JDK 25** (the build uses `kotlin.jvmToolchain(25)`) and the Gradle wrapper.
 - Run the IDE for debugging: `./gradlew runIde`
 - Build the plugin ZIP: `./gradlew buildPlugin`
 - Run tests: `./gradlew test`
@@ -146,6 +146,15 @@ If you use AI, please hold yourself to a few standards:
 - **Human review is mandatory.** Treat AI output as a draft, not a result. Read it, understand it, revise it, and verify it (compile, test, and when needed, debug) before submitting.
 - **Preserve conceptual consistency.** Match the existing naming conventions, package organization, domain terminology, and the established style of the surrounding code and docs. Consistency here is worth more than cleverness.
 - **Stay within accepted areas.** The same boundaries apply: AI does not make core-code changes acceptable. Use the discussion path for foundational areas.
+
+## Licensing and Contribution Terms
+
+- **Inbound = Outbound (GNU GPL-3.0)**:
+  By submitting a pull request to the plugin repository (this project), including code, documentation, scripts, and built-in general configs (`cwt/core/`), you agree that your contribution is licensed under the **GNU General Public License, version 3 (GPL-3.0-or-later)**.
+- **Author Attribution and Restrictions**:
+  All contributions are subject to the project's copyright notice and the terms outlined in [`NOTICE`](NOTICE) (including Section 7 terms regarding attribution preservation, integrity of modified works, and project name/trademark restrictions).
+- **Config Repositories (`cwt/`) Boundary**:
+  Contributions intended for specific game configs under `cwt/cwtools-*-config` target their respective independent upstream repositories and are governed by their respective licenses (typically MIT).
 
 ## Submitting Changes
 

@@ -12,15 +12,16 @@
   <!-- Dependencies of the guide book -->
   <depends>com.intellij.modules.lang</depends>
   <depends>com.intellij.platform.images</depends>
+  <depends optional="true" config-file="chronicle-extension-jna.xml">com.intellij.modules.jna</depends>
   <depends optional="true" config-file="chronicle-extension-json.xml">com.intellij.modules.json</depends>
   <depends optional="true" config-file="chronicle-extension-markdown.xml">org.intellij.plugins.markdown</depends>
   <depends optional="true" config-file="chronicle-extension-diagram.xml">com.intellij.diagram</depends>
   <depends optional="true" config-file="chronicle-extension-translation.xml">cn.yiiguxing.plugin.translate</depends>
 
   <!-- Chapters of the guide book -->
-  <!-- - Chapter of various infrastructures should be put at the front -->
-  <!-- - Chapter of the code injection magic should be put at the start -->
-  <!-- - Chapter of the extension point magic should be put at the end -->
+  <!-- Chapter of various infrastructures should be put at the front -->
+  <!-- Chapter of the code injection magic should be put at the start -->
+  <!-- Chapter of the extension point magic should be put at the end -->
   <xi:include href="/META-INF/chronicle-inject.xml"/>
   <xi:include href="/META-INF/chronicle-base.xml"/>
   <xi:include href="/META-INF/chronicle-cwt.xml"/>

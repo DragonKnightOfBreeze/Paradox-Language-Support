@@ -29,14 +29,6 @@ interface ParadoxLocalisationExpressionSupport {
 
     fun supports(element: ParadoxExpressionElement): Boolean
 
-    /**
-     * 语义级别的代码高亮的语言功能入口。
-     * 如果返回 `true`，则表示此 EP 适用，因而终止遍历 EP。
-     */
-    fun annotate(element: ParadoxExpressionElement, text: String, rangeInExpression: TextRange, holder: AnnotationHolder): Boolean {
-        return false
-    }
-
     fun resolve(element: ParadoxExpressionElement, text: String, rangeInExpression: TextRange): PsiElement? {
         return null
     }
@@ -49,21 +41,33 @@ interface ParadoxLocalisationExpressionSupport {
         return emptyList()
     }
 
+    /**
+     * 语义级别的代码高亮的语言功能入口。
+     * 如果返回 `true`，则表示此 EP 适用，因而终止遍历 EP。
+     */
+    fun annotate(element: ParadoxExpressionElement, text: String, rangeInExpression: TextRange, holder: AnnotationHolder): Boolean {
+        return false
+    }
+
     fun complete(context: ParadoxCompletionContext, result: CompletionResultSet) {
         // by default nothing
     }
 
     companion object INSTANCE {
         @JvmField val EP_NAME = ExtensionPointName<ParadoxLocalisationExpressionSupport>("icu.windea.pls.localisationExpressionSupport")
-        @JvmField val CACHE = LazyValue<List<ParadoxLocalisationExpressionSupport>>()
 
-        fun getAll(): List<ParadoxLocalisationExpressionSupport> = CACHE.get().orEmpty()
+        fun getAll(): List<ParadoxLocalisationExpressionSupport> = getAllFromCache()
 
         // region Implementations
 
+        @JvmField val CACHE = LazyValue<List<ParadoxLocalisationExpressionSupport>>()
+
         init {
-            CACHE.initialize { computeCache() }
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { computeCache() } }
+        }
+
+        private fun getAllFromCache(): List<ParadoxLocalisationExpressionSupport> {
+            return CACHE.initialize { computeCache() }
         }
 
         private fun computeCache(): List<ParadoxLocalisationExpressionSupport> {

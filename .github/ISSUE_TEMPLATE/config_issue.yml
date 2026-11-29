@@ -1,0 +1,74 @@
+name: Config Issue
+description: Report missing, outdated, or broken CWT configs, or config-system matching issues
+title: "[Config] "
+labels: ["config-system"]
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        > **中文用户提示**：你可以直接使用中文填写此表单。如果阅读下方英文选项和说明有困难，建议使用浏览器自带翻译、翻译工具或 AI 助手辅助理解后再填写。
+
+        Many false-positive errors or missing completions come from outdated CWT config files rather than plugin code bugs. Please check whether your bundled/local CWT configs are up to date first.
+
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      description: Which Paradox game's CWT config is involved?
+      options:
+        - "General / Multiple Games"
+        - "Stellaris"
+        - "Crusader Kings III"
+        - "Europa Universalis V"
+        - "Hearts of Iron IV"
+        - "Victoria 3"
+        - "Other Game"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Problem Kind
+      description: Is this a missing/outdated game config or a plugin config-matching bug?
+      options:
+        - Missing or outdated CWT configs for vanilla game syntax
+        - Incorrect existing CWT configs
+        - Plugin config-system matching or syntax bug
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: config_source
+    attributes:
+      label: CWT Config Source
+      description: Which config source are you using?
+      options:
+        - Built-in configs bundled with the plugin
+        - Remote custom CWT config repository
+        - Local custom CWT config repository
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Plugin & Game Version
+      description: Provide the plugin version and the target game version.
+      placeholder: "e.g., Plugin 3.1.0, Stellaris 4.6.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: File Path, Snippet & Expected Semantics
+      description: Provide the vanilla/mod file path, script/CWT snippet, and how the game engine actually uses this construct.
+      placeholder: |
+        Game file: common/...
+        Snippet:
+        ...
+    validations:
+      required: true
