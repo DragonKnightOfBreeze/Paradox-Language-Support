@@ -60,25 +60,25 @@
   color: 60383a
   description: Support for various language features (e.g., inspections)
 
-- name: config-system
-  color: 7EE82C
-  description: Plugin's CWT config system (matching, schemas; excludes general CWT language features)
-
 - name: config-maintenance
   color: 27ba4b
   description: Need to make cwt configs files up-to-date and fixed first
 
+- name: config-system
+  color: 7EE82C
+  description: Involves the plugin's config system (schemas, matching, and resolution)
+
 - name: matching-and-resolution
   color: 625eff
-  description: Involves the core semantic logic
-
-- name: caching-and-tracking
-  color: b8b4fe
-  description: Caches, vfs listeners, modification trackers, etc.
+  description: Involves the plugin's core semantic logic
 
 - name: ep-system
   color: 009ded
   description: Involves the plugin's extension point system
+
+- name: caching-and-tracking
+  color: b8b4fe
+  description: Caches, vfs listeners, modification trackers, etc.
 
 - name: ui
   color: e99695
@@ -101,26 +101,26 @@
   description: Endless milestones scattered throughout the infinite journey
 
 # --- Game (Major Active Games) ---
-# Apply only when strongly tied to game engine/runtime/game-specific config behavior, not incidental repro samples.
+# Apply only when strongly tied to game engine/runtime/config-specific behavior, not incidental repro samples.
 - name: game:stellaris
   color: 1d76db
-  description: Stellaris-specific engine, runtime, or config behavior
+  description: Related to Stellaris (specific engine, runtime or config behavior)
 
 - name: game:ck3
   color: 1d76db
-  description: Crusader Kings III-specific engine, runtime, or config behavior
+  description: Related to Crusader Kings III (specific engine, runtime or config behavior)
 
 - name: game:hoi4
   color: 1d76db
-  description: Hearts of Iron IV-specific engine, runtime, or config behavior
+  description: Related to Hearts of Iron IV (specific engine, runtime or config behavior)
 
 - name: game:vic3
   color: 1d76db
-  description: Victoria 3-specific engine, runtime, or config behavior
+  description: Related to Victoria 3 (specific engine, runtime or config behavior)
 
 - name: game:eu5
   color: 1d76db
-  description: Europa Universalis V-specific engine, runtime, or config behavior
+  description: Related to Europa Universalis V (specific engine, runtime or config behavior)
 
 # --- Disposition / Status ---
 - name: duplicate

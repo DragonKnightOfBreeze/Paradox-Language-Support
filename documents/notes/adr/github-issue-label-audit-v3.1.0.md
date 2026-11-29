@@ -34,7 +34,7 @@
 
 ### 2. `config-system` 与 CWT 语言功能层的边界
 
-`config-system` 只保留给**CWT 规则匹配、schema、配置上下文**等规则系统能力，不用于 CWT 作为受支持语言之一的自身语言功能与 UI 视图。
+`config-system` 只保留给**CWT 规则匹配、schema、规则上下文**等规则系统能力，不用于 CWT 作为受支持语言之一的自身语言功能与 UI 视图。
 
 以 `#336`（规则文件中仅单行 `####` 时切换呈现视图异常）为例：问题发生在 `.cwt` 文件的注释折叠/视图切换逻辑，属于 CWT 语言功能层与 UI 呈现，而不是规则匹配或模式配置系统，因此只补 `ui`，不绑定 `config-system`。同理，纯 `.cwt` 文件语法、折叠与展示问题应归入 `language-infrastructure` / `language-features` / `ui`，避免 `config-system` 被泛化为“所有与 CWT 有关的标签”。
 

@@ -82,7 +82,7 @@ Living design specifications for top-level design, visual systems, and core abst
 
 - [Guidelines](notes/guidelines.md) - Code architecture conventions, module dependencies, naming, and style standards
   - [Testing Guide](notes/guidelines/testing.md) - Unit tests, platform tests (`ChronicleTestScope`), test DSLs, snapshot & assume-gated tests
-  - [Benchmarking Guide](notes/guidelines/benchmarking.md) - JMH microbenchmarks and their boundary vs. real-world IDEA profiling
+  - [Benchmarking Guide](notes/guidelines/benchmarking.md) - JMH micro benchmarks and their boundary vs. real-world IDEA profiling
 - [Roadmap](notes/roadmap.md) - Per-version index (`notes/roadmap/`) and topic routing
 - [Proposals](notes/proposals.md) - Exploration sandbox and pre-decision blueprints (`notes/proposals/`)
 - [Ideas](notes/ideas.md) - Inspiration pool and unscheduled long-term ideas

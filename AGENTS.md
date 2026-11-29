@@ -44,7 +44,7 @@ In addition to language features, the plugin also includes:
 - `documents/`: maintainer documentation (see `documents/README.md` and `documents/README_zh.md`).
 - `src/main/kotlin/`, `src/main/java/`, `src/main/resources/`: plugin source.
 - `src/test/kotlin/`, `src/test/java/`, `src/test/resources/`, `src/test/testData/`: tests and test data.
-- `src/jmh/kotlin/`: JMH microbenchmarks.
+- `src/jmh/kotlin/`: JMH micro benchmarks.
 - `src/main/resources/META-INF/plugin.xml`: plugin entry (registrations are split into `META-INF/chronicle-*.xml`).
 
 ## Setup and build commands
@@ -57,7 +57,7 @@ This project uses **Gradle** and the **IntelliJ Platform Gradle Plugin** (**JDK 
 - Run targeted tests: `./gradlew test --tests "<fully.qualified.TestClass>" --no-daemon --console=plain`
 - Run tests by keyword: `./gradlew test --tests "*SomeKeyword*" --no-daemon --console=plain`
 - Enable optional assume-gated tests (e.g., `-Dchronicle.test.include.local.env=true`, also supports `ai`, `remote`, `config.generator`, `external.tools`, `all`)
-- Run JMH microbenchmarks: `./gradlew benchmark --no-daemon --console=plain` (optional: `--benchmarks=<pattern>`)
+- Run JMH micro benchmarks: `./gradlew benchmark --no-daemon --console=plain` (optional: `--benchmarks=<pattern>`)
 - Generate JMH benchmark reports: `./gradlew benchmarkReport --no-daemon --console=plain`
 - Avoid running the full `./gradlew test` suite casually during iterative development, as it takes tens of minutes.
 
@@ -87,7 +87,7 @@ This project uses **Gradle** and the **IntelliJ Platform Gradle Plugin** (**JDK 
 
 ### Guidelines and focused guides
 
-Detailed conventions (e.g., module dependencies, `Service`/`Manager`/`Util` layering, naming, imports, KDoc, caching, indexing, terminology, testing, and benchmarking) are maintained in **`documents/notes/guidelines.md`** and its focused guides:
+Detailed conventions (e.g., module dependencies, `Service`/`Manager`/`Util` layering, naming, imports, KDoc, caching, indexing, testing, benchmarking, and terminology) are maintained in **`documents/notes/guidelines.md`** and its focused guides:
 
 - **Core architecture and coding conventions**: `documents/notes/guidelines.md`
 - **Testing guide**: `documents/notes/guidelines/testing.md`
@@ -141,17 +141,19 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 
 ## Agent instructions (IMPORTANT)
 
-### Communication & Markdown
+### Communication
 
-- Communicate in Chinese or English matching the conversation (the maintainer usually uses Chinese).
-- Write maintainer documents in Chinese unless context dictates English.
-- Follow the KDoc and comment language rules in `documents/notes/guidelines.md`.
+- Communicate in Chinese or English matching the conversation (usually Chinese).
+- Start from `###` (H3) in conversational responses, if titles are needed (not for documents).
+
+### Writing
+
 - Prefer `-` for unordered lists and `**bold**` for emphasis.
-- Do not wrap Markdown paragraphs mid-sentence to control line length.
 - Break lines in Markdown prose only after `:`, `;`, or `.` (or `：`, `；`, `。` in Chinese) when needed.
-- Use consistent ending punctuation across all items in a multi-line list (e.g., end every item with a period, or omit it on all items).
-- When triaging or fixing a GitHub issue, re-read the full issue page at the start of the task (e.g., labels, body images, comments, etc.).
-- Prefer starting from `###` (H3) in conversational responses (does not constrain documents).
+- Never wrap Markdown paragraphs mid-sentence to control line length.
+- Use consistent ending punctuation across all items in a multi-line enumeration (e.g., for a list, end every item with a period, or omit on all items).
+- Follow related rules (comment, documents, naming, format, commit, etc.) in `documents/notes/guidelines.md`.
+- Specially and generally, when refer to `CWT config`/`CWT 规则`, `config`/`规则` can be used directly (use `config` instead of `rule`).
 
 ### IntelliJ plugin specifics
 
@@ -161,10 +163,12 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 
 ### Be smartly and lovely
 
+- **Keep serious, cautious, and curious**.
 - **Keep conceptual consistency** across code, comments, documents, and design discussions.
 - **Follow best practices** for Kotlin and IntelliJ Platform development.
 - Keep changes minimal and localized.
-- Add or update tests when feasible, and run inspections or targeted tests before finishing.
+- Add or update tests when necessary and feasible, and run inspections or targeted tests before next steps.
+- Add or update related comments and documents when necessary, especially for changelog, roadmap, and ADRs.
 
 ## Tooling preferences (IMPORTANT)
 
@@ -175,7 +179,7 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 
 ### Search and navigation
 
-- **Always** prefer **intellij** and **intellij-index** MCP tools for structured search, semantic search, and code navigation over plain text search.
+- **Always** prefer `intellij` and `intellij-index` MCP tools for structured search, semantic search, and code navigation over plain text search.
 - Use MCP for code exploration and verification before building or testing (e.g., declarations, usages, implementations, super methods, type hierarchies, library sources, and code inspections).
 - Fall back to text search only for trivial, unambiguous targets (e.g., exact file names or plain literals).
 - State explicitly when MCP is unavailable or insufficient before resorting to text-based search.
@@ -187,5 +191,5 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 
 ### MCP server priority
 
-- **intellij** MCP: prefer for IDE-driven and IDE-related actions.
-- **intellij-index** MCP: prefer for code navigation, refactoring, and inspections.
+- `intellij` MCP: prefer for IDE-driven and IDE-related actions.
+- `intellij-index` MCP: prefer for code navigation, refactoring, and inspections.

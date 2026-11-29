@@ -124,7 +124,7 @@
 - Markdown 内联代码与参数值注入没有直接协作关系：前者是符号引用，后者是语言注入；内联代码解析目标时使用 `ParadoxDefinitionSearch`、`ParadoxLocalisationSearch`、`ParadoxScriptedVariableSearch` 的 `contextSensitive()` 选择器，不依赖注入上下文，参见 `src/main/kotlin/icu/windea/pls/extensions/markdown/MarkdownExtensionManager.kt:88`。
 - 代码围栏与参数值注入的交汇点是围栏内的脚本内容：围栏本身由 Markdown 插件注入为脚本语言，`CwtBaseConfigContextProvider` 等按 `path=` 文件信息提供上下文；但围栏内的 `ParadoxScriptString` 不会再次触发 `ParadoxLanguageInjector`，因为平台不支持嵌套注入，且插件的 `MultiHostInjector` 入口只面向物理脚本宿主。
 - 具体后果是：围栏内的参数传入值、参数默认值不会获得 `CwtParameterValueConfigContextProvider` 的注入上下文；围栏内如果声明的是内联脚本文件，`CwtInlineScriptFileConfigContextProvider` 也会因为 `VirtualFileService.isInjectedFile(vFile)` 为真而直接返回 `null`，只保留基于 `path=` 的 `CwtBaseConfigContextProvider` / `CwtDefinitionConfigContextProvider` 上下文。
-- `MarkdownCodeFenceInjectedFileProcessorTest` 只验证了“注入文件信息 + 基础配置上下文”，没有覆盖围栏内参数值或内联脚本专用上下文；如果后续要在设计文档中承诺这些场景，需要先补充测试，参见 `src/test/kotlin/icu/windea/pls/extensions/markdown/injection/MarkdownCodeFenceInjectedFileProcessorTest.kt:23`。
+- `MarkdownCodeFenceInjectedFileProcessorTest` 只验证了“注入文件信息 + 基础规则上下文”，没有覆盖围栏内参数值或内联脚本专用上下文；如果后续要在设计文档中承诺这些场景，需要先补充测试，参见 `src/test/kotlin/icu/windea/pls/extensions/markdown/injection/MarkdownCodeFenceInjectedFileProcessorTest.kt:23`。
 - 263 兼容修复还包含 `MarkdownInlineCodeManager` 接受 GFM `AT_PATH_TOKEN`、`MarkdownLinkReferenceContributor` 显式接入路径引用、`MarkdownInlineCodeReferenceProvider` 与 `MarkdownInlineCodeSymbol` 的快速文档/导航/重命名链路，这些属于 3.1.0 Wrap-up 1 的实质变化，参见 `documents/notes/roadmap/v3.1.0.md:58-62` 与提交 `da83b8858f`、`aeb3e8450d`、`50fc37b519`、`d16b3d8773`。
 - Wrap-up 1 抽取 `MarkdownInlineCodeManager` 之后，`MarkdownExtensionManager` 仍保留 `getIdentifierFromInlineCode`、`resolveInfoFromInlineCode`、`resolveTargetFromInlineCode` 等相同职责的入口，而 `MarkdownInlineCodeInfo.from` 仍调用旧入口；当前是两套 API 并存，设计文档升级时应指定唯一权威入口，避免后续维护分叉。
 
@@ -147,7 +147,7 @@
 
 - 注入信息缓存：参数值注入信息写入宿主 PSI 的 user data；Markdown 路径注入信息按 `MarkdownCodeFence` 使用 `CachedValue` 缓存；规则上下文缓存位于 `ParadoxConfigManager` 与 `ParadoxConfigService` 两层。
 - 规则上下文缓存：`CwtConfigGroup.configsCache` 以 `rootFile` 和 provider cache key 为键；`CwtConfigContext.configsDynamicCache` 用于动态上下文；`ParadoxConfigManager.getConfigs` 用软引用并发 Map 按 options 哈希缓存匹配规则。
-- 递归保护：内联脚本使用表达式级 `withRecursionCheck`；参数使用 `ParadoxParameterService` 与 `ParadoxExtendedConfigService` 的递归保护；配置上下文使用 `withRecursionGuard` 与 `withRecursionCheck(cacheKey)`。
+- 递归保护：内联脚本使用表达式级 `withRecursionCheck`；参数使用 `ParadoxParameterService` 与 `ParadoxExtendedConfigService` 的递归保护；规则上下文使用 `withRecursionGuard` 与 `withRecursionCheck(cacheKey)`。
 - 取消检查：`ParadoxLanguageInjectionService`、`ParadoxConfigService`、`ParadoxExpressionMatchService` 等关键路径均调用 `ProgressManager.checkCanceled()`，避免在大目录或大规则集下无响应。
 
 #### 1.6.2 “防抖”现状

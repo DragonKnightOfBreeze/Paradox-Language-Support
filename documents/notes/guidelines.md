@@ -152,19 +152,85 @@
 ### 编码指南
 
 规范：
+
 - 获取协程作用域：使用 `ChronicleFacade.getCoroutineScope(project)`（项目级别）或 `ChronicleFacade.getCoroutineScope()`（应用级别）。
 - 获取规则分组：使用 `ChronicleFacade.getConfigGroup(project, gameType)`（项目级别）或 `ChronicleFacade.getConfigGroup`（应用级别）。
 - 引入新的设置、选项、能力项：对应地使用 `...Settings`（平台服务）、`...Options`（只读数据类）以及 `ChronicleCapabilities`。
 - 处理数据（Json/Markdown/等等）：统一使用 `JsonService`，`MarkdownService`，等等。
 
 通用基础设施：
+
 - 扩展方法：`icu.windea.pls.core` 中提供了许多适用于标准库、平台、集合、并发、UI 等的扩展方法。诸如 `orNull()` `castOrNull` `runCatchingCancellable()`。
 - 组件与策略：`icu.windea.pls.core` 中提供了许多有用的组件与策略，以及对应的服务和扩展方法。诸如 `AntMatcher` `QuotePattern` `ProcessExecutor`。
 - 工具：`icu.windea.pls.core.util` 中提供了许多有用的工具、服务和扩展方法。诸如 `Keys.kt` `KeyAccessors.kt` `Caches.kt` `SoftValue` `RecursionGuard`。
 
+## 格式
+
+### 代码格式（语法文件）
+
+对于 `flex` 文件：
+
+- 规则的名字应使用 snake_case。
+- 规则的分隔符（`::=`）周围需要添加空格。
+- 产生式中的一元运算符（如 `?` `*` `+`）之前不需要添加空格。
+- 产生式中的二元运算符（如 `|`）周围需要添加空格。
+
+对于 `bnf` 文件：
+
+- 宏的名字应使用 PascalCase。避免与词元（token）和词法状态（lexical state）的名字混淆。
+- 宏的分隔符（`=`）周围需要添加空格。
+
+### 文本格式
+
+关于代码检查的描述文本（即报错文本/问题描述文本）：
+
+- 作为标识符（名字、类型等）的英文文本应优先使用反引号括起（而非单引号），除非在冒号之后（此时不需要用任何形式的引号括起）。
+- 多个标识符之间应优先使用英文逗号隔开。
+
+### 文档格式
+
+整体上的原则：
+- 对于段落，绝对不要在句中换行。例如，不要为了保持行宽在 80 以内，将一整个句子拆分到多行。
+- 对于段落，如果需要或合适，可以在冒号、分号或句号之后换行。
+- 对于多行列举，应保持一致的结束标记。例如，不要在列表的非最后一项特别地使用分号，应全部使用句号或全部忽略。
+
+关于文档语言：
+
+- 提供中英文双语的自述文档（`README.md`）。
+- 提供中英文双语的更新日志文档（`CHANGELOG.md`）。更新项的中英文双语描述的通常放到同一行。
+- 提供中英文双语的参考文档（位于 `docs` 目录中）。
+- 目前仅提供英文的贡献指南文档（`CONTRIBUTING.md`）和贡献者文档（`CONTRIBUTORS.md`）。
+
+关于 Markdown 排版与列表：
+
+- 不要在句子中途为了控制每行字符长度而换行。
+- 段落可以完全不换行，需要换行时绝大部分情况下只在冒号、分号或句号之后换行（适用于中文、英文及其他任何语言）。
+- 多行列表等列举中每项结尾应使用同样的符号（通常统一用句号，或统一省略结尾符号），不要前面几项用分号、最后一项用句号。
+- 行内列举不受此限制，必要时可使用分号。
+
+关于更新日志文档（`CHANGELOG.md`）：
+
+- 提供更新项的中英文双语描述，除非是可以直接引用 Issue 标题等少数情况。
+- 更新项文本的标准格式是 `[tag] [topic] 描述 / Description (issue) (commit) (contributor)`，除了描述部分之外都不是必须的。
+- 更新项中的标签和话题通常使用小写，多个时用 `/` 隔开，并且放到英文方括号中。
+- 更新项文本中的 Issue、提交、贡献者需要使用作为链接的普通文本（而非内联代码），并且放到英文括号中。
+
+### 提交信息格式
+
+整体上的原则：
+
+- 以简洁精炼的描述为主，必要时附带额外的标签、说明、引用等，必要时亦可使用中文。
+- 不使用 Conventional Commits（约定式提交），不遵循某些相关的规范和约定。
+- 不要求必须附带标签，合适时亦可使用简短的描述。例如，`Minor updates`。
+- 如果存在相关的类型、作用范围、主题、领域等，应尽量附带对应的标签。例如，`[fix] ...` `[refactor/match] ...`。
+- 如果存在相关的引用，包括关键代码位置、关键文件位置、维护者笔记、链接等，应附带相关的引用。
+- 如果存在相关的 Issue、PR、Commit 等，应在描述文本的末尾给出。
+- 可以在必要时附上多行的、更详细的说明，但应避免过长和过于详细的提交信息。
+- 对于需要明确记录或归档的内容，应按需补充注释，并在必要时优先记录到维护者笔记中（并在提交信息中引用）。
+
 ## 命名
 
-### 文件与符号命名
+### 文件与符号
 
 | 类别 | 约定 | 示例 |
 | :--- | :--- | :--- |
@@ -180,7 +246,7 @@
 | 工厂方法 | `PascalCase()` | `SomeFactoryMethod()` |
 | 枚举值 | `PascalCase` 或 `UPPER_SNAKE_CASE`（无严格限定） | `Stellaris`、`GAME_TYPE` |
 
-### 约定
+### 命名指南
 
 如何命名拥有特定用途的接口：
 
@@ -216,41 +282,12 @@
 - 抽象类：
   - 可以考虑把 `Base` 放到最后，如 `ParadoxScriptExpressionSupportBase`
 
-领域相关：
-
-- 对于 `key = value` 形式的语法：称之为 *属性/property*，而非 *attribute* 等。
-- 对于 `value` 形式的语法：称之为 *值/value*。如果其直接位于某个容器（块/条件化块/顶级块等）中，称之为 *直接的值/directValue*。
-- 对于 `$PARAM$` 形式的语法：称之为 *参数/parameter*，而非 *宏/macro* 等。
-- 对于 `[[PARAM]text]` 形式的语法：称之为 *条件化块/conditional block*。
-- 将 *封装变量引用/参数/条件化块* 等统一归类为 *语法宏/syntax macro*。
-- 将 *内联脚本/定义注入* 等统一归类为 *语义宏/semantic macro*。
-
-### 翻译
-
-领域相关（常见词汇对照）：
-
-- *config* → *规则*（特指 CWT 规则；反之亦然）
-- *scope* → *作用域*
-- *modifier* → *修正*
-- *trigger* → *触发器*
-- *effect* → *效果*
-- *scripted* → *封装*（例如：*scripted variable* → *封装变量*、*scripted trigger* → *封装触发器*、*scripted effect* → *封装效果*）
-- *script value* → *脚本值*
-- *game rule* → *游戏规则*
-- *define* → *定值*
-- *definition* → *定义*
-- *on action* → *动作触发*（推荐译法）
-- *localisation* → *本地化*
-- *event* → *事件*（*event namespace* → *事件命名空间*）
-- *sprite* → *精灵*
-- *macro* → *宏*（*inline script* → *内联脚本*、*definition injection* → *定义注入*）
-
-### 选型
+### 命名选型
 
 *计算/calculate* VS *评估/求值/evaluate*：
 
 - 评估内联数学表达式（inlineMathExpression）：应当使用 *evaluate*，因为涉及到参数解析和上下文。
-- 评估触发器（trigger）：使用 *evaluate*，这还需要将动态的游戏数据加入上下文。
+- 评估触发器（trigger）：使用 *evaluate*，因为需要将动态的游戏数据加入上下文。
 
 *call* VS *invoke*：
 
@@ -259,62 +296,6 @@
 - **invoke 偏向间接、动态或特殊的执行**：常见于**反射**（通过名称调用未知方法）、**委托/回调**、**动态调用**（如 JavaScript 的 `apply`），以及**跨线程操作**（如在 UI 线程执行代码）等场景。
 - 对于 scripted_trigger/scripted_effect/script_value/inline_script - 使用 *call*
 - 对于 event - 使用 *invoke*（或 *trigger/fire*）
-
-## 格式
-
-### 代码格式（语法文件）
-
-对于 `flex` 文件：
-
-- 规则的名字应使用 snake_case。
-- 规则的分隔符（`::=`）周围需要添加空格。
-- 产生式中的一元运算符（如 `?` `*` `+`）之前不需要添加空格。
-- 产生式中的二元运算符（如 `|`）周围需要添加空格。
-
-对于 `bnf` 文件：
-
-- 宏的名字应使用 PascalCase。避免与词元（token）和词法状态（lexical state）的名字混淆。
-- 宏的分隔符（`=`）周围需要添加空格。
-
-### 文本格式
-
-关于代码检查的描述文本（即报错文本/问题描述文本）：
-
-- 作为标识符（名字、类型等）的英文文本应优先使用反引号括起（而非单引号），除非在冒号之后（此时不需要用任何形式的引号括起）。
-- 多个标识符之间应优先使用英文逗号隔开。
-
-### 文档格式
-
-整体上的原则：
-
-- 提供中英文双语的自述文档（`README.md`）。
-- 提供中英文双语的更新日志文档（`CHANGELOG.md`）。更新项的中英文双语描述的通常放到同一行。
-- 提供中英文双语的参考文档（位于 `docs` 目录中）。
-- 暂时仅提供英文的贡献指南文档（`CONTRIBUTING.md`）和贡献者文档（`CONTRIBUTORS.md`）。
-
-关于 Markdown 排版与列表：
-
-- 不要在句子中途为了控制每行字符长度而换行。
-- 段落可以完全不换行，需要换行时绝大部分情况下只在冒号、分号或句号之后换行（适用于中文、英文及其他任何语言）。
-- 多行列表等列举中每项结尾应使用同样的符号（通常统一用句号，或统一省略结尾符号），不要前面几项用分号、最后一项用句号。
-- 行内列举不受此限制，必要时可使用分号。
-
-关于更新日志文档（`CHANGELOG.md`）：
-
-- 提供更新项的中英文双语描述，除非是可以直接引用 Issue 标题等少数情况。
-- 更新项文本的标准格式是 `[tag] [topic] 描述 / Description (issue) (commit) (contributor)`，除了描述部分之外都不是必须的。
-- 更新项中的标签和话题通常使用小写，多个时用 `/` 隔开，并且放到英文方括号中。
-- 更新项文本中的 Issue、提交、贡献者需要使用作为链接的普通文本（而非内联代码），并且放到英文括号中。
-
-### 提交信息
-
-整体上的原则：
-
-- 不要求严格使用规范化的提交信息（例如，`fix: ...` `refactor: ...` `feat: ...`）。
-- 提交信息可以使用中文或英文。
-- 如果存在，提交信息中应尽量标出关键的相关文件位置/代码位置（以内联代码的形式）。
-- 如果存在，提交信息中应标出相关的 Issue（在概述文本的结尾，以 `(#1)` 的形式）。
-- 可以考虑在提交信息中标出相关的主题、领域、分类等（在概述文本的开始，以 `[fix]` `[refactor/match]` 的形式）。
 
 ## 排序
 
@@ -349,7 +330,6 @@
 - *内联数学/inline math* - 懒加载其中的内容。
 - *参数/parameter* - 作为插值的其中一种形式，应放到末尾。
 - *条件化块/conditional block* - 作为插值的其中一种形式，应放到末尾。
-- *内联数学/inline math* 中的内容 - 懒加载。
 
 本地化语言：
 
@@ -357,8 +337,7 @@
 - *语言环境/locale*
 - *属性/property*
 - *属性键/property key*
-- *属性值/property value*
-- *属性值/property value* 中的内容 - 懒加载。
+- *属性值/property value* - 懒加载其中的内容。
 
 本地化语言，富文本：
 
@@ -378,12 +357,49 @@
 - **常规测试与平台集成测试**：参见 [测试指南](guidelines/testing.md)（`ChronicleTestScope`、测试 DSL、解析/高亮/回归/快照/受限测试）。
 - **微基准测试（JMH）**：参见 [基准测试指南](guidelines/benchmarking.md)（`src/jmh/kotlin` 约定、防失真准则，以及 JMH 微基准与 IDEA Profiler 在“不能测量插件实际运行性能”上的定位边界）。
 
+## 术语与翻译
+
+可参见相关的设计文档：
+
+- **领域名词与术语表***：参见 [领域名词与术语表](/documents/design/terminology.md)
+
+常见约定（领域相关）：
+
+- 多数情况下，可以直接用 *规则/config* 指代 *CWT 规则/CWT config*。
+- 对于 `key = value` 形式的语法：称之为 *属性/property*，而非 *attribute* 等。
+- 对于 `value` 形式的语法：称之为 *值/value*。如果其直接位于某个容器（块/条件化块/顶级块等）中，称之为 *直接的值/directValue*。
+- 对于 `$PARAM$` 形式的语法：称之为 *参数/parameter*，而非 *宏/macro* 等。
+- 对于 `[[PARAM]text]` 形式的语法：称之为 *条件化块/conditional block*。
+- 将 *封装变量引用/参数/条件化块* 等统一归类为 *语法宏/syntax macro*。
+- 将 *内联脚本/定义注入* 等统一归类为 *语义宏/semantic macro*。
+
+常见词汇对照（领域相关）：
+
+- *config* → *规则*
+- *scope* → *作用域*
+- *modifier* → *修正*
+- *trigger* → *触发器*
+- *effect* → *效果*
+- *scripted* → *封装*
+  - *scripted variable* → *封装变量*
+  - *scripted trigger* → *封装触发器*
+  - *scripted effect* → *封装效果*
+- *script value* → *脚本值*
+- *game rule* → *游戏规则*
+- *define* → *定值*
+- *definition* → *定义*
+- *on action* → *动作触发*
+- *localisation* → *本地化*
+- *event* → *事件*
+- *event namespace* → *事件命名空间*
+- *sprite* → *精灵*
+- *macro* → *宏*
+  - *inline script* → *内联脚本*
+  - *definition injection* → *定义注入*
+
 ## UI
 
-### 图标设计
+可参见相关的设计文档：
 
-参见：[图标设计.md](/documents/design/icon-design.md)
-
-### 配色方案
-
-参见：[配色方案.md](/documents/design/color-scheme.md)
+- **图标设计**：参见 [图标设计.md](/documents/design/icon-design.md)。
+- **配色方案**：参见 [配色方案.md](/documents/design/color-scheme.md)。
