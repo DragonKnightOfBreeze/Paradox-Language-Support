@@ -33,6 +33,7 @@
 #### GitHub 工作流
 
 - [完善 GitHub 发布、标签与 Issue 模板工作流（v3.1.0）](adr/github-workflow-v3.1.0.md)
+- [GitHub Issue 标签审计与归因口径收敛（v3.1.0）](adr/github-issue-label-audit-v3.1.0.md)
 
 #### 许可证与合规
 
