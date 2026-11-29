@@ -12,6 +12,16 @@
 
 ## 目录索引
 
+### 工程治理与工作流
+
+#### AI 代理工作流
+
+- [AI 代理工作流长期演进蓝图](proposals/ai-agent-workflows.md)
+
+#### GitHub 工作流
+
+- [GitHub 工作流长期演进蓝图](proposals/github-workflows.md)
+
 ### 后端（语法与语言基础设施）
 
 - [次要语法与语言基础设施完善](proposals/minor-syntax-enhancement.md)

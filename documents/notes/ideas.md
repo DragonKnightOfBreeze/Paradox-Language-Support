@@ -828,8 +828,10 @@
 
 ## 2026-11-12
 
-- [ ] 3.1.0~ 完善 GitHub 工作流（Issue 模板、标签模板，等等）
-- [ ] 3.1.0~ 完善 AI 代理工作流（Issue/PR 监听、自动编写维护者文档，等等）
+- [ ] 3.1.0+ 完善 GitHub 工作流（Issue 模板、标签模板、PR 模板、自动化规则，等等）
+  - [x] 3.1.0 完善仓库标签清单（`.github/labels.yml`）与 YAML Issue 模板（`.github/ISSUE_TEMPLATE/`）
+- [ ] 3.1.0+ 完善 AI 代理工作流（Issue/PR 监听、自动编写维护者文档、规则自动维护，等等）
+  - [x] 3.1.0 标准化 `.agents/` 目录、精简 `AGENTS.md`、落地首批项目级 Skill（`release`、`grammar-kit-codegen`、`issue-triage`）
 
 ## 2026-11-18
 
