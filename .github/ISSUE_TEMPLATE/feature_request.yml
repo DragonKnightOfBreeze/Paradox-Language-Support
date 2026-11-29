@@ -5,8 +5,8 @@ labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
-      value: |
-        > **中文用户提示**：您可以直接使用中文填写此表单（标题与正文均支持中文）。若阅读下方英文选项或说明有困难，建议使用浏览器自带翻译、翻译工具或 AI 助手辅助理解后再填写。
+      value: |-
+        > **中文用户提示**：你可以直接使用中文填写此表单。如果阅读下方英文选项和说明有困难，建议使用浏览器自带翻译、翻译工具或 AI 助手辅助理解后再填写。
 
         Thank you for sharing ideas to improve Paradox Chronicle. Clear use cases help evaluate scope and design fit.
 
@@ -16,15 +16,19 @@ body:
       label: Scope / Game
       description: Where does this feature apply?
       options:
-        - General / All Games
-        - Stellaris
-        - Victoria 3
-        - Crusader Kings III
-        - Europa Universalis V
-        - Hearts of Iron IV
-        - CWT Config System
-        - UI / Visualization / Tool Integrations
-        - Other
+        - "General / Multiple Games"
+        - "Stellaris"
+        - "Crusader Kings III"
+        - "Europa Universalis V"
+        - "Hearts of Iron IV"
+        - "Victoria 3"
+        - "Other Game"
+        - "Language Infrastructure (lexer, parser, ect.)"
+        - "Language Constructs (complex expressions, etc.)"
+        - "Language Features (inspections, etc.)"
+        - "Config System"
+        - "UI / Visualization / Tool Integrations"
+        - "Other"
     validations:
       required: true
 

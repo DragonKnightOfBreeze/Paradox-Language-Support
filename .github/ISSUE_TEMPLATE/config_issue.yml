@@ -1,12 +1,12 @@
 name: Config Issue
-description: Report missing, outdated, or broken CWT config rules, or config-system matching issues
+description: Report missing, outdated, or broken CWT configs, or config-system matching issues
 title: "[Config] "
 labels: ["config-system"]
 body:
   - type: markdown
     attributes:
-      value: |
-        > **中文用户提示**：您可以直接使用中文填写此表单（标题与正文均支持中文）。若阅读下方英文选项或说明有困难，建议使用浏览器自带翻译、翻译工具或 AI 助手辅助理解后再填写。
+      value: |-
+        > **中文用户提示**：你可以直接使用中文填写此表单。如果阅读下方英文选项和说明有困难，建议使用浏览器自带翻译、翻译工具或 AI 助手辅助理解后再填写。
 
         Many false-positive errors or missing completions come from outdated CWT config files rather than plugin code bugs. Please check whether your bundled/local CWT configs are up to date first.
 
@@ -16,15 +16,13 @@ body:
       label: Game
       description: Which Paradox game's CWT config is involved?
       options:
-        - Stellaris
-        - Victoria 3
-        - Crusader Kings III
-        - Europa Universalis V
-        - Hearts of Iron IV
-        - Europa Universalis IV
-        - Imperator: Rome
-        - Core / General
-        - Other
+        - "General / Multiple Games"
+        - "Stellaris"
+        - "Crusader Kings III"
+        - "Europa Universalis V"
+        - "Hearts of Iron IV"
+        - "Victoria 3"
+        - "Other Game"
     validations:
       required: true
 
@@ -32,10 +30,10 @@ body:
     id: kind
     attributes:
       label: Problem Kind
-      description: Is this a missing/outdated game rule or a plugin config-matching bug?
+      description: Is this a missing/outdated game config or a plugin config-matching bug?
       options:
-        - Missing or outdated CWT rule for vanilla game syntax
-        - Incorrect existing CWT rule
+        - Missing or outdated CWT configs for vanilla game syntax
+        - Incorrect existing CWT configs
         - Plugin config-system matching or syntax bug
         - Not sure
     validations:
@@ -48,7 +46,8 @@ body:
       description: Which config source are you using?
       options:
         - Built-in configs bundled with the plugin
-        - Local / custom CWT config repository
+        - Remote custom CWT config repository
+        - Local custom CWT config repository
         - Not sure
     validations:
       required: true
