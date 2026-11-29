@@ -21,3 +21,6 @@
 - [报告：术语全维度审计（v3.1.0）](reports/report-terminology-audit-3.1.0.md)
 - [报告：GitHub Issue 标签审计（v3.1.0）](reports/report-issue-label-audit-3.1.0.md)
 - [报告：AI 模块现状调研（v3.1.0）](reports/report-ai-module-3.1.0.md)
+- [报告：AI 参考项目调研 - anomalyco/opencode（v3.1.0）](reports/report-ai-reference-opencode-3.1.0.md)
+- [报告：AI 参考项目调研 - rikkahub/rikkahub（v3.1.0）](reports/report-ai-reference-rikkahub-3.1.0.md)
+- [报告：AI 参考项目调研 - carlrobertoh/ProxyAI（v3.1.0）](reports/report-ai-reference-proxyai-3.1.0.md)
