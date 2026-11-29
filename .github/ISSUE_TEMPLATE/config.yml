@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://windea.icu/Paradox-Language-Support
+    about: Read the reference manuals, syntax guide, and CWT config documentation before opening an issue.
+  - name: Discord Community
+    url: https://discord.gg/vBpbET2bXT
+    about: Ask questions, share modding workflows, or discuss general topics with the community.

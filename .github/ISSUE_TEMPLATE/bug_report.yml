@@ -1,0 +1,80 @@
+name: Bug Report
+description: Report a bug, regression, crash, freeze, or compatibility issue in the plugin
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **中文用户提示**：您可以直接使用中文填写此表单（标题与正文均支持中文）。若阅读下方英文选项或说明有困难，建议使用浏览器自带翻译、翻译工具或 AI 助手辅助理解后再填写。
+
+        Please search existing issues before opening a new one. Providing exact version numbers, relative file paths, minimal snippets, and logs helps resolve the issue much faster.
+
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      description: Which Paradox game is involved?
+      options:
+        - General / Multiple Games
+        - Stellaris
+        - Victoria 3
+        - Crusader Kings III
+        - Europa Universalis V
+        - Hearts of Iron IV
+        - Europa Universalis IV
+        - Imperator: Rome
+        - Stellaris: Nexus / Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: trigger
+    attributes:
+      label: Suspected Trigger
+      description: What seems to have triggered this issue? (Helps triage plugin regressions vs upstream game/IDE changes)
+      options:
+        - Not sure
+        - Plugin feature or parser behavior
+        - Recent plugin update
+        - Recent game update
+        - Recent IntelliJ IDEA / EAP update
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Plugin & IDE Version
+      description: Copy exact versions from `Settings > Plugins` and `Help > About` (please avoid writing "latest").
+      placeholder: "e.g., Plugin 3.1.0, IntelliJ IDEA 2026.3, Windows 11"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description & Reproduction Steps
+      description: Describe what happened and how to reproduce it. Include relative file paths and a minimal script/localisation snippet if applicable.
+      placeholder: |
+        File path: common/traits/00_traits.txt (Stellaris 4.x)
+        Snippet:
+        ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_vs_actual
+    attributes:
+      label: Expected vs Actual Behavior
+      description: Briefly explain what you expected to happen and what actually happened.
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Thread Dumps / Screenshots
+      description: Attach relevant `idea.log` stack traces, `threadDumps-*` (for UI freezes), or clear screenshots.
+    validations:
+      required: false

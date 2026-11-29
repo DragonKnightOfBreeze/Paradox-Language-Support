@@ -1,0 +1,53 @@
+name: Feature Request
+description: Suggest a new feature, language support enhancement, or workflow improvement
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **中文用户提示**：您可以直接使用中文填写此表单（标题与正文均支持中文）。若阅读下方英文选项或说明有困难，建议使用浏览器自带翻译、翻译工具或 AI 助手辅助理解后再填写。
+
+        Thank you for sharing ideas to improve Paradox Chronicle. Clear use cases help evaluate scope and design fit.
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope / Game
+      description: Where does this feature apply?
+      options:
+        - General / All Games
+        - Stellaris
+        - Victoria 3
+        - Crusader Kings III
+        - Europa Universalis V
+        - Hearts of Iron IV
+        - CWT Config System
+        - UI / Visualization / Tool Integrations
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Use Case
+      description: Describe the modding pain point or workflow bottleneck you want to solve.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Behavior
+      description: Describe how you envision the feature working (examples, UI expectations, or references are welcome).
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Add any screenshots, vanilla references, or related issues here.
+    validations:
+      required: false
