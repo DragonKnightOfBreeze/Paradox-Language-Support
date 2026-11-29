@@ -4,7 +4,7 @@
 > - 日期：`2026-11-29`
 > - 状态：`调研快照`
 > - 调研范围：GitHub 仓库 `DragonKnightOfBreeze/Paradox-Language-Support` 的全部 248 个 Issue（15 Open、233 Closed，仅 Issue，不含纯 PR），检索时点为 `2026-11-29`。
-> - 调研性质：只读调研。本次未修改任何 Issue 的标签、标题、正文或状态，未执行 `gh issue edit` 等写操作，未修改源码、`.github/labels.yml` 或 `documents/notes/reports.md`。
+> - 调研性质：只读调研。本次未修改任何 Issue 的标签、标题、正文或状态，未执行 `gh issue edit` 等写操作，也未修改源码或 `.github/labels.yml`；后续定向修订仅同步更新本报告与 `documents/notes/reports.md` 索引。
 > - 结论边界：本报告仅给出标签调整建议，不代表已经执行。Issue 摘要基于标题、正文与评论的文本语义，未对每一个历史 Issue 重新执行源码级根因定位；涉及根因的表述以维护者评论或已关联修复为准。
 > - 对照口径：`.github/labels.yml`、`documents/notes/adr/github-workflow-v3.1.0.md`、`documents/notes/proposals/github-workflows.md`、`.agents/skills/issue-triage/SKILL.md`、`documents/notes/guidelines.md`。
 
@@ -24,25 +24,26 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 
 | 分类 | 总数 | Open | Closed |
 | --- | ---: | ---: | ---: |
-| 建议更新标签 | 79 | 12 | 67 |
-| 无需更新标签 | 169 | 3 | 166 |
+| 建议更新标签 | 62 | 12 | 50 |
+| 无需更新标签 | 186 | 3 | 183 |
 | 合计 | 248 | 15 | 233 |
 
-建议更新率为 31.9%。其中绝大多数是纯新增标签，只有 1 个 Issue 涉及移除旧标签，符合“保持克制、宁缺毋滥”的原则。
+建议更新率为 25.0%。其中绝大多数是纯新增标签，只有 1 个 Issue 涉及移除旧标签，符合“保持克制、宁缺毋滥”的原则。
 
 ### 1.3 高频变更模式汇总
 
-- 游戏维度补缺是最大缺口：审计前 5 个 `game:*` 标签使用次数均为 0；本次建议为 55 个 Issue 至少补一个游戏标签，其中 `game:vic3` 27 个、`game:stellaris` 14 个、`game:eu5` 14 个、`game:ck3` 10 个、`game:hoi4` 4 个。
-- 新增模块标签开始落地：`ui` 11 个，`extensions` 2 个，`ai` 0 个。`extensions` 集中在图表/扩展集成问题，`ai` 目前没有任何 Issue 证据，因此不为了打满标签而回填。
-- 原因维度纠偏集中在 `false-positives`、`regression` 与 `game-compatibility`：分别新增 7、5、6 个。`ide-compatibility` 新增 2 个，`known-issue` 新增 2 个，`duplicate` 新增 1 个。
-- 领域维度补强集中在 `config-system`（新增 13 个）、`language-infrastructure`（新增 10 个）、`matching-and-resolution`（新增 9 个）、`language-features`（新增 7 个）、`caching-and-tracking`（新增 4 个）、`language-constructs`（新增 3 个）。
-- 种类维度仅新增 `bug` 15 个、`enhancement` 5 个，未做大规模 `bug`/`enhancement` 互改；`question`、`designed-so`、`config-maintenance` 各新增 1 个。
-- 唯一涉及移除的 Issue 是 `#438`：原标签 `enhancement`、`unreproducible` 与最终结论不符，建议改为 `bug`、`known-issue`、`game:eu5`。
+- 游戏维度补缺仍是主要缺口：审计前 5 个 `game:*` 标签使用次数均为 0；按收紧后的归因口径，本次建议为 24 个 Issue 至少补一个游戏标签，其中 `game:vic3` 16 个、`game:eu5` 9 个、`game:ck3` 8 个、`game:stellaris` 3 个、`game:hoi4` 0 个（本轮不新增 `game:hoi4`）。
+- 新增模块标签开始落地：`ui` 10 个，`extensions` 2 个，`ai` 0 个。`extensions` 集中在图表/扩展集成问题，`ui` 集中在快速文档与视图呈现问题；`ai` 目前没有任何 Issue 证据，因此不为了打满标签而回填。
+- 原因维度纠偏集中在 `false-positives`、`game-compatibility` 与 `regression`：分别新增 6、6、5 个。`ide-compatibility` 新增 2 个，`known-issue` 新增 1 个，`designed-so` 新增 1 个；本轮不再新增 `duplicate`。
+- 领域维度补强集中在 `language-infrastructure`（新增 10 个）、`matching-and-resolution`（新增 9 个）、`config-system`（新增 8 个）、`language-features`（新增 4 个）、`caching-and-tracking`（新增 3 个）、`language-constructs`（新增 2 个）、`integrations`（新增 2 个）。
+- 种类维度仅新增 `bug` 10 个、`enhancement` 1 个，未做大规模 `bug`/`enhancement` 互改；`config-maintenance` 新增 1 个，不再新增 `question`。
+- 唯一涉及移除的 Issue 是 `#438`：该问题已解决，建议移除 `unreproducible`、保留 `enhancement`，并补 `bug` 以体现“缺陷修复 + 通用 JSON BOM 基础设施改进”的双重维度，不绑定 `game:eu5`。
 
 ### 1.4 标签使用与非清单异常检查
 
 - 审计前：声明清单共 39 个标签，实际使用 24 个，15 个未使用。
-- 按本报告建议执行后：预计使用 31 个，仍有 8 个未使用，分别是 `documentation`、`help-wanted`、`ai`、`invalid`、`wontfix`、`dependencies`、`github_actions`、`java`。
+- 按本报告建议执行后：预计使用 30 个，仍有 9 个未使用，分别是 `documentation`、`help-wanted`、`ai`、`invalid`、`wontfix`、`dependencies`、`github_actions`、`java`、`game:hoi4`。
+- `game:hoi4` 在本轮收紧归因后不再有强相关 Issue，保持未使用状态；`game:vic3`、`game:eu5`、`game:ck3`、`game:stellaris`、`ui`、`extensions` 均由 0 转为非零。
 - 未发现清单外标签：当前 248 个 Issue 使用的 24 个标签全部存在于 `.github/labels.yml`，未发现 `not-planed`、`language-infrastrucure` 等历史拼写错误标签的残留。
 - 未发现自动化标签误用：`dependencies`、`github_actions`、`java` 在 Issue 上使用次数为 0，符合“仅用于 Dependabot PR”的边界。
 - 未发现需要 `help-wanted` 或 `documentation` 的明确证据；相关诉求更接近 `discuss`、`question` 或具体模块标签。`invalid` 与 `wontfix` 也没有足够证据支持回填，避免把“已解决/不再复现”误写成“无效/不修”。
@@ -54,15 +55,15 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - **Kind**：仅使用 `bug`、`enhancement`、`documentation`、`question`、`discuss`、`help-wanted`，不新增 GitHub 默认之外的种类标签。
 - **Cause / Trigger**：严格区分 `regression`（插件近期改动导致既有行为回退）、`game-compatibility`（上游游戏或引擎更新/行为差异）、`ide-compatibility`（IDE、平台、Kotlin 运行时升级）与 `false-positives`（误报诊断）。`performance` 只用于性能、卡顿、冻结、索引耗时等主题。
 - **Area / Subsystem**：按“最低层语言基础设施 → 语言构造 → 语言功能 → 匹配与解析 → 配置系统 → 具体模块”的层次判断。`config-maintenance` 只用于需要先更新 CWT 规则文件的场景，不用于插件规则引擎缺陷。
-- **Game**：只使用 `game:stellaris`、`game:ck3`、`game:hoi4`、`game:vic3`、`game:eu5` 五个主力游戏标签；跨游戏通用问题、EU4/CK2/VIC2/IR 等早期或小众游戏不强制添加；不为“正文里偶然提到某游戏”的 Issue 机械回填。
+- **Game**：只使用 `game:stellaris`、`game:ck3`、`game:hoi4`、`game:vic3`、`game:eu5` 五个主力游戏标签，且仅当问题与特定游戏的引擎行为、运行时行为或游戏特定规则/目录机制强相关时才添加；若游戏或复现包仅作为偶发载体（通用插件缺陷、通用 CWT 匹配/解析缺陷、通用 IDE 兼容），或虽源于某游戏规则需求但已被设计/视为通用兼容方案，则不添加 `game:<id>`。跨游戏通用问题、EU4/CK2/VIC2/IR 等早期或小众游戏不强制添加；不为“正文里偶然提到某游戏”的 Issue 机械回填。
 - **Disposition / Status**：`unreproducible` 表示闭环时无法或极难复现；`known-issue` 表示已知但困难或暂不可能修复；`not-planned` 表示明确不计划支持；`designed-so` 表示有意设计或限制；`duplicate` 必须能指向已有主 Issue。
 
 ### 2.2 判定边界与克制原则
 
 - 对已闭环且现有标签已能覆盖“种类 + 领域 + 归因”的历史 Issue，本次默认不回填游戏标签或新模块标签，避免制造大规模标签噪声。
-- 对 v3.0 之后、仍具复用价值的近期 Issue，优先补齐 `game:*`、`ui`、`extensions`、`caching-and-tracking` 以及原因标签。
-- 对零标签的 Closed Issue，只修正问题边界清楚且不会改变历史结论的条目，例如 `#91`、`#110`、`#125`、`#145`、`#158`、`#160`、`#239`，其余零标签历史 Issue 不强行补齐。
-- 对存在争议的条目采用保守处理：`#400` 保留 `not-planned` 并补 `bug` 与 `game:hoi4`；`#433` 作为 `#109` 的重复诉求处理；`#438` 的 `known-issue` 依据是维护者明确表示 BOM 处理“nearly helpless”，而不是简单归为 `unreproducible`。
+- 对 v3.0 之后、仍具复用价值的近期 Issue，优先补齐强相关的 `game:*`、`ui`、`extensions`、`caching-and-tracking` 以及原因标签。
+- 放弃回填早期零标签历史 Issue（`#64`、`#75`、`#91`、`#110`、`#125`、`#145`、`#158`、`#160`、`#239`、`#342`），统一按历史封存原则不追溯；本轮不再为这些条目补标签。
+- 对存在争议的条目采用保守处理：`#400` 保留 `not-planned` 并补 `bug`，不绑定 `game:hoi4`；`#433` 不标记为 `duplicate`，仅补 `enhancement` 并保留 Open 独立讨论；`#438` 视为已解决的通用 JSON BOM 兼容问题，移除 `unreproducible` 并改为 `bug`、`enhancement`；`#336` 属于 CWT 语言功能层与 UI 的通用视图切换逻辑，不绑定 `config-system`，仅补 `ui`。
 - 本次不新增 `priority:*`、`severity:*`、`needs-info` 等清单外标签，也不启用 Stale Bot 或自动关闭策略。
 
 ## 3. 现存 Open Issues 全量明细（15）
@@ -128,8 +129,8 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/142
 - 内容摘要：Victoria 3 变量既可作数值又可作 scope，导致 `scope_field` 与 `value_field` 规则冲突并产生误报。
 - 当前标签：`enhancement`、`completeness`
-- 建议标签：`enhancement`、`completeness`、`config-system`、`matching-and-resolution`、`game:vic3`、`false-positives`（新增 `config-system`、`matching-and-resolution`、`game:vic3`、`false-positives`）。
-- 更新理由：本质是配置系统与匹配优先级的冲突误报，且维护者确认检查本身“designed so”但推断可优化；补四个维度后可直接归入误报治理。
+- 建议标签：`enhancement`、`completeness`、`config-system`、`matching-and-resolution`、`false-positives`（新增 `config-system`、`matching-and-resolution`、`false-positives`）。
+- 更新理由：本质是 `scope_field` 与 `value_field` 的通用 CWT 规则匹配与优先级冲突误报，且维护者确认检查本身“designed so”但推断可优化；补三个维度后可直接归入误报治理，不绑定 `game:vic3`。
 
 ### #149 [CK3] Title parsing
 
@@ -152,16 +153,16 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/194
 - 内容摘要：Stellaris 内联脚本把 key 作为参数设置后，引用处无法索引/跳转到该 key，希望补齐引用解析。
 - 当前标签：`enhancement`、`language-constructs`、`completeness`
-- 建议标签：`enhancement`、`language-constructs`、`completeness`、`game:stellaris`、`language-features`（新增 `game:stellaris`、`language-features`）。
-- 更新理由：标题已明确 Stellaris；诉求涉及内联参数 key 的索引与引用，属于语言功能层的导航/引用能力，补 `language-features` 比继续只挂在 `language-constructs` 更准确。
+- 建议标签：`enhancement`、`language-constructs`、`completeness`、`language-features`（新增 `language-features`）。
+- 更新理由：内联参数 key 的索引与引用属于通用语言能力，补 `language-features` 比继续只挂在 `language-constructs` 更准确；Stellaris 仅是报载体，不绑定 `game:stellaris`。
 
 ### #263 [Vic3/EU5] Parser Breaks in CoA
 
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/263
 - 内容摘要：Vic3/EU5 纹章（CoA）配置中 `alias[coa_color:color1] = list "<color_list>"` 被错误套用 `pattern = list` 规则，导致解析中断。
 - 当前标签：`enhancement`、`config-system`、`matching-and-resolution`、`completeness`
-- 建议标签：`enhancement`、`config-system`、`matching-and-resolution`、`completeness`、`game:vic3`、`game:eu5`、`language-infrastructure`（新增 `game:vic3`、`game:eu5`、`language-infrastructure`）。
-- 更新理由：标题明确两类游戏；问题表现为解析器中断而非单纯配置误配，补 `language-infrastructure` 可标记底层解析缺陷。
+- 建议标签：`enhancement`、`config-system`、`matching-and-resolution`、`completeness`、`language-infrastructure`（新增 `language-infrastructure`）。
+- 更新理由：问题表现为 `= list "..."` 的通用 CWT 解析缺陷，而非 Vic3/EU5 引擎特有行为，不绑定 `game:vic3`/`game:eu5`；补 `language-infrastructure` 可标记底层解析中断。
 
 ### #325 [EU4] Plugin is unable to resolve normal modifiers and keywords
 
@@ -176,18 +177,18 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/400
 - 内容摘要：`Union` 中的 `single_alias_right` 未被正确解析，附 HOI4 CWT 复现包。
 - 当前标签：`config-system`、`matching-and-resolution`、`not-planned`
-- 建议标签：`config-system`、`matching-and-resolution`、`not-planned`、`bug`、`game:hoi4`（新增 `bug`、`game:hoi4`）。
-- 更新理由：这是明确的匹配缺陷而非功能请求，补 `bug` 可修正种类语义；复现包明确为 HOI4，补游戏标签不改变 `not-planned` 的处置结论。
+- 建议标签：`config-system`、`matching-and-resolution`、`not-planned`、`bug`（新增 `bug`）。
+- 更新理由：这是明确的匹配缺陷而非功能请求，补 `bug` 可修正种类语义；HOI4 复现包仅为偶发载体，不绑定 `game:hoi4`，并保留 `not-planned` 的处置结论作为 Open 备忘。
 
 ### #433 [CWT / Feature Request] Allow us to map GUI files in CWT
 
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/433
 - 内容摘要：希望能在 CWT 中为 `.gui` 文件映射结构与参数，与 `#109` 的 GUI 支持诉求高度重叠。
 - 当前标签：`config-system`、`language-constructs`、`matching-and-resolution`、`completeness`
-- 建议标签：`config-system`、`language-constructs`、`matching-and-resolution`、`completeness`、`duplicate`（新增 `duplicate`）。
-- 更新理由：`#109` 已承载 GUI 文件支持主讨论，本 Issue 是其中“通过 CWT 映射”的子诉求；加 `duplicate` 便于后续合并讨论，但不关闭 Issue。
+- 建议标签：`config-system`、`language-constructs`、`matching-and-resolution`、`completeness`、`enhancement`（新增 `enhancement`）。
+- 更新理由：本 Issue 是明确的 Feature Request，与 `#109` 的 GUI 支持诉求相关但保留独立讨论；补 `enhancement` 匹配其性质，不标记 `duplicate`，也不关闭 Issue。
 
-## 4. 建议更新标签的 Closed Issues 明细（67）
+## 4. 建议更新标签的 Closed Issues 明细（50）
 
 以下按编号倒序排列。除 `#438` 外，其余均为纯新增标签；“建议标签”中会显式标注新增项。
 
@@ -199,21 +200,6 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 建议标签：`bug`、`language-features`、`regression`、`ui`、`game:stellaris`（新增 `ui`、`game:stellaris`）。
 - 更新理由：问题直接表现为快速文档图标渲染；同时路径特征明确指向 Stellaris，补 `ui` 与游戏标签可归入“视觉呈现 + 游戏适配”检索。
 
-### #459 idea堆栈报错
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/459
-- 内容摘要：Stellaris 项目下 IDE 堆栈报错，附 `idea.log`；已在 `v3.1.0-dev` 修复。
-- 当前标签：`bug`、`ide-compatibility`
-- 建议标签：`bug`、`ide-compatibility`、`game:stellaris`（新增 `game:stellaris`）。
-- 更新理由：现有标签已正确区分 IDE 兼容性，缺的是发生场景；日志与标题表明为 Stellaris 项目，补游戏标签便于后续同类平台异常检索。
-
-### #458 舰船区段本地化链接丢失
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/458
-- 内容摘要：Stellaris `section_template` 中定义的键值不再显示本地化提示，本地化侧也无法索引到区段文件，属回归。
-- 当前标签：`bug`、`language-features`、`regression`
-- 建议标签：`bug`、`language-features`、`regression`、`game:stellaris`（新增 `game:stellaris`）。
-- 更新理由：复现路径为原版 `common/section_templates/battleship.txt`，游戏归属明确；现有标签已覆盖回退与语言功能。
 
 ### #456 [Stellaris] Script files under common/name_lists should not use UTF-8 BOM since 4.6
 
@@ -234,10 +220,10 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 ### #438 [EU5] Mod with .metadata/metadata.json not recognized as a mod (3.0.4)
 
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/438
-- 内容摘要：EU5 模组的 `metadata.json` 带 UTF-8 BOM，`kotlinx-serialization` 无法解析，导致模组未被识别；维护者确认处理 BOM 近乎无助，未直接修复。
+- 内容摘要：EU5 模组的 `metadata.json` 带 UTF-8 BOM，`kotlinx-serialization` 无法解析，导致模组未被识别；后续通过通用 JSON BOM 兼容处理解决。
 - 当前标签：`enhancement`、`unreproducible`
-- 建议标签：`bug`、`known-issue`、`game:eu5`（移除 `enhancement`、`unreproducible`；新增 `bug`、`known-issue`、`game:eu5`）。
-- 更新理由：这不是功能请求，也不是“无法复现”；评论已定位为 BOM 解析限制。`known-issue` 比 `unreproducible` 更准确地表达“已知但困难”。
+- 建议标签：`bug`、`enhancement`（移除 `unreproducible`；新增 `bug`）。
+- 更新理由：该问题已解决，不再使用 `unreproducible` 或 `known-issue`；同时保留 `enhancement` 并补 `bug`，以体现其跨越缺陷修复与通用 JSON BOM 基础设施改进的双重维度，不绑定 `game:eu5`。
 
 ### #432 关于<sprite>|GFX_$等的图片渲染
 
@@ -260,8 +246,8 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/429
 - 内容摘要：参数化 scripted effect 中所有传入参数都被标为“已设置但未使用”，但必填参数缺失又能正确提示，已修复。
 - 当前标签：`language-features`、`matching-and-resolution`
-- 建议标签：`language-features`、`matching-and-resolution`、`bug`、`false-positives`、`game:vic3`（新增 `bug`、`false-positives`、`game:vic3`）。
-- 更新理由：这是明确的误报缺陷而非普通增强，补 `bug` 与 `false-positives`；标题限定 Vic3。
+- 建议标签：`language-features`、`matching-and-resolution`、`bug`、`false-positives`（新增 `bug`、`false-positives`）。
+- 更新理由：这是明确的参数使用检测误报缺陷而非普通增强，补 `bug` 与 `false-positives`；Vic3 仅为报载体，不绑定 `game:vic3`。
 
 ### #418 Leading blank is not trimmed when rendering loc text in inlay hints & Log text is not recognized as loc text when containing commands
 
@@ -276,16 +262,16 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/412
 - 内容摘要：Stellaris 3.0.2 中内联脚本变量无法 `Ctrl+右键` 跳转，3.0.1 正常，已修复。
 - 当前标签：`bug`、`regression`
-- 建议标签：`bug`、`regression`、`game:stellaris`、`language-features`（新增 `game:stellaris`、`language-features`）。
-- 更新理由：标题明确“群星”；问题本质是引用/导航能力回退，补 `language-features` 与游戏标签可归入导航类回归。
+- 建议标签：`bug`、`regression`、`language-features`（新增 `language-features`）。
+- 更新理由：问题本质是通用引用/导航能力回退，补 `language-features` 可归入导航类回归；标题中的“群星”仅是偶发载体，不绑定 `game:stellaris`。
 
 ### #399 ColorField对于颜色类型大小写的匹配问题
 
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/399
 - 内容摘要：`color_field` 能识别 `rgb { ... }`，但不能识别 `RGB { ... }`，附 HOI4 CWT 复现包。
 - 当前标签：`language-infrastructure`
-- 建议标签：`language-infrastructure`、`bug`、`config-system`、`game:hoi4`（新增 `bug`、`config-system`、`game:hoi4`）。
-- 更新理由：这是底层类型匹配的大小写缺陷，属于 `bug` 与 `config-system`；复现包明确 HOI4。
+- 建议标签：`language-infrastructure`、`bug`、`config-system`（新增 `bug`、`config-system`）。
+- 更新理由：这是底层类型匹配的大小写缺陷，属于 `bug` 与 `config-system`；HOI4 复现包仅为偶发载体，不绑定 `game:hoi4`。
 
 ### #390 Bug: Broken syntax highlighting on event targets
 
@@ -295,13 +281,6 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 建议标签：`bug`、`false-positives`、`language-features`、`regression`（新增 `regression`）。
 - 更新理由：报告明确“latest few fixes broke”，符合插件自身改动导致的回退；游戏归属不明确，不补 `game:*`。
 
-### #389 complex_enum的匹配问题
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/389
-- 内容摘要：`complex_enum` 的 `enum_name` 不匹配纯数字键，附 HOI4 CWT 复现包，已修复并添加测试。
-- 当前标签：`bug`、`config-system`
-- 建议标签：`bug`、`config-system`、`game:hoi4`（新增 `game:hoi4`）。
-- 更新理由：现有标签已准确，只缺游戏维度；复现包明确为 HOI4。
 
 ### #386 Missing error on invalid syntax which can cause cascading errors in-game
 
@@ -316,64 +295,27 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/385
 - 内容摘要：生成型 modifier 的插值部分在插件中区分大小写，但游戏内不区分，导致合法名称被拒。
 - 当前标签：`enhancement`
-- 建议标签：`enhancement`、`matching-and-resolution`、`game:stellaris`（新增 `matching-and-resolution`、`game:stellaris`）。
-- 更新理由：示例使用 `species_archetype` 模板，属 Stellaris；问题本质是名称匹配规则，补 `matching-and-resolution`。
+- 建议标签：`enhancement`、`matching-and-resolution`（新增 `matching-and-resolution`）。
+- 更新理由：问题本质是生成型 modifier 的名称大小写匹配规则，补 `matching-and-resolution`；示例游戏仅为偶发载体，不绑定 `game:stellaris`。
 
-### #383 Complex trigger modifier parameters required type spills into all properties of the object
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/383
-- 内容摘要：`complex_trigger_modifier` 的参数必填类型扩散到整个对象，连 `trigger` 属性也被误判，3.0.0 不存在、3.0.1 出现。
-- 当前标签：`bug`、`false-positives`、`regression`
-- 建议标签：`bug`、`false-positives`、`regression`、`game:stellaris`（新增 `game:stellaris`）。
-- 更新理由：示例 `get_galaxy_setup_value` 与 `check_galaxy_setup_value` 属 Stellaris；现有三个标签已准确，只缺游戏维度。
 
 ### #374 union与alias的解析失效问题
 
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/374
 - 内容摘要：特定 union 中的 alias 无法识别与解析，附 HOI4 CWT 复现包，已修复并添加测试。
 - 当前标签：`bug`、`config-system`、`false-positives`
-- 建议标签：`bug`、`config-system`、`false-positives`、`game:hoi4`、`matching-and-resolution`（新增 `game:hoi4`、`matching-and-resolution`）。
-- 更新理由：问题根因是 union/alias 匹配逻辑，补 `matching-and-resolution`；复现包明确 HOI4。
+- 建议标签：`bug`、`config-system`、`false-positives`、`matching-and-resolution`（新增 `matching-and-resolution`）。
+- 更新理由：问题根因是 union/alias 的通用匹配逻辑，补 `matching-and-resolution`；HOI4 复现包仅为偶发载体，不绑定 `game:hoi4`。
 
-### #369 Definitions with names containing spaces aren't resolved correctly
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/369
-- 内容摘要：定义名称包含空格时补全与解析不正确，`"spaced out"` 无法解析而 `"huge"` 正常，已修复。
-- 当前标签：`bug`、`false-positives`
-- 建议标签：`bug`、`false-positives`、`game:stellaris`（新增 `game:stellaris`）。
-- 更新理由：示例 `map_setup_scenario`、`galaxy_size` 属 Stellaris；现有标签已抓住误报性质。
-
-### #347 Missing localizations false positive
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/347
-- 内容摘要：Vic3 科技定义位于子目录时，已存在的本地化被误报缺失，纹理链接也异常，已修复。
-- 当前标签：`bug`、`false-positives`
-- 建议标签：`bug`、`false-positives`、`game:vic3`（新增 `game:vic3`）。
-- 更新理由：标题与正文明确只影响 Vic3 科技；补游戏标签即可。
 
 ### #343 [VIC3/EU5] Add support for turkish language or respect locales config
 
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/343
 - 内容摘要：Vic3 官方提供土耳其语本地化，但插件未识别；维护者决定为 locale 配置增加 `supports: boolean` 字段。
 - 当前标签：`enhancement`、`false-positives`
-- 建议标签：`enhancement`、`false-positives`、`config-system`、`game:vic3`、`game:eu5`（新增 `config-system`、`game:vic3`、`game:eu5`）。
-- 更新理由：解决方案落在 CWT locale 配置字段，补 `config-system`；标题明确 Vic3/EU5。
+- 建议标签：`enhancement`、`false-positives`、`config-system`（新增 `config-system`）。
+- 更新理由：解决方案落在 CWT locale 配置字段，属于通用配置能力，补 `config-system`；Vic3/EU5 仅为需求来源，不绑定 `game:vic3`/`game:eu5`。
 
-### #342 [Feature Request] On action scope inheritance
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/342
-- 内容摘要：Vic3 `on_action` 已声明 scope，但子 on_action 不继承父作用域，希望支持逐级继承。
-- 当前标签：无标签
-- 建议标签：`enhancement`、`config-system`、`language-constructs`、`game:vic3`（新增全部四项）。
-- 更新理由：原 Issue 无任何标签；这是 Vic3 on_action 作用域构造与配置能力请求，需补齐种类、领域、语言构造与游戏四个维度。
-
-### #340 Parameterized localization key reference
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/340
-- 内容摘要：EU5 `set_loc_key` 参数会引用一组带前后缀的本地化键，希望插件按参数值生成完整本地化引用并支持补全/跳转。
-- 当前标签：`completeness`、`config-system`、`enhancement`、`matching-and-resolution`
-- 建议标签：`completeness`、`config-system`、`enhancement`、`matching-and-resolution`、`game:eu5`（新增 `game:eu5`）。
-- 更新理由：标题与示例明确 EU5；现有四个标签已覆盖种类、配置、匹配与完整性，只缺游戏维度。
 
 ### #338 [Jomini] Date field can be negative
 
@@ -388,8 +330,8 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/336
 - 内容摘要：CWT 规则中只有单行 `####` 注释时，IDEA 切换呈现视图不可用；多行即可正常。
 - 当前标签：`bug`、`language-features`
-- 建议标签：`bug`、`language-features`、`ui`、`config-system`（新增 `ui`、`config-system`）。
-- 更新理由：问题发生在 CWT 规则文件的视图切换，属于 `config-system` 与 IDE 呈现层，补 `ui` 与配置标签更完整。
+- 建议标签：`bug`、`language-features`、`ui`（新增 `ui`）。
+- 更新理由：CWT 单行 `####` 注释的视图切换异常属于 CWT 语言功能层与 UI 的通用逻辑，补 `ui` 即可，不绑定 `config-system`。
 
 ### #333 [Vic3&EU5] DLC paths
 
@@ -428,16 +370,16 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/314
 - 内容摘要：CK3 `definitions.csv` 存在重复列键 `0;0;0;0;x;x;`，且希望把某一列当作类型定义；维护者保留原版 CSV 现状。
 - 当前标签：`config-system`、`enhancement`
-- 建议标签：`config-system`、`enhancement`、`bug`、`game:ck3`、`language-infrastructure`（新增 `bug`、`game:ck3`、`language-infrastructure`）。
-- 更新理由：CSV 解析属于底层语言基础设施；重复列键导致解析异常，补 `bug`；标题明确 CK3。
+- 建议标签：`config-system`、`enhancement`、`bug`、`language-infrastructure`（新增 `bug`、`language-infrastructure`）。
+- 更新理由：CSV 解析属于底层语言基础设施；重复列键导致解析异常，补 `bug` 与 `language-infrastructure`；CK3 仅是报载体，不绑定 `game:ck3`。
 
 ### #296 [Vic3] Generated Loc Keys for Events are Sorted Incorrectly
 
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/296
 - 内容摘要：为事件生成本地化键时，`t` 键与选项键的排序不符合预期（如 `.1.a` 排在 `.2.t` 前）。
 - 当前标签：`enhancement`
-- 建议标签：`enhancement`、`bug`、`game:vic3`、`language-features`（新增 `bug`、`game:vic3`、`language-features`）。
-- 更新理由：输出顺序错误属于缺陷；本地化键生成属于语言功能；标题明确 Vic3。
+- 建议标签：`enhancement`、`bug`、`language-features`（新增 `bug`、`language-features`）。
+- 更新理由：输出顺序错误属于缺陷；本地化键生成属于语言功能，补 `bug` 与 `language-features`；Vic3 仅为报载体，不绑定 `game:vic3`。
 
 ### #291 [Vic3|EU5] Non number comparision (Formula)
 
@@ -452,8 +394,8 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/288
 - 内容摘要：EU5 `INJECT:city = { ... }` 注入已有对象时仍要求补齐全部必填字段，导致合法注入被误报。
 - 当前标签：`bug`
-- 建议标签：`bug`、`game:eu5`、`config-system`、`matching-and-resolution`（新增后三项）。
-- 更新理由：问题涉及注入语义与必填字段匹配，补配置与匹配标签；标题明确 EU5。
+- 建议标签：`bug`、`game:eu5`、`game:vic3`、`config-system`、`matching-and-resolution`（新增 `game:eu5`、`game:vic3`、`config-system`、`matching-and-resolution`）。
+- 更新理由：问题涉及注入语义与必填字段匹配，补配置与匹配标签；`INJECT:` 必填字段校验适用于 Vic3 较新版本与 EU5 的定义注入引擎机制，故同时绑定 `game:eu5` 与 `game:vic3`。
 
 ### #285 [CK3] Falsely identifies unresolved expressions in traits, modifiers, etc.
 
@@ -468,24 +410,24 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/284
 - 内容摘要：Vic3 脚本值实现导致单次定义的 link 被判定为重复定义，2.1.4 引入，属回退。
 - 当前标签：`config-system`、`enhancement`
-- 建议标签：`config-system`、`enhancement`、`bug`、`regression`、`game:vic3`（新增 `bug`、`regression`、`game:vic3`）。
-- 更新理由：标题自带 “regression”；问题不是功能请求而是缺陷回退，需补 `bug` 与 `regression`。
+- 建议标签：`config-system`、`enhancement`、`bug`、`regression`（新增 `bug`、`regression`）。
+- 更新理由：标题自带 “regression”；问题不是功能请求而是通用缺陷回退，需补 `bug` 与 `regression`，不绑定 `game:vic3`。
 
 ### #279 [Vic3] Scripted triggers not being recognized
 
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/279
 - 内容摘要：Vic3 参数化与普通 scripted trigger 均被报 `Cannot resolve data source`，重装与失效缓存无效。
 - 当前标签：`bug`、`config-system`
-- 建议标签：`bug`、`config-system`、`game:vic3`、`false-positives`（新增 `game:vic3`、`false-positives`）。
-- 更新理由：合法 scripted trigger 被误报，补误报标签；标题明确 Vic3。
+- 建议标签：`bug`、`config-system`、`false-positives`（新增 `false-positives`）。
+- 更新理由：合法 scripted trigger 被误报，补 `false-positives`；Vic3 仅为报载体，不绑定 `game:vic3`。
 
 ### #277 All concepts are angler 所有的本地化文件中concept都显示渔夫
 
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/277
 - 内容摘要：所有 `['concept_XXX']` 悬浮与跳转都错误指向 `concept_angle`，失效缓存后会在少数概念间变化，属缓存串扰。
 - 当前标签：`bug`
-- 建议标签：`bug`、`game:stellaris`、`caching-and-tracking`（新增 `game:stellaris`、`caching-and-tracking`）。
-- 更新理由：`concept_angle` 是 Stellaris 概念；现象随缓存失效变化，明确属于缓存与索引问题。
+- 建议标签：`bug`、`caching-and-tracking`（新增 `caching-and-tracking`）。
+- 更新理由：现象随缓存失效变化，明确属于缓存与索引问题，补 `caching-and-tracking`；不绑定具体游戏标签。
 
 ### #274 [Vic3/EU5] Detect subtypes for definition injections
 
@@ -508,8 +450,8 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/271
 - 内容摘要：同一文件中后出现的 `complex_trigger_modifier.parameters` 被解析成第一个 script value 的参数，标题已注明缓存问题。
 - 当前标签：`bug`
-- 建议标签：`bug`、`game:stellaris`、`caching-and-tracking`（新增 `game:stellaris`、`caching-and-tracking`）。
-- 更新理由：标题已明确 Stellaris 与缓存；补两个维度即可，无需再扩大领域标签。
+- 建议标签：`bug`、`caching-and-tracking`（新增 `caching-and-tracking`）。
+- 更新理由：标题已注明缓存问题，补 `caching-and-tracking` 即可；Stellaris 仅为报载体，不绑定 `game:stellaris`。
 
 ### #264 [Vic3/EU5] Script Value and Static Value
 
@@ -532,16 +474,9 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/243
 - 内容摘要：`desc = xxx.desc` 与选项 `name = xxx` 等缺失本地化未被“生成全部缺失本地化”包含；维护者确认当前设计如此。
 - 当前标签：`bug`
-- 建议标签：`bug`、`game:stellaris`、`language-features`、`designed-so`（新增后三项）。
-- 更新理由：维护者明确“确实是目前设计如此”，补 `designed-so`；问题属于本地化生成功能，补语言功能与游戏标签。
+- 建议标签：`bug`、`language-features`、`designed-so`（新增 `language-features`、`designed-so`）。
+- 更新理由：维护者明确“确实是目前设计如此”，补 `designed-so`；问题属于本地化生成功能，补 `language-features`，不绑定具体游戏标签。
 
-### #239 Error when opening a project
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/239
-- 内容摘要：打开项目时报 “Outdated stub in index”，涉及 Stellaris `00_scripted_effects.txt`，维护者建议失效缓存并重启。
-- 当前标签：无标签
-- 建议标签：`bug`、`caching-and-tracking`、`game:stellaris`（新增全部三项）。
-- 更新理由：原 Issue 无标签；根因是索引 stub 与缓存不一致，且路径明确指向 Stellaris。
 
 ### #230 [2.0.7] Mod config menu is gone
 
@@ -556,8 +491,8 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/229
 - 内容摘要：2.0.7 中 Vic3/EU5 参数化 scripted effect 的参数被标为“不支持”且使用处被标“未使用”，2.0.6 正常。
 - 当前标签：`bug`
-- 建议标签：`bug`、`regression`、`language-constructs`、`game:vic3`、`game:eu5`（新增后四项）。
-- 更新理由：明确的版本回退；参数化效果属于语言构造；标题与正文明确两类游戏。
+- 建议标签：`bug`、`regression`、`language-constructs`（新增 `regression`、`language-constructs`）。
+- 更新理由：明确的版本回退；参数化效果属于语言构造，补 `regression` 与 `language-constructs`；Vic3/EU5 仅为报载体，不绑定游戏标签。
 
 ### #226 [EU5] Messed up Paradox Files view
 
@@ -599,29 +534,6 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 建议标签：`bug`、`ide-compatibility`（新增 `ide-compatibility`）。
 - 更新理由：异常源于平台 UI/动作 API 兼容问题，而非脚本语义；补 `ide-compatibility` 比普通 `bug` 更可检索。
 
-### #160 [CK3] Complex enum `int = enum_name` not possible
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/160
-- 内容摘要：CK3 纹章模板使用纯数字键，希望在 `complex_enum` 中支持 `int = enum_name`；维护者建议改用 `scalar` 匹配任意属性键。
-- 当前标签：无标签
-- 建议标签：`enhancement`、`config-system`、`game:ck3`（新增全部三项）。
-- 更新理由：原 Issue 无标签；这是 CK3 配置表达能力请求，补齐种类、配置与游戏维度即可，不把维护者的替代建议误标为 `designed-so`。
-
-### #158 【Bug】使用 lea_up 缩写检索 cwt 规则自动补全时部分规则缺失
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/158
-- 内容摘要：使用 `lea_up` 缩写检索 CWT 规则补全时只返回部分结果，堆栈中的异常已修复。
-- 当前标签：无标签
-- 建议标签：`bug`、`config-system`（新增两项）。
-- 更新理由：原 Issue 无标签；问题同时涉及 CWT 规则与补全异常，至少需补 `bug` 与 `config-system`。
-
-### #145 Parse and show Type level comments in autocomplete
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/145
-- 内容摘要：希望在引用类型时于补全/悬浮中显示类型级注释，便于查看 scripted trigger/effect 文档。
-- 当前标签：无标签
-- 建议标签：`enhancement`、`language-features`、`ui`（新增全部三项）。
-- 更新理由：原 Issue 无标签；主题是补全/快速文档呈现，属于语言功能与 UI 的交集。
 
 ### #143 cwt图片渲染规则待支持
 
@@ -647,21 +559,6 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 建议标签：`integrations`、`game:vic3`、`game:ck3`（新增 `game:vic3`、`game:ck3`）。
 - 更新理由：现有 `integrations` 已准确；标题明确支持两类游戏，补游戏标签便于按游戏追踪工具集成。
 
-### #125 Support links from data with input scope other than `any`
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/125
-- 内容摘要：`from_data = yes` 的 link 默认输入 scope 为 `any`，与 CK3 `special_guest:` 仅限 `activity` 冲突；后确认是提问者 `input_scope` 拼写错误。
-- 当前标签：无标签
-- 建议标签：`enhancement`、`config-system`（新增两项）。
-- 更新理由：原 Issue 无标签；虽最终是用户拼写问题，但主题是 CWT link 的输入 scope 配置能力，补 `enhancement` 与 `config-system` 比 `invalid` 更克制。
-
-### #110 为什么维多利亚3根目录识别不出来（Why can't the directory of Victoria 3 be recognized?）
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/110
-- 内容摘要：Vic3 根目录无法识别，维护者建议使用最新 IDEA 与插件版本。
-- 当前标签：无标签
-- 建议标签：`bug`、`game:vic3`（新增两项）。
-- 更新理由：原 Issue 无标签；这是 Vic3 项目识别问题，至少补 `bug` 与游戏标签，避免历史零标签。
 
 ### #104 There is a problem with the new ?= operator when it is directly on a value.
 
@@ -671,13 +568,6 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 建议标签：`bug`、`game:vic3`、`game:ck3`、`game-compatibility`、`language-infrastructure`（新增后四项）。
 - 更新理由：与 `#136` 同类，属于 Jomini 系运算符词法差异；补游戏、兼容与基础设施标签。
 
-### #91 Unable to set game directory for Vic 3
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/91
-- 内容摘要：Vic3 游戏目录无法设为库；后续确认选择 `Victoria 3` 目录即可正常工作。
-- 当前标签：无标签
-- 建议标签：`bug`、`question`、`game:vic3`（新增全部三项）。
-- 更新理由：原 Issue 无标签；最终是路径选择问题，补 `question` 比 `invalid` 更克制；同时补 Vic3 与 `bug` 以保留问题痕迹。
 
 ### #86 Date Validation and ?= does not work for Victoria 3
 
@@ -687,21 +577,6 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 建议标签：`bug`、`game:vic3`、`language-infrastructure`、`game-compatibility`（新增后三项）。
 - 更新理由：日期与运算符都是 Vic3 语法/解析差异，补游戏、基础设施与兼容标签。
 
-### #75 CTRL+B should allow moving between definition (of scripted effect, trigger, etc) and its extended cwt config if it exists
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/75
-- 内容摘要：希望 `Ctrl+B` 能在 scripted effect/trigger 定义与其扩展 CWT 配置之间跳转；后续确认已有相关能力。
-- 当前标签：无标签
-- 建议标签：`enhancement`、`language-features`（新增两项）。
-- 更新理由：原 Issue 无标签；主题是定义与配置之间的导航能力，属于语言功能增强。
-
-### #64 Parameters of inlines show as unused if they cannot be inferred correctly even if declared in cwt config.
-
-- 链接：https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/64
-- 内容摘要：内联参数已在 CWT 中声明，但因无法正确推断仍被标为未使用，属于误报。
-- 当前标签：无标签
-- 建议标签：`bug`、`false-positives`、`language-features`（新增全部三项）。
-- 更新理由：原 Issue 无标签；这是参数使用检测的误报，需补 `bug` 与 `false-positives`，并归入语言功能。
 
 ### #57 Update Pls.OpenInSteamWebsite action text overrides for 2024.1
 
@@ -727,20 +602,28 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 建议标签：`bug`、`extensions`、`ui`（新增 `extensions`、`ui`）。
 - 更新理由：与 `#36` 同属 Diagrams 扩展的图表生成问题，补 `extensions` 与 `ui` 可建立图表问题集合。
 
-## 5. 无需更新标签的 Closed Issues 汇总清单（166）
+## 5. 无需更新标签的 Closed Issues 汇总清单（183）
 
 | 编号 | 标题 | 大致内容 | 当前标签 | 保留说明 |
 | --- | --- | --- | --- | --- |
+| [#459](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/459) | idea堆栈报错 | Stellaris 项目下 IDE 堆栈报错，附 `idea.log`；已在 `v3.1.0-dev` 修复。 | `bug` `ide-compatibility` | 不绑定具体游戏标签，现有 `bug` `ide-compatibility` 已覆盖核心语义 |
+| [#458](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/458) | 舰船区段本地化链接丢失 | Stellaris `section_template` 中定义的键值不再显示本地化提示，本地化侧也无法索引到区段文件，属回归。 | `bug` `language-features` `regression` | 不绑定具体游戏标签，现有 `bug` `language-features` `regression` 已覆盖核心语义 |
 | [#413](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/413) | [stellairs]群星，cwt规则新格式写法的支持需要——前缀+key匹配对应的&lt;sprite&gt; | [stellairs]群星，cwt规则新格式写法的支持需要——前缀+key匹配对应的&lt;sprite&gt; | `completeness` `config-system` `enhancement` `matching-and-resolution` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#396](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/396) | IDE Freeze | IDE Freeze | `performance` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#389](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/389) | complex_enum的匹配问题 | `complex_enum` 的 `enum_name` 不匹配纯数字键，附 HOI4 CWT 复现包，已修复并添加测试。 | `bug` `config-system` | 不绑定具体游戏标签，现有 `bug` `config-system` 已覆盖核心语义 |
 | [#387](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/387) | localisation_links elements with data_source = value[something] lead to conflicts | localisation_links elements with data_source = value[something] lead to conflicts | `bug` `false-positives` `language-constructs` `regression` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#383](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/383) | Complex trigger modifier parameters required type spills into all properties of the object | `complex_trigger_modifier` 的参数必填类型扩散到整个对象，连 `trigger` 属性也被误判，3.0.0 不存在、3.0.1 出现。 | `bug` `false-positives` `regression` | 不绑定具体游戏标签，现有 `bug` `false-positives` `regression` 已覆盖核心语义 |
+| [#369](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/369) | Definitions with names containing spaces aren't resolved correctly | 定义名称包含空格时补全与解析不正确，`"spaced out"` 无法解析而 `"huge"` 正常，已修复。 | `bug` `false-positives` | 不绑定具体游戏标签，现有 `bug` `false-positives` 已覆盖核心语义 |
 | [#363](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/363) | 跳转到被重载的定义时失效 | 跳转到被重载的定义时失效 | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#357](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/357) | False positives for unresolved text format references in localisation files | False positives for unresolved text format references in localisation files | `bug` `false-positives` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#351](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/351) | Is it possible to have horizontal brace matching inside SGUI? | Is it possible to have horizontal brace matching inside SGUI? | `discuss` `language-constructs` `language-features` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#348](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/348) | [Stellaris] script_value reference broken | [Stellaris] script_value reference broken | `bug` `false-positives` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#347](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/347) | Missing localizations false positive | Vic3 科技定义位于子目录时，已存在的本地化被误报缺失，纹理链接也异常，已修复。 | `bug` `false-positives` | 不绑定具体游戏标签，现有 `bug` `false-positives` 已覆盖核心语义 |
 | [#345](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/345) | Improve inspections for file charset and file encoding, fix false positives | Improve inspections for file charset and file encoding, fix false positives | `enhancement` `false-positives` `language-features` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#344](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/344) | [Jomini] On action event type validation wrong | [Jomini] On action event type validation wrong | `ep-system` `false-positives` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#342](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/342) | [Feature Request] On action scope inheritance | Vic3 `on_action` 已声明 scope，但子 on_action 不继承父作用域，希望支持逐级继承。 | 无标签 | 早期零标签历史闭环 Issue，按历史封存原则不追溯回填 |
 | [#341](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/341) | Define reference broken for Jomini | Define reference broken for Jomini | `language-constructs` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#340](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/340) | Parameterized localization key reference | EU5 `set_loc_key` 参数会引用一组带前后缀的本地化键，希望插件按参数值生成完整本地化引用并支持补全/跳转。 | `completeness` `config-system` `enhancement` `matching-and-resolution` | 不绑定具体游戏标签，现有 `completeness` `config-system` `enhancement` `matching-and-resolution` 已覆盖核心语义 |
 | [#339](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/339) | [Linux] Plugin unable to find EU5 game directory on Linux | [Linux] Plugin unable to find EU5 game directory on Linux | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#335](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/335) | [Jomini] Absolute paths are valid | [Jomini] Absolute paths are valid | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#334](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/334) | [Jomini] Mixed event namespaces | [Jomini] Mixed event namespaces | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
@@ -762,6 +645,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 | [#244](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/244) | IDE lags and crashes involves to recursive invocation of inline script in a specific situation | IDE lags and crashes involves to recursive invocation of inline script in a specific situation | `bug` `performance` `unreproducible` | `unreproducible` 已记录闭环时的复现状态，保留 |
 | [#242](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/242) | Possible IDE freeze involves `ParadoxAnalyzeManager.getFileInfo` | Possible IDE freeze involves `ParadoxAnalyzeManager.getFileInfo` | `performance` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#241](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/241) | Exception in version 2.0.7 | Exception in version 2.0.7 | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#239](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/239) | Error when opening a project | 打开项目时报 “Outdated stub in index”，涉及 Stellaris `00_scripted_effects.txt`，维护者建议失效缓存并重启。 | 无标签 | 早期零标签历史闭环 Issue，按历史封存原则不追溯回填 |
 | [#235](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/235) | [EU5] `date_field` variants | [EU5] `date_field` variants | `config-system` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#232](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/232) | [EU5] Double name localizations | [EU5] Double name localizations | `config-system` `question` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#231](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/231) | [EU5] Mod metadata issue | [EU5] Mod metadata issue | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
@@ -776,7 +660,9 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 | [#163](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/163) | [CK3] Gene tags / Single scalar with multiple definitions separated by comma | [CK3] Gene tags / Single scalar with multiple definitions separated by comma | `config-system` `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#162](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/162) | [CK3] Partial localisation key / localisation key with suffix | [CK3] Partial localisation key / localisation key with suffix | `config-system` `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#161](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/161) | Using single alias for a type | Using single alias for a type | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#160](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/160) | [CK3] Complex enum `int = enum_name` not possible | CK3 纹章模板使用纯数字键，希望在 `complex_enum` 中支持 `int = enum_name`；维护者建议改用 `scalar` 匹配任意属性键。 | 无标签 | 早期零标签历史闭环 Issue，按历史封存原则不追溯回填 |
 | [#159](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/159) | [CK3] Add file `lines.lines` to Paradox script file name patterns | [CK3] Add file `lines.lines` to Paradox script file name patterns | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#158](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/158) | 【Bug】使用 lea_up 缩写检索 cwt 规则自动补全时部分规则缺失 | 使用 `lea_up` 缩写检索 CWT 规则补全时只返回部分结果，堆栈中的异常已修复。 | 无标签 | 早期零标签历史闭环 Issue，按历史封存原则不追溯回填 |
 | [#156](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/156) | scripted effect/trigger的tag optimize_memory错误提示：没有正确解析规则文件。插件版本：2.0.0-dev | scripted effect/trigger的tag optimize_memory错误提示：没有正确解析规则文件。插件版本：2.0.0-dev | `unreproducible` | `unreproducible` 已记录闭环时的复现状态，保留 |
 | [#155](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/155) | 自定义cwt规则：dynamic_values嵌入提示##hint = xxx失效 插件版本：2.0.0-dev | 自定义cwt规则：dynamic_values嵌入提示##hint = xxx失效 插件版本：2.0.0-dev | `unreproducible` | `unreproducible` 已记录闭环时的复现状态，保留 |
 | [#154](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/154) | [2.0] Issues with the Dev Build | [2.0] Issues with the Dev Build | `bug` `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
@@ -784,6 +670,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 | [#151](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/151) | Local variable, defined inside inline_script but passed from the outside as a parameter is not recognized. | Local variable, defined inside inline_script but passed from the outside as a parameter is not recognized. | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#150](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/150) | [CK3] Provinces | [CK3] Provinces | `config-system` `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#148](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/148) | [CK3] `date_field` definition only supports four digits for year & `MM.DD` `date_field` | [CK3] `date_field` definition only supports four digits for year & `MM.DD` `date_field` | `config-system` `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#145](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/145) | Parse and show Type level comments in autocomplete | 希望在引用类型时于补全/悬浮中显示类型级注释，便于查看 scripted trigger/effect 文档。 | 无标签 | 早期零标签历史闭环 Issue，按历史封存原则不追溯回填 |
 | [#144](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/144) | cwt规则的type_key_filter &lt;&gt; xxx失效 | cwt规则的type_key_filter &lt;&gt; xxx失效 | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#141](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/141) | [Stellaris] Indexing process should not rely on non-indexed file data | [Stellaris] Indexing process should not rely on non-indexed file data | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#140](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/140) | localisation_links 在本地化的无法跳转bug及&lt;key&gt;支持 | localisation_links 在本地化的无法跳转bug及&lt;key&gt;支持 | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
@@ -800,6 +687,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 | [#122](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/122) | Non-Stellaris games raise warning if modifier icon doesn't exist | Non-Stellaris games raise warning if modifier icon doesn't exist | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#121](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/121) | Complex enums only accept `enum_name = scalar`, not `enum_name = bool` or `enum_name = int` | Complex enums only accept `enum_name = scalar`, not `enum_name = bool` or `enum_name = int` | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#126](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/126) | [CK3] Types inside other types do not register correctly | [CK3] Types inside other types do not register correctly | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#125](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/125) | Support links from data with input scope other than `any` | `from_data = yes` 的 link 默认输入 scope 为 `any`，与 CK3 `special_guest:` 仅限 `activity` 冲突；后确认是提问者 `input_scope` 拼写错误。 | 无标签 | 早期零标签历史闭环 Issue，按历史封存原则不追溯回填 |
 | [#123](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/123) | [CK3] Supports `type_key_prefix` in cwt configs, which is currently only used in ck3's `scripted_effects.cwt` | [CK3] Supports `type_key_prefix` in cwt configs, which is currently only used in ck3's `scripted_effects.cwt` | `config-system` `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#124](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/124) | [CK3] `&lt;parameter&gt; = &lt;link&gt;` is not recognized | [CK3] `&lt;parameter&gt; = &lt;link&gt;` is not recognized | `designed-so` | `designed-so` 已说明设计边界，保留 |
 | [#115](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/115) | [Vic3] DDS Preview Issues | [Vic3] DDS Preview Issues | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
@@ -807,6 +695,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 | [#113](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/113) | 在《群星》中使用时，编写本地化文件时的可以选择颜色的快捷工具框没有了 | 在《群星》中使用时，编写本地化文件时的可以选择颜色的快捷工具框没有了 | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#112](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/112) | Support Victoria 3 sound effects | Support Victoria 3 sound effects | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#111](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/111) | Support Victoria 3 metadata.json | Support Victoria 3 metadata.json | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#110](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/110) | 为什么维多利亚3根目录识别不出来（Why can't the directory of Victoria 3 be recognized?） | Vic3 根目录无法识别，维护者建议使用最新 IDEA 与插件版本。 | 无标签 | 早期零标签历史闭环 Issue，按历史封存原则不追溯回填 |
 | [#108](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/108) | Support using inline math block as scripted variable value | Support using inline math block as scripted variable value | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#106](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/106) | Victoria 3 Provinces Problem | Victoria 3 Provinces Problem | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#105](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/105) | ide有很多这样的错误提示 | ide有很多这样的错误提示 | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
@@ -821,6 +710,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 | [#94](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/94) | CWT解析器，文件文本变更时重新解析花费了比预期更多的时间 | CWT解析器，文件文本变更时重新解析花费了比预期更多的时间 | `performance` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#93](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/93) | 允许在内联脚本文件中引用其使用位置的本地封装变量 / Allow to use local scripted variables from usage locations in inline script files  | 允许在内联脚本文件中引用其使用位置的本地封装变量 / Allow to use local scripted variables from usage locations in inline script files  | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#92](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/92) | 颜色问题白色背景下颜色符号看不清 | 颜色问题白色背景下颜色符号看不清 | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#91](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/91) | Unable to set game directory for Vic 3 | Vic3 游戏目录无法设为库；后续确认选择 `Victoria 3` 目录即可正常工作。 | 无标签 | 早期零标签历史闭环 Issue，按历史封存原则不追溯回填 |
 | [#90](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/90) | Plugin inserts / to "Stellaris standard library" and attempts to scan whole hard drive | Plugin inserts / to "Stellaris standard library" and attempts to scan whole hard drive | `performance` `question` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#89](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/89) | Not working for Crusader Kings 2 because it does not have launcher-settings.json | Not working for Crusader Kings 2 because it does not have launcher-settings.json | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#88](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/88) | Stellaris - show a warning if is_triggered_only = yes is missing in an event | Stellaris - show a warning if is_triggered_only = yes is missing in an event | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
@@ -834,6 +724,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 | [#79](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/79) | Scope parameter that has defined type in cwt configs does not correctly switch scope if used to change scope. | Scope parameter that has defined type in cwt configs does not correctly switch scope if used to change scope. | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#78](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/78) | push/replace_scope does not work on event targets | push/replace_scope does not work on event targets | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#76](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/76) | Using `single_alias[trigger_clause]` in cwt extended definition parameters does not seem to work, nor using a multiple config type work as expected. | Using `single_alias[trigger_clause]` in cwt extended definition parameters does not seem to work, nor using a multiple config type work as expected. | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#75](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/75) | CTRL+B should allow moving between definition (of scripted effect, trigger, etc) and its extended cwt config if it exists | 希望 `Ctrl+B` 能在 scripted effect/trigger 定义与其扩展 CWT 配置之间跳转；后续确认已有相关能力。 | 无标签 | 早期零标签历史闭环 Issue，按历史封存原则不追溯回填 |
 | [#74](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/74) | Scripted effect not recognized, nor its cwt config. | Scripted effect not recognized, nor its cwt config. | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#73](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/73) | Allow wildcard/template expression for parameter context_key | Allow wildcard/template expression for parameter context_key | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#72](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/72) | Paramaters that are multi line trigger blocks do not type inference correctly. | Paramaters that are multi line trigger blocks do not type inference correctly. | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
@@ -844,6 +735,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 | [#67](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/67) | `no` should be a valid value for an optional parameter in scripted effects, values and triggers. | `no` should be a valid value for an optional parameter in scripted effects, values and triggers. | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#66](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/66) | Parameters in cwt configs do not get auto completed if they cannot be inferred or are not present in the inline/scripted_effect etc | Parameters in cwt configs do not get auto completed if they cannot be inferred or are not present in the inline/scripted_effect etc | `enhancement` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#65](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/65) | Single quotes strings seem to not be accepted by the plugin as valid, while the game does not mind them | Single quotes strings seem to not be accepted by the plugin as valid, while the game does not mind them | `question` | 现有标签已覆盖主要语义，历史闭环无需回填 |
+| [#64](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/64) | Parameters of inlines show as unused if they cannot be inferred correctly even if declared in cwt config. | 内联参数已在 CWT 中声明，但因无法正确推断仍被标为未使用，属于误报。 | 无标签 | 早期零标签历史闭环 Issue，按历史封存原则不追溯回填 |
 | [#63](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/63) | 钢铁雄心4 Expression几乎不可读 | 钢铁雄心4 Expression几乎不可读 | `config-maintenance` | `config-maintenance` 已指向配置维护，保留 |
 | [#62](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/62) | Deadlock during script localization idexing | Deadlock during script localization idexing | `bug` `duplicate` `performance` | 已标记 `duplicate`，保留 |
 | [#61](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/61) | 钢四国家新建国家颜色未知 | 钢四国家新建国家颜色未知 | `config-maintenance` | `config-maintenance` 已指向配置维护，保留 |
@@ -898,41 +790,92 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 | [#3](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/3) | .${gameType} file is ignored | .${gameType} file is ignored | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#2](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/2) | NullPointerException when opening project | NullPointerException when opening project | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 
-## 6. 后续分批执行参考建议
+## 6. 可直接执行的收敛清单
 
-### 6.1 第一批：Open Issue 的低风险补齐
+本章把最终建议收敛为可直接用于 `gh issue edit` 的批次，区分“立即执行集”与“保留不改动/仅作历史记录项”。完整逐条字段仍以第 3、4 章为准，本章只列动作。
 
-- 范围：`#46`、`#53`、`#60`、`#102`、`#109`、`#137`、`#142`、`#149`、`#194`、`#263`、`#400`、`#433`，共 12 个。
-- 风险：低。全部为新增标签，不改变 Open/Closed 状态，不涉及移除；唯一需要人工确认的是 `#433` 作为 `#109` 重复项是否符合维护者预期。
-- 建议：先执行这一批，观察 `game:*` 与 `ui` 的实际检索效果，再决定是否推广到 Closed 历史 Issue。
+### 6.1 立即执行集（A）：Open Issues（12 个）
 
-### 6.2 第二批：近期 Closed 的原因纠偏
+- `#46`：补 `language-constructs`、`matching-and-resolution`。
+- `#53`：补 `game:ck3`、`config-maintenance`。
+- `#60`：补 `language-infrastructure`。
+- `#102`：补 `game:vic3`、`language-infrastructure`。
+- `#109`：补 `game:vic3`、`game:ck3`、`language-infrastructure`。
+- `#137`：补 `game:vic3`、`game:ck3`。
+- `#142`：补 `config-system`、`matching-and-resolution`、`false-positives`（不绑定 `game:vic3`）。
+- `#149`：补 `game:ck3`。
+- `#194`：补 `language-features`（不绑定 `game:stellaris`）。
+- `#263`：补 `language-infrastructure`（不绑定 `game:vic3`/`game:eu5`）。
+- `#400`：补 `bug`（保留 `not-planned`，不绑定 `game:hoi4`）。
+- `#433`：补 `enhancement`（不使用 `duplicate`，保留 Open 独立讨论）。
 
-- 范围：`#438`、`#451`、`#390`、`#291`、`#284`、`#229`、`#136`、`#104`、`#86`、`#331` 等。
-- 重点：`#438` 是唯一需要移除旧标签的条目；其余为补 `regression`、`game-compatibility`、`ide-compatibility`、`false-positives`、`known-issue`。
-- 风险：低到中。建议逐条对照维护者评论再执行，尤其是 `#438` 的 `known-issue` 与 `#451` 的 `game-compatibility`。
+### 6.2 立即执行集（B）：近期高价值 / 语义纠偏的 Closed Issues（50 个）
 
-### 6.3 第三批：新模块标签的有限回填
+按编号倒序，未列出的 Closed Issue 均保留不改动。
 
-- 范围：`ui` 11 个（`#464`、`#432`、`#418`、`#336`、`#230`、`#226`、`#187`、`#145`、`#143`、`#36`、`#28`）与 `extensions` 2 个（`#36`、`#28`）。
-- 原则：只标注“问题主体就是 UI/图表/扩展集成”的 Issue；不要给所有涉及截图的 Issue 补 `ui`。
-- `ai` 保持 0：当前没有 AI 模块相关 Issue，不建空标签。
+- `#464`：补 `ui`、`game:stellaris`。
+- `#456`：补 `game:stellaris`。
+- `#451`：补 `game:vic3`、`game-compatibility`。
+- `#438`：移除 `unreproducible`，补 `bug`（保留 `enhancement`）。
+- `#432`：补 `ui`。
+- `#430`：补 `game:vic3`、`false-positives`。
+- `#429`：补 `bug`、`false-positives`。
+- `#418`：补 `ui`。
+- `#412`：补 `language-features`。
+- `#399`：补 `bug`、`config-system`。
+- `#390`：补 `regression`。
+- `#386`：补 `config-system`。
+- `#385`：补 `matching-and-resolution`。
+- `#374`：补 `matching-and-resolution`。
+- `#343`：补 `config-system`。
+- `#338`：补 `game-compatibility`。
+- `#336`：补 `ui`（不绑定 `config-system`）。
+- `#333`：补 `bug`、`game:vic3`、`game:eu5`。
+- `#331`：补 `game:stellaris`、`game-compatibility`、`language-infrastructure`。
+- `#329`：补 `bug`、`config-system`。
+- `#327`：补 `caching-and-tracking`。
+- `#314`：补 `bug`、`language-infrastructure`（不绑定 `game:ck3`）。
+- `#296`：补 `bug`、`language-features`。
+- `#291`：补 `game:vic3`、`game:eu5`、`false-positives`、`regression`。
+- `#288`：补 `game:eu5`、`game:vic3`、`config-system`、`matching-and-resolution`。
+- `#285`：补 `bug`、`false-positives`、`game:ck3`。
+- `#284`：补 `bug`、`regression`。
+- `#279`：补 `false-positives`。
+- `#277`：补 `caching-and-tracking`。
+- `#274`：补 `game:vic3`、`game:eu5`、`config-system`、`matching-and-resolution`。
+- `#273`：补 `game:vic3`、`game:eu5`、`config-system`、`known-issue`。
+- `#271`：补 `caching-and-tracking`。
+- `#264`：补 `game:vic3`、`game:eu5`、`matching-and-resolution`。
+- `#252`：补 `game:vic3`、`game:eu5`、`matching-and-resolution`。
+- `#243`：补 `language-features`、`designed-so`。
+- `#230`：补 `ui`、`regression`。
+- `#229`：补 `regression`、`language-constructs`。
+- `#226`：补 `ui`、`game:eu5`。
+- `#220`：补 `game:eu5`、`matching-and-resolution`。
+- `#196`：补 `language-infrastructure`。
+- `#187`：补 `integrations`、`ui`。
+- `#164`：补 `ide-compatibility`。
+- `#143`：补 `ui`。
+- `#136`：补 `game:vic3`、`game:ck3`、`game-compatibility`、`language-infrastructure`。
+- `#128`：补 `game:vic3`、`game:ck3`。
+- `#104`：补 `game:vic3`、`game:ck3`、`game-compatibility`、`language-infrastructure`。
+- `#86`：补 `game:vic3`、`language-infrastructure`、`game-compatibility`。
+- `#57`：补 `ide-compatibility`、`integrations`。
+- `#36`：补 `extensions`、`ui`。
+- `#28`：补 `extensions`、`ui`。
 
-### 6.4 第四批：零标签与历史欠账的定向修复
+### 6.3 保留不改动 / 仅作历史记录项（186 个）
 
-- 范围：`#64`、`#75`、`#91`、`#110`、`#125`、`#145`、`#158`、`#160`、`#239`、`#342` 等零标签 Closed Issue。
-- 原则：只补最小必要集合，通常为 `bug`/`enhancement` + 一个领域标签 + 必要时 `game:*`；不要为历史 Issue 追求“五维齐全”。
+- Open（3 个）：`#77`、`#157`、`#325`，现有标签已覆盖核心语义，无需更新。
+- Closed（183 个）：
+  - 早期零标签历史闭环 Issue（10 个）：`#64`、`#75`、`#91`、`#110`、`#125`、`#145`、`#158`、`#160`、`#239`、`#342`，放弃回填，按历史封存原则不追溯。
+  - 本轮移除 `game:*` 后无需其他调整（7 个）：`#347`、`#369`、`#383`、`#389`、`#458`、`#459`、`#340`，不绑定具体游戏标签，现有标签已覆盖核心语义。
+  - 其余 166 个历史闭环 Issue：见第 5 章，不机械回填。
 
-### 6.5 第五批：暂缓项与不建议动作
-
-- 不建议对 166 个无需更新的 Closed Issue 做机械回填，尤其是 v0.x/v1.x 的 Stellaris/CK3 历史问题；这些 Issue 的检索价值主要来自标题与正文，而非新增游戏标签。
-- 不建议新增 `priority:*`、`severity:*`、`needs-info` 等清单外标签；如后续确需排期，按 `documents/notes/proposals/github-workflows.md` 的边界重新评估。
-- 不建议在本轮引入自动标签同步或 Stale Bot；标签变更仍以人工 `gh issue edit` 为主，执行前先 `gh label list` 确认清单已同步。
-
-### 6.6 执行后核验清单
+### 6.4 执行后核验清单
 
 - 使用 `gh issue view <N> --json labels` 抽查 10% 的更新条目，确认没有误删既有标签。
-- 统计 `gh label list` 的实际使用情况，确认 `game:*`、`ui`、`extensions` 已从 0 变为非零，`ai` 仍为 0 且有明确说明。
-- 复查 `#438` 是否已移除 `enhancement`、`unreproducible`；复查 `#433` 是否已加 `duplicate` 但未关闭。
-- 更新 `documents/notes/reports.md` 的索引与相关 ADR/提案，属于后续独立任务，不在本次只读调研范围内。
+- 统计 `gh label list` 的实际使用情况，确认 `game:vic3`、`game:eu5`、`game:ck3`、`game:stellaris`、`ui`、`extensions` 已从 0 变为非零，`game:hoi4` 与 `ai` 仍为 0 且有明确说明。
+- 复查 `#438` 是否已移除 `unreproducible`；复查 `#433` 未加 `duplicate` 但已补 `enhancement` 且保持 Open。
+- 本报告与 `documents/notes/reports.md` 索引已在本次定向修订中同步更新；Issue 标签的线上执行仍不在本次修订范围内。
 

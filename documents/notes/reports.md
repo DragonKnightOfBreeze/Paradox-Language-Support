@@ -19,3 +19,4 @@
 - [报告：作用域系统与上下文推导调研（v3.1.0）](reports/report-scope-system-3.1.0.md)
 - [报告：脚本片段注入机制调研与既有设计文档现行性核对（v3.1.0）](reports/report-script-injection-and-design-audit-3.1.0.md)
 - [报告：术语全维度审计（v3.1.0）](reports/report-terminology-audit-3.1.0.md)
+- [报告：GitHub Issue 标签审计（v3.1.0）](reports/report-issue-label-audit-3.1.0.md)
