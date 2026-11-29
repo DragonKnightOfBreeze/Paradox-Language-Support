@@ -214,7 +214,8 @@
 | :--- | :--- | :--- |
 | **PSI** | **程序结构接口** | Program Structure Interface，平台的核心语法与语义抽象层。 |
 | **AST** | **抽象语法树** | Abstract Syntax Tree，由解析器生成的物理语法树。 |
-| **Stub** | **存根** | 跨文件索引的二进制快速序列化载体。插件采用基于 `StubRegistryExtension` + `LightStubElementFactory` 的现代 Light Stub 体系，元素类型保持普通 `IElementType`，不注册 `IStubElementType`。 |
+| **VFS** | **虚拟文件系统** | Virtual File System，平台内部实现和使用的虚拟文件系统。 |
+| **Stub** | **存根** | 跨文件索引的二进制快速序列化载体。 |
 | **LightElement** | **轻量元素** | 平台中不具备物理 AST 节点对应物的虚拟语义符号抽象。 |
 | **Language Injection** | **语言注入** | 平台将一种语言嵌入到另一种语言宿主内部的机制。 |
 | **ModificationTracker** | **修改追踪器** | 驱动 PSI 缓存失效的版本自增标记。 |
@@ -227,6 +228,6 @@
 | **Inlay Hint** | **内嵌提示** | 在代码行内穿插展示的虚线框提示（如作用域信息、颜色方块）。 |
 | **Annotator** | **语法标注器** | 负责为 PSI 元素施加自定义文本属性与高亮样式的组件。 |
 | **Line Marker** | **装订线标记** | 编辑器左侧行号旁的图标标记，用于指示重载、导航或图片预览。 |
-| **Line Marker Provider** | **装订线提供者** | 收集并为文件生成装订线标记的扩展组件。 |
+| **Line Marker Provider** | **装订线标记提供者** | 收集并为文件生成装订线标记的扩展组件。 |
 | **Reference Provider** | **引用提供者** | 为特定 PSI 节点注入跨文件跳转引用的贡献者组件。 |
 | **Search Scope** | **搜索作用域** | 平台范围内的文件检索过滤器（`GlobalSearchScope`）。注意与领域作用域区分。 |
