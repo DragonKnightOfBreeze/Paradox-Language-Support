@@ -3,7 +3,6 @@ package icu.windea.pls.lang.resolve.complexExpression
 import com.intellij.openapi.util.TextRange
 import icu.windea.pls.config.CwtDataTypes
 import icu.windea.pls.config.config.CwtConfig
-import icu.windea.pls.config.config.delegated.CwtModifierConfig
 import icu.windea.pls.config.configExpression.CwtTemplateExpression
 import icu.windea.pls.config.configGroup.CwtConfigGroup
 import icu.windea.pls.config.match.CwtTemplateMatchService
@@ -50,15 +49,8 @@ interface ParadoxTemplateExpression : ParadoxComplexExpression {
 
 private object ParadoxTemplateExpressionResolver {
     fun resolve(text: String, range: TextRange?, configGroup: CwtConfigGroup, config: CwtConfig<*>): ParadoxTemplateExpression? {
-        val templateExpression = when {
-            config is CwtModifierConfig -> config.template
-            else -> {
-                val configExpression = config.configExpression ?: return null
-                if (configExpression.type != CwtDataTypes.Template) return null
-                val templateString = configExpression.expressionString
-                CwtTemplateExpression.resolve(templateString)
-            }
-        }
+        val templateExpression = CwtTemplateExpression.resolveFromConfig(config)
+        if (templateExpression == null) return null // null -> not `templateExpression` -> fast return
         if (templateExpression.expressionString.isEmpty()) return null // null -> invalid `templateExpression` -> unexpected -> fast return
 
         val incomplete = ParadoxThreadContext.incompleteComplexExpression.hasState()

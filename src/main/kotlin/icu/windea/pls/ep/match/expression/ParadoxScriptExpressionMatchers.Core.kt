@@ -352,7 +352,8 @@ abstract class ParadoxCoreScriptExpressionMatcher : ParadoxScriptExpressionMatch
             if (!context.expression.type.isLenientStringLiteral()) return ParadoxMatchResult.NotMatch
             if (context.expression.isParameterized()) return ParadoxMatchResult.ParameterizedMatch
             val value = context.expression.value
-            return ParadoxMatchResultFactory.forTemplate(context.element, context.configGroup, value, configExpression, config, context.options)
+            val config = config ?: CwtValueConfig.mock(context.configGroup, configExpression.expressionString)
+            return ParadoxMatchResultFactory.forTemplate(context.element, context.configGroup, value, config, context.options)
         }
     }
 }

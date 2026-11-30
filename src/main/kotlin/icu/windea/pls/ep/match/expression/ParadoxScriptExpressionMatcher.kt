@@ -31,8 +31,8 @@ interface ParadoxScriptExpressionMatcher {
     /**
      * 匹配脚本表达式和规则表达式。
      *
-     * 对于展开规则、模板匹配等特殊情况，不会传入 [config]。
-     * 因此通常应当仅检查 [context] 和 [configExpression]，或者在需要时改为使用模拟的规则。
+     * 对于规则展开、模板匹配等特殊情况，不会传入 [config]。
+     * 因此通常应当仅检查 [context] 和 [configExpression]，或在需要时改为使用模拟的规则。
      */
     fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression, config: CwtConfig<*>?): ParadoxMatchResult?
 

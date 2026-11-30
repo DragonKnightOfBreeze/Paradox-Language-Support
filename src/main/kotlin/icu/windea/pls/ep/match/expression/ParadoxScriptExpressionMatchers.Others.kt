@@ -57,10 +57,10 @@ class ParadoxPredicateBasedScriptExpressionMatcher : ParadoxScriptExpressionMatc
         // 3.0.1 optimize: use attribute to apply fast return
         if (!context.usePredicateBasedMatch) return null
 
-        // 3.1.0 仅适用于显式的成员规则，排除规则展开等特殊情况
+        // for explicit member configs only, special cases are excluded (e.g., config expansion)
         if (config !is CwtMemberConfig<*>) return null
 
-        // 如果附有 `## predicate = {...}` 选项，则根据上下文进行匹配
+        // if the `## predicate = {...}` option is attached, match according to the context
         if (!ParadoxMatchFactory.matchesByPredicate(context.element, config)) return ParadoxMatchResult.NotMatch
         return null
     }

@@ -3,6 +3,8 @@
 package icu.windea.pls.config.configExpression
 
 import icu.windea.pls.config.CwtDataTypes
+import icu.windea.pls.config.config.CwtConfig
+import icu.windea.pls.config.config.delegated.CwtModifierConfig
 import icu.windea.pls.config.match.CwtTemplateMatchService
 import icu.windea.pls.core.annotations.Optimized
 import icu.windea.pls.core.collections.filterFast
@@ -61,6 +63,11 @@ interface CwtTemplateExpression : CwtConfigExpression {
         @JvmStatic
         fun resolve(expressionString: String): CwtTemplateExpression {
             return CwtTemplateExpressionResolver.resolve(expressionString)
+        }
+
+        @JvmStatic
+        fun resolveFromConfig(config: CwtConfig<*>): CwtTemplateExpression? {
+            return CwtTemplateExpressionResolver.resolveFromConfig(config)
         }
     }
 }
@@ -149,11 +156,23 @@ private object CwtTemplateExpressionResolver {
         // - 否则降级为常量类型并记录原值
         snippets += CwtDataExpression.resolveTemplate(expressionString)
     }
+
+    fun resolveFromConfig(config: CwtConfig<*>): CwtTemplateExpression? {
+        return when (config) {
+            is CwtModifierConfig -> config.template
+            else -> {
+                val configExpression = config.configExpression ?: return null
+                if (configExpression.type != CwtDataTypes.Template) return null
+                val templateString = configExpression.expressionString
+                CwtTemplateExpression.resolve(templateString)
+            }
+        }
+    }
 }
 
 private class CwtTemplateExpressionImpl(
     override val expressionString: String,
-    snippetExpressions: List<CwtDataExpression>
+    snippetExpressions: List<CwtDataExpression>,
 ) : CwtTemplateExpression {
     override val snippetExpressions: List<CwtDataExpression> = snippetExpressions.optimized()
     override val referenceExpressions: List<CwtDataExpression> = snippetExpressions.filterFast { it.type != CwtDataTypes.Constant }.optimized()

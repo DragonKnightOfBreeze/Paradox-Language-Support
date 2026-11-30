@@ -104,9 +104,13 @@ abstract class ParadoxBasicScriptExpressionMatcher : ParadoxScriptExpressionMatc
         override fun supports(dataType: CwtDataType) = dataType == CwtDataTypes.Block
 
         override fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression, config: CwtConfig<*>?): ParadoxMatchResult {
-            if (config !is CwtMemberConfig) return ParadoxMatchResult.NotMatch
+            // apply fast return
             if (context.expression.role != ParadoxExpressionRole.Value) return ParadoxMatchResult.NotMatch
             if (context.expression.type != ParadoxExpressionType.Block) return ParadoxMatchResult.NotMatch
+
+            // for explicit member configs only, special cases are excluded (e.g., config expansion)
+            if (config !is CwtMemberConfig) return ParadoxMatchResult.NotMatch
+
             if (context.expression.isFullParameterized()) return ParadoxMatchResult.ParameterizedMatch // also possible
             return ParadoxMatchResultFactory.forBlock(context.element, config)
         }
