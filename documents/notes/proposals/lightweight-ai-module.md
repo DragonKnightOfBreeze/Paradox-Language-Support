@@ -79,11 +79,14 @@ settings/ (与 base.settings 权衡)← SerializablePersistentStateComponent + �
   - **富文本语法提示（扫描并按需提供）**：先扫描当前待处理批次内实际出现的 `ParadoxLocalisationRichText` PSI 节点，仅针对确实存在的结构（如 `§...§!`、`$...$`、`[...]`、`£...£`、概念命令、文本格式）按需注入对应的保留规则与最小示例；
   - **合成记忆（作为 `ContextContributor` 接入）**：淘汰旧版 `MessageWindowChatMemory`，将“上一批次末尾若干对 `(key: 原文 -> 译文)` 锚点”统一抽取为一个受开关与预算控制的 `ContextContributor`，消除单腿记忆缺陷与 `memorySize=0` 崩溃。
 
-### 4. `prompts` 模块瘦身与英文规范化
+### 4. `prompts` 模块瘦身、缓存友好与可自定义附加说明
 
 - **废除自定义模板引擎**：删除 455 行 `PromptTemplateEngine` / `PromptTemplateImpl`、指令注册表及 655 行引擎测试（同步归档或更新 `documents/design/prompt-template-engine.md`）。
-- **仅使用规范英文提示词**：移除 `src/main/resources/prompts/` 中重复的 4 份 `_zh.md` 文件，只保留规范精炼的英文 `.md` 片段资源。
+- **仅使用规范英文提示词**：移除 `src/main/resources/prompts/` 中重复的 4 份 `_zh.md` 文件，只保留规范精炼的英文 `.md` 片段资源（顺手修正旧版 `localisation-text-syntax.md` 中参数示例缺 `$` 与文本图标格式笔误）。
 - **简单加载与类型安全组装**：资源通过轻量的 `loadText` 加载（允许必要内存缓存），内部**不再解析任何 `@if`/`@include` 指令**，仅支持受控的 `{{var}}` 占位符替换；所有条件逻辑、段落拼装与由 `context/` 产出的片段注入均由 Kotlin 侧的 `AiPromptManager`（或 `...Prompts`）完成，并补充单测校验变量键与占位符严格一致。
+- **Prompt Caching 友好的前缀结构与 XML 分隔**：将**完全静态不变的角色定义、输出格式规范与禁止项置于 System Prompt 最前部**，确保跨游戏、跨文件、跨批次共享稳定前缀以兼容各家提示词缓存；将随任务或批次变化的内容（游戏类型、目标语言、上下文贡献、按需扫描的语法提示、附加说明、待处理条目）按稳定度由高到低依次置于后部或用户消息中，并使用清晰的 XML 标签（如 `<rules>`、`<extra_instructions>`、`<context>`、`<syntax_notes>`、`<entries>`）隔离指令边界与含特殊符号的本地化文本。
+- **多行附加说明自定义**：暂不开放用户修改核心系统提示词，但支持在**设置页面**（持久化全局默认附加说明）及**功能弹窗**（单次追加/微调）中通过多行文本域（`JBTextArea`）输入自定义附加说明，彻底移除原 `AiManipulationService.getOptimizedDescription` 截断首行的限制。
+- **角色定位优化**：将当前略显泛化且与本地化场景不够贴切的 `"experienced mod author"` 调整为更聚焦游戏本地化翻译与润色的专业角色表述，保持指令清晰克制，避免分散模型对格式与语义约束的注意力。
 
 ### 5. `transport` 与 `model` 契约（现代协程 + 容错解析）
 
@@ -111,7 +114,11 @@ settings/ (与 base.settings 权衡)← SerializablePersistentStateComponent + �
 - **离线全覆盖层**：使用 JDK 内置 `com.sun.net.httpserver.HttpServer` 搭建本地假端点，并引入类似 RikkaHub 的 `.jsonl` 流轨迹回放测试（`AiStreamDecoder` 专项），全离线验证请求头/请求体组装、SSE/NDJSON 分片边界、非法 API Key（401/403）、限流（429）、超时、协程取消与 `LocalisationAiResult.fromLine` 容错边界。
 - **真实端点冒烟层**：继续保留 `ChronicleAssume.includeAi()` 门控，若对应环境变量（如 `DEEPSEEK_KEY` / `DEEPSEEK_API_KEY`、`OPENAI_API_KEY`、`ANTHROPIC_API_KEY` 等）缺失则自动跳过，存在时结合 `AiModelSelector` 快速模型启发式（或显式 `*_MODEL` 覆盖）跑通端到端冒烟验证。
 
+## 实施分支与执行策略
+
+- **独立探索分支**：进入实际代码落地阶段时，从主开发分支签出专门的探索分支（如 `explore/lightweight-ai`），允许子代理在本文档与关联提案的架构边界约束下自主做出局部工程决策，并顺带清理连带暴露的局部痛点，避免干扰主线版本发版节奏。
+
 ## 明确排除与延后范围
 
-- **暂不引入**：通用 Agent 工具循环、RAG 向量检索、MCP 客户端、外部模型目录（`models.dev`）后台同步、`jtokkit` 等重型分词器依赖、OkHttp/Ktor 等额外网络框架。
+- **暂不引入**：通用 Agent 工具循环、RAG 向量检索、MCP 客户端、外部模型目录（`models.dev`）后台同步、`jtokkit` 等重型分词器依赖、OkHttp/Ktor 等额外网络框架、全量开放主系统提示词编辑器。
 - **后续独立探索边界**：基于平台 `InlineCompletionProvider` 的实验性脚本内联代码补全等进阶能力，不绑定在本次轻量化瘦身中实施；新设计的无状态 `AiProvider` 与 `Flow<AiStreamEvent>` 契约已天然保留最小接口余地，未来如需拓展仅新增入口与能力模块即可，无需推翻传输层。
