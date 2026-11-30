@@ -38,6 +38,7 @@
 #### 许可证与合规
 
 - [将插件主仓许可证从 MIT 迁移至 GNU GPL-3.0](adr/switch-license-to-gpl-3.0.md)
+- [许可证合规细节修订：代码级衍生声明补全与历史声明清理（v3.1.1）](adr/license-compliance-refinement-v3.1.1.md)
 
 ### 构建
 
