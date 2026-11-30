@@ -1,5 +1,4 @@
 # Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-# All rights reserved.
 
 """cleanup_changelog.py — Normalize CHANGELOG issue links and released-version dates.
 

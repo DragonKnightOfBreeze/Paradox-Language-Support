@@ -1,5 +1,4 @@
 # Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-# All rights reserved.
 
 """generate_inspection_short_names.py — Regenerate `ChronicleInspections` from the inspections XML.
 

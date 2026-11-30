@@ -1,5 +1,4 @@
 # Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-# All rights reserved.
 
 """mod_insights.py — Mod development environment detector + Steam Workshop stats fetcher.
 

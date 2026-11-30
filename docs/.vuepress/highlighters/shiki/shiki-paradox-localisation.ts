@@ -1,5 +1,4 @@
 // Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-// All rights reserved.
 
 import { LanguageRegistration } from "shiki";
 import { resolve } from "path";

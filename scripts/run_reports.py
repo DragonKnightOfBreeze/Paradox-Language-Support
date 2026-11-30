@@ -1,5 +1,4 @@
 # Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-# All rights reserved.
 
 """run_reports.py — Facade runner: generate all six audit reports in Markdown format.
 

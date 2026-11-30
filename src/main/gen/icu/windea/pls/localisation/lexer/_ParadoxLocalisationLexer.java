@@ -2,7 +2,6 @@
 // source: ParadoxLocalisation.flex
 
 // Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-// All rights reserved.
 
 // Lexer for Paradox Localisation.
 // Notes:

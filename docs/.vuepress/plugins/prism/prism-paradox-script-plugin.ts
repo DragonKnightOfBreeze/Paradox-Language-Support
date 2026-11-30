@@ -1,5 +1,4 @@
 // Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-// All rights reserved.
 
 import Prism from 'prismjs'
 import { registerParadoxScript } from '../../highlighters/prism/prism-paradox-script.js'

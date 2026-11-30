@@ -1,5 +1,4 @@
 # Copyright (c) 2026 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-# All rights reserved.
 
 """fetch_override_strategies.py — Derive candidate Stellaris override strategies from IronyModManager (IMM).
 

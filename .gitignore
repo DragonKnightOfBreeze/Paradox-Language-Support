@@ -23,6 +23,9 @@ explonations/
 notebook
 CHRONICLE.md
 
+# excluded JFlex backup files
+*.java~
+
 ### Kotlin template
 # Compiled class file
 *.class
