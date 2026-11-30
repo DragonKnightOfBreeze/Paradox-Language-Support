@@ -45,3 +45,13 @@
 
 - [支持内联定义](proposals/inline-definition.md)
 - [宏展开与求值支持](proposals/macro-explanation.md)
+
+### 后端（核心架构与设置）
+
+- [扩展点（EP）与显式组件（Component）的边界收敛](proposals/ep-vs-component.md)
+- [`Options` 与 `Settings` 的定位边界及序列化实践](proposals/options-vs-settings.md)
+- [插件设置体系重构与页面 UI 重设计](proposals/plugin-settings-refactor-and-redesign.md)
+
+### AI 集成
+
+- [`icu.windea.pls.ai` 模块轻量化瘦身与架构重设计（Spike 1）](proposals/lightweight-ai-module.md)
