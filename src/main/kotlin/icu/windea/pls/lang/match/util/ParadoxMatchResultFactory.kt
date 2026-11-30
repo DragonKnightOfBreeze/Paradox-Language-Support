@@ -259,15 +259,9 @@ object ParadoxMatchResultFactory {
     /**
      * @see CwtDataTypes.Template
      */
-    fun forTemplate(
-        element: PsiElement,
-        configGroup: CwtConfigGroup,
-        text: String,
-        configExpression: CwtDataExpression,
-        config: CwtConfig<*>?,
-        options: ParadoxMatchOptions? = null,
-    ): ParadoxMatchResult {
-        // NOTE 3.0.4 the config may be absent when matching expanded aliases (e.g., `alias[x:any_<y>]`), where only the sub-name expression is available.
+    fun forTemplate(element: PsiElement, configGroup: CwtConfigGroup, text: String, configExpression: CwtDataExpression, config: CwtConfig<*>?, options: ParadoxMatchOptions? = null): ParadoxMatchResult {
+        // NOTE 3.1.0 the config may be absent when matching expanded aliases (e.g., `alias[x:any_<y>]`), where only the sub-name expression is available
+
         // 3.0.3 fallback match -> continue to check reference snippets
         val fastResult = if (config != null) forTemplateExpression(configGroup, text, config) else ParadoxMatchResult.FallbackMatch
         if (fastResult !== ParadoxMatchResult.FallbackMatch) return fastResult

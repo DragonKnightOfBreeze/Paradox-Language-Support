@@ -4,6 +4,7 @@ import icu.windea.pls.config.CwtDataType
 import icu.windea.pls.config.CwtDataTypeSets
 import icu.windea.pls.config.CwtDataTypes
 import icu.windea.pls.config.config.CwtConfig
+import icu.windea.pls.config.config.CwtValueConfig
 import icu.windea.pls.config.configExpression.CwtDataExpression
 import icu.windea.pls.core.isIdentifier
 import icu.windea.pls.lang.match.ParadoxExpressionMatchContext
@@ -255,11 +256,11 @@ abstract class ParadoxCoreScriptExpressionMatcher : ParadoxScriptExpressionMatch
         override fun supports(dataType: CwtDataType) = dataType == CwtDataTypes.Tags
 
         override fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression, config: CwtConfig<*>?): ParadoxMatchResult {
-            if (config == null) return ParadoxMatchResult.NotMatch
             if (!context.expression.type.isLenientStringLiteral()) return ParadoxMatchResult.NotMatch
             if (context.expression.isParameterized()) return ParadoxMatchResult.ParameterizedMatch
             val value = context.expression.value
             if (value.isEmpty()) return ParadoxMatchResult.FallbackMatch // 2.1.10 compatible
+            val config = config ?: CwtValueConfig.mock(context.configGroup, configExpression.expressionString)
             return ParadoxMatchResultFactory.forTagsExpression(context.configGroup, value, config)
         }
     }
@@ -281,10 +282,10 @@ abstract class ParadoxCoreScriptExpressionMatcher : ParadoxScriptExpressionMatch
         override fun supports(dataType: CwtDataType) = dataType == CwtDataTypes.NameFormat
 
         override fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression, config: CwtConfig<*>?): ParadoxMatchResult {
-            if (config == null) return ParadoxMatchResult.NotMatch
             if (!context.expression.type.isLenientStringLiteral()) return ParadoxMatchResult.NotMatch
             if (context.expression.isParameterized()) return ParadoxMatchResult.ParameterizedMatch
             val value = context.expression.value
+            val config = config ?: CwtValueConfig.mock(context.configGroup, configExpression.expressionString)
             return ParadoxMatchResultFactory.forNameFormatExpression(context.configGroup, value, config)
         }
     }
