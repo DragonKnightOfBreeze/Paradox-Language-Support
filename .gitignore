@@ -2,6 +2,7 @@
 .idea/dataSources
 .idea/data_source_mapping.xml
 .idea/dataSources.xml
+.idea/paradox-*.xml
 
 # excluded local cwt configs
 cwt/cwtools-*-config
