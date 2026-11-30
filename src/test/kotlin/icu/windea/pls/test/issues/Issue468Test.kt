@@ -28,9 +28,16 @@ import org.junit.runners.JUnit4
  *   `IncorrectValueFieldExpressionInspection` error.
  *
  * Solution:
- * - Match templates from the passed data expression, and only use the config for modifier templates.
+ * - `ForTemplate`, `ForTags`, and `ForNameFormat` now build a mock config with
+ *   `CwtValueConfig.mock(configGroup, configExpression.expressionString)` when `config` is absent,
+ *   instead of returning `NotMatch` directly.
+ * - Template resolution from a config is centralized in `CwtTemplateExpression.resolveFromConfig`,
+ *   which `ParadoxMatchResultFactory.forTemplate` and `ParadoxTemplateExpressionResolver` share.
  *
  * @see icu.windea.pls.lang.inspections.script.complexExpression.IncorrectValueFieldExpressionInspection
+ * @see icu.windea.pls.ep.match.expression.ParadoxScriptExpressionMatcher.match
+ * @see icu.windea.pls.config.config.CwtValueConfig.mock
+ * @see icu.windea.pls.config.configExpression.CwtTemplateExpression.resolveFromConfig
  * @see icu.windea.pls.lang.match.util.ParadoxMatchResultFactory.forTemplate
  * @see icu.windea.pls.lang.manipulation.ParadoxConfigExpansionService.expandAndMatchAlias
  */

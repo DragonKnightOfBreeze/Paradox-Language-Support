@@ -40,7 +40,8 @@ import org.junit.runners.JUnit4
  *   to resolve the template string, but expanded aliases (e.g., `alias[trigger:any_state_in_<geographic_region_short_key>]`)
  *   only expose their sub-name expression while matching (`config` is `null`). Such template aliases therefore never matched,
  *   and the generic `value_field` fallback reported a false `IncorrectValueFieldExpressionInspection` error.
- *   Template matching should use the matched data expression, reserving the config only for modifier templates.
+ *   Matching without an owning config should fall back to a mock config built from the matched data expression,
+ *   which `ForTemplate`, `ForTags`, and `ForNameFormat` now do.
  *
  * @see icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspection
  * @see icu.windea.pls.lang.inspections.script.complexExpression.IncorrectValueFieldExpressionInspection
