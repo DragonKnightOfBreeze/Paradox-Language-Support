@@ -837,3 +837,25 @@
 
 - [ ] 3.1.0+ 暴露更多工具动作作为 run configuration
 - [ ] 3.1.0+ 重构 `extensions.diagram`：将核心逻辑提取到语义层的 `lang.diagram` `lang.graph` 等，`diagramProvider` 等尽可能仅保留作为门面和桥接
+
+## 2026-11-27
+
+- [ ] 3.1.0+ 润色和改进代码检查描述（AI协助）
+- [ ] 3.1.0+ 润色和改进参考文档（AI协助）
+
+## 2026-11-29
+
+- [ ] 3.1.0+ 参考官方 Markdown 插件对表格的支持，增强插件对 CSV 文件的支持
+  - 例如，提供特殊的内嵌提示（上边框和左边框）
+- [ ] 3.1.0+ 让 toolProvider 完全无状态，操作时传入 options
+  - options 不可变
+  - options 可来自插件设置（生产环境默认）
+  - options 也可来自环境变量或注入（测试环境可选）
+
+## 2026-11-30
+
+- [ ] 3.1.0+ 将大多数插件设置的实现方式改为 `SerializablePersistentStateComponent` + kotlinx-serialization `@Serializable data class`，并提供设置迁移器
+- [ ] 3.1.0+ 将大多数 kt 文件名中的 `Impls` 改为 `Presets`（预设）
+- [ ] 3.1.0+ 提示词的进一步改进（目前仅限本地化的翻译和润色）
+- [ ] 3.1.0+ 改进：让快速文档中的规则来源（如 `Built-in`）可点击导航
+- [ ] 3.1.0+ 遗留问题：无法从快速文档中的链接正确打开 Steam 客户端（需要考虑代码注入？）
