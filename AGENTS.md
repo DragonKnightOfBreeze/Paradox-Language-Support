@@ -148,11 +148,10 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 
 ### Writing
 
-- Prefer `-` for unordered lists and `**bold**` for emphasis.
+- Follow related rules (comment, documents, commits, naming, format, etc.) in `documents/notes/guidelines.md`.
 - Break lines in Markdown prose only after `:`, `;`, or `.` (or `：`, `；`, `。` in Chinese) when needed.
 - Never wrap Markdown paragraphs mid-sentence to control line length.
 - Use consistent ending punctuation across all items in a multi-line enumeration (e.g., for a list, end every item with a period, or omit on all items).
-- Follow related rules (comment, documents, naming, format, commit, etc.) in `documents/notes/guidelines.md`.
 - Specially and generally, when refer to `CWT config`/`CWT 规则`, `config`/`规则` can be used directly (use `config` instead of `rule`).
 
 ### IntelliJ plugin specifics
