@@ -28,6 +28,8 @@
 - [x] [idea堆栈报错 · Issue #459](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/459) - [分析](issues/issue-459-ep-cache-clinit-error.md)
 - [x] [舰船区段本地化链接丢失 · Issue #458](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/458) - [分析](issues/issue-458-section-template-localisation-links-lost.md)
 - [x] [部分位置快速文档的图标异常 · Issue #464](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/464) - [分析](issues/issue-464-quick-documentation-icons.md)
+- [x] [\[Vic3\] Geographic region short keys and their iterators are broken · Issue #430](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/430) - [分析](issues/issue-468-geographic-region-template-alias.md)（遗留问题）
+- [x] [\[Config\] IDE not recognising geo region short forms · Issue #468](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/468) - [分析](issues/issue-468-geographic-region-template-alias.md)
 
 ### 来自 CWTools 的 Github 仓库
 
