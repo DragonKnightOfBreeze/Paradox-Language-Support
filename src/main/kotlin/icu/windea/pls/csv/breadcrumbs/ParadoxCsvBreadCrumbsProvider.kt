@@ -8,9 +8,7 @@ import icu.windea.pls.csv.psi.ParadoxCsvColumnContainer
 import icu.windea.pls.csv.psi.ParadoxCsvElementPresentationService
 
 class ParadoxCsvBreadCrumbsProvider : BreadcrumbsProvider {
-    private val _languages = arrayOf(ParadoxCsvLanguage)
-
-    override fun getLanguages() = _languages
+    override fun getLanguages() = arrayOf(ParadoxCsvLanguage)
 
     override fun acceptElement(element: PsiElement): Boolean {
         return when (element) {

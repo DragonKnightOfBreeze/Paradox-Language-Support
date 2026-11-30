@@ -28,12 +28,12 @@ import icu.windea.pls.localisation.psi.ParadoxLocalisationTextIcon
 // org.intellij.plugins.markdown.spellchecker.MarkdownSpellcheckingStrategy
 
 class ParadoxLocalisationSpellcheckerStrategy : SpellcheckingStrategy(), DumbAware {
-    private val emptyTokenizer = EMPTY_TOKENIZER
     private val textTokenizer = TEXT_TOKENIZER
     private val scriptedVariableReferenceTokenizer = TokenAwareTokenizer(SCRIPTED_VARIABLE_REFERENCE_TOKEN)
     private val iconTokenizer = TokenAwareTokenizer(ICON_TOKEN)
     private val textIconTokenizer = TokenAwareTokenizer(TEXT_ICON_TOKEN)
     private val textFormatTokenizer = TokenAwareTokenizer(TEXT_FORMAT_TOKEN)
+    private val emptyTokenizer = EMPTY_TOKENIZER
 
     override fun getTokenizer(element: PsiElement): Tokenizer<*> {
         if (element is PsiWhiteSpace) return emptyTokenizer

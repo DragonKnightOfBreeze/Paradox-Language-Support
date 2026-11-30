@@ -9,9 +9,7 @@ import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
 import icu.windea.pls.localisation.psi.ParadoxLocalisationPropertyList
 
 class ParadoxLocalisationBreadCrumbsProvider : BreadcrumbsProvider {
-    private val _languages = arrayOf(ParadoxLocalisationLanguage)
-
-    override fun getLanguages() = _languages
+    override fun getLanguages() = arrayOf(ParadoxLocalisationLanguage)
 
     override fun acceptElement(element: PsiElement): Boolean {
         return when (element) {

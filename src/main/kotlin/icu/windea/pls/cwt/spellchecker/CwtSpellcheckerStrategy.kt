@@ -20,8 +20,8 @@ import icu.windea.pls.cwt.psi.CwtStringExpressionElement
 // org.intellij.plugins.markdown.spellchecker.MarkdownSpellcheckingStrategy
 
 class CwtSpellcheckerStrategy : SpellcheckingStrategy(), DumbAware {
-    private val emptyTokenizer = EMPTY_TOKENIZER
     private val blankAwareTokenizer = BlankAwareTokenizer()
+    private val emptyTokenizer = EMPTY_TOKENIZER
 
     override fun getTokenizer(element: PsiElement?): Tokenizer<*> {
         if (element is PsiWhiteSpace) return emptyTokenizer

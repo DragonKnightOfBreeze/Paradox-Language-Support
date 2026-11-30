@@ -15,10 +15,10 @@ import icu.windea.pls.cwt.psi.isDirectValue
 
 class CwtStructureViewModel(
     editor: Editor?,
-    psiFile: PsiFile
-) : TextEditorBasedStructureViewModel(editor, psiFile), StructureViewModel.ElementInfoProvider, StructureViewModel.ExpandInfoProvider {
-    companion object {
-        private val _sorters = arrayOf(Sorter.ALPHA_SORTER)
+    file: PsiFile
+) : TextEditorBasedStructureViewModel(editor, file), StructureViewModel.ElementInfoProvider, StructureViewModel.ExpandInfoProvider {
+    private object Constants {
+        val sorters = arrayOf(Sorter.ALPHA_SORTER)
     }
 
     override fun findAcceptableElement(element: PsiElement?): Any? {
@@ -38,7 +38,7 @@ class CwtStructureViewModel(
         return CwtFileTreeElement(psiFile as CwtFile)
     }
 
-    override fun getSorters() = _sorters
+    override fun getSorters() = Constants.sorters
 
     override fun isAlwaysShowsPlus(element: StructureViewTreeElement) = element is CwtFileTreeElement
 

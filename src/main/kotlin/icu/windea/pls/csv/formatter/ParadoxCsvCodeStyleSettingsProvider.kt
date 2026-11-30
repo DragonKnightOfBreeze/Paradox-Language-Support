@@ -9,11 +9,15 @@ import com.intellij.psi.codeStyle.CodeStyleSettingsCustomizable.*
 import com.intellij.psi.codeStyle.CommonCodeStyleSettings
 import com.intellij.psi.codeStyle.LanguageCodeStyleSettingsProvider
 import icu.windea.pls.ChronicleBundle
+import icu.windea.pls.core.loadText
 import icu.windea.pls.core.pass
-import icu.windea.pls.csv.ParadoxCsvConstants
 import icu.windea.pls.csv.ParadoxCsvLanguage
 
 class ParadoxCsvCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider() {
+    private object Constants {
+        val exampleText get() = loadText("/examples/example.codeStyleSettings.csv")
+    }
+
     override fun getLanguage() = ParadoxCsvLanguage
 
     override fun createCustomSettings(settings: CodeStyleSettings) = ParadoxCsvCodeStyleSettings(settings)
@@ -28,7 +32,7 @@ class ParadoxCsvCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider() 
 
     override fun getConfigurableDisplayName() = ChronicleBundle.message("csv.codeStyle.settings.displayName")
 
-    override fun getCodeSample(settingsType: SettingsType) = ParadoxCsvConstants.codeStyleSettingsText
+    override fun getCodeSample(settingsType: SettingsType) = Constants.exampleText
 
     override fun customizeDefaults(commonSettings: CommonCodeStyleSettings, indentOptions: CommonCodeStyleSettings.IndentOptions) {
         commonSettings.LINE_COMMENT_AT_FIRST_COLUMN = false
