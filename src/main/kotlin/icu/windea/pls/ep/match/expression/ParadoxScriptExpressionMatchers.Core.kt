@@ -348,11 +348,10 @@ abstract class ParadoxCoreScriptExpressionMatcher : ParadoxScriptExpressionMatch
         override fun supports(dataType: CwtDataType) = dataType == CwtDataTypes.Template
 
         override fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression, config: CwtConfig<*>?): ParadoxMatchResult {
-            if (config == null) return ParadoxMatchResult.NotMatch
             if (!context.expression.type.isLenientStringLiteral()) return ParadoxMatchResult.NotMatch
             if (context.expression.isParameterized()) return ParadoxMatchResult.ParameterizedMatch
             val value = context.expression.value
-            return ParadoxMatchResultFactory.forTemplate(context.element, context.configGroup, value, config, context.options)
+            return ParadoxMatchResultFactory.forTemplate(context.element, context.configGroup, value, configExpression, config, context.options)
         }
     }
 }

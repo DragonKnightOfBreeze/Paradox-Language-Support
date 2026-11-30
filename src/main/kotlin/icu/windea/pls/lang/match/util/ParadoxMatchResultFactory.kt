@@ -8,6 +8,7 @@ import icu.windea.pls.config.CwtDataTypes
 import icu.windea.pls.config.config.CwtConfig
 import icu.windea.pls.config.config.CwtMemberConfig
 import icu.windea.pls.config.config.delegated.CwtComplexEnumConfig
+import icu.windea.pls.config.config.delegated.CwtModifierConfig
 import icu.windea.pls.config.configExpression.CwtDataExpression
 import icu.windea.pls.config.configExpression.CwtTemplateExpression
 import icu.windea.pls.config.configGroup.CwtConfigGroup
@@ -258,15 +259,26 @@ object ParadoxMatchResultFactory {
     /**
      * @see CwtDataTypes.Template
      */
-    fun forTemplate(element: PsiElement, configGroup: CwtConfigGroup, text: String, config: CwtConfig<*>, options: ParadoxMatchOptions? = null): ParadoxMatchResult {
+    fun forTemplate(
+        element: PsiElement,
+        configGroup: CwtConfigGroup,
+        text: String,
+        configExpression: CwtDataExpression,
+        config: CwtConfig<*>?,
+        options: ParadoxMatchOptions? = null,
+    ): ParadoxMatchResult {
+        // NOTE 3.0.4 the config may be absent when matching expanded aliases (e.g., `alias[x:any_<y>]`), where only the sub-name expression is available.
         // 3.0.3 fallback match -> continue to check reference snippets
-        val fastResult = forTemplateExpression(configGroup, text, config)
+        val fastResult = if (config != null) forTemplateExpression(configGroup, text, config) else ParadoxMatchResult.FallbackMatch
         if (fastResult !== ParadoxMatchResult.FallbackMatch) return fastResult
 
         // 3.0.3 indexing -> should not visit indices -> still need to match constant snippets -> already matched and checked by fast result
         if (ParadoxMatchOptionsService.skipIndex()) return ParadoxMatchResult.WildcardMatch
 
-        val template = config.configExpression?.expressionString ?: return ParadoxMatchResult.NotMatch
+        val template = when {
+            config is CwtModifierConfig -> config.template.expressionString
+            else -> configExpression.expressionString
+        }
         val key = ParadoxMatchResultService.Keys.cacheForTemplates
         val cacheKey = "${template}#${text}\u0000${options.toHashString(forMatched = false)}"
         return ParadoxMatchResultService.getFromCache(element, configGroup.project, key, cacheKey) {
