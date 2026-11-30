@@ -190,6 +190,7 @@
 ### 文档格式
 
 整体上的原则：
+
 - 对于段落，绝对不要在句中换行。例如，不要为了保持行宽在 80 以内，将一整个句子拆分到多行。
 - 对于段落，如果需要或合适，可以在冒号、分号或句号之后换行。
 - 对于多行列举，应保持一致的结束标记。例如，不要在列表的非最后一项特别地使用分号，应全部使用句号或全部忽略。
@@ -201,7 +202,7 @@
 - 提供中英文双语的参考文档（位于 `docs` 目录中）。
 - 目前仅提供英文的贡献指南文档（`CONTRIBUTING.md`）和贡献者文档（`CONTRIBUTORS.md`）。
 
-关于 Markdown 排版与列表：
+关于 Markdown 排版：
 
 - 不要在句子中途为了控制每行字符长度而换行。
 - 段落可以完全不换行，需要换行时绝大部分情况下只在冒号、分号或句号之后换行（适用于中文、英文及其他任何语言）。
@@ -225,7 +226,8 @@
 - 如果存在相关的类型、作用范围、主题、领域等，应尽量附带对应的标签。例如，`[fix] ...` `[refactor/match] ...`。
 - 如果存在相关的引用，包括关键代码位置、关键文件位置、维护者笔记、链接等，应附带相关的引用。
 - 如果存在相关的 Issue、PR、Commit 等，应在描述文本的末尾给出。
-- 可以在必要时附上多行的、更详细的说明，但应避免过长和过于详细的提交信息。
+- 如果包含符号名、文件名、代码片段等，应以内联代码的形式标出。
+- 对于需要补充说明的场景，可以在必要时附上多行的、更详细的说明，但应避免过长和过于详细的提交信息。
 - 对于需要明确记录或归档的内容，应按需补充注释，并在必要时优先记录到维护者笔记中（并在提交信息中引用）。
 
 ## 命名
@@ -319,8 +321,6 @@
 
 > TODO：尚未严格实施
 
-### 语法相关
-
 脚本语言：
 
 - *属性/property*
@@ -352,54 +352,15 @@
 
 ## 测试与基准测试
 
-测试与微基准测试规范已按专题拆分至独立专册：
-
-- **常规测试与平台集成测试**：参见 [测试指南](guidelines/testing.md)（`ChronicleTestScope`、测试 DSL、解析/高亮/回归/快照/受限测试）。
-- **微基准测试（JMH）**：参见 [基准测试指南](guidelines/benchmarking.md)（`src/jmh/kotlin` 约定、防失真准则，以及 JMH 微基准与 IDEA Profiler 在“不能测量插件实际运行性能”上的定位边界）。
+- **常规测试与平台集成测试**：参见 [测试指南](guidelines/testing.md)。
+- **微基准测试（JMH）**：参见 [基准测试指南](guidelines/benchmarking.md)。
 
 ## 术语与翻译
 
-可参见相关的设计文档：
-
-- **领域名词与术语表***：参见 [领域名词与术语表](/documents/design/terminology.md)
-
-常见约定（领域相关）：
-
-- 多数情况下，可以直接用 *规则/config* 指代 *CWT 规则/CWT config*。
-- 对于 `key = value` 形式的语法：称之为 *属性/property*，而非 *attribute* 等。
-- 对于 `value` 形式的语法：称之为 *值/value*。如果其直接位于某个容器（块/条件化块/顶级块等）中，称之为 *直接的值/directValue*。
-- 对于 `$PARAM$` 形式的语法：称之为 *参数/parameter*，而非 *宏/macro* 等。
-- 对于 `[[PARAM]text]` 形式的语法：称之为 *条件化块/conditional block*。
-- 将 *封装变量引用/参数/条件化块* 等统一归类为 *语法宏/syntax macro*。
-- 将 *内联脚本/定义注入* 等统一归类为 *语义宏/semantic macro*。
-
-常见词汇对照（领域相关）：
-
-- *config* → *规则*
-- *scope* → *作用域*
-- *modifier* → *修正*
-- *trigger* → *触发器*
-- *effect* → *效果*
-- *scripted* → *封装*
-  - *scripted variable* → *封装变量*
-  - *scripted trigger* → *封装触发器*
-  - *scripted effect* → *封装效果*
-- *script value* → *脚本值*
-- *game rule* → *游戏规则*
-- *define* → *定值*
-- *definition* → *定义*
-- *on action* → *动作触发*
-- *localisation* → *本地化*
-- *event* → *事件*
-- *event namespace* → *事件命名空间*
-- *sprite* → *精灵*
-- *macro* → *宏*
-  - *inline script* → *内联脚本*
-  - *definition injection* → *定义注入*
+- **术语概览与翻译约定**：参见 [术语概览与翻译约定](../design/terminology-overview.md)。
+- **领域名词与术语表**：参见 [领域名词与术语表](../design/terminology.md)。
 
 ## UI
 
-可参见相关的设计文档：
-
-- **图标设计**：参见 [图标设计.md](/documents/design/icon-design.md)。
-- **配色方案**：参见 [配色方案.md](/documents/design/color-scheme.md)。
+- **图标设计**：参见 [图标设计](../design/icon-design.md)。
+- **配色方案**：参见 [配色方案](../design/color-scheme.md)。

@@ -14,10 +14,10 @@ import icu.windea.pls.csv.psi.ParadoxCsvFile
 
 class ParadoxCsvStructureViewModel(
     editor: Editor?,
-    file: PsiFile
+    file: PsiFile,
 ) : TextEditorBasedStructureViewModel(editor, file), StructureViewModel.ElementInfoProvider, StructureViewModel.ExpandInfoProvider {
-    companion object {
-        private val _sorters = arrayOf(Sorter.ALPHA_SORTER)
+    private object Constants {
+        val sorters = arrayOf(Sorter.ALPHA_SORTER)
     }
 
     override fun findAcceptableElement(element: PsiElement?): Any? {
@@ -35,7 +35,7 @@ class ParadoxCsvStructureViewModel(
 
     override fun getRoot() = ParadoxCsvFileTreeElement(psiFile as ParadoxCsvFile)
 
-    override fun getSorters() = _sorters
+    override fun getSorters() = Constants.sorters
 
     override fun isAlwaysShowsPlus(element: StructureViewTreeElement) = element is ParadoxCsvFileTreeElement
 

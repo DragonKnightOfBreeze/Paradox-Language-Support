@@ -57,7 +57,7 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         val session = service.newRenderSession(this)
         val url = service.withRenderSession(session) { request.resolveUrl(project, textIcon = true) }
         session.awaitAll()
-        val builder = buildDocumentation { image(url!!) }
+        val builder = buildDocumentation { image(url!!, textIcon = true) }
 
         service.applyImageScaling(builder, session, textHeight = 20, textIconSizeLimit = 50)
 
@@ -94,12 +94,120 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         val session = service.newRenderSession(this)
         val url = service.withRenderSession(session) { request.resolveUrl(project, textIcon = true) }
         session.awaitAll()
-        val builder = buildDocumentation { image(url!!) }
+        val builder = buildDocumentation { image(url!!, textIcon = true) }
 
         service.applyImageScaling(builder, session, textHeight = 20, textIconSizeLimit = 36)
 
         Assert.assertTrue(builder.content.contains("<img src=\"${target.absolutePathString().toFileUrl()}\"/>"))
+        Assert.assertFalse(builder.content.contains("data-text-icon"))
     }
+
+    @Test
+    fun applyImageScaling_sameTargetPathMixedUsage_test() = runBlocking {
+        val source = root.resolve("scaling-mixed-source.png")
+        val target = root.resolve("scaling-mixed-target.png")
+        writeImage(source, 100, 40)
+
+        val request = ImageDescriptor(source, target)
+        val service = ImageRenderService.getInstance()
+        val session = service.newRenderSession(this)
+        // 同一 targetPath 同时出现在普通图片和文本图标位置
+        val (url, textIconUrl) = service.withRenderSession(session) {
+            request.resolveUrl(project) to request.resolveUrl(project, textIcon = true)
+        }
+        session.awaitAll()
+        val builder = buildDocumentation {
+            image(url!!) // 普通图片：不应被缩放
+            image(textIconUrl!!, textIcon = true) // 文本图标：应被缩放
+        }
+
+        service.applyImageScaling(builder, session, textHeight = 20, textIconSizeLimit = 50)
+
+        val finalUrl = target.absolutePathString().toFileUrl()
+        Assert.assertTrue(
+            "Regular images should keep their original size: ${builder.content}",
+            builder.content.contains("<img src=\"$finalUrl\"/>"),
+        )
+        Assert.assertTrue(
+            "Text icons should be scaled: ${builder.content}",
+            builder.content.contains("<img src=\"$finalUrl\" width=\"50\" height=\"20\""),
+        )
+        Assert.assertFalse(builder.content.contains("data-text-icon"))
+    }
+
+    @Test
+    fun applyImageScaling_largeTextIconClearsMarker_test() = runBlocking {
+        val source = root.resolve("scaling-large-text-icon-source.png")
+        val target = root.resolve("scaling-large-text-icon-target.png")
+        writeImage(source, 100, 100)
+
+        val request = ImageDescriptor(source, target)
+        val service = ImageRenderService.getInstance()
+        val session = service.newRenderSession(this)
+        val url = service.withRenderSession(session) { request.resolveUrl(project, textIcon = true) }!!
+        session.awaitAll()
+        val builder = buildDocumentation { image(url, textIcon = true) }
+
+        // 文本图标高度超过限制时不缩放，但仍需清理语义标记
+        service.applyImageScaling(builder, session, textHeight = 20, textIconSizeLimit = 36)
+
+        val finalUrl = target.absolutePathString().toFileUrl()
+        Assert.assertTrue(builder.content.contains("<img src=\"$finalUrl\"/>"))
+        Assert.assertFalse(builder.content.contains("data-text-icon"))
+    }
+
+    @Test
+    fun applyImageScaling_nonPositiveTextHeightClearsMarker_test() = runBlocking {
+        val source = root.resolve("scaling-non-positive-height-source.png")
+        val target = root.resolve("scaling-non-positive-height-target.png")
+        writeImage(source, 100, 40)
+
+        val request = ImageDescriptor(source, target)
+        val service = ImageRenderService.getInstance()
+        val session = service.newRenderSession(this)
+        val url = service.withRenderSession(session) { request.resolveUrl(project, textIcon = true) }!!
+        session.awaitAll()
+        val builder = buildDocumentation { image(url, textIcon = true) }
+
+        // `textHeight <= 0` 的提前返回路径同样需要清理语义标记
+        service.applyImageScaling(builder, session, textHeight = 0, textIconSizeLimit = 50)
+
+        val finalUrl = target.absolutePathString().toFileUrl()
+        Assert.assertTrue(builder.content.contains("<img src=\"$finalUrl\"/>"))
+        Assert.assertFalse(builder.content.contains("data-text-icon"))
+    }
+
+    @Test
+    fun removeImage_handlesAttributes_test() {
+        val url = root.resolve("remove-image-attributes.png").absolutePathString()
+        val finalUrl = url.toFileUrl()
+        val builder = buildDocumentation {
+            append("<img src=\"$finalUrl\" data-text-icon=\"true\"/>")
+            append("<img src=\"$finalUrl\" width=\"10\" height=\"10\" vspace=\"0\" hspace=\"0\"/>")
+        }
+
+        builder.removeImage(url)
+
+        Assert.assertFalse(builder.content.contains(finalUrl.toString()))
+    }
+
+    @Test
+    fun replaceImage_handlesAttributes_test() {
+        val url = root.resolve("replace-image-attributes.png").absolutePathString()
+        val newUrl = root.resolve("replace-image-attributes-new.png").absolutePathString()
+        val finalUrl = url.toFileUrl()
+        val newTag = "<img src=\"${newUrl.toFileUrl()}\"/>"
+        val builder = buildDocumentation {
+            append("<img src=\"$finalUrl\" data-text-icon=\"true\"/>")
+            append("<img src=\"$finalUrl\" width=\"10\" height=\"10\" vspace=\"0\" hspace=\"0\"/>")
+        }
+
+        builder.replaceImage(url, newUrl)
+
+        Assert.assertFalse(builder.content.contains(finalUrl.toString()))
+        Assert.assertEquals(2, builder.content.split(newTag).size - 1)
+    }
+
     @Test
     fun descriptorStrategy_test() {
         val source = root.resolve("strategy-source.png")

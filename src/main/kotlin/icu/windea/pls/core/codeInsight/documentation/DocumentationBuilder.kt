@@ -37,7 +37,7 @@ interface DocumentationBuilder : Appendable {
 
     fun link(refText: String, label: String, escapeLabel: Boolean = true): DocumentationBuilder
 
-    fun image(url: String, local: Boolean = true): DocumentationBuilder
+    fun image(url: String, local: Boolean = true, textIcon: Boolean = false): DocumentationBuilder
 
     fun image(url: String, width: Int, height: Int, local: Boolean = true): DocumentationBuilder
 
@@ -46,6 +46,8 @@ interface DocumentationBuilder : Appendable {
     fun replaceImage(url: String, newUrl: String): DocumentationBuilder
 
     fun resizeImage(url: String, width: Int, height: Int): DocumentationBuilder
+
+    fun clearTextIconMarkers(): DocumentationBuilder
 
     fun definition(block: DocumentationBuilder.() -> Unit): DocumentationBuilder
 
@@ -103,9 +105,11 @@ private class DocumentationBuilderImpl(
         return this
     }
 
-    override fun image(url: String, local: Boolean): DocumentationBuilder {
+    override fun image(url: String, local: Boolean, textIcon: Boolean): DocumentationBuilder {
         val finalUrl = if (local) url.toFileUrl() else url
-        append("<img src=\"").append(finalUrl).append("\"/>")
+        append("<img src=\"").append(finalUrl).append("\"")
+        if (textIcon) append(" data-text-icon=\"true\"")
+        append("/>")
         return this
     }
 
@@ -126,9 +130,15 @@ private class DocumentationBuilderImpl(
         return replaceImageTag(url, newUrl)
     }
 
+    /**
+     * 仅缩放被标记为文本图标的 `<img>` 标签（即带有 `data-text-icon="true"` 的标签）。
+     *
+     * 该方法的语义本就仅针对快速文档中的内联文本图标，因此不会触碰普通图片标签。
+     */
     override fun resizeImage(url: String, width: Int, height: Int): DocumentationBuilder {
-        val oldTag = """<img src="${url.toFileUrl()}"/>"""
-        val newTag = """<img src="${url.toFileUrl()}" width="$width" height="$height" vspace="0" hspace="0"/>"""
+        val finalUrl = url.toFileUrl()
+        val oldTag = """<img src="$finalUrl" data-text-icon="true"/>"""
+        val newTag = """<img src="$finalUrl" width="$width" height="$height" vspace="0" hspace="0"/>"""
         replaceInContent(oldTag, newTag)
         for (sections in sectionGroups.values) {
             for ((key, value) in sections) {
@@ -138,16 +148,40 @@ private class DocumentationBuilderImpl(
         return this
     }
 
-    private fun replaceImageTag(url: String, newUrl: String?): DocumentationBuilder {
-        val oldTag = """<img src="${url.toFileUrl()}"/>"""
-        val newTag = newUrl?.let { """<img src="${it.toFileUrl()}"/>""" } ?: ""
-        replaceInContent(oldTag, newTag)
+    /**
+     * 清理残余的文本图标标记，将 `<img src="..." data-text-icon="true"/>` 还原为干净的 `<img src="..."/>`。
+     *
+     * 用于未缩放或跳过缩放的文本图标，避免语义标记泄漏到最终 HTML。
+     */
+    override fun clearTextIconMarkers(): DocumentationBuilder {
+        val marker = """ data-text-icon="true""""
+        replaceInContent(marker, "")
         for (sections in sectionGroups.values) {
             for ((key, value) in sections) {
-                if (oldTag in value) sections[key] = value.replace(oldTag, newTag)
+                if (marker in value) sections[key] = value.replace(marker, "")
             }
         }
         return this
+    }
+
+    private fun replaceImageTag(url: String, newUrl: String?): DocumentationBuilder {
+        val finalUrl = url.toFileUrl()
+        // 兼容带有额外属性（如 `data-text-icon` 或 `width`/`height`）的图片标签
+        val regex = Regex("""<img src="${Regex.escape(finalUrl.toString())}"(?:\s+[^>]*)?/>""")
+        val newTag = newUrl?.let { """<img src="${it.toFileUrl()}"/>""" } ?: ""
+        replaceInContent(regex, newTag)
+        for (sections in sectionGroups.values) {
+            for ((key, value) in sections) {
+                if (regex.containsMatchIn(value)) sections[key] = value.replace(regex) { newTag }
+            }
+        }
+        return this
+    }
+
+    private fun replaceInContent(regex: Regex, newTag: String) {
+        val newContent = regex.replace(content) { newTag }
+        content.setLength(0)
+        content.append(newContent)
     }
 
     private fun replaceInContent(oldTag: String, newTag: String) {

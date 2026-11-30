@@ -11,9 +11,7 @@ import icu.windea.pls.script.psi.ParadoxScriptValue
 import icu.windea.pls.script.psi.isDirectValue
 
 class ParadoxScriptBreadCrumbsProvider : BreadcrumbsProvider {
-    private val _languages = arrayOf(ParadoxScriptLanguage)
-
-    override fun getLanguages() = _languages
+    override fun getLanguages() = arrayOf(ParadoxScriptLanguage)
 
     override fun acceptElement(element: PsiElement): Boolean {
         return when (element) {

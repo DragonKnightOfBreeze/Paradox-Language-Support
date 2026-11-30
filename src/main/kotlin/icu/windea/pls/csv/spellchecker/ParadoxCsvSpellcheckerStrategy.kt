@@ -18,8 +18,8 @@ import icu.windea.pls.csv.psi.ParadoxCsvExpressionElement
 // org.intellij.plugins.markdown.spellchecker.MarkdownSpellcheckingStrategy
 
 class ParadoxCsvSpellcheckerStrategy : SpellcheckingStrategy(), DumbAware {
-    val emptyTokenizer = EMPTY_TOKENIZER
     private val blankAwareTokenizer = BlankAwareTokenizer()
+    private val emptyTokenizer = EMPTY_TOKENIZER
 
     override fun getTokenizer(element: PsiElement): Tokenizer<*> {
         if (element is PsiWhiteSpace) return emptyTokenizer

@@ -259,6 +259,8 @@ object ParadoxMatchResultFactory {
      * @see CwtDataTypes.Template
      */
     fun forTemplate(element: PsiElement, configGroup: CwtConfigGroup, text: String, config: CwtConfig<*>, options: ParadoxMatchOptions? = null): ParadoxMatchResult {
+        // NOTE 3.1.0 the config may be absent when matching expanded aliases (e.g., `alias[x:any_<y>]`), where only the sub-name expression is available
+
         // 3.0.3 fallback match -> continue to check reference snippets
         val fastResult = forTemplateExpression(configGroup, text, config)
         if (fastResult !== ParadoxMatchResult.FallbackMatch) return fastResult
@@ -266,13 +268,12 @@ object ParadoxMatchResultFactory {
         // 3.0.3 indexing -> should not visit indices -> still need to match constant snippets -> already matched and checked by fast result
         if (ParadoxMatchOptionsService.skipIndex()) return ParadoxMatchResult.WildcardMatch
 
-        val template = config.configExpression?.expressionString ?: return ParadoxMatchResult.NotMatch
+        val templateExpression = CwtTemplateExpression.resolveFromConfig(config) ?: return ParadoxMatchResult.NotMatch
         val key = ParadoxMatchResultService.Keys.cacheForTemplates
-        val cacheKey = "${template}#${text}\u0000${options.toHashString(forMatched = false)}"
+        val cacheKey = "${templateExpression.expressionString}#${text}\u0000${options.toHashString(forMatched = false)}"
         return ParadoxMatchResultService.getFromCache(element, configGroup.project, key, cacheKey) {
             ProgressManager.checkCanceled() // check cancellation before lazy match
             ParadoxMatchResult.LazyTemplateAwareMatch {
-                val templateExpression = CwtTemplateExpression.resolve(template)
                 ParadoxTemplateMatchService.matches(text, templateExpression, element, configGroup, options)
             }
         }

@@ -73,6 +73,7 @@ Living design specifications for top-level design, visual systems, and core abst
 - [Prompt Template Engine](design/prompt-template-engine.md) - Built-in AI prompt template syntax, directives, and lifecycle
 - [Mod Import/Export](design/mod-import-export.md) - Mod dependency import/export architecture, launcher format detection, and capability gating
 - [Tool Integration: Tiger](design/tool-integration-tiger.md) - Five `*-tiger` validators: providers, settings, command execution, results, and caching
+- [Terminology Overview](design/terminology-overview.md) - Concise terminology principles, naming conventions, disambiguation, and core quick reference
 - [Terminology](design/terminology.md) - Core English-Chinese domain terminology and disambiguation
 - [Spellchecking](design/spellchecking.md) - Per-language token splitting and grammar-level spellchecking behavior
 

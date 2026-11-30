@@ -10,11 +10,15 @@ import com.intellij.psi.codeStyle.CodeStyleSettingsCustomizable.*
 import com.intellij.psi.codeStyle.CommonCodeStyleSettings
 import com.intellij.psi.codeStyle.LanguageCodeStyleSettingsProvider
 import icu.windea.pls.ChronicleBundle
+import icu.windea.pls.core.loadText
 import icu.windea.pls.core.pass
-import icu.windea.pls.localisation.ParadoxLocalisationConstants
 import icu.windea.pls.localisation.ParadoxLocalisationLanguage
 
 class ParadoxLocalisationCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider() {
+    private object Constants {
+        val exampleText get() = loadText("/examples/example.codeStyleSettings.yml")
+    }
+
     override fun getLanguage() = ParadoxLocalisationLanguage
 
     override fun createCustomSettings(settings: CodeStyleSettings) = ParadoxLocalisationCodeStyleSettings(settings)
@@ -29,7 +33,7 @@ class ParadoxLocalisationCodeStyleSettingsProvider : LanguageCodeStyleSettingsPr
 
     override fun getConfigurableDisplayName() = ChronicleBundle.message("localisation.codeStyle.settings.displayName")
 
-    override fun getCodeSample(settingsType: SettingsType) = ParadoxLocalisationConstants.codeStyleSettingsText
+    override fun getCodeSample(settingsType: SettingsType) = Constants.exampleText
 
     override fun getIndentOptionsEditor(): IndentOptionsEditor {
         // 需要重载这个方法以显示 indentOptions 设置页面

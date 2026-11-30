@@ -16,7 +16,7 @@ git pull git@github.com:cwtools/cwtools-eu4-config master && echo "git pull cwto
 
 cd $root_path/cwtools-eu5-config
 git pull origin master && echo "git pull cwtools-eu5-config: DONE" 2>&1
-git pull git@github.com:kaiser-chris/cwtools-eu5-config master && echo "git pull cwtools/cwtools-eu5-config: DONE" 2>&1
+git pull git@github.com:kaiser-chris/cwtools-eu5-config main && echo "git pull cwtools/cwtools-eu5-config: DONE" 2>&1
 
 cd $root_path/cwtools-hoi4-config
 git pull origin master && echo "git pull cwtools-hoi4-config: DONE" 2>&1
@@ -36,4 +36,4 @@ git pull git@github.com:cwtools/cwtools-vic2-config master && echo "git pull cwt
 
 cd $root_path/cwtools-vic3-config
 git pull origin master && echo "git pull cwtools-vic3-config: DONE" 2>&1
-# git pull git@github.com:cwtools/cwtools-vic3-config master && echo "git pull cwtools/cwtools-vic3-config: DONE" 2>&1
+git pull git@github.com:cwtools/cwtools-vic3-config master && echo "git pull cwtools/cwtools-vic3-config: DONE" 2>&1

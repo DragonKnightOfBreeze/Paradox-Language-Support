@@ -7,10 +7,18 @@ import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import icu.windea.pls.model.constants.ChronicleConstants
+import kotlinx.serialization.Serializable
+
+// org.jetbrains.plugins.github.pullrequest.ui.filters.GHPRListPersistentSearchHistory
 
 @Service(Service.Level.PROJECT)
 @State(name = "ParadoxDeclarativeHintsSettings", storages = [Storage(ChronicleConstants.pluginSettingsFileName)])
 class ParadoxDeclarativeHintsSettings : SerializablePersistentStateComponent<ParadoxDeclarativeHintsSettings.State>(State()) {
+    companion object {
+        @JvmStatic
+        fun getInstance(project: Project): ParadoxDeclarativeHintsSettings = project.service()
+    }
+
     var showDefinitionName: Boolean // region
         get() = state.showDefinitionName
         set(value) = run { updateState { it.copy(showDefinitionName = value) } } // endregion
@@ -39,20 +47,18 @@ class ParadoxDeclarativeHintsSettings : SerializablePersistentStateComponent<Par
         get() = state.truncateArrayValueForDefine
         set(value) = run { updateState { it.copy(truncateArrayValueForDefine = value) } } // endregion
 
-    data class State(
-        @JvmField val showDefinitionName: Boolean = true,
-        @JvmField val showDefinitionSubtypes: Boolean = true,
-        @JvmField val truncateDefinitionSubtypes: Int = -1,
-        @JvmField val showDefinitionSubtypesForReferences: Boolean = true,
-        @JvmField val truncateDefinitionSubtypesForReferences: Int = -1,
-        @JvmField val showDefinitionSubtypesForInjections: Boolean = true,
-        @JvmField val truncateDefinitionSubtypesForInjections: Int = -1,
-        @JvmField val showArrayValueForDefine: Boolean = true,
-        @JvmField val truncateArrayValueForDefine: Int = -1,
-    )
+    // NOTE 3.1.0 since IDEA-263, use kotlin-serialization `@Serializable` without `@JvmField` is feasible
 
-    companion object {
-        @JvmStatic
-        fun getInstance(project: Project): ParadoxDeclarativeHintsSettings = project.service()
-    }
+    @Serializable
+    data class State(
+        val showDefinitionName: Boolean = true,
+        val showDefinitionSubtypes: Boolean = true,
+        val truncateDefinitionSubtypes: Int = -1,
+        val showDefinitionSubtypesForReferences: Boolean = true,
+        val truncateDefinitionSubtypesForReferences: Int = -1,
+        val showDefinitionSubtypesForInjections: Boolean = true,
+        val truncateDefinitionSubtypesForInjections: Int = -1,
+        val showArrayValueForDefine: Boolean = true,
+        val truncateArrayValueForDefine: Int = -1,
+    )
 }

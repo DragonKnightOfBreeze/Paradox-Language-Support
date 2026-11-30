@@ -87,11 +87,15 @@ This project uses **Gradle** and the **IntelliJ Platform Gradle Plugin** (**JDK 
 
 ### Guidelines and focused guides
 
-Detailed conventions (e.g., module dependencies, `Service`/`Manager`/`Util` layering, naming, imports, KDoc, caching, indexing, testing, benchmarking, and terminology) are maintained in **`documents/notes/guidelines.md`** and its focused guides:
+Detailed conventions (e.g., module dependencies, `Service`/`Manager`/`Util` layering, naming, imports, KDoc, caching, indexing, testing, benchmarking, terminology, and UI design) are maintained in **`documents/notes/guidelines.md`**, its focused guides, and the design documents it references:
 
 - **Core architecture and coding conventions**: `documents/notes/guidelines.md`
 - **Testing guide**: `documents/notes/guidelines/testing.md`
 - **Benchmarking guide**: `documents/notes/guidelines/benchmarking.md`
+- **Terminology overview & translation conventions**: `documents/design/terminology-overview.md`
+- **Domain terminology & glossary**: `documents/design/terminology.md`
+- **Icon design**: `documents/design/icon-design.md`
+- **Color scheme**: `documents/design/color-scheme.md`
 
 ### Testing quick pointers
 
@@ -148,12 +152,13 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 
 ### Writing
 
-- Prefer `-` for unordered lists and `**bold**` for emphasis.
-- Break lines in Markdown prose only after `:`, `;`, or `.` (or `：`, `；`, `。` in Chinese) when needed.
-- Never wrap Markdown paragraphs mid-sentence to control line length.
-- Use consistent ending punctuation across all items in a multi-line enumeration (e.g., for a list, end every item with a period, or omit on all items).
-- Follow related rules (comment, documents, naming, format, commit, etc.) in `documents/notes/guidelines.md`.
-- Specially and generally, when refer to `CWT config`/`CWT 规则`, `config`/`规则` can be used directly (use `config` instead of `rule`).
+- Follow related rules (comments, documents, commits, naming, formatting, terminology, etc.) in `documents/notes/guidelines.md`.
+- Default Kotlin/Java doc comments to Simplified Chinese (preferring KDoc style, inline `[Symbol]` / `@see` links, and concise descriptions over redundant `@param`/`@property` tags) unless context requires English; default other languages to English.
+- Keep internal maintainer docs (`documents/`) in Simplified Chinese with lowercase kebab-case filenames, and keep `README.md`, `CHANGELOG.md`, and `docs/` aligned in EN/ZH.
+- Follow the domain terminology in `documents/design/terminology-overview.md` and `terminology.md`: refer to `CWT config`/`CWT 规则` directly as `config`/`规则` (never `rule`), and wrap English identifiers in backticks in inspection messages (unless after `:`).
+- Break lines in Markdown prose only after `:`, `;`, or `.` (or `：`, `；`, `。` in Chinese) when needed, and never wrap Markdown paragraphs mid-sentence to control line length.
+- Use consistent ending punctuation across all items in a multi-line enumeration (e.g., end every item in a list with a period, or omit on all items).
+- Specially and generally, keep commit messages concise (in English or Chinese) without Conventional Commits: use optional bracketed tags (e.g., `[fix]`, `[refactor/match]`, `[doc]`) or brief plain summaries (e.g., `Minor updates`), format symbols/files/snippets in backticks, link code or maintainer notes instead of writing long commit bodies, and place related issue/PR/commit references at the end (e.g., `(#468)`).
 
 ### IntelliJ plugin specifics
 

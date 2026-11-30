@@ -15,10 +15,10 @@ import icu.windea.pls.localisation.psi.ParadoxLocalisationPropertyList
 
 class ParadoxLocalisationStructureViewModel(
     editor: Editor?,
-    file: PsiFile
+    file: PsiFile,
 ) : TextEditorBasedStructureViewModel(editor, file), StructureViewModel.ElementInfoProvider, StructureViewModel.ExpandInfoProvider {
-    companion object {
-        private val _sorters = arrayOf(Sorter.ALPHA_SORTER)
+    private object Constants {
+        val sorters = arrayOf(Sorter.ALPHA_SORTER)
     }
 
     override fun findAcceptableElement(element: PsiElement?): Any? {
@@ -37,7 +37,7 @@ class ParadoxLocalisationStructureViewModel(
 
     override fun getRoot() = ParadoxLocalisationFileTreeElement(psiFile as ParadoxLocalisationFile)
 
-    override fun getSorters() = _sorters
+    override fun getSorters() = Constants.sorters
 
     override fun isAlwaysShowsPlus(element: StructureViewTreeElement) = isAutoExpandElement(element)
 

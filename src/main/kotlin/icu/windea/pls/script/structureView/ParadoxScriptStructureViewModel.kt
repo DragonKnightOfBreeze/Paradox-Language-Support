@@ -19,12 +19,12 @@ import icu.windea.pls.script.structureView.ParadoxScriptStructureFilters.*
 
 class ParadoxScriptStructureViewModel(
     editor: Editor?,
-    psiFile: PsiFile
-) : TextEditorBasedStructureViewModel(editor, psiFile), StructureViewModel.ElementInfoProvider, StructureViewModel.ExpandInfoProvider {
-    companion object {
-        private val _groupers = emptyArray<Grouper>()
-        private val _sorters = arrayOf(Sorter.ALPHA_SORTER)
-        private val _filters = arrayOf(VariablesFilter, DefinitionsFilter, PropertiesFilter, ValuesFilter)
+    file: PsiFile,
+) : TextEditorBasedStructureViewModel(editor, file), StructureViewModel.ElementInfoProvider, StructureViewModel.ExpandInfoProvider {
+    private object Constants {
+        val groups = Grouper.EMPTY_ARRAY
+        val sorters = arrayOf(Sorter.ALPHA_SORTER)
+        val filters = arrayOf(VariablesFilter, DefinitionsFilter, PropertiesFilter, ValuesFilter)
     }
 
     override fun findAcceptableElement(element: PsiElement?): Any? {
@@ -44,11 +44,11 @@ class ParadoxScriptStructureViewModel(
 
     override fun getRoot() = ParadoxScriptFileTreeElement(psiFile as ParadoxScriptFile)
 
-    override fun getGroupers() = _groupers
+    override fun getGroupers() = Constants.groups
 
-    override fun getSorters() = _sorters
+    override fun getSorters() = Constants.sorters
 
-    override fun getFilters() = _filters
+    override fun getFilters() = Constants.filters
 
     override fun isAlwaysShowsPlus(element: StructureViewTreeElement) = element is ParadoxScriptFileTreeElement
 

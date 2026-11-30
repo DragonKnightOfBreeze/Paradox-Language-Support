@@ -12,12 +12,16 @@ import com.intellij.psi.codeStyle.CodeStyleSettingsCustomizableOptions
 import com.intellij.psi.codeStyle.CommonCodeStyleSettings
 import com.intellij.psi.codeStyle.LanguageCodeStyleSettingsProvider
 import icu.windea.pls.ChronicleBundle
+import icu.windea.pls.core.loadText
 import icu.windea.pls.core.pass
-import icu.windea.pls.cwt.CwtConstants
 import icu.windea.pls.cwt.CwtLanguage
 import kotlin.reflect.KMutableProperty1
 
 class CwtCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider() {
+    private object Constants {
+        val exampleText get() = loadText("/examples/example.codeStyleSettings.cwt")
+    }
+
     override fun getLanguage() = CwtLanguage
 
     override fun createCustomSettings(settings: CodeStyleSettings) = CwtCodeStyleSettings(settings)
@@ -32,7 +36,7 @@ class CwtCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider() {
 
     override fun getConfigurableDisplayName() = ChronicleBundle.message("cwt.settings.name")
 
-    override fun getCodeSample(settingsType: SettingsType) = CwtConstants.codeStyleSettingsText
+    override fun getCodeSample(settingsType: SettingsType) = Constants.exampleText
 
     override fun getIndentOptionsEditor(): IndentOptionsEditor {
         // 需要重载这个方法以显示 indentOptions 设置页面

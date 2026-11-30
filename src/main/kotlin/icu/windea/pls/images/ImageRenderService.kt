@@ -522,33 +522,43 @@ class ImageRenderService : Disposable {
      *
      * 仅处理被显式标记为文本图标的图片请求，避免把定义图标等普通图片误当作文本图标缩放。
      * 只处理高度不超过 [textIconSizeLimit] 的文本图标；较大的文本图标保留原始尺寸。
+     *
+     * 边界处理：同一 [ImageDescriptor.targetPath] 可能在同一个 [ImageRenderSession] 中同时作为文本图标和普通图片出现，
+     * 因此这里依靠 HTML 层的 `data-text-icon` 语义标记与 `session` 的文本图标索引协同区分：
+     * - `session.textIconDescriptors()` 提供需要缩放的目标路径（按 `targetPath` 去重，避免重复查询缓存/元数据）；
+     * - [DocumentationBuilder.resizeImage] 只匹配带 `data-text-icon` 标记的标签，不会误缩放普通图片。
+     *
+     * 无论是否发生缩放，结束时都会调用 [DocumentationBuilder.clearTextIconMarkers] 清理残余标记。
      */
     fun applyImageScaling(builder: DocumentationBuilder, session: ImageRenderSession, textHeight: Int, textIconSizeLimit: Int) {
-        // TODO 3.1.0 存在边界问题：如果同一 targetPath 的图片，在同一 session 中（如同一快速文档），同时出现作为文本图标/非文本图标，如何区分？
-        if (textHeight <= 0 || textIconSizeLimit <= 0) return
-        for (descriptor in session.textIconDescriptors()) {
-            val targetPath = descriptor.targetPath
-            if (!targetPath.isRegularFile()) continue
-            // 优先读取内存缓存中的图像宽高，未命中时再回退到元数据读取
-            var width = 0
-            var height = 0
-            val cachedImage = createImageCacheKey(descriptor)?.let { imageCache.getIfPresent(it) }
-            if (cachedImage != null) {
-                val cachedWidth = cachedImage.getWidth(null)
-                val cachedHeight = cachedImage.getHeight(null)
-                if (cachedWidth > 0 && cachedHeight > 0) {
-                    width = cachedWidth
-                    height = cachedHeight
+        try {
+            if (textHeight <= 0 || textIconSizeLimit <= 0) return
+            for (descriptor in session.textIconDescriptors().distinctBy { it.targetPath }) {
+                val targetPath = descriptor.targetPath
+                if (!targetPath.isRegularFile()) continue
+                // 优先读取内存缓存中的图像宽高，未命中时再回退到元数据读取
+                var width = 0
+                var height = 0
+                val cachedImage = createImageCacheKey(descriptor)?.let { imageCache.getIfPresent(it) }
+                if (cachedImage != null) {
+                    val cachedWidth = cachedImage.getWidth(null)
+                    val cachedHeight = cachedImage.getHeight(null)
+                    if (cachedWidth > 0 && cachedHeight > 0) {
+                        width = cachedWidth
+                        height = cachedHeight
+                    }
                 }
+                if (height <= 0) {
+                    val metadata = ImageMetadataService.getInstance().getMetadataOrNull(targetPath) ?: continue
+                    width = metadata.width
+                    height = metadata.height
+                }
+                if (height > textIconSizeLimit) continue
+                val scaledWidth = (width * (textHeight.toDouble() / height)).roundToInt().coerceAtLeast(1)
+                builder.resizeImage(targetPath.absolutePathString(), scaledWidth, textHeight)
             }
-            if (height <= 0) {
-                val metadata = ImageMetadataService.getInstance().getMetadataOrNull(targetPath) ?: continue
-                width = metadata.width
-                height = metadata.height
-            }
-            if (height > textIconSizeLimit) continue
-            val scaledWidth = (width * (textHeight.toDouble() / height)).roundToInt().coerceAtLeast(1)
-            builder.resizeImage(targetPath.absolutePathString(), scaledWidth, textHeight)
+        } finally {
+            builder.clearTextIconMarkers()
         }
     }
 

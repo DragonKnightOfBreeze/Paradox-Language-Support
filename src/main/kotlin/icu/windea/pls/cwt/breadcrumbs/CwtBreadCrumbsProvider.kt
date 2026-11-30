@@ -9,9 +9,7 @@ import icu.windea.pls.cwt.psi.CwtValue
 import icu.windea.pls.cwt.psi.isDirectValue
 
 class CwtBreadCrumbsProvider : BreadcrumbsProvider {
-    private val _languages = arrayOf(CwtLanguage)
-
-    override fun getLanguages() = _languages
+    override fun getLanguages() = arrayOf(CwtLanguage)
 
     override fun acceptElement(element: PsiElement): Boolean {
         return when (element) {
