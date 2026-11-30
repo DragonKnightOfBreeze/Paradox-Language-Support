@@ -20,7 +20,7 @@ interface ReferenceLinkProvider {
     fun createPsiLink(element: PsiElement, plainLink: Boolean = true): String? = null
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ReferenceLinkProvider>("icu.windea.pls.referenceLinkProvider")
+        @JvmField val EP_NAME = ExtensionPointName<ReferenceLinkProvider>("icu.windea.pls.referenceLinkProvider")
 
         @JvmStatic
         fun getDefaultUnresolvedMessage(link: String): String {

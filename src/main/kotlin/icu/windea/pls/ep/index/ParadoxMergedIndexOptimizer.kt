@@ -29,6 +29,6 @@ interface ParadoxMergedIndexOptimizer {
     fun getAvailableTypes(definitionCandidateInfo: ParadoxDefinitionCandidateInfo): Collection<ParadoxMergedIndexType<*>> = emptySet()
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ParadoxMergedIndexOptimizer>("icu.windea.pls.mergedIndexOptimizer")
+        @JvmField val EP_NAME = ExtensionPointName<ParadoxMergedIndexOptimizer>("icu.windea.pls.mergedIndexOptimizer")
     }
 }

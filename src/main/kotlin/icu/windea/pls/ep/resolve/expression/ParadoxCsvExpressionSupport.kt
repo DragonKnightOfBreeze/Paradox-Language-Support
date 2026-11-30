@@ -56,13 +56,13 @@ interface ParadoxCsvExpressionSupport {
     }
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ParadoxCsvExpressionSupport>("icu.windea.pls.csvExpressionSupport")
+        @JvmField val EP_NAME = ExtensionPointName<ParadoxCsvExpressionSupport>("icu.windea.pls.csvExpressionSupport")
 
         fun getAll(dataType: CwtDataType): List<ParadoxCsvExpressionSupport> = getAllFromCache(dataType)
 
         // region Implementations
 
-        private val CACHE = LazyValue<Map<CwtDataType, List<ParadoxCsvExpressionSupport>>>()
+        @JvmField val CACHE = LazyValue<Map<CwtDataType, List<ParadoxCsvExpressionSupport>>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { computeCache() } }

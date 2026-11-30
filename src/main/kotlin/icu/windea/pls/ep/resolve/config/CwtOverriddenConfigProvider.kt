@@ -43,13 +43,13 @@ interface CwtOverriddenConfigProvider {
     fun skipTooManyExpressionCheck(configs: List<CwtMemberConfig<*>>, configExpression: CwtDataExpression) = false
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<CwtOverriddenConfigProvider>("icu.windea.pls.overriddenConfigProvider")
+        @JvmField val EP_NAME = ExtensionPointName<CwtOverriddenConfigProvider>("icu.windea.pls.overriddenConfigProvider")
 
         fun getAll(): List<CwtOverriddenConfigProvider> = getAllFromCache()
 
         // region Implementations
 
-        private val CACHE = LazyValue<List<CwtOverriddenConfigProvider>>()
+        @JvmField val CACHE = LazyValue<List<CwtOverriddenConfigProvider>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { compute() } }

@@ -54,18 +54,16 @@ interface ParadoxScriptExpressionSupport {
         return false
     }
 
-    fun complete(context: ParadoxCompletionContext, result: CompletionResultSet) {
-        // by default nothing
-    }
+    fun complete(context: ParadoxCompletionContext, result: CompletionResultSet) {}
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ParadoxScriptExpressionSupport>("icu.windea.pls.scriptExpressionSupport")
+        @JvmField val EP_NAME = ExtensionPointName<ParadoxScriptExpressionSupport>("icu.windea.pls.scriptExpressionSupport")
 
         fun get(dataType: CwtDataType): List<ParadoxScriptExpressionSupport> = getFromCache(dataType)
 
         // region Implementations
 
-        private val CACHE = LazyValue<Map<CwtDataType, List<ParadoxScriptExpressionSupport>>>()
+        @JvmField val CACHE = LazyValue<Map<CwtDataType, List<ParadoxScriptExpressionSupport>>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { computeCache() } }

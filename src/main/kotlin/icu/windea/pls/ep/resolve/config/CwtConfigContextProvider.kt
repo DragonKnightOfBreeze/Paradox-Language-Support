@@ -43,13 +43,13 @@ interface CwtConfigContextProvider {
     fun skipTooManyExpressionCheck(context: CwtConfigContext) = false
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<CwtConfigContextProvider>("icu.windea.pls.configContextProvider")
+        @JvmField val EP_NAME = ExtensionPointName<CwtConfigContextProvider>("icu.windea.pls.configContextProvider")
 
         fun getAll(): List<CwtConfigContextProvider> = getAllFromCache()
 
         // region Implementations
 
-        private val CACHE = LazyValue<List<CwtConfigContextProvider>>()
+        @JvmField val CACHE = LazyValue<List<CwtConfigContextProvider>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { compute() } }

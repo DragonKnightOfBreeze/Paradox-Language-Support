@@ -35,14 +35,14 @@ interface ParadoxCsvExpressionMatcher {
     fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression): ParadoxMatchResult?
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ParadoxCsvExpressionMatcher>("icu.windea.pls.csvExpressionMatcher")
+        @JvmField val EP_NAME = ExtensionPointName<ParadoxCsvExpressionMatcher>("icu.windea.pls.csvExpressionMatcher")
 
         @JvmStatic
         fun getAll(dataType: CwtDataType): List<ParadoxCsvExpressionMatcher> = getAllFromCache(dataType)
 
         // region Implementations
 
-        private val CACHE = LazyValue<Map<CwtDataType, List<ParadoxCsvExpressionMatcher>>>()
+        @JvmField val CACHE = LazyValue<Map<CwtDataType, List<ParadoxCsvExpressionMatcher>>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { computeCache() } }

@@ -18,13 +18,13 @@ interface ParadoxInferredGameTypeProvider {
     fun getInferredGameTypeInfo(rootPath: Path): ParadoxGameTypeInfo?
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ParadoxInferredGameTypeProvider>("icu.windea.pls.inferredGameTypeProvider")
+        @JvmField val EP_NAME = ExtensionPointName<ParadoxInferredGameTypeProvider>("icu.windea.pls.inferredGameTypeProvider")
 
         fun getAll(): List<ParadoxInferredGameTypeProvider> = getAllFromCache()
 
         // region Implementations
 
-        private val CACHE = LazyValue<List<ParadoxInferredGameTypeProvider>>()
+        @JvmField val CACHE = LazyValue<List<ParadoxInferredGameTypeProvider>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { compute() } }

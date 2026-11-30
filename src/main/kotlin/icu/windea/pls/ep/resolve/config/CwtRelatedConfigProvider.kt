@@ -29,13 +29,13 @@ interface CwtRelatedConfigProvider {
     fun getRelatedConfigs(file: PsiFile, offset: Int): Collection<CwtConfig<*>>
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<CwtRelatedConfigProvider>("icu.windea.pls.relatedConfigProvider")
+        @JvmField val EP_NAME = ExtensionPointName<CwtRelatedConfigProvider>("icu.windea.pls.relatedConfigProvider")
 
         fun getAll(): List<CwtRelatedConfigProvider> = getAllFromCache()
 
         // region Implementations
 
-        internal val CACHE = LazyValue<List<CwtRelatedConfigProvider>>()
+        @JvmField val CACHE = LazyValue<List<CwtRelatedConfigProvider>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { compute() } }

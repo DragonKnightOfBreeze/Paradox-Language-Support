@@ -51,10 +51,10 @@ interface ParadoxModExporter {
     data class Result(
         val total: Int,
         val actualTotal: Int,
-        val warning: String? = null,
+        val warning: String? = null
     )
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ParadoxModExporter>("icu.windea.pls.modExporter")
+        @JvmField val EP_NAME = ExtensionPointName<ParadoxModExporter>("icu.windea.pls.modExporter")
     }
 }

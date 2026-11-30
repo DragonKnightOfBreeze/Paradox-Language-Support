@@ -39,6 +39,6 @@ interface ParadoxMergedIndexSupport<T : ParadoxIndexInfo> {
     fun readData(storage: DataInput, previousInfo: T?, gameType: ParadoxGameType): T
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ParadoxMergedIndexSupport<*>>("icu.windea.pls.mergedIndexSupport")
+        @JvmField val EP_NAME = ExtensionPointName<ParadoxMergedIndexSupport<*>>("icu.windea.pls.mergedIndexSupport")
     }
 }

@@ -17,6 +17,6 @@ interface ParadoxModifierCategoryProvider {
     fun getModifierCategories(modifierInfo: ParadoxModifierInfo): Map<String, CwtModifierCategoryConfig>?
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ParadoxModifierCategoryProvider>("icu.windea.pls.modifierCategoryProvider")
+        @JvmField val EP_NAME = ExtensionPointName<ParadoxModifierCategoryProvider>("icu.windea.pls.modifierCategoryProvider")
     }
 }

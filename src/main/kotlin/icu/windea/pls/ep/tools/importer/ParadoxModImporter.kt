@@ -47,10 +47,10 @@ interface ParadoxModImporter {
         val total: Int,
         val actualTotal: Int,
         val newModSetInfo: ParadoxModSetInfo,
-        val warning: String? = null,
+        val warning: String? = null
     )
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ParadoxModImporter>("icu.windea.pls.modImporter")
+        @JvmField val EP_NAME = ExtensionPointName<ParadoxModImporter>("icu.windea.pls.modImporter")
     }
 }

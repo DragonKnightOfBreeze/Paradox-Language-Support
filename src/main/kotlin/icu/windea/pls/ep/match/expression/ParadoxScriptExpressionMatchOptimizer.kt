@@ -31,13 +31,13 @@ interface ParadoxScriptExpressionMatchOptimizer {
     fun <T : CwtMemberConfig<*>> optimize(context: ParadoxExpressionMatchContext, input: List<T>): List<T>?
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ParadoxScriptExpressionMatchOptimizer>("icu.windea.pls.scriptExpressionMatchOptimizer")
+        @JvmField val EP_NAME = ExtensionPointName<ParadoxScriptExpressionMatchOptimizer>("icu.windea.pls.scriptExpressionMatchOptimizer")
 
         fun getAll(): List<ParadoxScriptExpressionMatchOptimizer> = getAllFromCache()
 
         // region Implementations
 
-        private val CACHE = LazyValue<List<ParadoxScriptExpressionMatchOptimizer>>()
+        @JvmField val CACHE = LazyValue<List<ParadoxScriptExpressionMatchOptimizer>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { compute() } }

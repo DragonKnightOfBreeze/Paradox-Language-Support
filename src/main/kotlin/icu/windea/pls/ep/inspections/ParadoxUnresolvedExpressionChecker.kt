@@ -33,13 +33,13 @@ interface ParadoxUnresolvedExpressionChecker {
     fun check(element: ParadoxExpressionElement, expectedConfigs: List<CwtMemberConfig<*>>, context: ParadoxExpressionInspectionContext): Boolean
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ParadoxUnresolvedExpressionChecker>("icu.windea.pls.unresolvedExpressionChecker")
+        @JvmField val EP_NAME = ExtensionPointName<ParadoxUnresolvedExpressionChecker>("icu.windea.pls.unresolvedExpressionChecker")
 
         fun getAll(): List<ParadoxUnresolvedExpressionChecker> = getAllFromCache()
 
         // region Implementations
 
-        private val CACHE = LazyValue<List<ParadoxUnresolvedExpressionChecker>>()
+        @JvmField val CACHE = LazyValue<List<ParadoxUnresolvedExpressionChecker>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { computeCache() } }

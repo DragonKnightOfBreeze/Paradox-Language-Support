@@ -62,13 +62,13 @@ interface ParadoxPathReferenceExpressionSupport {
     fun resolveFileName(configExpression: CwtDataExpression, pathReference: String): Set<String>?
 
     companion object INSTANCE {
-        val EP_NAME = ExtensionPointName<ParadoxPathReferenceExpressionSupport>("icu.windea.pls.pathReferenceExpressionSupport")
+        @JvmField val EP_NAME = ExtensionPointName<ParadoxPathReferenceExpressionSupport>("icu.windea.pls.pathReferenceExpressionSupport")
 
         fun get(dataType: CwtDataType): ParadoxPathReferenceExpressionSupport? = getFromCache(dataType)
 
         // region Implementations
 
-        private val CACHE = LazyValue<Map<CwtDataType, ParadoxPathReferenceExpressionSupport>>()
+        @JvmField val CACHE = LazyValue<Map<CwtDataType, ParadoxPathReferenceExpressionSupport>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { computeCache() } }
