@@ -35,7 +35,7 @@ interface CwtRelatedConfigProvider {
 
         // region Implementations
 
-        private val CACHE = LazyValue<List<CwtRelatedConfigProvider>>()
+        internal val CACHE = LazyValue<List<CwtRelatedConfigProvider>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { compute() } }
