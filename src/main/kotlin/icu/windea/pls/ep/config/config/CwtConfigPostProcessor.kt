@@ -17,6 +17,6 @@ interface CwtConfigPostProcessor {
     fun postProcess(config: CwtMemberConfig<*>)
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<CwtConfigPostProcessor>("icu.windea.pls.configPostProcessor")
+        val EP_NAME = ExtensionPointName<CwtConfigPostProcessor>("icu.windea.pls.configPostProcessor")
     }
 }

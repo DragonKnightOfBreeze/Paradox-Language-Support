@@ -16,7 +16,7 @@ interface CodeInjector : UserDataHolder {
 
     fun inject()
 
-    companion object {
-        @JvmField val EP_NAME = ExtensionPointName<CodeInjector>("icu.windea.pls.inject.codeInjector")
+    companion object INSTANCE {
+        val EP_NAME = ExtensionPointName<CodeInjector>("icu.windea.pls.inject.codeInjector")
     }
 }

@@ -20,13 +20,13 @@ interface ParadoxIgnoredFileProvider {
     fun isIgnoredFile(path: ParadoxPath, entry: String): Boolean
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxIgnoredFileProvider>("icu.windea.pls.ignoredFileProvider")
+        val EP_NAME = ExtensionPointName<ParadoxIgnoredFileProvider>("icu.windea.pls.ignoredFileProvider")
 
         fun getAll(): List<ParadoxIgnoredFileProvider> = getAllFromCache()
 
         // region Implementations
 
-        @JvmField val CACHE = LazyValue<List<ParadoxIgnoredFileProvider>>()
+        private val CACHE = LazyValue<List<ParadoxIgnoredFileProvider>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { compute() } }

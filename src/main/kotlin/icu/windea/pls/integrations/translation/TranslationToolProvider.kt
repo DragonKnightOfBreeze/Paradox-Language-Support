@@ -7,7 +7,7 @@ import icu.windea.pls.integrations.ExternalToolProvider
 /**
  * 提供翻译工具。用于翻译本地化文本。
  */
-interface TranslationToolProvider: ExternalToolProvider {
+interface TranslationToolProvider : ExternalToolProvider {
     @Throws(UnsupportedOperationException::class)
     suspend fun translate(text: String, sourceLocale: String?, targetLocale: String): String?
 
@@ -15,6 +15,6 @@ interface TranslationToolProvider: ExternalToolProvider {
     suspend fun translate(text: String, sourceLocale: CwtLocaleConfig?, targetLocale: CwtLocaleConfig): String?
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<TranslationToolProvider>("icu.windea.pls.integrations.translationToolProvider")
+        val EP_NAME = ExtensionPointName<TranslationToolProvider>("icu.windea.pls.integrations.translationToolProvider")
     }
 }

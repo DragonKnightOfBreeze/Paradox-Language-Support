@@ -43,6 +43,6 @@ interface ParadoxModifierSupport {
     object Keys : KeyRegistry()
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxModifierSupport>("icu.windea.pls.modifierSupport")
+        val EP_NAME = ExtensionPointName<ParadoxModifierSupport>("icu.windea.pls.modifierSupport")
     }
 }

@@ -18,9 +18,11 @@ interface ParadoxLocalisationIconSupport {
 
     fun resolveAll(name: String, element: ParadoxLocalisationIcon, project: Project): Collection<PsiElement>
 
-    fun complete(context: ParadoxCompletionContext, result: CompletionResultSet) {}
+    fun complete(context: ParadoxCompletionContext, result: CompletionResultSet) {
+        // by default nothing
+    }
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxLocalisationIconSupport>("icu.windea.pls.localisationIconSupport")
+        val EP_NAME = ExtensionPointName<ParadoxLocalisationIconSupport>("icu.windea.pls.localisationIconSupport")
     }
 }

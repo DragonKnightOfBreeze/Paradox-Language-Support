@@ -19,6 +19,6 @@ interface SpecialUrlProvider {
     fun getUrl(file: VirtualFile? = null, gameType: ParadoxGameType? = null): String?
 
     companion object {
-        @JvmField val EP_NAME = ExtensionPointName<SpecialUrlProvider>("icu.windea.pls.specialUrlProvider")
+        val EP_NAME = ExtensionPointName<SpecialUrlProvider>("icu.windea.pls.specialUrlProvider")
     }
 }

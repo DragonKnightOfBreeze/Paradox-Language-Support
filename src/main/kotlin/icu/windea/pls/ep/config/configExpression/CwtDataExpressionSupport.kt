@@ -24,6 +24,6 @@ interface CwtDataExpressionSupport {
     fun resolveTemplate(expressionString: String): CwtDataExpression? = null
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<CwtDataExpressionSupport>("icu.windea.pls.dataExpressionSupport")
+        val EP_NAME = ExtensionPointName<CwtDataExpressionSupport>("icu.windea.pls.dataExpressionSupport")
     }
 }

@@ -19,6 +19,6 @@ interface CwtConfigGroupProcessor {
     suspend fun process(configGroup: CwtConfigGroup) {}
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<CwtConfigGroupProcessor>("icu.windea.pls.configGroupProcessor")
+        val EP_NAME = ExtensionPointName<CwtConfigGroupProcessor>("icu.windea.pls.configGroupProcessor")
     }
 }

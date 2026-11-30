@@ -16,13 +16,13 @@ interface ParadoxRootMetadataProvider {
     fun getRootMetadata(rootPath: Path): ParadoxRootMetadata?
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxRootMetadataProvider>("icu.windea.pls.rootMetadataProvider")
+        val EP_NAME = ExtensionPointName<ParadoxRootMetadataProvider>("icu.windea.pls.rootMetadataProvider")
 
         fun getAll(): List<ParadoxRootMetadataProvider> = getAllFromCache()
 
         // region Implementations
 
-        @JvmField val CACHE = LazyValue<List<ParadoxRootMetadataProvider>>()
+        private val CACHE = LazyValue<List<ParadoxRootMetadataProvider>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { compute() } }

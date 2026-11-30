@@ -31,6 +31,6 @@ interface ParadoxOverrideStrategyProvider {
     fun get(searchParameters: ParadoxSearchParameters<*>): ParadoxOverrideStrategy?
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxOverrideStrategyProvider>("icu.windea.pls.overrideStrategyProvider")
+        val EP_NAME = ExtensionPointName<ParadoxOverrideStrategyProvider>("icu.windea.pls.overrideStrategyProvider")
     }
 }

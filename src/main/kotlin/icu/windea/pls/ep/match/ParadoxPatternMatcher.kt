@@ -27,13 +27,13 @@ interface ParadoxPatternMatcher {
     fun matches(context: ParadoxPatternMatchContext, text: String, ignoreCase: Boolean = false): Boolean
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxPatternMatcher>("icu.windea.pls.patternMatcher")
+        val EP_NAME = ExtensionPointName<ParadoxPatternMatcher>("icu.windea.pls.patternMatcher")
 
         fun getAll(): List<ParadoxPatternMatcher> = getAllFromCache()
 
         // region Implementations
 
-        @JvmField val CACHE = LazyValue<List<ParadoxPatternMatcher>>()
+        private val CACHE = LazyValue<List<ParadoxPatternMatcher>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { compute() } }

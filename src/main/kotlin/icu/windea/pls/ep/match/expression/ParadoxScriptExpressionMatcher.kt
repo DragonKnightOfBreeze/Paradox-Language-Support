@@ -34,14 +34,14 @@ interface ParadoxScriptExpressionMatcher {
     fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression, config: CwtConfig<*>?): ParadoxMatchResult?
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxScriptExpressionMatcher>("icu.windea.pls.scriptExpressionMatcher")
+        val EP_NAME = ExtensionPointName<ParadoxScriptExpressionMatcher>("icu.windea.pls.scriptExpressionMatcher")
 
         @JvmStatic
         fun getAll(dataType: CwtDataType): List<ParadoxScriptExpressionMatcher> = getAllFromCache(dataType)
 
         // region Implementations
 
-        @JvmField val CACHE = LazyValue<Map<CwtDataType, List<ParadoxScriptExpressionMatcher>>>()
+        private val CACHE = LazyValue<Map<CwtDataType, List<ParadoxScriptExpressionMatcher>>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { computeCache() } }

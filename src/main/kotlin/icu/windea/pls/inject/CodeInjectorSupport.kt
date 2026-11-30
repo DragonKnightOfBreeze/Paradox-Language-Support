@@ -12,6 +12,6 @@ interface CodeInjectorSupport {
     fun apply(codeInjector: CodeInjector)
 
     companion object {
-        @JvmField val EP_NAME = ExtensionPointName<CodeInjectorSupport>("icu.windea.pls.inject.codeInjectorSupport")
+        val EP_NAME = ExtensionPointName<CodeInjectorSupport>("icu.windea.pls.inject.codeInjectorSupport")
     }
 }

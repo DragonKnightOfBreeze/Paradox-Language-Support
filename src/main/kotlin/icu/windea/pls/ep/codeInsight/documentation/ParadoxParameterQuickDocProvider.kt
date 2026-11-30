@@ -15,6 +15,6 @@ interface ParadoxParameterQuickDocProvider {
     fun buildDefinitionPart(element: ParadoxParameterLightElement, builder: DocumentationBuilder): Boolean
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxParameterQuickDocProvider>("icu.windea.pls.parameterQuickDocProvider")
+        val EP_NAME = ExtensionPointName<ParadoxParameterQuickDocProvider>("icu.windea.pls.parameterQuickDocProvider")
     }
 }

@@ -29,6 +29,6 @@ interface ParadoxColorProvider {
     }
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxColorProvider>("icu.windea.pls.colorProvider")
+        val EP_NAME = ExtensionPointName<ParadoxColorProvider>("icu.windea.pls.colorProvider")
     }
 }

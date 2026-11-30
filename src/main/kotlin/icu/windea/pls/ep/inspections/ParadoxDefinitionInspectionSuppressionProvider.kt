@@ -20,13 +20,13 @@ interface ParadoxDefinitionInspectionSuppressionProvider {
     fun getSuppressedToolIds(definition: ParadoxDefinitionElement, definitionInfo: ParadoxDefinitionInfo): Set<String>
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxDefinitionInspectionSuppressionProvider>("icu.windea.pls.definitionInspectionSuppressionProvider")
+        val EP_NAME = ExtensionPointName<ParadoxDefinitionInspectionSuppressionProvider>("icu.windea.pls.definitionInspectionSuppressionProvider")
 
         fun getAll(): List<ParadoxDefinitionInspectionSuppressionProvider> = getAllFromCache()
 
         // region Implementations
 
-        @JvmField val CACHE = LazyValue<List<ParadoxDefinitionInspectionSuppressionProvider>>()
+        private val CACHE = LazyValue<List<ParadoxDefinitionInspectionSuppressionProvider>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { computeCache() } }

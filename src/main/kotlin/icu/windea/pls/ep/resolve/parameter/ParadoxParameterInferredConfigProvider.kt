@@ -24,6 +24,6 @@ interface ParadoxParameterInferredConfigProvider {
     fun getContextConfigs(parameterInfo: ParadoxParameterContextInfo.Parameter, parameterContextInfo: ParadoxParameterContextInfo): List<CwtMemberConfig<*>>?
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxParameterInferredConfigProvider>("icu.windea.pls.parameterInferredConfigProvider")
+        val EP_NAME = ExtensionPointName<ParadoxParameterInferredConfigProvider>("icu.windea.pls.parameterInferredConfigProvider")
     }
 }

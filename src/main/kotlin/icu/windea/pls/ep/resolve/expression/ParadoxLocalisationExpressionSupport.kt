@@ -54,13 +54,13 @@ interface ParadoxLocalisationExpressionSupport {
     }
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxLocalisationExpressionSupport>("icu.windea.pls.localisationExpressionSupport")
+        val EP_NAME = ExtensionPointName<ParadoxLocalisationExpressionSupport>("icu.windea.pls.localisationExpressionSupport")
 
         fun getAll(): List<ParadoxLocalisationExpressionSupport> = getAllFromCache()
 
         // region Implementations
 
-        @JvmField val CACHE = LazyValue<List<ParadoxLocalisationExpressionSupport>>()
+        private val CACHE = LazyValue<List<ParadoxLocalisationExpressionSupport>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { computeCache() } }

@@ -35,13 +35,13 @@ interface ParadoxIncorrectSyntaxChecker : DumbAware {
     fun check(element: PsiElement, context: ParadoxSyntaxInspectionContext): Boolean
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxIncorrectSyntaxChecker>("icu.windea.pls.incorrectSyntaxChecker")
+        val EP_NAME = ExtensionPointName<ParadoxIncorrectSyntaxChecker>("icu.windea.pls.incorrectSyntaxChecker")
 
         fun getAll(): List<ParadoxIncorrectSyntaxChecker> = getAllFromCache()
 
         // region Implementations
 
-        @JvmField val CACHE = LazyValue<List<ParadoxIncorrectSyntaxChecker>>()
+        private val CACHE = LazyValue<List<ParadoxIncorrectSyntaxChecker>>()
 
         init {
             EP_NAME.addExtensionPointListener { CACHE.reinitialize { computeCache() } }

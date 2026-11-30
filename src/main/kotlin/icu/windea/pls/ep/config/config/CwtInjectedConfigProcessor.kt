@@ -49,6 +49,6 @@ interface CwtInjectedConfigProcessor {
     fun keepOrigin(config: CwtMemberConfig<*>) = true
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<CwtInjectedConfigProcessor>("icu.windea.pls.injectedConfigProcessor")
+        val EP_NAME = ExtensionPointName<CwtInjectedConfigProcessor>("icu.windea.pls.injectedConfigProcessor")
     }
 }

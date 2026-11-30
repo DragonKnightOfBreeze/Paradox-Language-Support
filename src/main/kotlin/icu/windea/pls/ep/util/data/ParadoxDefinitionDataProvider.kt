@@ -12,6 +12,6 @@ interface ParadoxDefinitionDataProvider {
     fun <T : ParadoxDefinitionData> get(element: ParadoxDefinitionElement, type: Class<T>): T?
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxDefinitionDataProvider>("icu.windea.pls.definitionDataProvider")
+        val EP_NAME = ExtensionPointName<ParadoxDefinitionDataProvider>("icu.windea.pls.definitionDataProvider")
     }
 }

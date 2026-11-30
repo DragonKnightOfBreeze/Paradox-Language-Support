@@ -25,6 +25,6 @@ interface ParadoxInlineSupport {
     fun getInlinedElement(element: ParadoxScriptMember): ParadoxScriptMember?
 
     companion object INSTANCE {
-        @JvmField val EP_NAME = ExtensionPointName<ParadoxInlineSupport>("icu.windea.pls.inlineSupport")
+        val EP_NAME = ExtensionPointName<ParadoxInlineSupport>("icu.windea.pls.inlineSupport")
     }
 }
