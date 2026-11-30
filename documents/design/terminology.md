@@ -5,6 +5,7 @@
 > - 状态：**现行活规范（Living Specification）**
 > - 文档定位：规范 Paradox Chronicle 插件代码实现、代码注释（KDoc）、UI 文本以及维护者文档中所使用的领域专有名词、推荐中文翻译、多载消歧与外部工具对照。
 > - 维护原则：本文档客观记录现行代码、文档与 UI 中的标准译法及历史遗留差异，明确消歧边界，不作为单方面全局推进行政式改名的替代手段。
+> - 互链说明：简略版与翻译思路概览见 [`terminology-overview.md`](terminology-overview.md)。
 
 ---
 

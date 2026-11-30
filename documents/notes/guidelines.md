@@ -357,43 +357,10 @@
 
 ## 术语与翻译
 
-- **领域名词与术语表***：参见 [领域名词与术语表](../design/terminology.md)
-
-常见约定（领域相关）：
-
-- 多数情况下，可以直接用 *规则/config* 指代 *CWT 规则/CWT config*。
-- 对于 `key = value` 形式的语法：称之为 *属性/property*，而非 *attribute* 等。
-- 对于 `value` 形式的语法：称之为 *值/value*。如果其直接位于某个容器（块/条件化块/顶级块等）中，称之为 *直接的值/directValue*。
-- 对于 `$PARAM$` 形式的语法：称之为 *参数/parameter*，而非 *宏/macro* 等。
-- 对于 `[[PARAM]text]` 形式的语法：称之为 *条件化块/conditional block*。
-- 将 *封装变量引用/参数/条件化块* 等统一归类为 *语法宏/syntax macro*。
-- 将 *内联脚本/定义注入* 等统一归类为 *语义宏/semantic macro*。
-
-常见词汇对照（领域相关）：
-
-- *config* → *规则*
-- *scope* → *作用域*
-- *modifier* → *修正*
-- *trigger* → *触发器*
-- *effect* → *效果*
-- *scripted* → *封装*
-  - *scripted variable* → *封装变量*
-  - *scripted trigger* → *封装触发器*
-  - *scripted effect* → *封装效果*
-- *script value* → *脚本值*
-- *game rule* → *游戏规则*
-- *define* → *定值*
-- *definition* → *定义*
-- *on action* → *动作触发*
-- *localisation* → *本地化*
-- *event* → *事件*
-- *event namespace* → *事件命名空间*
-- *sprite* → *精灵*
-- *macro* → *宏*
-  - *inline script* → *内联脚本*
-  - *definition injection* → *定义注入*
+- **术语概览与翻译约定**：参见 [术语概览与翻译约定](../design/terminology-overview.md)。
+- **领域名词与术语表**：参见 [领域名词与术语表](../design/terminology.md)。
 
 ## UI
 
-- **图标设计**：参见 [图标设计.md](../design/icon-design.md)。
-- **配色方案**：参见 [配色方案.md](../design/color-scheme.md)。
+- **图标设计**：参见 [图标设计](../design/icon-design.md)。
+- **配色方案**：参见 [配色方案](../design/color-scheme.md)。

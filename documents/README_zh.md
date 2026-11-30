@@ -73,6 +73,7 @@ documents/
 - [提示词模板引擎规范](design/prompt-template-engine.md) - 内置 AI 提示词模板语法、指令与生命周期
 - [模组导入与导出设计](design/mod-import-export.md) - 模组依赖导入导出架构、启动器格式探测与能力门控
 - [外部检查工具集成：Tiger](design/tool-integration-tiger.md) - 五种 `*-tiger` 校验工具：provider、设置、命令执行、结果与缓存
+- [术语概览与翻译约定](design/terminology-overview.md) - 领域术语设计思路、常见约定、高频消歧与核心词汇速查
 - [领域名词与术语表](design/terminology.md) - 核心领域术语英汉对照与多载消歧
 - [拼写检查机制设计](design/spellchecking.md) - 按语言划分的词元拆分与文法级拼写检查行为
 
