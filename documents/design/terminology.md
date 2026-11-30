@@ -1,10 +1,10 @@
 # 领域名词与术语表
 
 > - 版本：`v3.1.0`
-> - 更新日期：`2026-11-28`
+> - 更新日期：`2026-11-30`
 > - 状态：**现行活规范（Living Specification）**
 > - 文档定位：规范 Paradox Chronicle 插件代码实现、代码注释（KDoc）、UI 文本以及维护者文档中所使用的领域专有名词、推荐中文翻译、多载消歧与外部工具对照。
-> - 维护原则：本文档客观记录现行代码、文档与 UI 中的标准译法及历史遗留差异，明确消歧边界，不作为单方面全局推进行政式改名的替代手段。
+> - 维护原则：本文档客观记录现行代码、文档与 UI 中的标准译法、外部对照与消歧边界，用于统一协作沟通，不作为单方面全局推进行政式改名的替代手段。
 > - 互链说明：简略版与翻译思路概览见 [`terminology-overview.md`](terminology-overview.md)。
 
 ---
@@ -84,7 +84,7 @@
 | :--- | :--- | :--- |
 | **property** | **属性** | 由键与值通过分隔符构成的语法项。规范要求使用 property，避免使用 attribute。 |
 | **value** | **值** | 属性的值部分，或直接出现在块中的字面量、块与数学节点。 |
-| **direct value** | **直接的值** | 直接出现在代码块中作为列表项的值，而非作为属性的值。旧称“单独的值”。 |
+| **direct value** | **直接的值** | 直接出现在代码块中作为列表项的值，而非作为属性的值。 |
 | **block** | **块** | 由大括号 `{}` 包裹的语句或成员容器。 |
 | **member** | **成员** | 属性（Property）与值（Value）的统称。 |
 | **statement** | **语句** | 包含了成员、封装变量声明与条件化块的高层 AST 节点统称。 |
@@ -103,7 +103,7 @@
 | **script value reference** | **脚本值引用** | 带有参数传入管道的脚本值调用结构（`$script_value_reference`）。 |
 | **define reference** | **定值引用** | 对游戏底层常量的调用结构（`Namespace\|Name`）。 |
 | **array define reference** | **数组定值引用** | 对游戏底层常量数组项的调用结构（`Namespace\|Name\|index`）。 |
-| **tags expression** | **标签集表达式** | 逗号分隔的标签序列，支持 `not(tag)` 取反。旧称 `dynamicValueSetExpression`。 |
+| **tags expression** | **标签集表达式** | 逗号分隔的标签序列，支持 `not(tag)` 取反。 |
 | **tag type** | **标签类型** | 标签的预定义分类或前缀类型。 |
 | **dynamic value** | **动态值** | 运行期产生的变量、事件目标或标志等统一动态数据体系。 |
 | **dynamic value type** | **动态值类型** | 动态值的分类标识（如 `variable`、`event_target`、`flag`）。 |
@@ -133,7 +133,7 @@
 | **grammatical tag** | **语法标签** | 用于根据性、数、格控制本地化文本变形的语法标签。 |
 | **context tag** | **上下文标签** | 随执行环境传递的本地化条件标签。 |
 | **escape sequence** | **转义序列** | 如 `\"`、`\n` 等转义字符。 |
-| **tagged parameter** | **标签化参数** | 形式如 `<PARAM>` 的带标签参数，待与普通参数统一。 |
+| **tagged parameter** | **标签化参数** | 形式如 `<PARAM>` 的带标签参数。 |
 
 ---
 
@@ -153,7 +153,7 @@
 | **alias config** | **别名规则** | 声明可复用规则片段或扩展语法的规则（`CwtAliasConfig`，如 `alias[trigger:...]`）。 |
 | **single alias config** | **单别名规则** | 声明扁平化单一结构的别名规则（`CwtSingleAliasConfig`）。 |
 | **macro config** | **宏规则** | 描述语义宏模式与参数的规则（`CwtMacroConfig`）。 |
-| **dynamic value type config** | **动态值类型规则** | 声明动态值有效作用域与合法性的规则。（`CwtDynamicValueTypeConfig`） |
+| **dynamic value type config** | **动态值类型规则** | 声明动态值有效作用域与合法性的规则（`CwtDynamicValueTypeConfig`）。 |
 | **complex enum config** | **复杂枚举规则** | 声明复杂枚举扫描路径与键值的规则（`CwtComplexEnumConfig`）。 |
 | **database object type config**| **数据库对象类型规则**| 声明数据库对象表达式支持的类型及其映射规则（`CwtDatabaseObjectTypeConfig`）。 |
 | **option metadata** | **选项元数据** | CWT 注释（`##`）解析生成的控制参数（`CwtOptionMetadata`）。 |
@@ -223,7 +223,7 @@
 | **VirtualFileWindow** | **虚拟文件窗口** | 平台分配给语言注入代码片段的内存虚拟文件代理。 |
 | **Extension Point (EP)** | **扩展点** | 插件架构中用于解耦与动态装配组件的核心机制。 |
 | **Inspection** | **代码检查** | 静态扫描代码潜在缺陷与错误的后台检查器。 |
-| **Intention (Action)** | **意向（意向动作）** | 用户在特定光标位置按 Alt+Enter 触发的上下文快捷重构。最新 UI 文案已统一为“意向”。 |
+| **Intention (Action)** | **意向（意向动作）** | 用户在特定光标位置按 Alt+Enter 触发的上下文快捷重构（UI 中简称为“意向”）。 |
 | **Quick Fix** | **快速修复** | 代码检查上报错误后附带的一键修复动作。 |
 | **Folding** | **代码折叠** | 折叠多行代码块、长文本或内联宏的编辑器功能。 |
 | **Inlay Hint** | **内嵌提示** | 在代码行内穿插展示的虚线框提示（如作用域信息、颜色方块）。 |
