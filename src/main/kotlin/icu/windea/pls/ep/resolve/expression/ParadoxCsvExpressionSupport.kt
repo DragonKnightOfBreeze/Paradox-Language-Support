@@ -23,7 +23,7 @@ import icu.windea.pls.script.psi.ParadoxScriptExpressionElement
 /**
  * 提供对 CSV 表达式（列）的支持。
  *
- * 用于实现代码高亮、引用解析、代码补全等语言功能。
+ * 用于实现引用解析、代码高亮、代码补全等语言功能。
  *
  * 注意：相比 [ParadoxScriptExpressionSupport]，仅支持有限的 [CwtDataType]。
  *
