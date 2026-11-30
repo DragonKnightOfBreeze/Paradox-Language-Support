@@ -9,6 +9,7 @@ import icu.windea.pls.ChronicleFacade
 import icu.windea.pls.config.CwtDataTypes
 import icu.windea.pls.config.manipulation.CwtConfigInlineService
 import icu.windea.pls.config.util.CwtConfigManager
+import icu.windea.pls.lang.inspections.script.complexExpression.IncorrectValueFieldExpressionInspection
 import icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspection
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
@@ -35,8 +36,14 @@ import org.junit.runners.JUnit4
  * - For code completion in template expressions, in addition to providing it for reference snippets (e.g., definition references),
  *   it is also necessary to provide it for constant snippets which was not done previously.
  *   This requires improving the matching and resolution logic in incomplete-mode.
+ * - After the template matching refactor, `ParadoxScriptExpressionMatchers.Core.ForTemplate` required a non-null config
+ *   to resolve the template string, but expanded aliases (e.g., `alias[trigger:any_state_in_<geographic_region_short_key>]`)
+ *   only expose their sub-name expression while matching (`config` is `null`). Such template aliases therefore never matched,
+ *   and the generic `value_field` fallback reported a false `IncorrectValueFieldExpressionInspection` error.
+ *   Template matching should use the matched data expression, reserving the config only for modifier templates.
  *
  * @see icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspection
+ * @see icu.windea.pls.lang.inspections.script.complexExpression.IncorrectValueFieldExpressionInspection
  * @see icu.windea.pls.lang.resolve.complexExpression.ParadoxTemplateExpression
  * @see icu.windea.pls.config.match.CwtTemplateMatchService.match
  * @see icu.windea.pls.lang.match.ParadoxTemplateMatchService.matches
@@ -53,7 +60,10 @@ class Issue430Test : BasePlatformTestCase(), ChronicleTestScope {
         markIntegrationTest()
         markRootDirectory("issues/430")
         initConfigGroups(project, ParadoxGameType.Vic3)
-        myFixture.enableInspections(UnresolvedExpressionInspection::class.java)
+        myFixture.enableInspections(
+            UnresolvedExpressionInspection::class.java,
+            IncorrectValueFieldExpressionInspection::class.java,
+        )
     }
 
     @After
@@ -146,6 +156,31 @@ class Issue430Test : BasePlatformTestCase(), ChronicleTestScope {
         IndexingTestUtil.waitUntilIndexesAreReady(project)
         myFixture.complete(CompletionType.BASIC)
         assertContainsElements(myFixture.lookupElementStrings!!, "greek_heartlands", "anatolia")
+    }
+
+    @Test
+    fun testInspection_GeographicRegionIteratorInShouldBeInvolved() {
+        markFileInfo(ParadoxGameType.Vic3, "common/geographic_regions/test.txt")
+        myFixture.configureByFile("issues/430/common/geographic_regions/test.txt")
+
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Vic3, "common/journal_entries/test.txt")
+        myFixture.configureByText(
+            "test.txt",
+            """
+            test_journal_entry = {
+                should_be_involved = {
+                    any_state_in_greek_heartlands = {
+                        NOT = { owner = root }
+                    }
+                }
+            }
+            """.trimIndent()
+        )
+
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+        myFixture.checkHighlighting()
     }
 
     // endregion
