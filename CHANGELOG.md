@@ -7,7 +7,7 @@
 - [ ] 分析与优化完成项目分析后的性能和内存占用 / Analyze and optimize performance and memory after finishing project analysis
 - [ ] 完善测试用例 / Improve test cases
 
-## 3.1.0
+## 3.1.0 - 2026-12-01
 
 - [x] 将插件主仓库许可证从 MIT 迁移至 GNU GPL-3.0，自此版本起生效 / Switch the plugin repository license from MIT to GNU GPL-3.0, effective from this version
 - [x] 将最低支持平台版本升级至 IntelliJ IDEA 2026.3 (`263`)，语言基线升级至 Kotlin 2.4.21-RC，编译目标与运行环境提升至 JDK 25 / Bump minimum supported platform baseline to IntelliJ IDEA 2026.3 (`263`), Kotlin to 2.4.21-RC, and compile target/runtime to JDK 25
