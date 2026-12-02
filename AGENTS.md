@@ -198,3 +198,4 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 
 - `intellij` MCP: prefer for IDE-driven and IDE-related actions.
 - `intellij-index` MCP: prefer for code navigation, refactoring, and inspections.
+- Declared MCP servers live in `opencode.jsonc`; when using `agy` or `codex`, run the `mcp-sync` skill to generate local gitignored configs (plugin-prefixed in `agy`).

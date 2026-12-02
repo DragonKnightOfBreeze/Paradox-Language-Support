@@ -17,6 +17,8 @@ explorations/
 
 # excluded ai workflow files
 .opencode/
+.agents/plugins/
+.codex/
 
 # excluded non-public documents
 notebook/
