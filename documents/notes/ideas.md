@@ -858,4 +858,4 @@
 - [ ] 3.1.0+ 将大多数 kt 文件名中的 `Impls` 改为 `Presets`（预设）
 - [ ] 3.1.0+ 提示词的进一步改进（目前仅限本地化的翻译和润色）
 - [ ] 3.1.0+ 改进：让快速文档中的规则来源（如 `Built-in`）可点击导航
-- [ ] 3.1.0+ 遗留问题：无法从快速文档中的链接正确打开 Steam 客户端（需要考虑代码注入？）
+- [x] 3.1.1 遗留问题：无法从快速文档中的链接正确打开 Steam 客户端（通过注入 `BrowserLauncherAppless.browse(URI, WebBrowser?, Project?)` 并协同重构 `SpecialUrlServiceImpl` 解决，参见：[维护者笔记](solutions/steam-custom-protocol-browser-launcher-injection.md)）
