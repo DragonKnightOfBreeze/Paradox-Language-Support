@@ -17,6 +17,7 @@
 #### AI 代理工作流
 
 - [AI 代理工作流长期演进蓝图](proposals/ai-agent-workflows.md)
+- [跨 CLI 代理兼容性与 MCP 同步方案](proposals/cross-cli-compatibility.md)
 
 #### GitHub 工作流
 

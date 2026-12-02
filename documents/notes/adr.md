@@ -29,6 +29,7 @@
 #### AI 代理工作流
 
 - [标准化 AI 代理配置、引导体系与首批项目级 Skill（v3.1.0）](adr/ai-agent-workflow-v3.1.0.md)
+- [跨 CLI 代理 MCP 配置同步工作流（`mcp-sync`，v3.1.1）](adr/cross-cli-mcp-sync-v3.1.1.md)
 
 #### GitHub 工作流
 
