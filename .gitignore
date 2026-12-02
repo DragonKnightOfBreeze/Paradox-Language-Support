@@ -1,5 +1,5 @@
 # excluded idea settings files
-.idea/dataSources
+.idea/dataSources/
 .idea/data_source_mapping.xml
 .idea/dataSources.xml
 .idea/paradox-*.xml
@@ -8,20 +8,18 @@
 cwt/cwtools-*-config
 
 # excluded local files
-lib
-tmp
+lib/
+tmp/
 local.properties
 
 # excluded exploration workspace
-explonations/
+explorations/
 
 # excluded ai workflow files
-.opencode
-# opencode.json*
+.opencode/
 
 # excluded non-public documents
-notebook
-CHRONICLE.md
+notebook/
 
 # excluded JFlex backup files
 *.java~
