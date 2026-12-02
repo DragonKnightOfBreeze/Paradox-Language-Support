@@ -187,15 +187,14 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 - Use `intellij` or `intellij-index` MCP for structured search, semantic search over plain text search.
 - Use `intellij` or `intellij-index` MCP for code navigation (e.g., declarations, usages, implementations, library sources).
 - Use plain text search as fallback only for trivial, unambiguous targets (e.g., exact file names, plain literals).
+- State explicitly when MCP is unavailable or insufficient before resorting to text-based search.
 
 ### MCP server discovery
 
-- **Never** assume an MCP server is unmounted or unavailable solely because its tools are absent from directly declared (eager) tool lists.
-- Always check all runtime-registered MCP entries—including prefixed, deferred, or on-demand (lazy) servers—both when reporting mounted MCPs and before claiming unavailability.
-- State explicitly when MCP is unavailable or insufficient (after checking both eager and lazy registrations) before resorting to text-based search.
-- Lazy or on-demand MCP servers are already mounted and callable: resolve and invoke them through the runtime's standard discovery/invocation mechanism (such as tool search, schema lookup, or generic MCP call) whenever a task requires or prefers MCP.
+- Regard both directly declared tools and on-demand servers declared in system prompt metadata as mounted and callable.
+- When reporting mounted MCPs or resolving tools, check the environment prompt manifest before declaring any server unavailable, using the runtime dispatcher for on-demand calls.
 
 ### MCP server priority
 
 - `intellij` MCP: for various IDE-driven and IDE-related actions (e.g., run configurations).
-- `intellij-index` MCP: for various semantic action (e.g., code navigation, inspections, and refactoring).
+- `intellij-index` MCP: for various semantic actions (e.g., code navigation, inspections, and refactoring).
