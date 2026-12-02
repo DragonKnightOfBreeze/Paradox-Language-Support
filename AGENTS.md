@@ -184,9 +184,9 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 
 ### Search and navigation
 
-- **Always** prefer `intellij` and `intellij-index` MCP tools for structured search, semantic search, and code navigation over plain text search.
-- Use MCP for code exploration and verification before building or testing (e.g., declarations, usages, implementations, super methods, type hierarchies, library sources, and code inspections).
-- Fall back to text search only for trivial, unambiguous targets (e.g., exact file names or plain literals).
+- Use `intellij` or `intellij-index` MCP for structured search, semantic search over plain text search.
+- Use `intellij` or `intellij-index` MCP for code navigation (e.g., declarations, usages, implementations, library sources).
+- Use plain text search as fallback only for trivial, unambiguous targets (e.g., exact file names, plain literals).
 - State explicitly when MCP is unavailable or insufficient before resorting to text-based search.
 
 ### MCP server discovery
@@ -196,6 +196,5 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 
 ### MCP server priority
 
-- `intellij` MCP: prefer for IDE-driven and IDE-related actions.
-- `intellij-index` MCP: prefer for code navigation, refactoring, and inspections.
-- Declared MCP servers live in `opencode.jsonc`; when using `agy` or `codex`, run the `mcp-sync` skill to generate local gitignored configs (plugin-prefixed in `agy`).
+- `intellij` MCP: for various IDE-driven and IDE-related actions (e.g., run configurations).
+- `intellij-index` MCP: for various semantic action (e.g., code navigation, inspections, and refactoring).
