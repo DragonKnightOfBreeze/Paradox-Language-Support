@@ -166,7 +166,7 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 - Optional dependencies (enabled only when present): e.g., JNA, JSON, Markdown, Diagrams (Ultimate), Translation plugin.
 - Avoid changing the internal code injection subsystem (`icu.windea.pls.inject`) unless you fully understand the impact.
 
-### Be smartly and lovely
+### Be smart and lovely
 
 - **Keep serious, cautious, and curious**.
 - **Keep conceptual consistency** across code, comments, documents, and design discussions.
@@ -180,27 +180,19 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 ### General operations
 
 - Prefer built-in file tools for plain file operations (e.g., read, write, edit, patch).
-- Prefer the built-in shell with `--no-daemon --console=plain` for Gradle tasks.
-
-### MCP discovery and lazy-loaded servers
-
-- **Never** assume an MCP server is unmounted, missing, or unavailable solely because its tools do not appear in directly declared (eager) tool lists.
-- Agent runtimes may expose MCP servers with client/plugin prefixes or load their tools lazily/on demand (via a server registry, tool-search/schema-lookup step, or generic MCP invocation tool).
-- Always check all MCP servers and tools registered in the current runtime—including lazy-loaded, deferred, or prefixed entries—before concluding that an MCP server is unavailable.
-- When asked to report mounted or available MCP servers, report all registered servers across both directly exposed tools and lazy-loaded/deferred MCP registries.
-- When a task requires or prefers MCP, resolve and invoke lazy-loaded or deferred MCP tools using the runtime's standard discovery/invocation flow; only treat an MCP server as unavailable if it is absent from all runtime MCP registries or fails when invoked.
+- Prefer suitable mcp servers for relevant operations (e.g., semantic search).
 
 ### Search and navigation
 
-- **Always** prefer `intellij` and `intellij-index` MCP tools (including lazy-loaded or deferred tools) for structured search, semantic search, and code navigation over plain text search.
+- **Always** prefer `intellij` and `intellij-index` MCP tools for structured search, semantic search, and code navigation over plain text search.
 - Use MCP for code exploration and verification before building or testing (e.g., declarations, usages, implementations, super methods, type hierarchies, library sources, and code inspections).
 - Fall back to text search only for trivial, unambiguous targets (e.g., exact file names or plain literals).
-- State explicitly when MCP is unavailable or insufficient (after checking all directly exposed and lazy-loaded/deferred MCP servers) before resorting to text-based search.
+- State explicitly when MCP is unavailable or insufficient before resorting to text-based search.
 
-### Forbidden shortcuts
+### MCP server discovery
 
-- **Never** locate or decompile library or platform JARs via shell commands.
-- Inspect library sources and decompiled code through MCP only. If that is truly impossible, stop and report the limitation instead of improvising with shell-based decompilation.
+- Do not assume an MCP server is unmounted, missing, or unavailable solely because its tools do not appear in directly declared tool lists (eager mode).
+- Keep in mind that MCP servers may be exposed with client/plugin prefixes, or load their tools on demand (lazy mode), .
 
 ### MCP server priority
 
