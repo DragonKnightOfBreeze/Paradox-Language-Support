@@ -31,15 +31,16 @@ class SpecialUrlServiceTest {
     // region 辅助方法
 
     /**
-     * 检查 HTTP(S) URL 是否可访问（返回 2xx 状态码）。
+     * 检查 HTTP(S) URL 的响应状态码。
      * steam:// 协议链接跳过检查（无法通过 HTTP 校验）。
      *
-     * @return 状态码，若不可访问返回负值
+     * @return HTTP 状态码；若请求失败或协议被跳过返回负值
      */
     private fun checkUrl(url: String): Int {
         if (service.isSteamUrl(url)) return -1 // steam:// 协议，跳过
+        var conn: HttpURLConnection? = null
         return try {
-            val conn = URI(url).toURL().openConnection() as HttpURLConnection
+            conn = URI(url).toURL().openConnection() as HttpURLConnection
             conn.requestMethod = "GET"
             conn.connectTimeout = 15_000
             conn.readTimeout = 15_000
@@ -48,6 +49,8 @@ class SpecialUrlServiceTest {
             conn.responseCode
         } catch (_: Exception) {
             -1
+        } finally {
+            conn?.disconnect()
         }
     }
 
@@ -60,13 +63,26 @@ class SpecialUrlServiceTest {
             service.isSteamUrl(url) -> " (steam://)"
             statusCode in 200..299 -> " (accessible, $statusCode)"
             statusCode < 0 -> " (check skipped or unreachable)"
+            statusCode in toleratedStatusCodes -> " (blocked or rate-limited, $statusCode; tolerated)"
             else -> " (inaccessible, $statusCode)"
         }
         println("  $label$idPart: $url$statusPart")
     }
 
     private fun checkAccessibleOrTolerated(code: Int): Boolean {
-        return code in 200..299 || code == -1
+        return code in 200..299 || code < 0 || code in toleratedStatusCodes
+    }
+
+    private companion object {
+        /**
+         * 可容忍的 HTTP 状态码：站点可达，但对自动化请求进行了拦截或限流。
+         *
+         * - `403`：拒绝访问，可能由 WAF/反爬策略触发。
+         * - `427`：Paradox Wikis 对自动化请求返回的非标准反爬状态码。
+         * - `429`：请求过多。
+         * - `503`：服务暂时不可用，可能包含反爬挑战。
+         */
+        private val toleratedStatusCodes = setOf(403, 427, 429, 503)
     }
 
     // endregion

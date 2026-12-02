@@ -28,6 +28,7 @@
 - [`verifyPluginSignature` 显示 `NO-SOURCE`（未找到可校验的签名包）](solutions/gradle-verify-plugin-signature-show-no-source.md)
 - [`signPlugin` 抛出 NPE：`PrivateKeyUtils.loadKeyPair`（密钥/证书内容格式不正确）](solutions/gradle-sign-plugin-npe.md)
 - [Gradle Download 插件下载失败：`SSLHandshakeException / PKIX path building failed`](solutions/gradle-download-ssl-handshake-failure.md)
+- [CI 偶发抖动治理：Kotlin 插件 marker 工件 404 与 Paradox Wikis 反爬状态码（2026-12-02）](solutions/ci-flakiness-kotlin-plugin-marker-and-anti-bot-status-codes.md)
 - [平台不再提供 Jackson 导致 IDEA 2026.3 EAP 兼容性问题（迁移到 kotlinx-serialization）（2026-09-30）](solutions/jackson-removal-in-idea-2026-3-eap.md)
 - [`StatefulPresentation` 被标记为内部 API 导致 IDEA 2026.3 兼容性问题（改用 `BasePresentation` 自定义实现）（2026-11-03）](solutions/stateful-presentation-internal-in-idea-2026-3.md)
 
