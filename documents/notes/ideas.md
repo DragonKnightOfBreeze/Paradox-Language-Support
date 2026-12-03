@@ -859,3 +859,8 @@
 - [ ] 3.1.0+ 提示词的进一步改进（目前仅限本地化的翻译和润色）
 - [ ] 3.1.0+ 改进：让快速文档中的规则来源（如 `Built-in`）可点击导航
 - [x] 3.1.1 遗留问题：无法从快速文档中的链接正确打开 Steam 客户端（通过注入 `BrowserLauncherAppless.browse(URI, WebBrowser?, Project?)` 并协同重构 `SpecialUrlServiceImpl` 解决，参见：[维护者笔记](solutions/steam-custom-protocol-browser-launcher-injection.md)）
+
+## 2026-12-04
+
+- [ ] 3.1.1+ P2 需要优化本地化文本的 lexer，以将孤立的 `&` `|` 视为普通文本（居然还还要兼容这个？）
+- [ ] 3.1.1+ P2 需要优化本地化文本的 lexer，评估一些富文本语法的结尾标记（如 `£`）是否可以直接忽略（至少在语法级别 + 可能要区分游戏类型）
