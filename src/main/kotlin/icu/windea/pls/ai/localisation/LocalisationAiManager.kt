@@ -18,6 +18,8 @@ import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributors
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
 import icu.windea.pls.ai.localisation.context.LocalisationAiMemoryAnchor
 import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
+import icu.windea.pls.ai.localisation.model.LocalisationAiProgressEvent
+import icu.windea.pls.ai.localisation.model.LocalisationAiProgressStage
 import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
 import icu.windea.pls.ai.localisation.model.LocalisationAiResult
 import icu.windea.pls.ai.localisation.model.LocalisationAiSummary
@@ -133,10 +135,11 @@ object LocalisationAiManager {
         richTextValidator: LocalisationRichTextValidator = LocalisationRichTextValidator.DEFAULT,
         tokenEstimator: AiTokenEstimator = AiTokenEstimator.DEFAULT,
         auditSink: AiAuditSink? = null,
+        onProgress: suspend (LocalisationAiProgressEvent) -> Unit = {},
     ): Flow<LocalisationAiResult> {
         return flow {
             val reporter = ExecutionReporter()
-            streamInternal(request, transport, contributors, richTextValidator, tokenEstimator, auditSink, reporter) { _, result ->
+            streamInternal(request, transport, contributors, richTextValidator, tokenEstimator, auditSink, reporter, onProgress) { _, result ->
                 emit(result)
             }
         }
@@ -152,10 +155,11 @@ object LocalisationAiManager {
         richTextValidator: LocalisationRichTextValidator = LocalisationRichTextValidator.DEFAULT,
         tokenEstimator: AiTokenEstimator = AiTokenEstimator.DEFAULT,
         auditSink: AiAuditSink? = null,
+        onProgress: suspend (LocalisationAiProgressEvent) -> Unit = {},
         onEntry: suspend (ParadoxLocalisationManipulationContext, LocalisationAiResult) -> Unit = { _, _ -> },
     ): LocalisationAiSummary {
         val reporter = ExecutionReporter()
-        streamInternal(request, transport, contributors, richTextValidator, tokenEstimator, auditSink, reporter, onEntry)
+        streamInternal(request, transport, contributors, richTextValidator, tokenEstimator, auditSink, reporter, onProgress, onEntry)
         return reporter.buildSummary(totalCount = request.contexts.size)
     }
 
@@ -167,6 +171,7 @@ object LocalisationAiManager {
         tokenEstimator: AiTokenEstimator,
         auditSink: AiAuditSink?,
         reporter: ExecutionReporter,
+        onProgress: suspend (LocalisationAiProgressEvent) -> Unit,
         onEntry: suspend (ParadoxLocalisationManipulationContext, LocalisationAiResult) -> Unit,
     ) {
         if (request.contexts.isEmpty()) return
@@ -244,8 +249,17 @@ object LocalisationAiManager {
                 val chunkWarnings = mutableListOf<String>()
                 val chunkNewAnchors = mutableListOf<LocalisationAiMemoryAnchor>()
                 var chunkError: Throwable? = null
+                var lastReportedStage: LocalisationAiProgressStage? = null
+
+                suspend fun reportStage(stage: LocalisationAiProgressStage) {
+                    if (lastReportedStage == stage) return
+                    if (lastReportedStage == LocalisationAiProgressStage.STREAMING && stage == LocalisationAiProgressStage.THINKING) return
+                    lastReportedStage = stage
+                    onProgress(LocalisationAiProgressEvent(chunkNumber, chunks.size, stage))
+                }
 
                 try {
+                    reportStage(LocalisationAiProgressStage.STARTING)
                     val textDeltaFlow = provider.streamChat(
                         providerOptions = request.providerOptions,
                         modelOptions = request.modelOptions,
@@ -255,10 +269,16 @@ object LocalisationAiManager {
                     ).mapNotNull { chunkEvent ->
                         when (chunkEvent) {
                             is AiStreamChunk.TextDelta -> {
+                                if (chunkEvent.text.isNotEmpty()) {
+                                    reportStage(LocalisationAiProgressStage.STREAMING)
+                                }
                                 textBuffer.append(chunkEvent.text)
                                 chunkEvent.text
                             }
                             is AiStreamChunk.ThinkingDelta -> {
+                                if (chunkEvent.text.isNotEmpty()) {
+                                    reportStage(LocalisationAiProgressStage.THINKING)
+                                }
                                 thinkingBuffer.append(chunkEvent.text)
                                 null
                             }

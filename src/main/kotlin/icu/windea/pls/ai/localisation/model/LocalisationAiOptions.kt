@@ -24,9 +24,9 @@ data class LocalisationAiOptions(
     val auditOptions: AiAuditOptions = AiAuditOptions.DEFAULT,
 ) {
     companion object {
-        const val DEFAULT_CHUNK_MAX_ENTRIES: Int = 50
-        const val DEFAULT_CHUNK_MAX_CHARS: Int = 6_000
-        const val DEFAULT_CHUNK_MAX_ESTIMATED_TOKENS: Int = 1_800
+        const val DEFAULT_CHUNK_MAX_ENTRIES: Int = 100
+        const val DEFAULT_CHUNK_MAX_CHARS: Int = 24_000
+        const val DEFAULT_CHUNK_MAX_ESTIMATED_TOKENS: Int = 6_000
 
         @JvmField
         val DEFAULT: LocalisationAiOptions = LocalisationAiOptions()

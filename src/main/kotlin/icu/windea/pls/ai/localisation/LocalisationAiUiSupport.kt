@@ -18,6 +18,8 @@ import com.intellij.ui.dsl.listCellRenderer.*
 import icu.windea.pls.ChronicleBundle
 import icu.windea.pls.ai.ChronicleAiBundle
 import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
+import icu.windea.pls.ai.localisation.model.LocalisationAiProgressEvent
+import icu.windea.pls.ai.localisation.model.LocalisationAiProgressStage
 import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
 import icu.windea.pls.ai.model.MissingAiConfigurationException
@@ -330,5 +332,17 @@ object LocalisationAiUiSupport {
     fun getSanitizedErrorMessage(error: Throwable?, runtime: ResolvedLocalisationAiRuntime? = null): String? {
         if (error == null) return null
         return AiSettingsOperations.sanitizeErrorMessage(error, listOf(runtime?.resolvedApiKey))
+    }
+
+    /**
+     * 将 [LocalisationAiProgressEvent] 格式化为后台进度条文本，可选前置总步骤前缀。
+     */
+    fun formatProgressText(event: LocalisationAiProgressEvent, prefix: String? = null): String {
+        val stageText = when (event.stage) {
+            LocalisationAiProgressStage.STARTING -> ChronicleAiBundle.message("ai.progress.localisation.starting", event.chunkIndex, event.totalChunks)
+            LocalisationAiProgressStage.THINKING -> ChronicleAiBundle.message("ai.progress.localisation.thinking", event.chunkIndex, event.totalChunks)
+            LocalisationAiProgressStage.STREAMING -> ChronicleAiBundle.message("ai.progress.localisation.streaming", event.chunkIndex, event.totalChunks)
+        }
+        return if (prefix.isNullOrBlank()) stageText else "$prefix — $stageText"
     }
 }

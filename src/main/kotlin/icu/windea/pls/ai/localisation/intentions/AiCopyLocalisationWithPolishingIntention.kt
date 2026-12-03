@@ -64,7 +64,12 @@ class AiCopyLocalisationWithPolishingIntention : ManipulateLocalisationIntention
                         runtime = runtime,
                     )
                     val summary = withErrorRef(errorRef) {
-                        LocalisationAiManager.execute(request) { _, result ->
+                        LocalisationAiManager.execute(
+                            request = request,
+                            onProgress = { progressEvent ->
+                                rawReporter.text(LocalisationAiUiSupport.formatProgressText(progressEvent))
+                            },
+                        ) { _, result ->
                             current++
                             rawReporter.text(ChronicleBundle.message("manipulation.localisation.polish.progress.itemStep", result.key))
                             rawReporter.fraction(current / total.toDouble())

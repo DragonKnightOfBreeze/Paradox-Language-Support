@@ -6,6 +6,8 @@ import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
 import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
+import icu.windea.pls.ai.localisation.model.LocalisationAiProgressEvent
+import icu.windea.pls.ai.localisation.model.LocalisationAiProgressStage
 import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
 import icu.windea.pls.ai.providers.AiModelOptions
@@ -339,6 +341,83 @@ class LocalisationAiManagerTest : BasePlatformTestCase(), ChronicleTestScope {
         }
         Assert.assertTrue(ex.message!!.contains("expected_key"))
         Assert.assertTrue(ex.message!!.contains("wrong_key"))
+    }
+
+    @Test
+    fun execute_reportsDeduplicatedProgressStagesPerChunk() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/progress_l_english.yml")
+        val file = myFixture.configureByText(
+            "progress_l_english.yml",
+            """
+            l_english:
+             p1: "Alpha"
+             p2: "Beta"
+            """.trimIndent(),
+        ) as ParadoxLocalisationFile
+        val contexts = runSmartReadAction {
+            ParadoxLocalisationFileManipulationService.localisations(file)
+                .map { ParadoxLocalisationManipulationContext.create(it) }
+                .toList()
+        }
+        val callCounter = AtomicInteger(0)
+        val recordedEvents = CopyOnWriteArrayList<LocalisationAiProgressEvent>()
+
+        val summary = withServer({ exchange ->
+            exchange.requestBody.bufferedReader(Charsets.UTF_8).readText()
+            val index = callCounter.incrementAndGet()
+            val textLine = if (index == 1) "p1: \"甲\"" else "p2: \"乙\""
+            val body = buildString {
+                append("data: {\"choices\":[{\"delta\":{\"reasoning_content\":\"step 1 \"}}]}\n\n")
+                append("data: {\"choices\":[{\"delta\":{\"reasoning_content\":\"step 2\"}}]}\n\n")
+                append("data: {\"choices\":[{\"delta\":{\"content\":\"${textLine.substring(0, 4).replace("\"", "\\\"")}\"}}]}\n\n")
+                append("data: {\"choices\":[{\"delta\":{\"content\":\"${textLine.substring(4).replace("\"", "\\\"")}\"}}]}\n\n")
+                append("data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n")
+                append("data: [DONE]\n\n")
+            }
+            val bytes = body.toByteArray(Charsets.UTF_8)
+            exchange.responseHeaders.add("Content-Type", "text/event-stream; charset=utf-8")
+            exchange.sendResponseHeaders(200, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }) { baseUrl ->
+            val request = LocalisationAiRequest(
+                operation = LocalisationAiOperation.TRANSLATE,
+                project = project,
+                file = file,
+                contexts = contexts,
+                providerOptions = AiProviderOptions(
+                    id = "offline-openai",
+                    protocol = AiProtocol.OPENAI,
+                    baseUrl = baseUrl,
+                    apiKey = "sk-offline",
+                ),
+                modelOptions = AiModelOptions(id = "o3-mini"),
+                targetLocale = CwtLocaleConfig.resolveFallback(),
+                aiOptions = LocalisationAiOptions(
+                    chunkMaxEntries = 1,
+                    contextOptions = LocalisationAiContextOptions.DISABLED,
+                ),
+            )
+            runBlocking {
+                LocalisationAiManager.execute(
+                    request = request,
+                    transport = fastTransport,
+                    onProgress = { event -> recordedEvents += event },
+                )
+            }
+        }
+
+        Assert.assertEquals(2, summary.chunkCount)
+        Assert.assertEquals(
+            listOf(
+                LocalisationAiProgressEvent(1, 2, LocalisationAiProgressStage.STARTING),
+                LocalisationAiProgressEvent(1, 2, LocalisationAiProgressStage.THINKING),
+                LocalisationAiProgressEvent(1, 2, LocalisationAiProgressStage.STREAMING),
+                LocalisationAiProgressEvent(2, 2, LocalisationAiProgressStage.STARTING),
+                LocalisationAiProgressEvent(2, 2, LocalisationAiProgressStage.THINKING),
+                LocalisationAiProgressEvent(2, 2, LocalisationAiProgressStage.STREAMING),
+            ),
+            recordedEvents.toList(),
+        )
     }
 
     private fun extractSystemMessage(payload: JsonObject): String {

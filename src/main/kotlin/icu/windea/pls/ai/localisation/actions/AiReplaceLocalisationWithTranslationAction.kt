@@ -74,7 +74,17 @@ class AiReplaceLocalisationWithTranslationAction : ManipulateLocalisationActionB
                                 targetLocale = selectedLocale,
                             )
                             val summary = withErrorRef(errorRef) {
-                                LocalisationAiManager.execute(request) { locContext, _ ->
+                                LocalisationAiManager.execute(
+                                    request = request,
+                                    onProgress = { progressEvent ->
+                                        rawReporter.text(
+                                            LocalisationAiUiSupport.formatProgressText(
+                                                progressEvent,
+                                                "$stepText (${processedRef.get()} / $total)",
+                                            ),
+                                        )
+                                    },
+                                ) { locContext, _ ->
                                     withErrorRef(errorRef) { replaceText(locContext, project) }.getOrNull()
                                 }
                             }.getOrNull()

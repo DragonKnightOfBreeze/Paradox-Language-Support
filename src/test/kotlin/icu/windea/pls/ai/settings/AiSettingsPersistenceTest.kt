@@ -146,6 +146,15 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             val emptyService = AiSettings()
             deserializeAndLoadState(emptyService, JDOMUtil.load("""<component name="ChronicleAiSettings" />"""))
             Assert.assertEquals(AiSettings.State(), emptyService.state)
+
+            // 回归验证：update(...) 会递增 stateModificationCount 以触发平台持久化落盘，而 loadState(...) 不会
+            val beforeModCount = service.stateModificationCount
+            service.update { original }
+            Assert.assertTrue(
+                "AiSettings.update must increment stateModificationCount so IDE persists settings across restarts",
+                service.stateModificationCount > beforeModCount,
+            )
+            Assert.assertEquals(original, service.state)
         } finally {
             service.loadState(backup)
         }

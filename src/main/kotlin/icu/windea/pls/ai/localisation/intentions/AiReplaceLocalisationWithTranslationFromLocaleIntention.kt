@@ -69,7 +69,12 @@ class AiReplaceLocalisationWithTranslationFromLocaleIntention : ManipulateLocali
                         targetLocale = targetLocale,
                     )
                     val summary = withErrorRef(errorRef) {
-                        LocalisationAiManager.execute(request) { locContext, result ->
+                        LocalisationAiManager.execute(
+                            request = request,
+                            onProgress = { progressEvent ->
+                                rawReporter.text(LocalisationAiUiSupport.formatProgressText(progressEvent))
+                            },
+                        ) { locContext, result ->
                             withErrorRef(errorRef) { replaceText(locContext, project) }.getOrNull()
                             current++
                             rawReporter.text(ChronicleBundle.message("manipulation.localisation.translate.replace.progress.itemStep", result.key))

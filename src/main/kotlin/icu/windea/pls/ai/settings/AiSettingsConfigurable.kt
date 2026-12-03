@@ -14,6 +14,7 @@ import com.intellij.ui.CollectionListModel
 import com.intellij.ui.ColoredListCellRenderer
 import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.ToolbarDecorator
+import com.intellij.ui.awt.RelativePoint
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBList
 import com.intellij.ui.components.JBScrollPane
@@ -22,8 +23,12 @@ import com.intellij.ui.dsl.builder.*
 import com.intellij.ui.dsl.listCellRenderer.*
 import icu.windea.pls.ChronicleFacade
 import icu.windea.pls.ai.ChronicleAiBundle
+import icu.windea.pls.ai.context.AiContextOptions
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
+import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
 import icu.windea.pls.ai.providers.AiProviderPreset
 import icu.windea.pls.ai.providers.AiProviderPresets
+import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.base.help.ChronicleHelpTopics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -61,27 +66,27 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         var includeMetadata: Boolean = true
         var includeKeyNamespaceHints: Boolean = true
         var includeNeighborEntries: Boolean = true
-        var neighborWindowSize: Int = 3
+        var neighborWindowSize: Int = LocalisationAiContextOptions.DEFAULT_NEIGHBOR_WINDOW_SIZE
         var includeOtherLocaleReferences: Boolean = true
-        var referenceLocalesText: String = "l_english"
-        var maxReferenceEntries: Int = 5
+        var referenceLocalesText: String = LocalisationAiContextOptions.DEFAULT_REFERENCE_LOCALES.joinToString(", ")
+        var maxReferenceEntries: Int = LocalisationAiContextOptions.DEFAULT_MAX_REFERENCE_ENTRIES
         var includeRichTextSyntaxNotes: Boolean = true
         var includeSyntheticMemory: Boolean = true
-        var maxMemoryAnchors: Int = 3
+        var maxMemoryAnchors: Int = LocalisationAiContextOptions.DEFAULT_MAX_MEMORY_ANCHORS
         var includeParameterResolutions: Boolean = true
         var includeConceptResolutions: Boolean = true
-        var maxResolutionDepth: Int = 2
-        var maxResolvedReferences: Int = 8
+        var maxResolutionDepth: Int = LocalisationAiContextOptions.DEFAULT_MAX_RESOLUTION_DEPTH
+        var maxResolvedReferences: Int = LocalisationAiContextOptions.DEFAULT_MAX_RESOLVED_REFERENCES
         var preferPreferredLocaleForReferences: Boolean = true
-        var maxContextChars: Int = 4_000
-        var maxEstimatedTokens: Int = 1_200
+        var maxContextChars: Int = AiContextOptions.DEFAULT_MAX_CONTEXT_CHARS
+        var maxEstimatedTokens: Int = AiContextOptions.DEFAULT_MAX_ESTIMATED_TOKENS
 
-        var chunkMaxEntries: Int = 50
-        var chunkMaxChars: Int = 6_000
-        var chunkMaxEstimatedTokens: Int = 1_800
-        var connectTimeoutMs: Long = 15_000L
-        var requestTimeoutMs: Long = 120_000L
-        var maxRetries: Int = 3
+        var chunkMaxEntries: Int = LocalisationAiOptions.DEFAULT_CHUNK_MAX_ENTRIES
+        var chunkMaxChars: Int = LocalisationAiOptions.DEFAULT_CHUNK_MAX_CHARS
+        var chunkMaxEstimatedTokens: Int = LocalisationAiOptions.DEFAULT_CHUNK_MAX_ESTIMATED_TOKENS
+        var connectTimeoutMs: Long = AiHttpTransport.DEFAULT_CONNECT_TIMEOUT_MS
+        var requestTimeoutMs: Long = AiHttpTransport.DEFAULT_REQUEST_TIMEOUT_MS
+        var maxRetries: Int = AiHttpTransport.DEFAULT_MAX_RETRIES
         var validateRichTextDelimiters: Boolean = true
         var failOnKeyMismatch: Boolean = true
         var enableAudit: Boolean = false
@@ -276,10 +281,12 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         // enableTranslation
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.features.translation")).bindSelected(draft::enableLocalisationTranslation)
+            contextHelp(ChronicleAiBundle.message("settings.ai.features.translation.tip"))
         }
         // enablePolishing
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.features.polishing")).bindSelected(draft::enableLocalisationPolishing)
+            contextHelp(ChronicleAiBundle.message("settings.ai.features.polishing.tip"))
         }
         // extraInstructions
         row(ChronicleAiBundle.message("settings.ai.features.extraInstructions")) {
@@ -290,6 +297,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                     prop = draft::extraInstructions.toMutableProperty(),
                 )
                 .comment(ChronicleAiBundle.message("settings.ai.features.extraInstructions.comment"), MAX_LINE_LENGTH_WORD_WRAP)
+            contextHelp(ChronicleAiBundle.message("settings.ai.features.extraInstructions.tip"))
         }
     }
 
@@ -297,6 +305,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         // contextEnabled
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.enabled")).bindSelected(draft::contextEnabled)
+            contextHelp(ChronicleAiBundle.message("settings.ai.context.enabled.tip"))
         }
         // includeMetadata
         row {
@@ -338,10 +347,12 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         // includeParameterResolutions
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.parameterResolutions")).bindSelected(draft::includeParameterResolutions)
+            contextHelp(ChronicleAiBundle.message("settings.ai.context.parameterResolutions.tip"))
         }
         // includeConceptResolutions
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.conceptResolutions")).bindSelected(draft::includeConceptResolutions)
+            contextHelp(ChronicleAiBundle.message("settings.ai.context.conceptResolutions.tip"))
         }
         indent {
             // maxResolutionDepth
@@ -381,7 +392,11 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     private fun Panel.configureProvidersGroup() {
         row {
             val decorator = ToolbarDecorator.createDecorator(providerList)
-                .setAddAction { button -> showAddProviderPopup(button.preferredPopupPoint.component) }
+                .setAddAction { button ->
+                    val targetPoint = button.preferredPopupPoint.takeIf { it.component.isShowing }
+                        ?: JBPopupFactory.getInstance().guessBestPopupLocation(providerList)
+                    showAddProviderPopup(targetPoint)
+                }
                 .setEditAction { editSelectedProvider() }
                 .setRemoveAction { removeSelectedProvider() }
             val panel = decorator.createPanel().apply {
@@ -404,15 +419,15 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     private fun Panel.configureBehaviorGroup() {
         // chunkMaxEntries
         row(ChronicleAiBundle.message("settings.ai.behavior.chunkMaxEntries")) {
-            intTextField(1..1000, 1).bindIntText(draft::chunkMaxEntries)
+            intTextField(1..2_000, 1).bindIntText(draft::chunkMaxEntries)
         }
         // chunkMaxChars
         row(ChronicleAiBundle.message("settings.ai.behavior.chunkMaxChars")) {
-            intTextField(100..200_000, 100).bindIntText(draft::chunkMaxChars)
+            intTextField(100..1_000_000, 100).bindIntText(draft::chunkMaxChars)
         }
         // chunkMaxEstimatedTokens
         row(ChronicleAiBundle.message("settings.ai.behavior.chunkMaxTokens")) {
-            intTextField(50..100_000, 50).bindIntText(draft::chunkMaxEstimatedTokens)
+            intTextField(50..500_000, 50).bindIntText(draft::chunkMaxEstimatedTokens)
         }
         // connectTimeoutMs
         row(ChronicleAiBundle.message("settings.ai.behavior.connectTimeout")) {
@@ -447,6 +462,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
             checkBox(ChronicleAiBundle.message("settings.ai.behavior.enableAudit"))
                 .bindSelected(draft::enableAudit)
                 .comment(ChronicleAiBundle.message("settings.ai.behavior.enableAudit.comment"), MAX_LINE_LENGTH_WORD_WRAP)
+            contextHelp(ChronicleAiBundle.message("settings.ai.behavior.enableAudit.tip"))
         }
     }
 
@@ -460,7 +476,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     override fun apply() {
         super.apply()
         val newState = draft.toState()
-        AiSettings.getInstance().loadState(newState)
+        AiSettings.getInstance().update { newState }
         val keysToSave = pendingApiKeys.toMap()
         pendingApiKeys.clear()
         if (keysToSave.isNotEmpty()) {
@@ -487,7 +503,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         super<BoundConfigurable>.disposeUIResources()
     }
 
-    private fun showAddProviderPopup(anchorComponent: java.awt.Component) {
+    private fun showAddProviderPopup(targetPoint: RelativePoint) {
         val items: List<AiProviderPreset?> = listOf(null) + AiProviderPresets.all
         val step = object : BaseListPopupStep<AiProviderPreset?>(
             ChronicleAiBundle.message("settings.ai.providers.addPreset"),
@@ -530,7 +546,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                 }
             }
         }
-        JBPopupFactory.getInstance().createListPopup(step).showUnderneathOf(anchorComponent)
+        JBPopupFactory.getInstance().createListPopup(step).show(targetPoint)
     }
 
     private fun editSelectedProvider() {
@@ -613,16 +629,12 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                     providerStatusLabel.text = ChronicleAiBundle.message("settings.ai.providers.fetchSuccess", fetched.size)
                     if (fetched.isNotEmpty()) {
                         val existingIds = provider.models.mapTo(hashSetOf()) { it.id }
-                        val picker = AiFetchModelsDialog(fetched, existingIds)
+                        val picker = AiFetchModelsDialog(fetched, existingIds, isAggregator = provider.effectiveIsAggregator())
                         if (picker.showAndGet()) {
                             val mergedModels = provider.models.toMutableList()
                             for (chosen in picker.selectedModels) {
                                 if (chosen.id !in existingIds) {
-                                    mergedModels += AiModelSettings(
-                                        id = chosen.id,
-                                        displayName = chosen.displayName.takeIf { it != chosen.id }.orEmpty(),
-                                        enabled = true,
-                                    )
+                                    mergedModels += AiModelSettings.fromDescriptor(chosen, enabled = true)
                                     existingIds += chosen.id
                                 }
                             }

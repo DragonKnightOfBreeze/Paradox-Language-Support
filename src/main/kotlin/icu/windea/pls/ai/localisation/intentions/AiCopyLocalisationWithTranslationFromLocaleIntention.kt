@@ -73,7 +73,12 @@ class AiCopyLocalisationWithTranslationFromLocaleIntention : ManipulateLocalisat
                         targetLocale = targetLocale,
                     )
                     val summary = withErrorRef(errorRef) {
-                        LocalisationAiManager.execute(request) { _, result ->
+                        LocalisationAiManager.execute(
+                            request = request,
+                            onProgress = { progressEvent ->
+                                rawReporter.text(LocalisationAiUiSupport.formatProgressText(progressEvent))
+                            },
+                        ) { _, result ->
                             current++
                             rawReporter.text(ChronicleBundle.message("manipulation.localisation.translate.progress.itemStep", result.key))
                             rawReporter.fraction(current / total.toDouble())
