@@ -148,7 +148,7 @@ class LocalisationAiPromptManagerTest {
             contextResult = null,
         )
 
-        // 跨游戏、跨附加说明共享完全静态前缀，并且 Locale 格式与 idWithText 对齐
+        // 跨游戏、跨附加说明共享完全静态前缀，并且 Locale 格式与 presentableText 对齐
         Assert.assertTrue(job1Batch1.systemPrompt.startsWith(staticTranslatePrefix))
         Assert.assertTrue(job1Batch1.systemPrompt.contains("Source locale: l_simp_chinese (Simplified Chinese)"))
         Assert.assertTrue(job1Batch1.systemPrompt.contains("Target locale: l_english (English)"))

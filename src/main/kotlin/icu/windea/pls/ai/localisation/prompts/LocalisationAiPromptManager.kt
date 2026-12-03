@@ -127,10 +127,10 @@ object LocalisationAiPromptManager {
             put("game_type_title", gameType.title)
             put("game_type_id", gameType.id)
             if (sourceLocale != null) {
-                put("source_locale", sourceLocale.idWithText)
+                put("source_locale", sourceLocale.presentableText)
             }
             if (targetLocale != null) {
-                put("target_locale", targetLocale.idWithText)
+                put("target_locale", targetLocale.presentableText)
             }
         }
         return loader.renderTemplate(effectiveTemplate, variables, sourceName = path)

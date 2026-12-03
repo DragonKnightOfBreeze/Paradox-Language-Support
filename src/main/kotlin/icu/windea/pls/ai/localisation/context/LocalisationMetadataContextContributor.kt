@@ -31,8 +31,8 @@ class LocalisationMetadataContextContributor : LocalisationAiContextContributorB
             appendLine("- Game: ${gameType.title} (${gameType.id})")
             if (modName != null) appendLine("- Mod: $modName")
             if (filePath.isNotBlank()) appendLine("- File path: $filePath")
-            if (sourceLocale != null) appendLine("- Source locale: ${sourceLocale.idWithText}")
-            if (request.targetLocale != null) appendLine("- Target locale: ${request.targetLocale.idWithText}")
+            if (sourceLocale != null) appendLine("- Source locale: ${sourceLocale.presentableText}")
+            if (request.targetLocale != null) appendLine("- Target locale: ${request.targetLocale.presentableText}")
         }.trimEnd()
 
         return listOf(

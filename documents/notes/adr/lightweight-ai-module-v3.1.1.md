@@ -104,7 +104,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - `LocalisationOtherLocaleContextContributor` 同时排除 `sourceLocaleId` 与 `request.targetLocale?.name`（`localeId == sourceLocaleId || localeId == targetLocaleId`），确保翻译场景绝不将目标语言同键译文泄入 `<context>`；排除 source 与 target 后，尊重 `preferPreferredLocaleForReferences` 对剩余候选语言排序，并补充第三语言对照翻译正向测试。
   - `LocalisationParameterResolutionContextContributor` 复核自引用及闭环边界（校验 `resolvedProp == property` 与 `resolvedProp.name in guardStack`），防止自引用或互引用条目泄出自身的目标语言文本。
 - **Prompt 与 Context 元信息 Locale 格式对齐**：
-  - 复用 `CwtLocaleConfig.idWithText`（`id (text)`）抽取出共享格式化 helper，供 `LocalisationAiPromptManager` 与 `LocalisationMetadataContextContributor` 共用；保持 `ChronicleDocBundle.properties` 既有文案不动以免影响非 AI 快照测试。
+  - 复用 `CwtLocaleConfig.presentableText`（`id (text)`）抽取出共享格式化 helper，供 `LocalisationAiPromptManager` 与 `LocalisationMetadataContextContributor` 共用；保持 `ChronicleDocBundle.properties` 既有文案不动以免影响非 AI 快照测试。
   - `translate-task.md` 在 `<task>` 中同步支持 `Source locale`（当上下文提供了 `sourceLocale` 时输出 `id (text)`，缺省时整行省略）与 `Target locale`；`polish-task.md` 同步支持按需 `Locale: id (text)` 标注，`LocalisationAiManager` 从当前文件解析 `sourceLocale` 并传入提示词构建链路。
 - **审计增补 `chunks/<001>/input.txt`**：
   - `AiAuditChunkRecord` 新增 `inputText: String = ""`，`LocalisationAiManager` 在流式写入 `newText` 之前捕获原始待处理条目文本（与 `user-prompt.md` `<entries>` 块一致），经 `AiAuditSession` 脱敏后由 `FileAiAuditSink` 落盘为 `chunks/<001>/input.txt`，便于与 `output.txt` 直接对照。
@@ -182,7 +182,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 
 - [x] 更新本 ADR 沉淀 Phase 7 问题分析、修复方案与任务列表。
 - [x] 在 `AiAuditChunkRecord`、`AiAuditSession`、`FileAiAuditSink` 与 `LocalisationAiManager` 增补 `chunks/<001>/input.txt` 审计产物，并在 `AiAuditTest` 验证一致性与脱敏。
-- [x] 抽取共享 `CwtLocaleConfig.idWithText` 格式化 helper，统一 `LocalisationMetadataContextContributor`、`LocalisationAiPromptManager` 与 `translate-task.md`/`polish-task.md` 的 Locale 格式。
+- [x] 抽取共享 `CwtLocaleConfig.presentableText` 格式化 helper，统一 `LocalisationMetadataContextContributor`、`LocalisationAiPromptManager` 与 `translate-task.md`/`polish-task.md` 的 Locale 格式。
 - [x] 修复 `LocalisationOtherLocaleContextContributor` 泄露目标语言同键文本并复核 `LocalisationParameterResolutionContextContributor` 自引用防环边界，翻转错误断言并补充第三语言对照测试。
 - [x] 在 `LocalisationAiOfflineMatrixTest` 与 `LocalisationAiMatrixTest` 补齐 `POLISH` 维度覆盖。
 - [x] 为 `AiProviderPreset`/`AiProviderOptions`/`AiProviderSettings` 透传 `isAggregator`，调整 `AiModelSelector`（含 `luna` 与中转站家族优先级）并补全单测。
@@ -286,7 +286,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 真实端点 DeepSeek 子集验证（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest.deepSeek_*" --no-daemon --console=plain`）通过：`4` 个用例全部通过（Stellaris `1557` tokens / cached `384` / reasoning `164`、HOI4 `1219` tokens / cached `128` / reasoning `199`、Vic3 `902` tokens / cached `128` / reasoning `26` 及非法密钥 `401` 探针），各数据集均处理 `4/4` 条目且 `warningCount == 0`。
   - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过（`buildSearchableOptions` 扫描 `399` configurables），输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `29,060,770` 字节（`27.71 MB`）。
 - Phase 7（`2026-12-03` ~ `2026-12-04`）：
-  - 完成 `chunks/<001>/input.txt` 审计落盘、`idWithText` 共享格式化与 `<task>` Locale 对齐、`LocalisationOtherLocaleContextContributor` 排除 `sourceLocale` + `targetLocale` 防泄露修复、`POLISH` 矩阵维度扩充，以及 `isAggregator` / `luna` 中转站选型收敛。
+  - 完成 `chunks/<001>/input.txt` 审计落盘、`presentableText` 共享格式化与 `<task>` Locale 对齐、`LocalisationOtherLocaleContextContributor` 排除 `sourceLocale` + `targetLocale` 防泄露修复、`POLISH` 矩阵维度扩充，以及 `isAggregator` / `luna` 中转站选型收敛。
   - 默认离线测试套件（`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*" --no-daemon --console=plain`）通过：共执行 `81` 个测试，其中 `59` 个通过（含 `input.txt` 脱敏/一致性校验、`translate`/`polish` `Source locale`/`Locale` `id (text)` 对齐、第三语言正例与自引用防泄露、`4` 数据集 × `10` 预设翻译与 `3` 数据集 × `10` 预设润色离线矩阵、`luna` 与中转站选型单测）、`22` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败。
   - 真实端点全量矩阵验证（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest" --no-daemon --console=plain`）：`22` 个用例中初始通过 `13` 个、`7` 个按环境缺失/条件跳过、`1` 个因本地未运行 `localhost:11434` Ollama 守护进程失败（`ollama_validTranslation` `ConnectException`）、`deepSeek_invalidApiKeyFailsWithAuthError` 遇偶发 TLS 握手重置失败并经单独复跑通过（有效通过共计 `14` 个真实端点用例，含 `DeepSeek` 翻译/润色/HOI4/Vic3、`Google Gemini` 翻译/润色、`AIHubMix` 翻译/润色自动选用 `deepseek-v4.1-flash` 且翻译阶段 `other_locale_references` 计数为 `0`，以及 `6` 项非法密钥探针）。
   - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过（`buildSearchableOptions` 扫描 `399` configurables），输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `29,068,199` 字节（`27.72 MB`）。
