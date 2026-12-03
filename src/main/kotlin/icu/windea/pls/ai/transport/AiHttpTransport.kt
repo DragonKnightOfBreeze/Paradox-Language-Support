@@ -144,7 +144,7 @@ class AiHttpTransport(
             bodyRef.set(null)
             if (statusCode !in 200..299) {
                 val retryAfterMs = parseRetryAfterMs(response.headers().firstValue("Retry-After").orElse(null))
-                throw AiErrorParser.toHttpException(statusCode, text, retryAfterMs)
+                throw AiErrorParser.toHttpException(statusCode, text, retryAfterMs, extractSecretValues(request))
             }
             return text
         } catch (e: ProcessCanceledException) {
@@ -187,7 +187,7 @@ class AiHttpTransport(
                     val rawBody = readLimitedText(body)
                     bodyRef.getAndSet(null)?.closeQuietly()
                     val retryAfterMs = parseRetryAfterMs(response.headers().firstValue("Retry-After").orElse(null))
-                    throw AiErrorParser.toHttpException(statusCode, rawBody, retryAfterMs)
+                    throw AiErrorParser.toHttpException(statusCode, rawBody, retryAfterMs, extractSecretValues(request))
                 }
 
                 body.bufferedReader(Charsets.UTF_8).use { reader ->
@@ -311,10 +311,27 @@ class AiHttpTransport(
         if (e is AiException || e is CancellationException || e is ProcessCanceledException) return e
         val isTimeout = e is HttpTimeoutException || e is SocketTimeoutException
         if (e is IOException || isTimeout) {
-            val message = e.message?.takeIf { it.isNotBlank() } ?: if (isTimeout) "Request timed out" else "Network I/O error"
+            val rawMessage = e.message?.takeIf { it.isNotBlank() } ?: if (isTimeout) "Request timed out" else "Network I/O error"
+            val message = AiErrorParser.redactSecrets(rawMessage)
             return AiException(AiError.Transport(message = message, isTimeout = isTimeout, cause = e), e)
         }
         return e
+    }
+
+    private fun extractSecretValues(request: AiPreparedRequest): List<String> {
+        if (request.headers.isEmpty()) return emptyList()
+        return buildList {
+            for ((name, value) in request.headers) {
+                val normalizedName = name.trim().lowercase()
+                if (normalizedName !in SENSITIVE_HEADER_NAMES) continue
+                val trimmed = value.trim()
+                if (trimmed.isEmpty()) continue
+                add(trimmed)
+                if (trimmed.startsWith("Bearer ", ignoreCase = true)) {
+                    trimmed.substring(7).trim().takeIf { it.isNotEmpty() }?.let(::add)
+                }
+            }
+        }
     }
 
     private fun isRetryable(e: Throwable): Boolean {
@@ -362,6 +379,7 @@ class AiHttpTransport(
         const val DEFAULT_INITIAL_RETRY_DELAY_MS: Long = 500L
         const val DEFAULT_MAX_RETRY_DELAY_MS: Long = 10_000L
         private const val MAX_ERROR_BODY_BYTES: Int = 64 * 1024
+        private val SENSITIVE_HEADER_NAMES = setOf("authorization", "x-api-key", "x-goog-api-key", "api-key", "x-auth-token")
 
         val DEFAULT: AiHttpTransport = AiHttpTransport()
     }

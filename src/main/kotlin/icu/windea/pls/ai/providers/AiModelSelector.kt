@@ -21,14 +21,20 @@ object AiModelSelector {
         "transcribe",
         "realtime",
         "audio",
+        "image",
+        "live",
+        "robotics",
     )
-    private val reasoningKeywords = setOf("reasoner", "thinking", "r1")
+    private val reasoningKeywords = setOf("reasoner", "thinking", "r1", "o1", "o3", "o4")
     private val unstableKeywords = setOf("preview", "exp", "experimental", "alpha", "beta")
 
     private val tokenSplitRegex = Regex("[-_:/\\s]+")
     private val dottedVersionRegex = Regex("^v?(\\d{1,2}(?:\\.\\d{1,2})+)[a-z]?$")
     private val singleVersionRegex = Regex("^v?(\\d{1,2})[a-z]?$")
+    private val sizeOrContextRegex = Regex("^\\d+(?:\\.\\d+)?[kmb]$")
     private val dateStampRegex = Regex("^(20\\d{6})$")
+    private val isoYearRegex = Regex("^(20\\d{2})$")
+    private val twoDigitRegex = Regex("^\\d{2}$")
 
     /** 从描述符列表中挑选最符合“快速且最新”的模型，列表为空时返回 `null`。 */
     fun selectFastModel(models: List<AiModelDescriptor>): AiModelDescriptor? {
@@ -76,8 +82,12 @@ object AiModelSelector {
     }
 
     private fun extractVersion(tokens: List<String>): List<Int> {
+        val dateIndices = findHyphenatedDateTokenIndices(tokens)
         for (i in tokens.indices) {
+            if (i in dateIndices) continue
             val token = tokens[i]
+            // 排除 32k / 128k（上下文长度）与 7b / 70b（参数规模）等非版本号词元
+            if (sizeOrContextRegex.matches(token)) continue
             val dotted = dottedVersionRegex.matchEntire(token)
             if (dotted != null) {
                 return dotted.groupValues[1].split('.').mapNotNull { it.toIntOrNull() }
@@ -86,7 +96,9 @@ object AiModelSelector {
             if (single != null) {
                 val major = single.groupValues[1].toIntOrNull() ?: continue
                 // 兼容 claude-3-5-haiku / claude-haiku-4-5 这类用短横线分隔的主次版本号
-                val nextSingle = tokens.getOrNull(i + 1)?.let { singleVersionRegex.matchEntire(it) }
+                val nextIndex = i + 1
+                val nextToken = if (nextIndex !in dateIndices) tokens.getOrNull(nextIndex) else null
+                val nextSingle = nextToken?.takeUnless { sizeOrContextRegex.matches(it) }?.let { singleVersionRegex.matchEntire(it) }
                 val minor = nextSingle?.groupValues?.get(1)?.toIntOrNull()
                 return if (minor != null) listOf(major, minor) else listOf(major)
             }
@@ -95,13 +107,37 @@ object AiModelSelector {
     }
 
     private fun extractDateStamp(tokens: List<String>): Int {
-        for (token in tokens.asReversed()) {
-            val match = dateStampRegex.matchEntire(token)
+        for (i in tokens.indices.reversed()) {
+            val match = dateStampRegex.matchEntire(tokens[i])
             if (match != null) {
                 return match.groupValues[1].toIntOrNull() ?: 0
             }
+            if (isIsoDateStart(tokens, i)) {
+                return "${tokens[i]}${tokens[i + 1]}${tokens[i + 2]}".toIntOrNull() ?: 0
+            }
         }
         return 0
+    }
+
+    private fun findHyphenatedDateTokenIndices(tokens: List<String>): Set<Int> {
+        if (tokens.size < 3) return emptySet()
+        val indices = hashSetOf<Int>()
+        for (i in 0..tokens.size - 3) {
+            if (isIsoDateStart(tokens, i)) {
+                indices += i
+                indices += i + 1
+                indices += i + 2
+            }
+        }
+        return indices
+    }
+
+    private fun isIsoDateStart(tokens: List<String>, index: Int): Boolean {
+        if (index + 2 >= tokens.size) return false
+        if (!isoYearRegex.matches(tokens[index])) return false
+        val month = tokens[index + 1].takeIf { twoDigitRegex.matches(it) }?.toIntOrNull() ?: return false
+        val day = tokens[index + 2].takeIf { twoDigitRegex.matches(it) }?.toIntOrNull() ?: return false
+        return month in 1..12 && day in 1..31
     }
 
     private fun compareScores(a: ModelScore, b: ModelScore): Int {

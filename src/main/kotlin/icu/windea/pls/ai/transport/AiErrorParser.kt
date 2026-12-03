@@ -45,18 +45,50 @@ object AiErrorParser {
         "blocked",
     )
 
-    /** 根据 HTTP 状态码、原始响应体与可选 `Retry-After` 构造 [AiHttpException]。 */
+    private val authMarkers = listOf(
+        "api key",
+        "api_key",
+        "api_key_invalid",
+        "unauthorized",
+        "authentication",
+        "invalid x-api-key",
+        "invalid_api_key",
+    )
+
+    private val bearerTokenRegex = Regex("""(?i)(Bearer\s+)([^\s,;]+)""")
+    private val headerKeyRegex = Regex("""(?i)((?:x-api-key|x-goog-api-key|api-key)\s*[:=]\s*)([^\s,;]+)""")
+    private val queryKeyRegex = Regex("""(?i)([?&]key=)([^&\s]+)""")
+
+    /** 根据 HTTP 状态码、原始响应体与可选 `Retry-After` 构造 [AiHttpException]，并对敏感凭据进行脱敏。 */
     fun toHttpException(
         statusCode: Int,
         rawBody: String?,
         retryAfterMs: Long? = null,
+        secrets: Iterable<String?> = emptyList(),
     ): AiHttpException {
-        val trimmed = rawBody?.trim()?.takeIf { it.isNotEmpty() }
+        val sanitizedRawBody = rawBody?.let { redactSecrets(it, secrets) }
+        val trimmed = sanitizedRawBody?.trim()?.takeIf { it.isNotEmpty() }
         val element = trimmed?.let { runCatching { JsonService.read<JsonElement>(it) }.getOrNull() }
         val extracted = element?.let { extractMessage(it) }?.takeIf { it.isNotBlank() } ?: trimmed ?: "HTTP $statusCode"
+        val sanitizedMessage = redactSecrets(extracted, secrets)
         val errorCode = element?.let { extractCode(it) }
-        val error = classify(statusCode = statusCode, message = extracted, code = errorCode, retryAfterMs = retryAfterMs)
-        return AiHttpException(statusCode = statusCode, rawBody = rawBody, error = error, retryAfterMs = retryAfterMs)
+        val error = classify(statusCode = statusCode, message = sanitizedMessage, code = errorCode, retryAfterMs = retryAfterMs)
+        return AiHttpException(statusCode = statusCode, rawBody = sanitizedRawBody, error = error, retryAfterMs = retryAfterMs)
+    }
+
+    internal fun redactSecrets(text: String, secrets: Iterable<String?> = emptyList()): String {
+        if (text.isEmpty()) return text
+        var result = text
+        for (rawSecret in secrets) {
+            val secret = rawSecret?.trim() ?: continue
+            if (secret.length >= 4) {
+                result = result.replace(secret, "***")
+            }
+        }
+        result = bearerTokenRegex.replace(result) { "${it.groupValues[1]}***" }
+        result = headerKeyRegex.replace(result) { "${it.groupValues[1]}***" }
+        result = queryKeyRegex.replace(result) { "${it.groupValues[1]}***" }
+        return result
     }
 
     /** 将流内 JSON 错误负载映射为 [AiError]。 */
@@ -123,6 +155,7 @@ object AiErrorParser {
 
     private fun classifyClientError(statusCode: Int?, message: String, normalized: String): AiError {
         return when {
+            authMarkers.any { it in normalized } -> AiError.Authentication(message = message, statusCode = statusCode)
             quotaMarkers.any { it in normalized } -> AiError.QuotaExceeded(message = message, statusCode = statusCode)
             contentPolicyMarkers.any { it in normalized } -> AiError.ContentPolicy(message = message, statusCode = statusCode)
             contextOverflowMarkers.any { it in normalized } || statusCode == 413 -> {
@@ -134,7 +167,7 @@ object AiErrorParser {
 
     private fun classifyByKeywords(message: String, normalized: String): AiError {
         return when {
-            "auth" in normalized || "api key" in normalized || "api_key" in normalized || "unauthorized" in normalized -> {
+            "auth" in normalized || authMarkers.any { it in normalized } -> {
                 AiError.Authentication(message = message)
             }
             "rate_limit" in normalized || "rate limit" in normalized || "overloaded" in normalized -> {

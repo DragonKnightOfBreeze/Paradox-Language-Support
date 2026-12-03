@@ -242,6 +242,9 @@ class AiProviderRequestsAndModelsTest {
         val withNonChatAndLite = listOf("text-embedding-004", "gemini-2.0-flash-lite-preview", "gemini-2.0-flash-lite")
         Assert.assertEquals("gemini-2.0-flash-lite", AiModelSelector.selectFastModelId(withNonChatAndLite))
 
+        val mixedAggregator = listOf("Doubao-lite-32k", "o1-mini-2024-09-12", "qwen2.5-7b-instruct", "gpt-4.1-mini", "gemini-2.5-flash-image")
+        Assert.assertEquals("gpt-4.1-mini", AiModelSelector.selectFastModelId(mixedAggregator))
+
         Assert.assertNull(AiModelSelector.selectFastModel(emptyList()))
     }
 
