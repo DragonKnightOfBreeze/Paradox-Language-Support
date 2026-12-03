@@ -24,6 +24,7 @@ import icu.windea.pls.ai.localisation.model.LocalisationAiResult
 import icu.windea.pls.ai.localisation.model.LocalisationAiSummary
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiPromptManager
+import icu.windea.pls.ai.localisation.prompts.LocalisationPromptEntry
 import icu.windea.pls.ai.localisation.validation.LocalisationRichTextCheckResult
 import icu.windea.pls.ai.localisation.validation.LocalisationRichTextValidator
 import icu.windea.pls.ai.model.AiError
@@ -40,10 +41,12 @@ import icu.windea.pls.ai.settings.AiCredentialManager
 import icu.windea.pls.ai.transport.AiErrorParser
 import icu.windea.pls.ai.transport.AiHttpCallTelemetry
 import icu.windea.pls.ai.transport.AiHttpTransport
+import icu.windea.pls.config.config.delegated.CwtLocaleConfig
 import icu.windea.pls.core.coroutines.toLineFlow
 import icu.windea.pls.core.truncate
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
 import icu.windea.pls.lang.selectGameType
+import icu.windea.pls.lang.selectLocale
 import icu.windea.pls.model.ParadoxGameType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -209,13 +212,19 @@ object LocalisationAiManager {
             for ((chunkIdx, chunk) in chunks.withIndex()) {
                 val chunkNumber = chunkIdx + 1
                 // 1. 仅在 smartReadAction 内读取 PSI 与上下文；返回后立即释放读锁，绝不跨网络 IO 持锁
-                val (gameType, contextResult) = collectChunkContext(request, chunk, memoryAnchors, contributors, tokenEstimator)
+                val prepared = collectChunkContext(request, chunk, memoryAnchors, contributors, tokenEstimator)
+                val gameType = prepared.gameType
+                val sourceLocale = prepared.sourceLocale
+                val contextResult = prepared.contextResult
 
-                // 2. 在读锁外拼装提示词并转换为协议中立请求
-                val promptMessages = LocalisationAiPromptManager.buildLocalisationPromptsFromContexts(
+                // 2. 在流式修改 newText 前捕获原始分块条目文本，并在读锁外拼装提示词
+                val entries = chunk.map { LocalisationPromptEntry(it.key, it.newText) }
+                val chunkInputText = LocalisationAiPromptManager.formatEntries(entries)
+                val promptMessages = LocalisationAiPromptManager.buildLocalisationPrompts(
                     operation = request.operation,
-                    contexts = chunk,
+                    entries = entries,
                     targetLocale = request.targetLocale,
+                    sourceLocale = sourceLocale,
                     gameType = gameType,
                     extraInstructions = request.extraInstructions,
                     contextResult = contextResult,
@@ -370,6 +379,7 @@ object LocalisationAiManager {
                             },
                             systemPrompt = promptMessages.systemPrompt,
                             userPrompt = promptMessages.userPrompt,
+                            inputText = chunkInputText,
                             thinkingText = thinkingBuffer.toString(),
                             outputText = textBuffer.toString(),
                             warnings = chunkWarnings.toList(),
@@ -444,16 +454,23 @@ object LocalisationAiManager {
         }
     }
 
+    private data class ChunkContextBundle(
+        val gameType: ParadoxGameType,
+        val sourceLocale: CwtLocaleConfig?,
+        val contextResult: AiContextCollectionResult,
+    )
+
     private suspend fun collectChunkContext(
         request: LocalisationAiRequest,
         chunk: List<ParadoxLocalisationManipulationContext>,
         memoryAnchors: List<LocalisationAiMemoryAnchor>,
         contributors: List<AiContextContributor>,
         tokenEstimator: AiTokenEstimator,
-    ): Pair<ParadoxGameType, AiContextCollectionResult> {
+    ): ChunkContextBundle {
         val anchorSnapshot = memoryAnchors.toList()
         return smartReadAction(request.project) {
             val gameType = selectGameType(request.file) ?: ParadoxGameType.getDefault()
+            val sourceLocale = selectLocale(request.file)
             val contextResult = if (request.aiOptions.contextOptions.enabled) {
                 val contextRequest = LocalisationAiContextRequest(
                     project = request.project,
@@ -468,7 +485,7 @@ object LocalisationAiManager {
             } else {
                 AiContextCollectionResult.EMPTY
             }
-            gameType to contextResult
+            ChunkContextBundle(gameType = gameType, sourceLocale = sourceLocale, contextResult = contextResult)
         }
     }
 

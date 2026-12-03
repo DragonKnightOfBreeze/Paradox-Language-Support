@@ -1,6 +1,7 @@
 package icu.windea.pls.ai.localisation.prompts
 
 import icu.windea.pls.ai.context.AiContextCollectionResult
+import icu.windea.pls.ai.localisation.LocalisationAiLocaleSupport
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
 import icu.windea.pls.ai.prompts.AiPromptLoader
 import icu.windea.pls.ai.prompts.AiPromptMessages
@@ -39,6 +40,7 @@ object LocalisationAiPromptManager {
         operation: LocalisationAiOperation,
         contexts: List<ParadoxLocalisationManipulationContext>,
         targetLocale: CwtLocaleConfig? = null,
+        sourceLocale: CwtLocaleConfig? = null,
         gameType: ParadoxGameType = ParadoxGameType.Core,
         extraInstructions: String? = null,
         contextResult: AiContextCollectionResult? = null,
@@ -49,6 +51,7 @@ object LocalisationAiPromptManager {
             operation = operation,
             entries = entries,
             targetLocale = targetLocale,
+            sourceLocale = sourceLocale,
             gameType = gameType,
             extraInstructions = extraInstructions,
             contextResult = contextResult,
@@ -61,6 +64,7 @@ object LocalisationAiPromptManager {
         operation: LocalisationAiOperation,
         entries: List<LocalisationPromptEntry>,
         targetLocale: CwtLocaleConfig? = null,
+        sourceLocale: CwtLocaleConfig? = null,
         gameType: ParadoxGameType = ParadoxGameType.Core,
         extraInstructions: String? = null,
         contextResult: AiContextCollectionResult? = null,
@@ -70,6 +74,7 @@ object LocalisationAiPromptManager {
             LocalisationAiOperation.TRANSLATE -> buildTranslationPrompts(
                 entries = entries,
                 targetLocale = requireNotNull(targetLocale) { "targetLocale is required for TRANSLATE operation" },
+                sourceLocale = sourceLocale,
                 gameType = gameType,
                 extraInstructions = extraInstructions,
                 contextResult = contextResult,
@@ -77,6 +82,7 @@ object LocalisationAiPromptManager {
             )
             LocalisationAiOperation.POLISH -> buildPolishingPrompts(
                 entries = entries,
+                sourceLocale = sourceLocale,
                 gameType = gameType,
                 extraInstructions = extraInstructions,
                 contextResult = contextResult,
@@ -89,21 +95,19 @@ object LocalisationAiPromptManager {
     fun buildTranslationPrompts(
         entries: List<LocalisationPromptEntry>,
         targetLocale: CwtLocaleConfig,
+        sourceLocale: CwtLocaleConfig? = null,
         gameType: ParadoxGameType = ParadoxGameType.Core,
         extraInstructions: String? = null,
         contextResult: AiContextCollectionResult? = null,
         loader: AiPromptLoader = AiPromptLoader.DEFAULT,
     ): AiPromptMessages {
         val staticPrefix = getStaticSystemPrefix(LocalisationAiOperation.TRANSLATE, loader)
-        val localeText = targetLocale.text.takeIf { it.isNotBlank() } ?: targetLocale.name
-        val taskSection = loader.render(
+        val taskSection = renderTaskSection(
             path = TRANSLATE_TASK_PATH,
-            variables = mapOf(
-                "game_type_title" to gameType.title,
-                "game_type_id" to gameType.id,
-                "target_locale_text" to localeText,
-                "target_locale_id" to targetLocale.name,
-            ),
+            gameType = gameType,
+            sourceLocale = sourceLocale,
+            targetLocale = targetLocale,
+            loader = loader,
         )
         val systemPrompt = assembleSystemPrompt(staticPrefix, taskSection, extraInstructions)
         val userPrompt = assembleUserPrompt(entries, contextResult)
@@ -113,22 +117,49 @@ object LocalisationAiPromptManager {
     /** 构建本地化润色提示词。 */
     fun buildPolishingPrompts(
         entries: List<LocalisationPromptEntry>,
+        sourceLocale: CwtLocaleConfig? = null,
         gameType: ParadoxGameType = ParadoxGameType.Core,
         extraInstructions: String? = null,
         contextResult: AiContextCollectionResult? = null,
         loader: AiPromptLoader = AiPromptLoader.DEFAULT,
     ): AiPromptMessages {
         val staticPrefix = getStaticSystemPrefix(LocalisationAiOperation.POLISH, loader)
-        val taskSection = loader.render(
+        val taskSection = renderTaskSection(
             path = POLISH_TASK_PATH,
-            variables = mapOf(
-                "game_type_title" to gameType.title,
-                "game_type_id" to gameType.id,
-            ),
+            gameType = gameType,
+            sourceLocale = sourceLocale,
+            targetLocale = null,
+            loader = loader,
         )
         val systemPrompt = assembleSystemPrompt(staticPrefix, taskSection, extraInstructions)
         val userPrompt = assembleUserPrompt(entries, contextResult)
         return AiPromptMessages(systemPrompt = systemPrompt, userPrompt = userPrompt)
+    }
+
+    private fun renderTaskSection(
+        path: String,
+        gameType: ParadoxGameType,
+        sourceLocale: CwtLocaleConfig?,
+        targetLocale: CwtLocaleConfig?,
+        loader: AiPromptLoader,
+    ): String {
+        val rawTemplate = loader.load(path)
+        val effectiveTemplate = if (sourceLocale != null) {
+            rawTemplate
+        } else {
+            rawTemplate.lineSequence().filterNot { "{{source_locale}}" in it }.joinToString("\n")
+        }
+        val variables = buildMap {
+            put("game_type_title", gameType.title)
+            put("game_type_id", gameType.id)
+            if (sourceLocale != null) {
+                put("source_locale", LocalisationAiLocaleSupport.formatLocale(sourceLocale))
+            }
+            if (targetLocale != null) {
+                put("target_locale", LocalisationAiLocaleSupport.formatLocale(targetLocale))
+            }
+        }
+        return loader.renderTemplate(effectiveTemplate, variables, sourceName = path)
     }
 
     /** 将本地化条目格式化为 `{key}: "{text}"` 行序列。 */

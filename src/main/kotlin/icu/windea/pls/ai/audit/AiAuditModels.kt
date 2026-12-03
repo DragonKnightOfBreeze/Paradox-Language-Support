@@ -159,6 +159,7 @@ data class AiAuditChunkRecord(
     val contributorRecords: List<AiAuditContributorRecord> = emptyList(),
     val systemPrompt: String = "",
     val userPrompt: String = "",
+    val inputText: String = "",
     val thinkingText: String = "",
     val outputText: String = "",
     val warnings: List<String> = emptyList(),

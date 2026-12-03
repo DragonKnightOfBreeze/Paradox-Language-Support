@@ -17,7 +17,7 @@ import java.nio.file.StandardOpenOption
  *
  * 默认根目录为 `ChronicleDataPathService.aiAuditPath`，每个会话写入独立目录：
  * - `session.json` / `session.log`
- * - `chunks/<001>/metadata.json`、`context.json`、`system-prompt.md`、`user-prompt.md`、`thinking.txt`、`output.txt`
+ * - `chunks/<001>/metadata.json`、`context.json`、`system-prompt.md`、`user-prompt.md`、`input.txt`、`thinking.txt`、`output.txt`
  */
 class FileAiAuditSink(
     private val baseDirectoryProvider: () -> Path = { ChronicleDataPathService.getInstance().aiAuditPath },
@@ -91,6 +91,7 @@ class FileAiAuditSink(
 
             Files.writeString(chunkDir.resolve("system-prompt.md"), record.systemPrompt, StandardCharsets.UTF_8)
             Files.writeString(chunkDir.resolve("user-prompt.md"), record.userPrompt, StandardCharsets.UTF_8)
+            Files.writeString(chunkDir.resolve("input.txt"), record.inputText, StandardCharsets.UTF_8)
             Files.writeString(chunkDir.resolve("thinking.txt"), record.thinkingText, StandardCharsets.UTF_8)
             Files.writeString(chunkDir.resolve("output.txt"), record.outputText, StandardCharsets.UTF_8)
 

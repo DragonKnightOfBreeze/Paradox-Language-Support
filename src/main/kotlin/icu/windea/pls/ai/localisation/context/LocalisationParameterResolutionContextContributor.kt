@@ -39,7 +39,9 @@ class LocalisationParameterResolutionContextContributor : LocalisationAiContextC
             if (lines.size >= maxItems) break
             val element = context.element?.takeIf { it.isValid } ?: continue
             val rootKey = element.name.takeIf { it.isNotEmpty() } ?: context.key
+            val pushedExtraKey = context.key.isNotEmpty() && context.key != rootKey
             guardStack.addLast(rootKey)
+            if (pushedExtraKey) guardStack.addLast(context.key)
             try {
                 collectFromProperty(
                     property = element,
@@ -52,6 +54,7 @@ class LocalisationParameterResolutionContextContributor : LocalisationAiContextC
                     lines = lines,
                 )
             } finally {
+                if (pushedExtraKey) guardStack.removeLast()
                 guardStack.removeLast()
             }
         }
@@ -125,6 +128,7 @@ class LocalisationParameterResolutionContextContributor : LocalisationAiContextC
                 contextElement = param,
                 candidateLocales = candidateLocales,
             ) ?: continue
+            if (resolvedProp == property || resolvedProp.name in guardStack) continue
             if (ParadoxLocalisationManager.isSpecialLocalisation(resolvedProp)) continue
 
             val resolvedText = resolvedProp.value?.takeIf { it.isNotBlank() } ?: continue

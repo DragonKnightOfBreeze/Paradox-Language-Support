@@ -31,7 +31,12 @@ class LocalisationOtherLocaleContextContributor : LocalisationAiContextContribut
         if (maxEntries <= 0 || request.batchContexts.isEmpty()) return emptyList()
 
         val sourceLocaleId = selectLocale(request.file)?.name
-        val candidateLocales = resolveCandidateLocales(request.options.referenceLocales, sourceLocaleId)
+        val targetLocaleId = request.targetLocale?.name
+        val candidateLocales = resolveCandidateLocales(
+            request = request,
+            sourceLocaleId = sourceLocaleId,
+            targetLocaleId = targetLocaleId,
+        )
         if (candidateLocales.isEmpty()) return emptyList()
 
         val lines = mutableListOf<String>()
@@ -45,8 +50,10 @@ class LocalisationOtherLocaleContextContributor : LocalisationAiContextContribut
                 val selector = ParadoxLocalisationSearch.selector(request.project, element)
                     .contextSensitive()
                     .locale(locale)
-                val matched = ParadoxLocalisationSearch.search(context.key, selector, type).find()
-                val refText = matched?.value?.takeIf { it.isNotBlank() && it != context.text } ?: continue
+                val matched = ParadoxLocalisationSearch.search(context.key, selector, type).find() ?: continue
+                val matchedLocaleId = selectLocale(matched)?.name
+                if (matchedLocaleId != null && (matchedLocaleId == sourceLocaleId || matchedLocaleId == targetLocaleId)) continue
+                val refText = matched.value?.takeIf { it.isNotBlank() && it != context.text } ?: continue
                 val preview = refText.replace("\r\n", "\\n").replace("\n", "\\n").truncate(MAX_REFERENCE_TEXT_LENGTH)
                 lines += "- [${locale.name}] ${context.key}: \"$preview\""
                 break
@@ -73,17 +80,31 @@ class LocalisationOtherLocaleContextContributor : LocalisationAiContextContribut
     }
 
     private fun resolveCandidateLocales(
-        localeIds: List<String>,
+        request: LocalisationAiContextRequest,
         sourceLocaleId: String?,
+        targetLocaleId: String?,
     ): List<CwtLocaleConfig> {
         val seen = hashSetOf<String>()
-        return buildList {
-            for (rawId in localeIds) {
+        val candidates = buildList {
+            for (rawId in request.options.referenceLocales) {
                 val localeId = rawId.trim()
-                if (localeId.isEmpty() || localeId == sourceLocaleId || !seen.add(localeId)) continue
+                if (localeId.isEmpty() || localeId == sourceLocaleId || localeId == targetLocaleId || !seen.add(localeId)) continue
                 val config = runCatching { ParadoxLocaleManager.getLocaleConfig(localeId) }.getOrNull()
                     ?: if (localeId == ParadoxLocaleManager.ID_FALLBACK) CwtLocaleConfig.resolveFallback() else null
                 if (config != null) add(config)
+            }
+        }
+        if (candidates.size <= 1 || !request.options.preferPreferredLocaleForReferences) {
+            return candidates
+        }
+        val preferredId = ParadoxLocaleManager.getPreferredLocaleConfig().name
+        if (preferredId == sourceLocaleId || preferredId == targetLocaleId) return candidates
+        val preferredIndex = candidates.indexOfFirst { it.name == preferredId }
+        if (preferredIndex <= 0) return candidates
+        return buildList(candidates.size) {
+            add(candidates[preferredIndex])
+            for ((index, config) in candidates.withIndex()) {
+                if (index != preferredIndex) add(config)
             }
         }
     }

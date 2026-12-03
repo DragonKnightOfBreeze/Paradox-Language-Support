@@ -64,6 +64,7 @@ class AiAuditSession(
             attemptLogs = sanitizedAttemptLogs,
             systemPrompt = redact(record.systemPrompt),
             userPrompt = redact(record.userPrompt),
+            inputText = redact(record.inputText),
             thinkingText = redact(record.thinkingText),
             outputText = redact(record.outputText),
             warnings = sanitizedWarnings,
