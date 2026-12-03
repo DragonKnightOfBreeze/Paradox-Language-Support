@@ -84,9 +84,9 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 
 ### Phase 2：`context/`、`prompts/` 与 `util/` 领域编排
 
-- [ ] 落地 `icu.windea.pls.ai.context`（`AiContextManager` 与首批 `AiContextContributor`，含富文本按需扫描与合成锚点记忆）。
-- [ ] 落地新 `prompts/` 英文静态资源与类型安全拼装器（`AiPromptManager`），补齐 `{{var}}` 变量一致性校验单测，服务 Prompt Caching 前缀结构。
-- [ ] 落地 `icu.windea.pls.ai.util.ParadoxLocalisationAiManager`：实现条目数 + 估算字符/token 双阈值分块、单条超长独立成块、以及加固后的 `LocalisationAiResult.fromLine`（围栏剥离、缺失引号容错、越界防护、富文本定界符校验）。
+- [x] 落地 `icu.windea.pls.ai.context`（`AiContextManager` 与首批 `AiContextContributor`，含富文本按需扫描与合成锚点记忆）。
+- [x] 落地新 `prompts/` 英文静态资源与类型安全拼装器（`AiPromptManager`），补齐 `{{var}}` 变量一致性校验单测，服务 Prompt Caching 前缀结构。
+- [x] 落地 `icu.windea.pls.ai.util.ParadoxLocalisationAiManager`：实现条目数 + 估算字符/token 双阈值分块、单条超长独立成块、以及加固后的 `LocalisationAiResult.fromLine`（围栏剥离、缺失引号容错、越界防护、富文本定界符校验）。
 
 ### Phase 3：剥离 `LangChain4J`、`ai.settings` 垂直自包含与入口迁移
 
@@ -113,9 +113,18 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - 传输与解码层：`src/main/kotlin/icu/windea/pls/ai/transport/SseEvent.kt`、`AiStreamDecoder.kt`、`AiErrorParser.kt`、`AiHttpTransport.kt`
 - 离线测试与夹具：`src/test/kotlin/icu/windea/pls/ai/providers/AiProviderRequestsAndModelsTest.kt`、`src/test/kotlin/icu/windea/pls/ai/transport/AiStreamDecoderTest.kt`、`src/test/kotlin/icu/windea/pls/ai/transport/AiHttpTransportOfflineMatrixTest.kt`、`src/test/resources/ai/stream_traces/*.jsonl`
 
+### Phase 2：`context/`、`prompts/`、`util/` 与结果解析加固
+
+- 估算与结果解析：`src/main/kotlin/icu/windea/pls/ai/model/AiTokenEstimator.kt`、`src/main/kotlin/icu/windea/pls/ai/model/results/LocalisationAiResult.kt`
+- 上下文注入层：`src/main/kotlin/icu/windea/pls/ai/context/AiContextOptions.kt`、`AiContextModels.kt`、`AiContextContributor.kt`、`LocalisationMetadataContextContributor.kt`、`LocalisationKeyNamespaceContextContributor.kt`、`LocalisationNeighborContextContributor.kt`、`LocalisationOtherLocaleContextContributor.kt`、`LocalisationRichTextSyntaxContextContributor.kt`、`SyntheticMemoryContextContributor.kt`、`AiContextManager.kt`
+- 提示词组装与静态资源：`src/main/kotlin/icu/windea/pls/ai/prompts/AiPromptLoader.kt`、`AiPromptManager.kt`、`src/main/resources/prompts/localisation/*.md`、`src/main/resources/prompts/localisation/syntax/*.md`
+- 领域编排层：`src/main/kotlin/icu/windea/pls/ai/util/ParadoxLocalisationRichTextValidator.kt`、`ParadoxLocalisationAiModels.kt`、`ParadoxLocalisationAiManager.kt`
+- Phase 2 测试：`src/test/kotlin/icu/windea/pls/ai/context/AiContextManagerTest.kt`、`src/test/kotlin/icu/windea/pls/ai/prompts/AiPromptManagerTest.kt`、`src/test/kotlin/icu/windea/pls/ai/model/results/LocalisationAiResultTest.kt`、`src/test/kotlin/icu/windea/pls/ai/util/ParadoxLocalisationAiManagerTest.kt`
+
 ### 阶段实测验证记录
 
 - Phase 1（`2026-12-03`）：`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*"` 构建通过。共执行 61 个测试，其中 54 个通过（含 19 个 Phase 1 新增离线测试与 35 个既有的 `PromptTemplateEngineTest`）、7 个受 `ChronicleAssume.includeAi()` 门控的既有测试按预期跳过、0 个失败。
+- Phase 2（`2026-12-03`）：`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*" --no-daemon --console=plain` 构建通过。共执行 79 个测试，其中 72 个通过（含 18 个 Phase 2 新增测试、19 个 Phase 1 离线测试与 35 个既有的 `PromptTemplateEngineTest`）、7 个受 `ChronicleAssume.includeAi()` 门控的既有测试按预期跳过、0 个失败。
 
 ---
 
@@ -128,6 +137,8 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 5. **非流式与流式共用路径边界**：模型拉取与连接测试在当前阶段需要关注超时配置（短连接/读取超时）与首个有效包短路取消的行为一致性。
 6. **`JsonService` 非美化模式与 `prettyPrintIndent` 约束**：Phase 1 实测发现 `JsonOptions` 默认 `prettyPrintIndent = "  "`；当以 `prettyPrint = false` 调用 `JsonService.write` 时，若未将 `prettyPrintIndent` 保持为 `"    "`，`kotlinx.serialization` 会抛出 `IllegalArgumentException`。当前已在 `AiProviderSupport` 中显式指定 `prettyPrintIndent = "    "`，后续可评估是否在 `JsonService.resolveFormat` 中仅在 `prettyPrint == true` 时设置 `prettyPrintIndent`。
 7. **`AiHttpTransport` 客户端生命周期与关闭时机**：当前按 `(Proxy?, connectTimeoutMs)` 缓存 JDK `HttpClient` 实例以复用连接池与线程；在 Phase 3 迁移设置与插件卸载收口时，需评估是否需要按端点变化或生命周期清理闲置客户端实例。
+8. **`ParadoxGameType.getDefault()` 对平台应用服务的隐式依赖**：Phase 2 单测发现 `ParadoxGameType.getDefault()` 会读取 `ChronicleSettings.getInstance()`，在无 `Application` 环境的纯 JUnit4 单测中作为默认参数求值会触发 `NullPointerException`；纯函数/无头组装接口应以 `ParadoxGameType.Core` 作为默认参数，将默认游戏类型解析留在平台调度边界内部。
+9. **本地化文本内部非转义引号与跨语言参考语言选型策略**：`ParadoxLocalisationRichTextValidator` 目前对定界符做轻量静态核验并输出告警，而 `LocalisationOtherLocaleContextContributor` 默认仅查询 `l_english` 作为参考；Phase 3 迁移入口时可结合设置页评估是否允许用户配置偏好参考语言环境列表，并在必要时对嵌套富文本（如概念替换文本内部的局部语法）提供更细粒度的校验开关。
 
 ---
 
@@ -135,3 +146,4 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 
 - `2026-12-03`：创建初始自包含 ADR，确立核心架构决策、执行蓝图与评估问题清单，开始 Phase 1 底座实现。
 - `2026-12-03`：完成 Phase 1 核心底座落地与全离线测试矩阵验证，更新勾选状态、关键代码路径、实测结果及新发现评估问题（#6、#7）。
+- `2026-12-03`：完成 Phase 2 `context/`、`prompts/`、`util/` 领域编排与 `LocalisationAiResult.fromLine` 加固落地及对应测试验证，更新勾选状态、关键代码路径、实测结果及新发现评估问题（#8、#9）。
