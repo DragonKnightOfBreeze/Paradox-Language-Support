@@ -16,6 +16,7 @@ import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
 import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
 import icu.windea.pls.ai.transport.AiErrorParser
+import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.ai.transport.AiPreparedRequest
 import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
@@ -28,7 +29,9 @@ import kotlinx.serialization.json.putJsonArray
 /**
  * Google Gemini 原生协议的无状态实现。
  */
-object GoogleProvider : AiProvider {
+class GoogleProvider(
+    override val defaultTransport: AiHttpTransport = AiHttpTransport.DEFAULT,
+) : AiProvider {
     override val protocol: AiProtocol get() = AiProtocol.GOOGLE
 
     override val framing: AiStreamFraming get() = AiStreamFraming.SSE
@@ -120,6 +123,11 @@ object GoogleProvider : AiProvider {
     }
 
     override fun createStreamDecoder(): AiStreamDecoder = GoogleStreamDecoder()
+
+    companion object {
+        @JvmField
+        val DEFAULT: GoogleProvider = GoogleProvider()
+    }
 }
 
 /**

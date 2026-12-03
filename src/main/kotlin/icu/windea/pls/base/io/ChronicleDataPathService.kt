@@ -18,6 +18,8 @@ interface ChronicleDataPathService {
     val imagesToolCachePath: Path
     /** `{path}/lintResults` */
     val lintResultsPath: Path
+    /** `{path}/ai-audit` */
+    val aiAuditPath: Path
     /** `{path}/external-tools` */
     val externalToolsPath: Path
     /** `{path}/external-tools/texconv.exe` */

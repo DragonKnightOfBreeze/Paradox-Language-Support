@@ -6,7 +6,7 @@ package icu.windea.pls.ai.model
  * 在不引入重型外部分词器依赖的前提下，按 CJK 字符与非 CJK 字符混合比例进行保守估算，
  * 用于上下文预算控制与分块双阈值裁剪。
  */
-object AiTokenEstimator {
+class AiTokenEstimator {
     /**
      * 估算单段文本的大致 Token 数量。
      *
@@ -50,5 +50,10 @@ object AiTokenEstimator {
             Character.UnicodeScript.BOPOMOFO -> true
             else -> false
         }
+    }
+
+    companion object {
+        @JvmField
+        val DEFAULT: AiTokenEstimator = AiTokenEstimator()
     }
 }

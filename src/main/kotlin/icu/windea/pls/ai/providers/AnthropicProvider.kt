@@ -15,6 +15,7 @@ import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
 import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
 import icu.windea.pls.ai.transport.AiErrorParser
+import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.ai.transport.AiPreparedRequest
 import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
@@ -26,10 +27,9 @@ import kotlinx.serialization.json.putJsonArray
 /**
  * Anthropic Messages 协议的无状态实现。
  */
-object AnthropicProvider : AiProvider {
-    private const val ANTHROPIC_VERSION = "2023-06-01"
-    private const val DEFAULT_MAX_TOKENS = 4096
-
+class AnthropicProvider(
+    override val defaultTransport: AiHttpTransport = AiHttpTransport.DEFAULT,
+) : AiProvider {
     override val protocol: AiProtocol get() = AiProtocol.ANTHROPIC
 
     override val framing: AiStreamFraming get() = AiStreamFraming.SSE
@@ -103,6 +103,14 @@ object AnthropicProvider : AiProvider {
     }
 
     override fun createStreamDecoder(): AiStreamDecoder = AnthropicStreamDecoder()
+
+    companion object {
+        private const val ANTHROPIC_VERSION = "2023-06-01"
+        private const val DEFAULT_MAX_TOKENS = 4096
+
+        @JvmField
+        val DEFAULT: AnthropicProvider = AnthropicProvider()
+    }
 }
 
 /**

@@ -1,5 +1,7 @@
 package icu.windea.pls.ai.settings
 
+import com.intellij.openapi.diagnostic.debug
+import com.intellij.openapi.diagnostic.logger
 import icu.windea.pls.ai.model.AiChatRequest
 import icu.windea.pls.ai.model.AiError
 import icu.windea.pls.ai.model.AiException
@@ -9,6 +11,8 @@ import icu.windea.pls.ai.model.AiRole
 import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.ai.providers.AiModelDescriptor
 import icu.windea.pls.ai.providers.AiModelSelector
+import icu.windea.pls.ai.providers.AiProtocol
+import icu.windea.pls.ai.providers.AiProvider
 import icu.windea.pls.ai.providers.AiProviders
 import icu.windea.pls.ai.transport.AiHttpTransport
 import kotlinx.coroutines.CancellationException
@@ -35,6 +39,7 @@ data class AiConnectionTestResult(
  * - 所有异常摘要均经过 [AiCredentialManager.redactSecrets] 脱敏处理。
  */
 object AiSettingsOperations {
+    private val logger = logger<AiSettingsOperations>()
     private const val TEST_CONNECT_TIMEOUT_MS = 5_000L
     private const val TEST_REQUEST_TIMEOUT_MS = 15_000L
 
@@ -45,6 +50,7 @@ object AiSettingsOperations {
         provider: AiProviderSettings,
         draftApiKey: String? = null,
         transport: AiHttpTransport = AiHttpTransport.DEFAULT,
+        providers: Map<AiProtocol, AiProvider> = AiProviders.defaultProviders,
     ): List<AiModelDescriptor> {
         validateBaseUrl(provider.baseUrl)
         val resolvedKey = AiCredentialManager.resolveDraftApiKey(provider, draftApiKey)
@@ -54,11 +60,14 @@ object AiSettingsOperations {
             maxRetries = 0,
         )
         return try {
-            AiProviders.get(provider.protocol).listModels(providerOptions, transport)
+            val models = AiProviders.get(provider.protocol, providers).listModels(providerOptions, transport)
+            logger.debug { "[AI SETTINGS] Fetched ${models.size} model(s) for provider=${provider.id}, protocol=${provider.protocol.name}" }
+            models
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             val sanitized = sanitizeErrorMessage(e, listOf(resolvedKey, draftApiKey))
+            logger.debug { "[AI SETTINGS] Fetch models failed for provider=${provider.id}: $sanitized" }
             throw IllegalStateException(sanitized, e)
         }
     }
@@ -67,7 +76,7 @@ object AiSettingsOperations {
      * 基于未保存的 [provider] 草稿异步执行轻量连接测试。
      *
      * 若未显式提供 [modelId]，先从 [provider] 已启用的模型中选取首个，
-     * 若仍为空则尝试在线拉取模型列表并通过 [AiModelSelector.selectFastModel] 自动挑选轻量模型；
+     * 若仍为空则尝试在线拉取模型列表并通过 [AiModelSelector] 自动挑选轻量模型；
      * 随后发起极简流式请求，在收到首个有效内容或正常结束标记时立即短路退出。
      */
     suspend fun testConnection(
@@ -75,13 +84,15 @@ object AiSettingsOperations {
         draftApiKey: String? = null,
         modelId: String? = null,
         transport: AiHttpTransport = AiHttpTransport.DEFAULT,
+        providers: Map<AiProtocol, AiProvider> = AiProviders.defaultProviders,
+        modelSelector: AiModelSelector = AiModelSelector.DEFAULT,
     ): AiConnectionTestResult {
         if (provider.baseUrl.isBlank()) {
             return AiConnectionTestResult(success = false, message = "Base URL is required")
         }
         val resolvedKey = AiCredentialManager.resolveDraftApiKey(provider, draftApiKey)
         val preset = provider.findPreset()
-        if (preset?.requiresApiKey != false && provider.protocol.name != "OLLAMA" && resolvedKey.isNullOrBlank()) {
+        if (preset?.requiresApiKey != false && provider.protocol != AiProtocol.OLLAMA && resolvedKey.isNullOrBlank()) {
             return AiConnectionTestResult(success = false, message = "API key is required")
         }
 
@@ -90,7 +101,7 @@ object AiSettingsOperations {
             requestTimeoutMs = TEST_REQUEST_TIMEOUT_MS,
             maxRetries = 0,
         )
-        val adapter = AiProviders.get(provider.protocol)
+        val adapter = AiProviders.get(provider.protocol, providers)
 
         return try {
             var targetModelId = modelId?.trim()?.takeIf { it.isNotEmpty() }
@@ -99,15 +110,22 @@ object AiSettingsOperations {
 
             if (targetModelId == null) {
                 val remoteModels = adapter.listModels(providerOptions, transport)
-                targetModelId = AiModelSelector.selectFastModel(remoteModels)?.id
+                targetModelId = modelSelector.selectFastModel(remoteModels)?.id
                     ?: remoteModels.firstOrNull()?.id
+                logger.debug {
+                    "[AI SETTINGS] Auto-selected test model=$targetModelId from ${remoteModels.size} fetched model(s) for provider=${provider.id}"
+                }
+            } else {
+                logger.debug { "[AI SETTINGS] Using configured test model=$targetModelId for provider=${provider.id}" }
             }
 
             if (targetModelId == null) {
-                return AiConnectionTestResult(
+                val result = AiConnectionTestResult(
                     success = true,
                     message = "Endpoint reachable, but no model was found or configured",
                 )
+                logger.debug { "[AI SETTINGS] Test connection outcome for provider=${provider.id}: ${result.message}" }
+                return result
             }
 
             val modelOptions = provider.models.firstOrNull { it.id == targetModelId }?.toOptions()
@@ -151,7 +169,7 @@ object AiSettingsOperations {
                 }
                 .collect { }
 
-            if (receivedValidPacket) {
+            val result = if (receivedValidPacket) {
                 AiConnectionTestResult(
                     success = true,
                     modelId = targetModelId,
@@ -164,10 +182,13 @@ object AiSettingsOperations {
                     message = "Stream closed without receiving a valid response ($targetModelId)",
                 )
             }
+            logger.debug { "[AI SETTINGS] Test connection outcome for provider=${provider.id}: success=${result.success}, model=${result.modelId}, message=${result.message}" }
+            result
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             val sanitized = sanitizeErrorMessage(e, listOf(resolvedKey, draftApiKey))
+            logger.debug { "[AI SETTINGS] Test connection failed for provider=${provider.id}, model=${modelId ?: "auto"}: $sanitized" }
             AiConnectionTestResult(
                 success = false,
                 modelId = modelId,

@@ -76,6 +76,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         var chunkMaxEstimatedTokens: Int = 1_800
         var validateRichTextDelimiters: Boolean = true
         var failOnKeyMismatch: Boolean = true
+        var enableAudit: Boolean = false
         var connectTimeoutMs: Long = 15_000L
         var requestTimeoutMs: Long = 120_000L
         var maxRetries: Int = 3
@@ -109,6 +110,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
             chunkMaxEstimatedTokens = state.behavior.chunkMaxEstimatedTokens
             validateRichTextDelimiters = state.behavior.validateRichTextDelimiters
             failOnKeyMismatch = state.behavior.failOnKeyMismatch
+            enableAudit = state.behavior.enableAudit
             connectTimeoutMs = state.behavior.connectTimeoutMs
             requestTimeoutMs = state.behavior.requestTimeoutMs
             maxRetries = state.behavior.maxRetries
@@ -147,6 +149,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                     chunkMaxEstimatedTokens = chunkMaxEstimatedTokens.coerceAtLeast(1),
                     validateRichTextDelimiters = validateRichTextDelimiters,
                     failOnKeyMismatch = failOnKeyMismatch,
+                    enableAudit = enableAudit,
                     connectTimeoutMs = connectTimeoutMs.coerceAtLeast(100L),
                     requestTimeoutMs = requestTimeoutMs.coerceAtLeast(500L),
                     maxRetries = maxRetries.coerceAtLeast(0),
@@ -352,6 +355,11 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         }
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.behavior.failOnKeyMismatch")).bindSelected(draft::failOnKeyMismatch)
+        }
+        row {
+            checkBox(ChronicleAiBundle.message("settings.ai.behavior.enableAudit"))
+                .bindSelected(draft::enableAudit)
+                .comment(ChronicleAiBundle.message("settings.ai.behavior.enableAudit.comment"))
         }
         row(ChronicleAiBundle.message("settings.ai.behavior.connectTimeout")) {
             textField().columns(COLUMNS_SHORT)

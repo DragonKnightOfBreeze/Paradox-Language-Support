@@ -58,6 +58,15 @@ object AiErrorParser {
     private val bearerTokenRegex = Regex("""(?i)(Bearer\s+)([^\s,;]+)""")
     private val headerKeyRegex = Regex("""(?i)((?:x-api-key|x-goog-api-key|api-key)\s*[:=]\s*)([^\s,;]+)""")
     private val queryKeyRegex = Regex("""(?i)([?&]key=)([^&\s]+)""")
+    private val sensitiveHeaderNames = setOf(
+        "authorization",
+        "x-api-key",
+        "x-goog-api-key",
+        "api-key",
+        "cookie",
+        "set-cookie",
+        "x-auth-token",
+    )
 
     /** 根据 HTTP 状态码、原始响应体与可选 `Retry-After` 构造 [AiHttpException]，并对敏感凭据进行脱敏。 */
     fun toHttpException(
@@ -76,7 +85,7 @@ object AiErrorParser {
         return AiHttpException(statusCode = statusCode, rawBody = sanitizedRawBody, error = error, retryAfterMs = retryAfterMs)
     }
 
-    internal fun redactSecrets(text: String, secrets: Iterable<String?> = emptyList()): String {
+    fun redactSecrets(text: String, secrets: Iterable<String?> = emptyList()): String {
         if (text.isEmpty()) return text
         var result = text
         for (rawSecret in secrets) {
@@ -89,6 +98,13 @@ object AiErrorParser {
         result = headerKeyRegex.replace(result) { "${it.groupValues[1]}***" }
         result = queryKeyRegex.replace(result) { "${it.groupValues[1]}***" }
         return result
+    }
+
+    fun sanitizeHeadersForLog(headers: Map<String, String>): Map<String, String> {
+        if (headers.isEmpty()) return emptyMap()
+        return headers.mapValues { (name, value) ->
+            if (name.trim().lowercase() in sensitiveHeaderNames) "***" else value
+        }
     }
 
     /** 将流内 JSON 错误负载映射为 [AiError]。 */

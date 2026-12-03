@@ -14,6 +14,7 @@ import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
 import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
 import icu.windea.pls.ai.transport.AiErrorParser
+import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.ai.transport.AiPreparedRequest
 import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
@@ -26,7 +27,9 @@ import kotlinx.serialization.json.putJsonArray
 /**
  * OpenAI Chat Completions 兼容协议的无状态实现。
  */
-object OpenAiProvider : AiProvider {
+class OpenAiProvider(
+    override val defaultTransport: AiHttpTransport = AiHttpTransport.DEFAULT,
+) : AiProvider {
     override val protocol: AiProtocol get() = AiProtocol.OPENAI
 
     override val framing: AiStreamFraming get() = AiStreamFraming.SSE
@@ -106,6 +109,11 @@ object OpenAiProvider : AiProvider {
     }
 
     override fun createStreamDecoder(): AiStreamDecoder = OpenAiStreamDecoder()
+
+    companion object {
+        @JvmField
+        val DEFAULT: OpenAiProvider = OpenAiProvider()
+    }
 }
 
 /**

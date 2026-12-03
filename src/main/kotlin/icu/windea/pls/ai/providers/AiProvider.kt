@@ -1,8 +1,11 @@
 package icu.windea.pls.ai.providers
 
+import com.intellij.openapi.diagnostic.debug
+import com.intellij.openapi.diagnostic.logger
 import icu.windea.pls.ai.model.AiChatRequest
 import icu.windea.pls.ai.model.AiRole
 import icu.windea.pls.ai.model.AiStreamChunk
+import icu.windea.pls.ai.transport.AiHttpCallTelemetry
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.ai.transport.AiPreparedRequest
 import icu.windea.pls.ai.transport.AiStreamDecoder
@@ -31,6 +34,8 @@ interface AiProvider {
 
     val framing: AiStreamFraming
 
+    val defaultTransport: AiHttpTransport get() = AiHttpTransport.DEFAULT
+
     /** 构造拉取模型列表的 HTTP 请求描述。 */
     fun buildListModelsRequest(providerOptions: AiProviderOptions): AiPreparedRequest
 
@@ -50,14 +55,19 @@ interface AiProvider {
     /** 异步拉取可用模型列表。 */
     suspend fun listModels(
         providerOptions: AiProviderOptions,
-        transport: AiHttpTransport = AiHttpTransport.DEFAULT,
+        transport: AiHttpTransport = defaultTransport,
+        onTelemetry: ((AiHttpCallTelemetry) -> Unit)? = null,
     ): List<AiModelDescriptor> {
+        providerLogger.debug {
+            "[AI PROVIDER] listModels protocol=${protocol.name}, provider=${providerOptions.id}"
+        }
         val prepared = buildListModelsRequest(providerOptions)
         val body = transport.executeText(
             request = prepared,
             connectTimeoutMs = providerOptions.connectTimeoutMs,
             requestTimeoutMs = providerOptions.requestTimeoutMs,
             maxRetries = providerOptions.maxRetries,
+            onTelemetry = onTelemetry,
         )
         return parseListModelsResponse(body)
     }
@@ -67,8 +77,12 @@ interface AiProvider {
         providerOptions: AiProviderOptions,
         modelOptions: AiModelOptions,
         request: AiChatRequest,
-        transport: AiHttpTransport = AiHttpTransport.DEFAULT,
+        transport: AiHttpTransport = defaultTransport,
+        onTelemetry: ((AiHttpCallTelemetry) -> Unit)? = null,
     ): Flow<AiStreamChunk> {
+        providerLogger.debug {
+            "[AI PROVIDER] streamChat protocol=${protocol.name}, provider=${providerOptions.id}, model=${modelOptions.id}"
+        }
         val prepared = buildChatRequest(providerOptions, modelOptions, request)
         return transport.stream(
             request = prepared,
@@ -77,9 +91,12 @@ interface AiProvider {
             connectTimeoutMs = providerOptions.connectTimeoutMs,
             requestTimeoutMs = providerOptions.requestTimeoutMs,
             maxRetries = providerOptions.maxRetries,
+            onTelemetry = onTelemetry,
         )
     }
 }
+
+private val providerLogger = logger<AiProvider>()
 
 internal object AiProviderSupport {
     private val compactJsonOptions = JsonOptions(

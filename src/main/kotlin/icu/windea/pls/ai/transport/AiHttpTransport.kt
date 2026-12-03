@@ -1,5 +1,7 @@
 package icu.windea.pls.ai.transport
 
+import com.intellij.openapi.diagnostic.debug
+import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.progress.ProcessCanceledException
 import icu.windea.pls.ai.model.AiError
 import icu.windea.pls.ai.model.AiException
@@ -61,6 +63,7 @@ class AiHttpTransport(
     private val maxRetryDelayMs: Long = DEFAULT_MAX_RETRY_DELAY_MS,
     private val includePlatformProxySettings: Boolean = true,
 ) {
+    private val logger = logger<AiHttpTransport>()
     private val clients = ConcurrentHashMap<ClientKey, HttpClient>()
 
     /** 执行一次性文本请求（例如拉取 `/models` 或 `/api/tags`），返回响应体字符串。 */
@@ -69,25 +72,91 @@ class AiHttpTransport(
         connectTimeoutMs: Long = DEFAULT_CONNECT_TIMEOUT_MS,
         requestTimeoutMs: Long = DEFAULT_REQUEST_TIMEOUT_MS,
         maxRetries: Int = defaultMaxRetries,
+        onTelemetry: ((AiHttpCallTelemetry) -> Unit)? = null,
     ): String {
         val totalAttempts = 1 + maxRetries.coerceAtLeast(0)
+        val secrets = extractSecretValues(request)
+        val redactedUrl = AiErrorParser.redactSecrets(request.uri.toString(), secrets)
+        val sanitizedHeaders = AiErrorParser.sanitizeHeadersForLog(request.headers)
+        val callStartNs = System.nanoTime()
+        val attemptLogs = mutableListOf<AiHttpAttemptTelemetry>()
+        var lastStatusCode: Int? = null
         var attempt = 0
         while (true) {
             attempt++
+            val attemptStartNs = System.nanoTime()
+            logger.debug {
+                "[AI HTTP] ${request.method} $redactedUrl headers=$sanitizedHeaders " +
+                    "connectTimeout=${connectTimeoutMs}ms requestTimeout=${requestTimeoutMs}ms attempt=$attempt/$totalAttempts"
+            }
             try {
-                return withContext(Dispatchers.IO) {
+                val (statusCode, text) = withContext(Dispatchers.IO) {
                     executeTextOnce(request, connectTimeoutMs, requestTimeoutMs)
                 }
+                val attemptDurationMs = (System.nanoTime() - attemptStartNs) / 1_000_000L
+                val totalDurationMs = (System.nanoTime() - callStartNs) / 1_000_000L
+                lastStatusCode = statusCode
+                attemptLogs += AiHttpAttemptTelemetry(attempt = attempt, statusCode = statusCode, durationMs = attemptDurationMs)
+                logger.debug {
+                    "[AI HTTP] Completed ${request.method} $redactedUrl status=$statusCode retries=${attempt - 1} duration=${totalDurationMs}ms"
+                }
+                onTelemetry?.invoke(
+                    AiHttpCallTelemetry(
+                        method = request.method,
+                        redactedUrl = redactedUrl,
+                        sanitizedHeaders = sanitizedHeaders,
+                        connectTimeoutMs = connectTimeoutMs,
+                        requestTimeoutMs = requestTimeoutMs,
+                        httpStatusCode = statusCode,
+                        retryCount = attempt - 1,
+                        ttftMs = totalDurationMs,
+                        durationMs = totalDurationMs,
+                        attemptLogs = attemptLogs.toList(),
+                    ),
+                )
+                return text
             } catch (e: ProcessCanceledException) {
                 throw e
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
                 val wrapped = wrapTransportError(e)
-                if (attempt >= totalAttempts || !isRetryable(wrapped)) {
+                val attemptDurationMs = (System.nanoTime() - attemptStartNs) / 1_000_000L
+                val statusCode = (wrapped as? AiHttpException)?.statusCode
+                if (statusCode != null) lastStatusCode = statusCode
+                val willRetry = attempt < totalAttempts && isRetryable(wrapped)
+                val backoffMs = if (willRetry) computeBackoffMs(attempt, wrapped) else null
+                attemptLogs += AiHttpAttemptTelemetry(
+                    attempt = attempt,
+                    statusCode = statusCode,
+                    retryDelayMs = backoffMs,
+                    durationMs = attemptDurationMs,
+                    error = wrapped.message?.let { AiErrorParser.redactSecrets(it, secrets) },
+                )
+                if (!willRetry) {
+                    val totalDurationMs = (System.nanoTime() - callStartNs) / 1_000_000L
+                    logger.debug {
+                        "[AI HTTP] Failed ${request.method} $redactedUrl status=${lastStatusCode ?: -1} retries=${attempt - 1} duration=${totalDurationMs}ms error=${wrapped.message}"
+                    }
+                    onTelemetry?.invoke(
+                        AiHttpCallTelemetry(
+                            method = request.method,
+                            redactedUrl = redactedUrl,
+                            sanitizedHeaders = sanitizedHeaders,
+                            connectTimeoutMs = connectTimeoutMs,
+                            requestTimeoutMs = requestTimeoutMs,
+                            httpStatusCode = lastStatusCode,
+                            retryCount = attempt - 1,
+                            durationMs = totalDurationMs,
+                            attemptLogs = attemptLogs.toList(),
+                        ),
+                    )
                     throw wrapped
                 }
-                delay(computeBackoffMs(attempt, wrapped))
+                logger.debug {
+                    "[AI HTTP] Retrying ${request.method} $redactedUrl attempt=$attempt/$totalAttempts status=${statusCode ?: -1} backoff=${backoffMs}ms error=${wrapped.message}"
+                }
+                delay(backoffMs!!)
             }
         }
     }
@@ -100,17 +169,61 @@ class AiHttpTransport(
         connectTimeoutMs: Long = DEFAULT_CONNECT_TIMEOUT_MS,
         requestTimeoutMs: Long = DEFAULT_REQUEST_TIMEOUT_MS,
         maxRetries: Int = defaultMaxRetries,
+        onTelemetry: ((AiHttpCallTelemetry) -> Unit)? = null,
     ): Flow<AiStreamChunk> = flow {
         val totalAttempts = 1 + maxRetries.coerceAtLeast(0)
+        val secrets = extractSecretValues(request)
+        val redactedUrl = AiErrorParser.redactSecrets(request.uri.toString(), secrets)
+        val sanitizedHeaders = AiErrorParser.sanitizeHeadersForLog(request.headers)
+        val callStartNs = System.nanoTime()
+        val attemptLogs = mutableListOf<AiHttpAttemptTelemetry>()
         var attempt = 0
         while (true) {
             attempt++
+            val attemptStartNs = System.nanoTime()
             var emitted = false
+            var statusCodeHolder: Int? = null
+            var ttftMs: Long? = null
+            logger.debug {
+                "[AI HTTP] STREAM ${request.method} $redactedUrl headers=$sanitizedHeaders " +
+                    "connectTimeout=${connectTimeoutMs}ms requestTimeout=${requestTimeoutMs}ms attempt=$attempt/$totalAttempts"
+            }
             try {
-                streamOnce(request, framing, decoderFactory(), connectTimeoutMs, requestTimeoutMs).collect { chunk ->
-                    emitted = true
+                streamOnce(
+                    request = request,
+                    framing = framing,
+                    decoder = decoderFactory(),
+                    connectTimeoutMs = connectTimeoutMs,
+                    requestTimeoutMs = requestTimeoutMs,
+                    onResponseStatus = { status -> statusCodeHolder = status },
+                ).collect { chunk ->
+                    if (!emitted) {
+                        emitted = true
+                        ttftMs = (System.nanoTime() - callStartNs) / 1_000_000L
+                    }
                     emit(chunk)
                 }
+                val attemptDurationMs = (System.nanoTime() - attemptStartNs) / 1_000_000L
+                val totalDurationMs = (System.nanoTime() - callStartNs) / 1_000_000L
+                attemptLogs += AiHttpAttemptTelemetry(attempt = attempt, statusCode = statusCodeHolder, durationMs = attemptDurationMs)
+                logger.debug {
+                    "[AI HTTP] Stream completed ${request.method} $redactedUrl status=${statusCodeHolder ?: -1} " +
+                        "ttft=${ttftMs ?: -1}ms duration=${totalDurationMs}ms retries=${attempt - 1}"
+                }
+                onTelemetry?.invoke(
+                    AiHttpCallTelemetry(
+                        method = request.method,
+                        redactedUrl = redactedUrl,
+                        sanitizedHeaders = sanitizedHeaders,
+                        connectTimeoutMs = connectTimeoutMs,
+                        requestTimeoutMs = requestTimeoutMs,
+                        httpStatusCode = statusCodeHolder,
+                        retryCount = attempt - 1,
+                        ttftMs = ttftMs,
+                        durationMs = totalDurationMs,
+                        attemptLogs = attemptLogs.toList(),
+                    ),
+                )
                 return@flow
             } catch (e: ProcessCanceledException) {
                 throw e
@@ -118,10 +231,44 @@ class AiHttpTransport(
                 throw e
             } catch (e: Throwable) {
                 val wrapped = wrapTransportError(e)
-                if (emitted || attempt >= totalAttempts || !isRetryable(wrapped)) {
+                val attemptDurationMs = (System.nanoTime() - attemptStartNs) / 1_000_000L
+                val statusCode = (wrapped as? AiHttpException)?.statusCode ?: statusCodeHolder
+                val willRetry = !emitted && attempt < totalAttempts && isRetryable(wrapped)
+                val backoffMs = if (willRetry) computeBackoffMs(attempt, wrapped) else null
+                attemptLogs += AiHttpAttemptTelemetry(
+                    attempt = attempt,
+                    statusCode = statusCode,
+                    retryDelayMs = backoffMs,
+                    durationMs = attemptDurationMs,
+                    error = wrapped.message?.let { AiErrorParser.redactSecrets(it, secrets) },
+                )
+                if (!willRetry) {
+                    val totalDurationMs = (System.nanoTime() - callStartNs) / 1_000_000L
+                    logger.debug {
+                        "[AI HTTP] Stream failed ${request.method} $redactedUrl status=${statusCode ?: -1} " +
+                            "ttft=${ttftMs ?: -1}ms retries=${attempt - 1} duration=${totalDurationMs}ms error=${wrapped.message}"
+                    }
+                    onTelemetry?.invoke(
+                        AiHttpCallTelemetry(
+                            method = request.method,
+                            redactedUrl = redactedUrl,
+                            sanitizedHeaders = sanitizedHeaders,
+                            connectTimeoutMs = connectTimeoutMs,
+                            requestTimeoutMs = requestTimeoutMs,
+                            httpStatusCode = statusCode,
+                            retryCount = attempt - 1,
+                            ttftMs = ttftMs,
+                            durationMs = totalDurationMs,
+                            attemptLogs = attemptLogs.toList(),
+                        ),
+                    )
                     throw wrapped
                 }
-                delay(computeBackoffMs(attempt, wrapped))
+                logger.debug {
+                    "[AI HTTP] Retrying stream ${request.method} $redactedUrl attempt=$attempt/$totalAttempts " +
+                        "status=${statusCode ?: -1} backoff=${backoffMs}ms error=${wrapped.message}"
+                }
+                delay(backoffMs!!)
             }
         }
     }
@@ -130,7 +277,7 @@ class AiHttpTransport(
         request: AiPreparedRequest,
         connectTimeoutMs: Long,
         requestTimeoutMs: Long,
-    ): String {
+    ): Pair<Int, String> {
         val client = resolveClient(request.uri, connectTimeoutMs)
         val httpRequest = buildHttpRequest(request, requestTimeoutMs)
         val future = client.sendAsync(httpRequest, HttpResponse.BodyHandlers.ofInputStream())
@@ -146,7 +293,7 @@ class AiHttpTransport(
                 val retryAfterMs = parseRetryAfterMs(response.headers().firstValue("Retry-After").orElse(null))
                 throw AiErrorParser.toHttpException(statusCode, text, retryAfterMs, extractSecretValues(request))
             }
-            return text
+            return statusCode to text
         } catch (e: ProcessCanceledException) {
             future.cancel(true)
             bodyRef.getAndSet(null)?.closeQuietly()
@@ -166,6 +313,7 @@ class AiHttpTransport(
         decoder: AiStreamDecoder,
         connectTimeoutMs: Long,
         requestTimeoutMs: Long,
+        onResponseStatus: (Int) -> Unit,
     ): Flow<AiStreamChunk> = callbackFlow {
         val futureRef = AtomicReference<CompletableFuture<HttpResponse<InputStream>>?>()
         val bodyRef = AtomicReference<InputStream?>()
@@ -183,6 +331,7 @@ class AiHttpTransport(
                 }
                 bodyRef.set(body)
                 val statusCode = response.statusCode()
+                onResponseStatus(statusCode)
                 if (statusCode !in 200..299) {
                     val rawBody = readLimitedText(body)
                     bodyRef.getAndSet(null)?.closeQuietly()

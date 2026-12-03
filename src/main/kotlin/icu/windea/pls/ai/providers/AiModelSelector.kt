@@ -6,7 +6,7 @@ package icu.windea.pls.ai.providers
  * 用于从在线拉取的模型列表或候选集合中优先挑选轻量（含 `flash` / `mini` / `nano` / `haiku` / `lite`）
  * 且语义版本号最新的对话模型，服务于快速推荐与自动化测试选型。
  */
-object AiModelSelector {
+class AiModelSelector {
     private val fastKeywords = setOf(
         "flash",
         "mini",
@@ -192,4 +192,9 @@ object AiModelSelector {
         val isNonReasoning: Boolean,
         val id: String,
     )
+
+    companion object {
+        @JvmField
+        val DEFAULT: AiModelSelector = AiModelSelector()
+    }
 }

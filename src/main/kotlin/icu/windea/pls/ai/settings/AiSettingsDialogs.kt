@@ -573,7 +573,7 @@ class AiFetchModelsDialog(
     }
 
     override fun createCenterPanel(): JComponent {
-        val fastModel = AiModelSelector.selectFastModel(allModels)
+        val fastModel = AiModelSelector.DEFAULT.selectFastModel(allModels)
         val panel = panel {
             if (fastModel != null) {
                 row {

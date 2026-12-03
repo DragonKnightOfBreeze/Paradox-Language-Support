@@ -1,0 +1,100 @@
+package icu.windea.pls.ai.localisation.intentions
+
+import com.intellij.openapi.application.readAction
+import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.ide.CopyPasteManager
+import com.intellij.openapi.project.DumbAware
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.ui.popup.JBPopup
+import com.intellij.platform.ide.progress.withBackgroundProgress
+import com.intellij.platform.util.progress.reportRawProgress
+import com.intellij.psi.PsiFile
+import icu.windea.pls.ChronicleBundle
+import icu.windea.pls.ai.ChronicleAiBundle
+import icu.windea.pls.ai.localisation.AiLocalisationPopupResult
+import icu.windea.pls.ai.localisation.LocalisationAiManager
+import icu.windea.pls.ai.localisation.LocalisationAiUiSupport
+import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
+import icu.windea.pls.ai.settings.AiSettings
+import icu.windea.pls.core.withErrorRef
+import icu.windea.pls.lang.intentions.localisation.ManipulateLocalisationIntentionBase
+import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
+import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationService
+import java.awt.datatransfer.StringSelection
+import java.util.concurrent.atomic.AtomicReference
+
+/**
+ * 【AI】复制翻译后的本地化（光标位置对应的本地化，或者光标选取范围涉及到的所有本地化）到剪贴板。
+ *
+ * 复制的文本格式为：`KEY:0 "TEXT"`
+ */
+class AiCopyLocalisationWithTranslationIntention : ManipulateLocalisationIntentionBase.WithLocalePopupAndPopup<AiLocalisationPopupResult>(), DumbAware {
+    override fun getFamilyName() = ChronicleAiBundle.message("intention.copyLocalisationWithTranslation")
+
+    override fun isAvailable(project: Project, editor: Editor, file: PsiFile): Boolean {
+        return super.isAvailable(project, editor, file) && AiSettings.getInstance().isTranslationEnabled()
+    }
+
+    override fun createPopup(project: Project, editor: Editor, file: PsiFile, callback: (AiLocalisationPopupResult) -> Unit): JBPopup {
+        return LocalisationAiUiSupport.createPopup(project, callback)
+    }
+
+    @Suppress("UnstableApiUsage")
+    override suspend fun doHandle(project: Project, file: PsiFile, context: Context<AiLocalisationPopupResult>) {
+        val (elements, selectedLocale, data) = context
+        withBackgroundProgress(project, ChronicleAiBundle.message("intention.copyLocalisationWithTranslation.progress.title", selectedLocale.text)) action@{
+            val contexts = readAction { elements.map { ParadoxLocalisationManipulationContext.create(it) }.toList() }
+            val contextsToHandle = contexts.filter { it.needProcess }
+            val errorRef = AtomicReference<Throwable>()
+            var withWarnings = false
+            val runtime = withErrorRef(errorRef) { LocalisationAiUiSupport.resolveRuntime(data) }.getOrNull()
+
+            if (runtime != null && contextsToHandle.isNotEmpty()) {
+                val total = contextsToHandle.size
+                var current = 0
+                reportRawProgress { rawReporter ->
+                    rawReporter.text(ChronicleBundle.message("manipulation.localisation.translate.progress.step"))
+                    rawReporter.fraction(0.0)
+
+                    val request = LocalisationAiUiSupport.buildRequest(
+                        operation = LocalisationAiOperation.TRANSLATE,
+                        project = project,
+                        file = file,
+                        contexts = contextsToHandle,
+                        runtime = runtime,
+                        targetLocale = selectedLocale,
+                    )
+                    val summary = withErrorRef(errorRef) {
+                        LocalisationAiManager.execute(request) { _, result ->
+                            current++
+                            rawReporter.text(ChronicleBundle.message("manipulation.localisation.translate.progress.itemStep", result.key))
+                            rawReporter.fraction(current / total.toDouble())
+                        }
+                    }.getOrNull()
+                    if (summary != null && (summary.processedCount != contextsToHandle.size || summary.warnings.isNotEmpty() || summary.delimiterWarnings.isNotEmpty())) {
+                        withWarnings = true
+                    }
+                }
+            }
+
+            if (errorRef.get() == null) {
+                val textToCopy = ParadoxLocalisationManipulationService.joinText(contexts)
+                CopyPasteManager.getInstance().setContents(StringSelection(textToCopy))
+            }
+            val notification = LocalisationAiUiSupport.createOutcomeNotification(
+                project = project,
+                error = errorRef.get(),
+                withWarnings = withWarnings,
+                runtime = runtime,
+            ) { isSuccess, isPartial ->
+                val status = when {
+                    isSuccess -> Messages.success()
+                    isPartial -> Messages.partialSuccess()
+                    else -> Messages.failed()
+                }
+                ChronicleAiBundle.message("intention.copyLocalisationWithTranslation.notification", selectedLocale.text, status)
+            }
+            notification.notify(project)
+        }
+    }
+}

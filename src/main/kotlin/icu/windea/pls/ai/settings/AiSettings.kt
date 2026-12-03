@@ -5,14 +5,16 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.service
+import icu.windea.pls.ai.audit.AiAuditOptions
 import icu.windea.pls.ai.context.AiContextOptions
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
+import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
 import icu.windea.pls.ai.providers.AiModelOptions
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderOptions
 import icu.windea.pls.ai.providers.AiProviderPreset
 import icu.windea.pls.ai.providers.AiProviderPresets
 import icu.windea.pls.ai.transport.AiHttpTransport
-import icu.windea.pls.ai.util.ParadoxLocalisationAiOptions
 import icu.windea.pls.core.data.JsonService
 import icu.windea.pls.model.constants.ChronicleConstants
 import kotlinx.serialization.Serializable
@@ -24,7 +26,7 @@ import kotlinx.serialization.json.JsonObject
  *
  * 采用 [SerializablePersistentStateComponent] 与扁平 `@Serializable` 不可变状态模型：
  * - 不直接保存明文 API Key 或挂载同步凭据属性委托，API Key 由 [AiCredentialManager] 按稳定提供商 ID 异步读写；
- * - 通过纯方法将持久化状态投影为运行时不可变的 `Options`（[AiProviderOptions]、[AiModelOptions]、[AiContextOptions]、[ParadoxLocalisationAiOptions]）。
+ * - 通过纯方法将持久化状态投影为运行时不可变的 `Options`（[AiProviderOptions]、[AiModelOptions]、[LocalisationAiContextOptions]、[LocalisationAiOptions]）。
  */
 @Service
 @State(name = "ChronicleAiSettings", storages = [Storage(ChronicleConstants.pluginSettingsFileName)])
@@ -84,7 +86,7 @@ class AiSettings : SerializablePersistentStateComponent<AiSettings.State>(State(
         }
 
         /** 投影为本地化 AI 编排器的不可变运行期选项。 */
-        fun toLocalisationAiOptions(): ParadoxLocalisationAiOptions {
+        fun toLocalisationAiOptions(): LocalisationAiOptions {
             return behavior.toLocalisationAiOptions(context.toOptions())
         }
     }
@@ -240,19 +242,19 @@ data class AiContextSettings(
     val includeMetadata: Boolean = true,
     val includeKeyNamespaceHints: Boolean = true,
     val includeNeighborEntries: Boolean = true,
-    val neighborWindowSize: Int = AiContextOptions.DEFAULT_NEIGHBOR_WINDOW_SIZE,
+    val neighborWindowSize: Int = LocalisationAiContextOptions.DEFAULT_NEIGHBOR_WINDOW_SIZE,
     val includeOtherLocaleReferences: Boolean = true,
-    val referenceLocales: List<String> = AiContextOptions.DEFAULT_REFERENCE_LOCALES,
-    val maxReferenceEntries: Int = AiContextOptions.DEFAULT_MAX_REFERENCE_ENTRIES,
+    val referenceLocales: List<String> = LocalisationAiContextOptions.DEFAULT_REFERENCE_LOCALES,
+    val maxReferenceEntries: Int = LocalisationAiContextOptions.DEFAULT_MAX_REFERENCE_ENTRIES,
     val includeRichTextSyntaxNotes: Boolean = true,
     val includeSyntheticMemory: Boolean = true,
-    val maxMemoryAnchors: Int = AiContextOptions.DEFAULT_MAX_MEMORY_ANCHORS,
+    val maxMemoryAnchors: Int = LocalisationAiContextOptions.DEFAULT_MAX_MEMORY_ANCHORS,
     val maxContextChars: Int = AiContextOptions.DEFAULT_MAX_CONTEXT_CHARS,
     val maxEstimatedTokens: Int = AiContextOptions.DEFAULT_MAX_ESTIMATED_TOKENS,
 ) {
-    /** 投影为运行时不可变的 [AiContextOptions]。 */
-    fun toOptions(): AiContextOptions {
-        return AiContextOptions(
+    /** 投影为运行时不可变的 [LocalisationAiContextOptions]。 */
+    fun toOptions(): LocalisationAiContextOptions {
+        return LocalisationAiContextOptions(
             enabled = enabled,
             includeMetadata = includeMetadata,
             includeKeyNamespaceHints = includeKeyNamespaceHints,
@@ -271,28 +273,30 @@ data class AiContextSettings(
 }
 
 /**
- * 分块、校验与网络传输行为细节持久化设置。
+ * 分块、校验、审计与网络传输行为细节持久化设置。
  */
 @Serializable
 data class AiBehaviorSettings(
-    val chunkMaxEntries: Int = ParadoxLocalisationAiOptions.DEFAULT_CHUNK_MAX_ENTRIES,
-    val chunkMaxChars: Int = ParadoxLocalisationAiOptions.DEFAULT_CHUNK_MAX_CHARS,
-    val chunkMaxEstimatedTokens: Int = ParadoxLocalisationAiOptions.DEFAULT_CHUNK_MAX_ESTIMATED_TOKENS,
+    val chunkMaxEntries: Int = LocalisationAiOptions.DEFAULT_CHUNK_MAX_ENTRIES,
+    val chunkMaxChars: Int = LocalisationAiOptions.DEFAULT_CHUNK_MAX_CHARS,
+    val chunkMaxEstimatedTokens: Int = LocalisationAiOptions.DEFAULT_CHUNK_MAX_ESTIMATED_TOKENS,
     val validateRichTextDelimiters: Boolean = true,
     val failOnKeyMismatch: Boolean = true,
+    val enableAudit: Boolean = false,
     val connectTimeoutMs: Long = AiHttpTransport.DEFAULT_CONNECT_TIMEOUT_MS,
     val requestTimeoutMs: Long = AiHttpTransport.DEFAULT_REQUEST_TIMEOUT_MS,
     val maxRetries: Int = AiHttpTransport.DEFAULT_MAX_RETRIES,
 ) {
-    /** 投影为运行时不可变的 [ParadoxLocalisationAiOptions]。 */
-    fun toLocalisationAiOptions(contextOptions: AiContextOptions): ParadoxLocalisationAiOptions {
-        return ParadoxLocalisationAiOptions(
+    /** 投影为运行时不可变的 [LocalisationAiOptions]。 */
+    fun toLocalisationAiOptions(contextOptions: LocalisationAiContextOptions): LocalisationAiOptions {
+        return LocalisationAiOptions(
             chunkMaxEntries = chunkMaxEntries.coerceAtLeast(1),
             chunkMaxChars = chunkMaxChars.coerceAtLeast(1),
             chunkMaxEstimatedTokens = chunkMaxEstimatedTokens.coerceAtLeast(1),
             contextOptions = contextOptions,
             validateRichTextDelimiters = validateRichTextDelimiters,
             failOnKeyMismatch = failOnKeyMismatch,
+            auditOptions = AiAuditOptions(enabled = enableAudit),
         )
     }
 }
