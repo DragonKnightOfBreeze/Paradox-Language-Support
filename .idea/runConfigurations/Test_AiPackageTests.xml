@@ -1,10 +1,10 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Test.PolishLocalisationAiServiceTest" type="GradleRunConfiguration" factoryName="Gradle">
+  <configuration default="false" name="Test.AiPackageTests" type="GradleRunConfiguration" factoryName="Gradle">
     <ExternalSystemSettings>
       <option name="executionName" />
       <option name="externalProjectPath" value="$PROJECT_DIR$" />
       <option name="externalSystemIdString" value="GRADLE" />
-      <option name="scriptParameters" value="--no-configuration-cache" />
+      <option name="scriptParameters" value="" />
       <option name="taskDescriptions">
         <list />
       </option>
@@ -12,13 +12,14 @@
         <list>
           <option value=":test" />
           <option value="--tests" />
-          <option value="&quot;icu.windea.pls.ai.services.PolishLocalisationAiServiceTest&quot;" />
+          <option value="&quot;icu.windea.pls.ai.**&quot;" />
         </list>
       </option>
-      <option name="vmOptions" value="-Dpls.test.include.all=true" />
+      <option name="vmOptions" value="-Dchronicle.test.include.all=true" />
     </ExternalSystemSettings>
     <ExternalSystemDebugServerProcess>false</ExternalSystemDebugServerProcess>
     <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+    <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
     <EXTENSION ID="com.intellij.execution.ExternalSystemRunConfigurationJavaExtension">
       <extension name="net.ashald.envfile">
         <option name="IS_ENABLED" value="false" />
@@ -33,6 +34,8 @@
     </EXTENSION>
     <DebugAllEnabled>false</DebugAllEnabled>
     <RunAsTest>true</RunAsTest>
+    <GradleProfilingDisabled>false</GradleProfilingDisabled>
+    <GradleCoverageDisabled>false</GradleCoverageDisabled>
     <method v="2" />
   </configuration>
 </component>
