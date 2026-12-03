@@ -150,7 +150,7 @@ class LocalisationAiPromptManagerTest {
 
         // 跨游戏、跨附加说明共享完全静态前缀，并且 Locale 格式与 idWithText 对齐
         Assert.assertTrue(job1Batch1.systemPrompt.startsWith(staticTranslatePrefix))
-        Assert.assertTrue(job1Batch1.systemPrompt.contains("Source locale: l_simp_chinese (Simple Chinese)"))
+        Assert.assertTrue(job1Batch1.systemPrompt.contains("Source locale: l_simp_chinese (Simplified Chinese)"))
         Assert.assertTrue(job1Batch1.systemPrompt.contains("Target locale: l_english (English)"))
         Assert.assertTrue(job2.systemPrompt.startsWith(staticTranslatePrefix))
         Assert.assertFalse(job2.systemPrompt.contains("Source locale:"))
@@ -204,7 +204,7 @@ class LocalisationAiPromptManagerTest {
             sourceLocale = icu.windea.pls.lang.util.ParadoxLocaleManager.getLocaleConfig("l_simp_chinese"),
             gameType = ParadoxGameType.Vic3,
         )
-        Assert.assertTrue(messagesWithLocale.systemPrompt.contains("Locale: l_simp_chinese (Simple Chinese)"))
+        Assert.assertTrue(messagesWithLocale.systemPrompt.contains("Locale: l_simp_chinese (Simplified Chinese)"))
         Assert.assertFalse(messagesWithLocale.systemPrompt.contains("Target locale"))
     }
 }
