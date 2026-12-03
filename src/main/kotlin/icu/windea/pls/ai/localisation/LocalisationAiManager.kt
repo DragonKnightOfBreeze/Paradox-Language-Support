@@ -177,14 +177,9 @@ object LocalisationAiManager {
         val memoryAnchors = mutableListOf<LocalisationAiMemoryAnchor>()
         val maxAnchors = request.aiOptions.contextOptions.maxMemoryAnchors.coerceAtLeast(0)
 
-        val actionName = when (request.operation) {
-            LocalisationAiOperation.TRANSLATE -> "Translating"
-            LocalisationAiOperation.POLISH -> "Polishing"
-        }
-        val taskName = when (request.operation) {
-            LocalisationAiOperation.TRANSLATE -> "localisation-translation"
-            LocalisationAiOperation.POLISH -> "localisation-polishing"
-        }
+        val operation = request.operation
+        val actionName = getActionName(operation)
+        val taskName = getTaskName(operation)
         val resolvedSecret = request.providerOptions.resolveApiKey()
         val redactedEndpoint = AiErrorParser.redactSecrets(request.providerOptions.baseUrl, listOf(resolvedSecret))
         val auditSession = AiAuditManager.startSession(
@@ -220,7 +215,7 @@ object LocalisationAiManager {
                 val entries = chunk.map { LocalisationPromptEntry(it.key, it.newText) }
                 val chunkInputText = LocalisationAiPromptManager.formatEntries(entries)
                 val promptMessages = LocalisationAiPromptManager.buildLocalisationPrompts(
-                    operation = request.operation,
+                    operation = operation,
                     entries = entries,
                     targetLocale = request.targetLocale,
                     sourceLocale = sourceLocale,
@@ -439,6 +434,20 @@ object LocalisationAiManager {
                 ),
             )
             throw e
+        }
+    }
+
+    private fun getActionName(operation: LocalisationAiOperation): String {
+        return when (operation) {
+            LocalisationAiOperation.TRANSLATE -> "Translating"
+            LocalisationAiOperation.POLISH -> "Polishing"
+        }
+    }
+
+    private fun getTaskName(operation: LocalisationAiOperation): String {
+        return when (operation) {
+            LocalisationAiOperation.TRANSLATE -> "localisation-translation"
+            LocalisationAiOperation.POLISH -> "localisation-polishing"
         }
     }
 

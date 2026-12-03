@@ -263,9 +263,12 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         row(ChronicleAiBundle.message("settings.ai.general.defaultModel")) {
             cell(defaultModelCombo).columns(COLUMNS_LARGE)
         }
-        // notice
+        // comments
         row {
-            comment(ChronicleAiBundle.message("settings.ai.general.notice"), MAX_LINE_LENGTH_WORD_WRAP)
+            comment(ChronicleAiBundle.message("settings.ai.general.comment.scope"), MAX_LINE_LENGTH_WORD_WRAP)
+        }
+        row {
+            comment(ChronicleAiBundle.message("settings.ai.general.comment.troubleshooting"), MAX_LINE_LENGTH_WORD_WRAP)
         }
     }
 

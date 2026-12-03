@@ -82,6 +82,7 @@ object LocalisationAiUiSupport {
      * 创建支持多行附加说明输入与 `(Provider, Model)` 快捷切换的弹窗。
      */
     fun createPopup(
+        operation: LocalisationAiOperation,
         project: Project,
         callback: (AiLocalisationPopupResult) -> Unit,
     ): JBPopup {
@@ -162,26 +163,30 @@ object LocalisationAiUiSupport {
                 cell(JBScrollPane(textArea)).align(Align.FILL).focused().smaller()
             }.resizableRow()
             row {
-                comment(ChronicleAiBundle.message("manipulation.localisation.popup.comment")).align(AlignX.LEFT).smaller()
-                button(ChronicleAiBundle.message("manipulation.localisation.popup.button.submit")) {
+                comment(ChronicleAiBundle.message("localisation.popup.comment")).align(AlignX.LEFT).smaller()
+                button(ChronicleAiBundle.message("localisation.popup.button.submit")) {
                     popup.closeOk(null)
                 }.align(AlignX.RIGHT).smaller()
             }
             separator()
             row {
-                text(ChronicleAiBundle.message("manipulation.localisation.popup.tip")).align(AlignX.LEFT).smaller().smallerFont()
+                text(ChronicleAiBundle.message("localisation.popup.tip")).align(AlignX.LEFT).smaller().smallerFont()
             }
+            // 3.1.1 将 provider 和 model 分别放到不同行，以避免 UI 宽度可能不够的问题
             row {
                 label(ChronicleAiBundle.message("popup.provider")).smaller()
                 cell(providerCombo).smaller()
+            }
+            row {
                 label(ChronicleAiBundle.message("popup.model")).smaller()
                 cell(modelCombo).smaller()
             }
         }
 
+        val popupTitle = getPopupTitle(operation)
         popup = JBPopupFactory.getInstance()
             .createComponentPopupBuilder(panel, textArea)
-            .setTitle(ChronicleAiBundle.message("manipulation.localisation.popup.title"))
+            .setTitle(popupTitle)
             .setProject(project)
             .setResizable(true)
             .setMovable(true)
@@ -194,6 +199,13 @@ object LocalisationAiUiSupport {
             .setOkHandler(submitAction)
             .createPopup()
         return popup
+    }
+
+    private fun getPopupTitle(operation: LocalisationAiOperation): String {
+        return when (operation) {
+            LocalisationAiOperation.TRANSLATE -> ChronicleAiBundle.message("localisation.popup.title.translate")
+            LocalisationAiOperation.POLISH -> ChronicleAiBundle.message("localisation.popup.title.polish")
+        }
     }
 
     /**
