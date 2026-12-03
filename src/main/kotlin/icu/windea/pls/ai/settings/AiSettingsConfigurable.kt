@@ -281,6 +281,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.features.polishing")).bindSelected(draft::enableLocalisationPolishing)
         }
+        // extraInstructions
         row(ChronicleAiBundle.message("settings.ai.features.extraInstructions")) {
             cell(JBScrollPane(extraInstructionsArea)).align(AlignX.FILL)
                 .bind(
@@ -293,66 +294,84 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     }
 
     private fun Panel.configureContextGroup() {
+        // contextEnabled
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.enabled")).bindSelected(draft::contextEnabled)
         }
+        // includeMetadata
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.metadata")).bindSelected(draft::includeMetadata)
         }
+        // includeKeyNamespaceHints
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.keyNamespace")).bindSelected(draft::includeKeyNamespaceHints)
         }
+        // includeNeighborEntries
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.neighbors")).bindSelected(draft::includeNeighborEntries)
         }
+        // neighborWindowSize
         indent {
             row(ChronicleAiBundle.message("settings.ai.context.neighborWindowSize")) {
                 intTextField(0..50, 1).bindIntText(draft::neighborWindowSize)
             }
         }
+        // includeOtherLocaleReferences
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.otherLocales")).bindSelected(draft::includeOtherLocaleReferences)
         }
         indent {
+            // referenceLocalesText
             row(ChronicleAiBundle.message("settings.ai.context.referenceLocales")) {
                 textField().columns(COLUMNS_MEDIUM).bindText(draft::referenceLocalesText)
                     .comment(ChronicleAiBundle.message("settings.ai.context.referenceLocales.comment"), MAX_LINE_LENGTH_WORD_WRAP)
             }
+            // maxReferenceEntries
             row(ChronicleAiBundle.message("settings.ai.context.maxReferenceEntries")) {
                 intTextField(0..50, 1).bindIntText(draft::maxReferenceEntries)
             }
         }
+        // includeRichTextSyntaxNotes
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.richTextSyntax")).bindSelected(draft::includeRichTextSyntaxNotes)
         }
+        // includeParameterResolutions
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.parameterResolutions")).bindSelected(draft::includeParameterResolutions)
         }
+        // includeConceptResolutions
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.conceptResolutions")).bindSelected(draft::includeConceptResolutions)
         }
         indent {
+            // maxResolutionDepth
             row(ChronicleAiBundle.message("settings.ai.context.maxResolutionDepth")) {
                 intTextField(0..10, 1).bindIntText(draft::maxResolutionDepth)
             }
+            // maxResolvedReferences
             row(ChronicleAiBundle.message("settings.ai.context.maxResolvedReferences")) {
                 intTextField(0..50, 1).bindIntText(draft::maxResolvedReferences)
             }
+            // preferPreferredLocaleForReferences
             row {
                 checkBox(ChronicleAiBundle.message("settings.ai.context.preferPreferredLocale"))
                     .bindSelected(draft::preferPreferredLocaleForReferences)
             }
         }
+        // includeSyntheticMemory
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.syntheticMemory")).bindSelected(draft::includeSyntheticMemory)
         }
         indent {
+            // maxMemoryAnchors
             row(ChronicleAiBundle.message("settings.ai.context.maxMemoryAnchors")) {
                 intTextField(0..20, 1).bindIntText(draft::maxMemoryAnchors)
             }
+            // maxContextChars
             row(ChronicleAiBundle.message("settings.ai.context.maxChars")) {
                 intTextField(0..100_000, 100).bindIntText(draft::maxContextChars)
             }
+            // maxEstimatedTokens
             row(ChronicleAiBundle.message("settings.ai.context.maxTokens")) {
                 intTextField(0..50_000, 50).bindIntText(draft::maxEstimatedTokens)
             }
@@ -383,15 +402,19 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     }
 
     private fun Panel.configureBehaviorGroup() {
+        // chunkMaxEntries
         row(ChronicleAiBundle.message("settings.ai.behavior.chunkMaxEntries")) {
             intTextField(1..1000, 1).bindIntText(draft::chunkMaxEntries)
         }
+        // chunkMaxChars
         row(ChronicleAiBundle.message("settings.ai.behavior.chunkMaxChars")) {
             intTextField(100..200_000, 100).bindIntText(draft::chunkMaxChars)
         }
+        // chunkMaxEstimatedTokens
         row(ChronicleAiBundle.message("settings.ai.behavior.chunkMaxTokens")) {
             intTextField(50..100_000, 50).bindIntText(draft::chunkMaxEstimatedTokens)
         }
+        // connectTimeoutMs
         row(ChronicleAiBundle.message("settings.ai.behavior.connectTimeout")) {
             textField().columns(COLUMNS_SHORT)
                 .bindText(
@@ -399,6 +422,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                     setter = { value -> draft.connectTimeoutMs = value.trim().toLongOrNull() ?: draft.connectTimeoutMs },
                 )
         }
+        // requestTimeoutMs
         row(ChronicleAiBundle.message("settings.ai.behavior.requestTimeout")) {
             textField().columns(COLUMNS_SHORT)
                 .bindText(
@@ -406,15 +430,19 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                     setter = { value -> draft.requestTimeoutMs = value.trim().toLongOrNull() ?: draft.requestTimeoutMs },
                 )
         }
+        // maxRetries
         row(ChronicleAiBundle.message("settings.ai.behavior.maxRetries")) {
             intTextField(0..10, 1).bindIntText(draft::maxRetries)
         }
+        // validateRichTextDelimiters
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.behavior.validateRichText")).bindSelected(draft::validateRichTextDelimiters)
         }
+        // failOnKeyMismatch
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.behavior.failOnKeyMismatch")).bindSelected(draft::failOnKeyMismatch)
         }
+        // enableAudit
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.behavior.enableAudit"))
                 .bindSelected(draft::enableAudit)
