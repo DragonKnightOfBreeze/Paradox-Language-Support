@@ -30,7 +30,7 @@
   - **内置预设**：提供 `OpenAI`、`Anthropic`、`Google Gemini`、`DeepSeek`、`Kimi (Moonshot)`、`GLM (Zhipu)`、`Qwen (DashScope)`、`OpenRouter`、`AIHubMix` 与 `Ollama` 预设模板，也支持基于任意协议新建自定义提供商。
   - **在线测试与模型管理**：编辑提供商时支持非阻塞 **测试连接** 与 **拉取模型**（支持关键词筛选勾选），并保留手动输入模型 ID 的兜底方式；可配置模型启用状态、温度、最大输出 Token、推理思考支持、自定义 HTTP 请求头、额外 JSON 请求体与超时/重试覆盖。
   - **凭据与环境变量（`AiCredentialManager`）**：API 密钥按稳定的提供商 ID 异步保存至 IDE 的 `PasswordSafe`（不以明文存入 XML），并完整支持通过环境变量读取与覆盖（如 `OPENAI_API_KEY`、`ANTHROPIC_API_KEY`、`GEMINI_API_KEY` / `GOOGLE_API_KEY`、`DEEPSEEK_API_KEY` / `DEEPSEEK_KEY` 等，可在提供商设置中自定义候选变量名并选择是否优先使用环境变量）。
-- **行为细节（Behavior Details）**：配置分块双阈值（默认单块最多 `50` 条、估算 `6,000` 字符、`1,800` Token）、富文本定界符不一致告警、输出键名不一致时中止当前分块，以及默认连接超时（`15,000` ms）、请求超时（`120,000` ms）与最大重试次数（`3`）。
+- **行为细节（Behavior Details）**：配置分块双阈值（默认单块最多 `50` 条、估算 `6,000` 字符、`1,800` Token）、富文本定界符不一致告警、输出键名不一致时中止当前分块、默认关闭的 **记录 AI 请求与响应审计日志（默认关闭）** 开关，以及默认连接超时（`15,000` ms）、请求超时（`120,000` ms）与最大重试次数（`3`）。
 
 > [!important]
 > **从旧版本升级说明**：自 `v3.1.1` 起，AI 模块完成了轻量重构，设置持久化已切换为 `ChronicleAiSettings`（`AiSettings`），采用干净切换而不保留旧版 `PlsAiSettings` / `ChronicleAiSettings` 旧格式自动迁移器。
@@ -47,8 +47,8 @@
 - **意向（Intentions）**：在编辑器中将光标停留在本地化文本上，使用 `Alt + Enter`（或点击出现的灯泡图标）触发，适用于单条文本或选中范围内的快速处理。
 - **动作（Actions）**：通过工具菜单、编辑器右键菜单或项目视图的右键菜单触发，支持在文件级别或目录级别进行批量处理。
 
-<!-- @see icu.windea.pls.ai.intentions.localisation -->
-<!-- @see icu.windea.pls.ai.actions.localisation -->
+<!-- @see icu.windea.pls.ai.localisation.intentions -->
+<!-- @see icu.windea.pls.ai.localisation.actions -->
 
 在触发翻译或润色时，弹出的快捷弹窗支持输入**多行单次附加要求**（按 `Ctrl + Enter` 提交，按 `Esc` 取消），并可临时切换本次使用的 `(Provider, Model)`（留空时沿用设置中的默认选择）。
 若尚未配置可用的 `(Provider, Model)` 或请求失败，IDE 右下角通知会给出脱敏后的错误原因，并提供 **打开 AI 设置**（及预设渠道对应的 **打开控制台** / **打开计费页面**）快捷动作。
@@ -63,12 +63,12 @@
 - **替换为翻译结果**：直接用翻译后的文本替换原文本。
 - **基于特定语言进行翻译**：如果存在其他语言的本地化文件（例如，正在编写中文本地化，但参考了英文本地化文件），AI 可以参考该语言的文本进行更准确的翻译。
 
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiCopyLocalisationWithTranslationIntention -->
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiReplaceLocalisationWithTranslationIntention -->
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiCopyLocalisationWithTranslationFromLocaleIntention -->
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiReplaceLocalisationWithTranslationFromLocaleIntention -->
-<!-- @see icu.windea.pls.ai.actions.localisation.AiReplaceLocalisationWithTranslationAction -->
-<!-- @see icu.windea.pls.ai.actions.localisation.AiReplaceLocalisationWithTranslationFromLocaleAction -->
+<!-- @see icu.windea.pls.ai.localisation.intentions.AiCopyLocalisationWithTranslationIntention -->
+<!-- @see icu.windea.pls.ai.localisation.intentions.AiReplaceLocalisationWithTranslationIntention -->
+<!-- @see icu.windea.pls.ai.localisation.intentions.AiCopyLocalisationWithTranslationFromLocaleIntention -->
+<!-- @see icu.windea.pls.ai.localisation.intentions.AiReplaceLocalisationWithTranslationFromLocaleIntention -->
+<!-- @see icu.windea.pls.ai.localisation.actions.AiReplaceLocalisationWithTranslationAction -->
+<!-- @see icu.windea.pls.ai.localisation.actions.AiReplaceLocalisationWithTranslationFromLocaleAction -->
 
 <!-- 占位符：演示翻译本地化文本的意向 -->
 <!-- ![](../assets/ai/ai_translate_intention_1.png) -->
@@ -84,9 +84,9 @@
 - **复制润色结果**：将润色后的文本复制到剪贴板。
 - **替换为润色结果**：直接用润色后的文本替换原文本。
 
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiCopyLocalisationWithPolishingIntention -->
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiReplaceLocalisationWithPolishingIntention -->
-<!-- @see icu.windea.pls.ai.actions.localisation.AiReplaceLocalisationWithPolishingAction -->
+<!-- @see icu.windea.pls.ai.localisation.intentions.AiCopyLocalisationWithPolishingIntention -->
+<!-- @see icu.windea.pls.ai.localisation.intentions.AiReplaceLocalisationWithPolishingIntention -->
+<!-- @see icu.windea.pls.ai.localisation.actions.AiReplaceLocalisationWithPolishingAction -->
 
 <!-- 占位符：演示润色本地化文本的意向 -->
 <!-- ![](../assets/ai/ai_polish_intention_1.png) -->
@@ -98,12 +98,12 @@
 当触发 AI 功能时，插件会按以下流程执行：
 
 1. **收集上下文**：在非阻塞读锁作用域（`smartReadAction`）内调度启用的上下文贡献者（`AiContextContributor`），提取元信息、键命名空间、邻近条目、跨语言参考、按需富文本语法规则以及上一批次的合成锚点记忆，并在发起网络请求前释放读锁。
-2. **构建提示词**：由 `AiPromptManager` 加载静态英文 Markdown 提示词片段并组装分层消息；系统提示词前部放置完全静态不变的角色定位与输出规则以利于 Prompt Caching，后部放置任务指令与全局附加说明，用户消息内放置动态上下文、按需语法提示与经过标记隔离的待处理条目。
+2. **构建提示词**：由 `LocalisationAiPromptManager` 加载静态英文 Markdown 提示词片段并组装分层消息；系统提示词前部放置完全静态不变的角色定位与输出规则以利于 Prompt Caching，后部放置任务指令与全局附加说明，用户消息内放置动态上下文、按需语法提示与经过标记隔离的待处理条目。
 3. **分块、流式请求与记忆衔接**：
    - 根据行为细节中的最大条目数与估算字符/Token 双阈值切分批次，避免超出模型上下文或输出长度限制。
    - 每个批次完成后提取末尾若干对有效输出作为下一批次的合成记忆锚点。
    - 对于批量动作，插件会在文件级别并发执行，并通过自研轻量客户端以 SSE 流式接收响应。
-4. **校验与结果应用**：解析并校验返回的键名（支持容错清洗常见 Markdown/思考包裹），按需检查富文本定界符完整性，随后复制到剪贴板或直接在编辑器中替换原文本。
+4. **校验、审计与结果应用**：解析并校验返回的键名（支持容错清洗常见 Markdown/思考包裹），按需检查富文本定界符完整性，随后复制到剪贴板或直接在编辑器中替换原文本。若在 **行为细节** 中开启了审计输出，插件还会异步静默（已脱敏）记录每个会话的摘要与分块产物至 `~/.windea/chronicle/ai-audit/{taskName}@{uuid}/`（包含 `session.json`、`session.log` 与按块划分的 `chunks/<001>/` 提示词及流式输出文件）；常规 IDE Debug 日志仅输出耗时、状态码、贡献者摘要、长度与短预览，不直接打印大段正文或密钥。
 
 > [!info]
 > - 批量处理任务支持随时在后台任务面板中取消。

@@ -3,7 +3,7 @@
 > - 模块：AI 集成（`icu.windea.pls.ai`）
 > - 版本：`v3.1.1`
 > - 日期：`2026-12-03`
-> - 状态：已完成（探索分支 `explore/lightweight-ai-module` 实施完成，待合入 `dev/3.1.1-dev`）
+> - 状态：已完成（Phase 1~5 已在 `explore/lightweight-ai-module` 分支全部落地并完成验证）
 > - 标签：`ai` / `lightweight` / `transport` / `providers` / `settings` / `architecture`
 > - 关联提案：[lightweight-ai-module.md](../proposals/lightweight-ai-module.md)、[plugin-settings-refactor-and-redesign.md](../proposals/plugin-settings-refactor-and-redesign.md)、[options-vs-settings.md](../proposals/options-vs-settings.md)
 > - 参考调研：[report-ai-module-3.1.0.md](../reports/report-ai-module-3.1.0.md)、[report-ai-reference-rikkahub-3.1.0.md](../reports/report-ai-reference-rikkahub-3.1.0.md)、[report-ai-reference-proxyai-3.1.0.md](../reports/report-ai-reference-proxyai-3.1.0.md)、[report-ai-reference-opencode-3.1.0.md](../reports/report-ai-reference-opencode-3.1.0.md)
@@ -71,6 +71,24 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - **三段式流解码**：传输读取（按行分帧输出 `SseEvent` 或 Ollama NDJSON 原始 JSON 行）→ 协议级有状态 `AiStreamDecoder`（4 种协议各自实现）→ 统一 `AiStreamChunk` 密封事件（收敛为 `TextDelta`、`ThinkingDelta`、`Usage`、`Finish`、`Error`）。
 - **错误体递归提取与默认 3 次退避重试**：定义 `AiHttpException` 与 `AiError` 密封分类，利用 `JsonService` 从非 2xx JSON 错误体递归提取 `error` / `detail` / `message` / `description`；流式与单次调用默认启用 3 次可重试退避（仅针对网络错误、超时、408/429 与 5xx 等 `isRetryable` 故障），并严格放行 `CancellationException`（禁止使用普通 `runCatching` 吞掉取消信号）。
 
+### 7. Phase 5 架构收敛：垂直 `ai.localisation` 分包与组件去单例
+
+- **垂直领域分包（方案 A）并撤掉 `ai.util` 与 `ai.model.results`**：
+  - 将 `AiResult` 上提打平至 `icu.windea.pls.ai.model`，将 `LocalisationAiResult` 迁入 `icu.windea.pls.ai.localisation.model`，移除空的 `ai.model.results` 与 `ai.util`。
+  - 入口路径收敛：`ai.actions.localisation` → `ai.localisation.actions`、`ai.intentions.localisation` → `ai.localisation.intentions`（保留短类名不变，维持 `intentionDescriptions/` 与资源束键兼容），并同步更新 `chronicle-ai.xml`。
+  - 本地化编排与辅助全面迁入 `ai.localisation`：`ParadoxLocalisationAiManager` → `LocalisationAiManager`、`ParadoxLocalisationAiModels` → `LocalisationAiOptions` / `LocalisationAiRequest` / `LocalisationAiSummary`、`ParadoxLocalisationAiUiSupport` → `LocalisationAiUiSupport`、`ParadoxLocalisationRichTextValidator` → `LocalisationRichTextValidator`，提示词与本地化上下文分别收归 `ai.localisation.prompts`（`LocalisationAiPromptManager`）与 `ai.localisation.context`。
+  - 通用层纯化：`ai.context` 移除 `ParadoxLocalisationManipulationContext` 硬编码依赖，`AiContextSection` 改为开放标识模型（`data class(id, order)`），`AiContextRequest` 与 `AiContextOptions` 抽象为通用契约；`ai.prompts` 仅保留通用 `AiPromptLoader` 与 `AiPromptMessages`。
+- **组件去单例与 Manager 边界**：
+  - Manager（`AiContextManager`、`LocalisationAiManager`、`LocalisationAiPromptManager`、`AiAuditManager`）与静态门面/注册表（`ChronicleAiBundle`、`AiProviders`、`AiProviderPresets`、`AiErrorParser`、`AiCredentialManager`、`AiSettingsOperations`、`LocalisationAiUiSupport`）保持 `object` 单例，并在核心方法支持可选参数注入自定义组件实例/列表。
+  - 组件与策略实现（6 个本地化 `AiContextContributor`、4 个 `AiProvider`、各 `AiAuditSink`、`LocalisationRichTextValidator`、`AiModelSelector`、`AiTokenEstimator`）统一改为可构造注入的 `class`，并在各自 `companion object` 提供 `DEFAULT`（`AiProvider` 支持注入 `AiHttpTransport`）。
+- **既有通用多类型单文件处理边界**：本轮优先保障新建 `ai.audit` 与重组后的 `ai.localisation` 保持主类型单文件清晰组织；既有通用文件（如 `AiSettings.kt`、`AiErrors.kt`）的多类型拆分留待后续迭代按需推进。
+
+### 8. `ai.audit` 审计基础设施与 Debug 日志细化
+
+- **扩展存储根目录**：在 `ChronicleDataPathService` 与 `ChronicleDataPathServiceImpl` 新增 `aiAuditPath`（`~/.windea/chronicle/ai-audit`）。
+- **独立审计包（`icu.windea.pls.ai.audit`）**：包含不可变 `AiAuditOptions`、`AiAuditSink`（`FileAiAuditSink`、`ConsoleAiAuditSink`、`CompositeAiAuditSink`）、`AiAuditSession` 与 `AiAuditManager`。默认按 `{taskName}@{uuid}` 划分会话目录，输出 `session.json`、`session.log` 与 `chunks/<001>/`（`metadata.json`、`context.json`、`system-prompt.md`、`user-prompt.md`、`thinking.txt`、`output.txt`）；强制对 URL/headers/error 脱敏，写盘失败仅记录 `warn` 不阻断主流程。
+- **设置项与日志边界**：`AiSettings` 新增默认关闭的 `enableAudit: Boolean = false`（仅暴露开关，不暴露会话目录格式定制）；全程不引入 `trace` 级别，`info` 补全 `provider`/`model`/汇总 `AiUsage`/告警计数，`debug` 补全传输细节、激活上下文贡献者、模型拉取/选型及长度/token/脱敏预览（全量 Prompt 与原始输出交由按需审计落盘）。
+
 ---
 
 ## 执行蓝图与分阶段任务列表
@@ -101,6 +119,15 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - [x] 补全并运行“离线矩阵 + `ChronicleAssume.includeAi()` 真实端点冒烟”测试及平台 `AiSettings` XML 持久化往返集成测试。
 - [x] 清理 `documents/design/prompt-template-engine.md`，更新 `docs/zh/ai.md`、`docs/en/ai.md`、`CHANGELOG.md`、`documents/notes/roadmap/v3.1.1.md` 及相关提案/索引，并完成全仓 Markdown 内链检查。
 - [x] 完成本 ADR 的关键代码位置、实测与打包对比整理及状态封存。
+
+### Phase 5：架构收敛重构、`ai.audit` 审计与日志细化
+
+- [x] 沉淀 Phase 5 蓝图至本 ADR。
+- [x] 打平 `ai.model.results` 至 `ai.model`，纯化 `ai.context` / `ai.prompts`，落地垂直领域包 `ai.localisation`（含 `actions`/`intentions`/`context`/`prompts`/`validation`/`model`），同步 `chronicle-ai.xml` 并撤掉 `ai.util`。
+- [x] 将组件与策略实现类（贡献者、4 协议提供商、校验器、选型器、估算器、`AiAuditSink`）改为 `class` 并提供 `DEFAULT` 实例，Manager/门面保留 `object` 且支持可选依赖注入。
+- [x] 在 `ChronicleDataPathService` 扩展 `aiAuditPath`，落地 `icu.windea.pls.ai.audit`、`AiSettings.enableAudit` 与 `info`/`debug` 日志细化（不引入 `trace`）。
+- [x] 迁移测试至新包结构，新增 `AiAuditTest` 与 `ChronicleDataPathServiceTest` 覆盖，在矩阵测试中接入审计输出并验证通过。
+- [x] 同步用户文档、`CHANGELOG.md`、`roadmap/v3.1.1.md` 与本 ADR，完成全量测试与 `buildPlugin` 验证。
 
 ---
 
@@ -134,6 +161,13 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - 群星多文件测试数据集：`src/test/testData/ai/stellaris_localisation/`（含 `descriptor.mod`、`.config/stellaris/ai_test_types.cwt`、`common/traits/`、`common/edicts/` 与 `localisation/{english,simp_chinese}/`）
 - 用户文档与变更记录：`docs/zh/ai.md`、`docs/en/ai.md`、`CHANGELOG.md`、`documents/notes/roadmap/v3.1.1.md`、`documents/notes/proposals/lightweight-ai-module.md`
 
+### Phase 5：架构收敛重构、`ai.audit` 审计与日志细化
+
+- 通用核心与传输遥测：`src/main/kotlin/icu/windea/pls/ai/model/AiResult.kt`、`AiTokenEstimator.kt`、`src/main/kotlin/icu/windea/pls/ai/context/AiContextOptions.kt`、`AiContextModels.kt`、`src/main/kotlin/icu/windea/pls/ai/prompts/AiPromptMessages.kt`、`src/main/kotlin/icu/windea/pls/ai/transport/AiHttpTelemetry.kt`、`AiHttpTransport.kt`、`AiErrorParser.kt`、`src/main/kotlin/icu/windea/pls/ai/providers/AiModelSelector.kt`、`AiProvider.kt`、`OpenAiProvider.kt`、`AnthropicProvider.kt`、`GoogleProvider.kt`、`OllamaProvider.kt`、`AiProviders.kt`
+- 本地化垂直域包：`src/main/kotlin/icu/windea/pls/ai/localisation/LocalisationAiManager.kt`、`LocalisationAiUiSupport.kt`、`model/*.kt`、`context/*.kt`、`prompts/*.kt`、`validation/LocalisationRichTextValidator.kt`、`actions/*.kt`、`intentions/*.kt`
+- 审计基础设施与路径扩展：`src/main/kotlin/icu/windea/pls/base/io/ChronicleDataPathService.kt`、`ChronicleDataPathServiceImpl.kt`、`src/main/kotlin/icu/windea/pls/ai/audit/AiAuditOptions.kt`、`AiAuditModels.kt`、`AiAuditSink.kt`、`FileAiAuditSink.kt`、`ConsoleAiAuditSink.kt`、`CompositeAiAuditSink.kt`、`AiAuditSession.kt`、`AiAuditManager.kt`
+- Phase 5 测试迁移与审计测试：`src/test/kotlin/icu/windea/pls/base/io/ChronicleDataPathServiceTest.kt`、`src/test/kotlin/icu/windea/pls/ai/audit/AiAuditTest.kt`、`src/test/kotlin/icu/windea/pls/ai/context/AiContextManagerTest.kt`、`src/test/kotlin/icu/windea/pls/ai/localisation/LocalisationAiManagerTest.kt`、`src/test/kotlin/icu/windea/pls/ai/localisation/context/LocalisationAiContextTest.kt`、`src/test/kotlin/icu/windea/pls/ai/localisation/model/LocalisationAiResultTest.kt`、`src/test/kotlin/icu/windea/pls/ai/localisation/prompts/LocalisationAiPromptManagerTest.kt`、`src/test/kotlin/icu/windea/pls/ai/matrix/*`
+
 ### 阶段实测验证记录
 
 - Phase 1（`2026-12-03`）：`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*"` 构建通过。共执行 61 个测试，其中 54 个通过（含 19 个 Phase 1 新增离线测试与 35 个既有的 `PromptTemplateEngineTest`）、7 个受 `ChronicleAssume.includeAi()` 门控的既有测试按预期跳过、0 个失败。
@@ -153,6 +187,11 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 开启 `-Dchronicle.test.include.ai=true`（同步系统/用户级环境变量）实测：
     - **有效端点端到端翻译**：`DeepSeek`（`deepseek-flash`，1333 tokens）、`Google Gemini`（`gemini-3.8-flash`，1721 tokens）、`AIHubMix`（`claude-haiku-5-5`，1943 tokens）均通过且 `4/4` 条目零告警；`OpenAI` 与 `Anthropic` 因旧测试进程历史残留无效 Key 返回 HTTP 401 鉴权错误；`Ollama`（预设默认 `http://localhost:11434`）因本地未启动守护进程且未配置 `OLLAMA_BASE_URL` / `OLLAMA_HOST` 返回 `AiError.Transport`（`ConnectException`）；`OpenRouter`、`Kimi`、`GLM`、`Qwen` 因未配置密钥跳过。
     - **非法密钥真实端点探测**：`DeepSeek`（401）、`Google Gemini`（400）、`AIHubMix`（401）、`OpenAI`（401）、`Anthropic`（401）、`OpenRouter`（401）全部按预期抛出 `AiError.Authentication`（`isRetryable == false`）且零密钥泄露；`Ollama` 默认无鉴权场景的 401 代理失败已由 `LocalisationAiOfflineMatrixTest` 确定性覆盖。
+- Phase 5（`2026-12-03`）：
+  - 完成 `ai.localisation` 垂直分包、通用 `ai.context`/`ai.prompts`/`ai.model` 纯化、组件与策略 `class + companion object { DEFAULT }` 去单例化，以及 `ai.audit` + `AiSettings.enableAudit` + `info`/`debug` 日志细化。
+  - 默认离线测试套件（`./gradlew test --tests "icu.windea.pls.ai.*" --tests "icu.windea.pls.base.io.ChronicleDataPathServiceTest" --no-daemon --console=plain`）通过：共执行 `69` 个测试，其中 `52` 个通过（含 `AiAuditTest`、`AiContextManagerTest`、`LocalisationAiContextTest`、`LocalisationAiManagerTest`、`LocalisationAiResultTest`、`LocalisationAiPromptManagerTest`、`AiProviderRequestsAndModelsTest`、`AiSettingsTest`、`AiSettingsPersistenceTest`、`AiStreamDecoderTest`、`AiHttpTransportOfflineMatrixTest`、离线矩阵测试与 `ChronicleDataPathServiceTest`）、`17` 个 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败，并在 `build/test-results/ai-audit/offline/` 完整落盘逐分块审计产物。
+  - 真实端点矩阵复验（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest" --no-daemon --console=plain`）：`17` 个测试中 `9` 个通过（`DeepSeek` `1487` tokens / cached `1024` / reasoning `169`、`Google Gemini` `1669` tokens / reasoning `388`、`AIHubMix` `1943` tokens，以及全部 `6` 个非法密钥鉴权探针，对应审计目录落盘于 `build/test-results/ai-audit/live/`）、`7` 个按环境缺失/配置条件跳过、`1` 个失败（`ollama_validTranslation` 因本地 `localhost:11434` 未运行 Ollama 守护进程返回 `ConnectException`）。
+  - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过（`buildSearchableOptions` 扫描 `399` configurables），输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `29,031,855` 字节（`27.69 MB`）。
 
 ---
 
@@ -161,10 +200,11 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 （说明：原评估项 `#1`（IDEA `263` 下 `SerializablePersistentStateComponent` XML 持久化兼容性）与 `#10` 中的平台持久化验证部分已由 Phase 4 的 `AiSettingsPersistenceTest` 实测关闭；其余事项留待后续迭代按需跟进。）
 
 1. **Provider 列表 UI 交互演进**：首轮以 `JBList` + `DialogWrapper` 保证稳定性与无障碍操作；后续可评估是否演进为类插件列表风格的自定义卡片列表。
-2. **Prompt Caching 实际命中率与局部语法校验**：需在具备有效配额密钥的真实调用中结合 `usage` 字段（如 `cached_tokens`、`cache_read_input_tokens`）评估静态前缀缓存命中收益，并跟踪 `ParadoxLocalisationRichTextValidator` 在复杂嵌套富文本场景中的误报/漏报率。
+2. **Prompt Caching 实际命中率与局部语法校验**：需在具备有效配额密钥的真实调用中结合 `usage` 字段（如 `cached_tokens`、`cache_read_input_tokens`）评估静态前缀缓存命中收益，并跟踪 `LocalisationRichTextValidator` 在复杂嵌套富文本场景中的误报/漏报率。
 3. **错误提示脱敏巡检与 `HttpClient` 闲置回收**：持续审计 `idea.log` 与通知文案防止凭据或敏感头泄露，并评估是否需要在配置切换或插件卸载时显式释放闲置 JDK `HttpClient` 实例。
 4. **流式/非流式超时边界与 `JsonService` 非美化配置**：跟踪模型拉取、连接测试的短超时与首个有效响应短路取消稳定性，并在恰当时候评估是否在 `JsonService.resolveFormat` 中仅于 `prettyPrint == true` 时设置 `prettyPrintIndent`。
 5. **`ParadoxGameType.getDefault()` 的平台耦合与扩展端点复验**：保持纯组装/单测接口以 `ParadoxGameType.Core` 作为默认参数（避免无 `Application` 单测 NPE），并在配置了有效密钥及本地/远端 Ollama 服务的环境下按需复验 `LocalisationAiMatrixTest` 中跳过或受限于环境的服务商用例。
+6. **存量通用多类型单文件后续按需拆分**：`AiSettings.kt`、`AiErrors.kt` 等既有通用文件中的多类型集合不在 Phase 5 回改，待后续迭代按需逐步拆分为更细粒度的单主类型文件。
 
 ---
 
@@ -176,3 +216,5 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - `2026-12-03`：完成 Phase 3 `ai.settings` 垂直自包含、UI/入口迁移、`LangChain4J` 依赖剥离及旧代码/资源清理，更新勾选状态、关键代码路径、依赖核查与实测记录及新评估问题（#10）。
 - `2026-12-03`：完成 Phase 4 平台持久化集成测试（`AiSettingsPersistenceTest`）、真实端点冒烟验证（`LocalisationAiSmokeTest`）、文档与索引清理更新、`buildPlugin` 分发包体积对比及 ADR 定案封存。
 - `2026-12-03`：构建 `ai/stellaris_localisation/` 群星多文件测试数据集与解耦的「数据集 × 提供商」测试矩阵（替换旧 `LocalisationAiSmokeTest`），同步加固 `AiErrorParser`、`AiHttpTransport` 与 `AiModelSelector`，完成离线与真实端点逐项验证并更新 ADR 实测记录。
+- `2026-12-03`：补充 Phase 5 架构收敛重构（`ai.localisation` 垂直分包、组件去单例）、`ai.audit` 审计基础设施与 `debug` 日志细化蓝图，进入 Phase 5 实施。
+- `2026-12-03`：完成 Phase 5 架构收敛重构（打平 `AiResult`、纯化 `ai.context`/`ai.prompts`、建立 `ai.localisation` 垂直包并撤除 `ai.util`、组件去单例）、`ChronicleDataPathService.aiAuditPath` 与 `ai.audit` 审计基础设施、`AiSettings.enableAudit` 与 `debug` 日志细化，完成测试迁移/扩充、文档更新及 `buildPlugin` 验证，正式结束本 ADR。

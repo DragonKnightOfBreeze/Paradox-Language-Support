@@ -30,7 +30,7 @@ Detailed sections below start collapsed by default:
   - **Built-in Presets**: Includes presets for `OpenAI`, `Anthropic`, `Google Gemini`, `DeepSeek`, `Kimi (Moonshot)`, `GLM (Zhipu)`, `Qwen (DashScope)`, `OpenRouter`, `AIHubMix`, and `Ollama`, while also supporting custom providers for any protocol.
   - **Connection Testing & Model Management**: Supports non-blocking **Test Connection** and **Fetch Models** (with searchable filtering) when editing a provider, along with manual model ID fallback; allows configuring model enablement, temperature, max output tokens, reasoning/thinking support, custom HTTP headers, extra JSON body, and timeout/retry overrides.
   - **Credentials & Environment Variables (`AiCredentialManager`)**: API keys are stored asynchronously in the IDE `PasswordSafe` keyed by stable provider ID (never in plain-text XML), with full support for environment variable lookup and precedence (such as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` / `GOOGLE_API_KEY`, `DEEPSEEK_API_KEY` / `DEEPSEEK_KEY`, etc.; you can customize candidate variable names and choose whether env vars override stored keys).
-- **Behavior Details**: Configures dual chunking thresholds (defaults: `50` entries, `6,000` estimated characters, `1,800` estimated tokens), rich text delimiter mismatch warnings, aborting a chunk when output keys mismatch, and default connect timeout (`15,000` ms), request timeout (`120,000` ms), and max retries (`3`).
+- **Behavior Details**: Configures dual chunking thresholds (defaults: `50` entries, `6,000` estimated characters, `1,800` estimated tokens), rich text delimiter mismatch warnings, aborting a chunk when output keys mismatch, the **Record AI request & response audit logs (disabled by default)** toggle, and default connect timeout (`15,000` ms), request timeout (`120,000` ms), and max retries (`3`).
 
 > [!important]
 > **Upgrading from earlier versions**: Starting in `v3.1.1`, AI settings switched cleanly to `ChronicleAiSettings` (`AiSettings`) without an automatic XML migrator for legacy `PlsAiSettings` / `ChronicleAiSettings` data.
@@ -47,8 +47,8 @@ When AI integration is enabled, these entry points stay available and can be tri
 - **Intentions**: Place the cursor on a localisation text in the editor and use `Alt + Enter` (or click the light bulb icon) to process a single entry or selected range.
 - **Actions**: Trigger via the Tools menu, editor context menu, or project view context menu for batch processing at the file or directory level.
 
-<!-- @see icu.windea.pls.ai.intentions.localisation -->
-<!-- @see icu.windea.pls.ai.actions.localisation -->
+<!-- @see icu.windea.pls.ai.localisation.intentions -->
+<!-- @see icu.windea.pls.ai.localisation.actions -->
 
 When triggering translation or polishing, the popup supports **multi-line one-off extra instructions** (`Ctrl + Enter` to submit, `Esc` to cancel) and an optional `(Provider, Model)` override (leaving it unset falls back to the settings default).
 If no enabled `(Provider, Model)` is selected or a request fails, an IDE notification displays a sanitized summary along with quick actions such as **OpenAI Settings** (and **Open Provider Console** / **Open Billing Page** when defined by the preset).
@@ -63,12 +63,12 @@ The following variants are supported:
 - **Replace with Translation Result**: Directly replaces the original text with the translated text.
 - **Translate Based on a Specific Language**: If localisation files for other languages exist (for example, writing Chinese localisation while referencing an English localisation file), the AI can use that text as a reference for more accurate translation.
 
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiCopyLocalisationWithTranslationIntention -->
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiReplaceLocalisationWithTranslationIntention -->
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiCopyLocalisationWithTranslationFromLocaleIntention -->
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiReplaceLocalisationWithTranslationFromLocaleIntention -->
-<!-- @see icu.windea.pls.ai.actions.localisation.AiReplaceLocalisationWithTranslationAction -->
-<!-- @see icu.windea.pls.ai.actions.localisation.AiReplaceLocalisationWithTranslationFromLocaleAction -->
+<!-- @see icu.windea.pls.ai.localisation.intentions.AiCopyLocalisationWithTranslationIntention -->
+<!-- @see icu.windea.pls.ai.localisation.intentions.AiReplaceLocalisationWithTranslationIntention -->
+<!-- @see icu.windea.pls.ai.localisation.intentions.AiCopyLocalisationWithTranslationFromLocaleIntention -->
+<!-- @see icu.windea.pls.ai.localisation.intentions.AiReplaceLocalisationWithTranslationFromLocaleIntention -->
+<!-- @see icu.windea.pls.ai.localisation.actions.AiReplaceLocalisationWithTranslationAction -->
+<!-- @see icu.windea.pls.ai.localisation.actions.AiReplaceLocalisationWithTranslationFromLocaleAction -->
 
 <!-- Placeholder: Demo intention for translating localisation text -->
 <!-- ![](../assets/ai/ai_translate_intention_1.png) -->
@@ -84,9 +84,9 @@ The following variants are supported:
 - **Copy Polishing Result**: Copies the polished text to the clipboard.
 - **Replace with Polishing Result**: Directly replaces the original text with the polished text.
 
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiCopyLocalisationWithPolishingIntention -->
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiReplaceLocalisationWithPolishingIntention -->
-<!-- @see icu.windea.pls.ai.actions.localisation.AiReplaceLocalisationWithPolishingAction -->
+<!-- @see icu.windea.pls.ai.localisation.intentions.AiCopyLocalisationWithPolishingIntention -->
+<!-- @see icu.windea.pls.ai.localisation.intentions.AiReplaceLocalisationWithPolishingIntention -->
+<!-- @see icu.windea.pls.ai.localisation.actions.AiReplaceLocalisationWithPolishingAction -->
 
 <!-- Placeholder: Demo intention for polishing localisation text -->
 <!-- ![](../assets/ai/ai_polish_intention_1.png) -->
@@ -98,12 +98,12 @@ The following variants are supported:
 When an AI feature is triggered, the plugin executes the following steps:
 
 1. **Collect Context**: Runs enabled `AiContextContributor` components inside a non-blocking read action (`smartReadAction`) to gather metadata, key namespaces, adjacent entries, cross-locale references, on-demand syntax notes, and previous-batch anchor memory, releasing all read locks before network IO.
-2. **Build Prompt**: `AiPromptManager` loads static English Markdown prompt fragments and assembles layered messages; a fixed static prefix comes first in the system prompt for prompt caching, followed by task directives and global extra instructions, while dynamic context, on-demand syntax rules, and delimited entries reside in the user message.
+2. **Build Prompt**: `LocalisationAiPromptManager` loads static English Markdown prompt fragments and assembles layered messages; a fixed static prefix comes first in the system prompt for prompt caching, followed by task directives and global extra instructions, while dynamic context, on-demand syntax rules, and delimited entries reside in the user message.
 3. **Chunking, Streaming, and Anchor Memory**:
    - Splits batches according to both entry count and estimated character/token thresholds to fit model limits.
    - Extracts trailing valid pairs from each completed chunk as synthetic anchor memory for the next chunk.
    - Executes batch actions concurrently at the file level and streams responses via the lightweight built-in HTTP/SSE client.
-4. **Validate and Apply Results**: Parses and verifies returned keys (with defensive stripping of common wrapper artifacts), optionally checks rich text delimiters, and then copies results to the clipboard or replaces text in the editor.
+4. **Validate, Audit, and Apply Results**: Parses and verifies returned keys (with defensive stripping of common wrapper artifacts), optionally checks rich text delimiters, and then copies results to the clipboard or replaces text in the editor. When audit output is enabled under **Behavior Details**, the plugin also records redacted session summaries and per-chunk artifacts under `~/.windea/chronicle/ai-audit/{taskName}@{uuid}/` (`session.json`, `session.log`, and `chunks/<001>/` prompt and stream outputs); standard IDE debug logs record latency, status codes, contributor summaries, lengths, and short previews without dumping full payloads or secrets.
 
 > [!info]
 > - Batch processing tasks can be cancelled at any time from the background tasks panel.
