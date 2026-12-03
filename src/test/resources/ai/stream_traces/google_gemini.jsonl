@@ -1,0 +1,3 @@
+{"data":"{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Reasoning...\",\"thought\":true}]}}]}"}
+{"data":"{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Hello\"}]}}]}"}
+{"data":"{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\" Gemini!\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":20,\"candidatesTokenCount\":7,\"totalTokenCount\":29,\"cachedContentTokenCount\":5,\"thoughtsTokenCount\":2}}"}

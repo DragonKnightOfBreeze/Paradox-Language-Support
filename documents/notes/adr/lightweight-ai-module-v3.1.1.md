@@ -77,10 +77,10 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 
 ### Phase 1：核心底座落地与离线测试矩阵（当前阶段，旧代码暂并存）
 
-- [ ] `icu.windea.pls.ai.model`：落地协议中立核心请求、消息、流事件（`AiStreamChunk`）、Token 用量（`AiUsage`）与错误密封分类（`AiHttpException`、`AiError` 及 `isRetryable` 判定）。
-- [ ] `icu.windea.pls.ai.providers`：落地 `AiProtocol`、`AiProviderPresets`（单文件集中 presets）、`AiModelDescriptor`、`AiModelSelector`、无状态 `AiProvider` 契约及 4 种协议实现。
-- [ ] `icu.windea.pls.ai.transport`：落地 `AiHttpTransport`（JDK `HttpClient` + `ProxyService` + 协程取消清理 + 重试退避 + 错误解析）、`SseEvent` 分帧器、NDJSON 读取与 4 套有状态 `AiStreamDecoder`。
-- [ ] `src/test/kotlin/icu/windea/pls/ai/`：基于 `com.sun.net.httpserver.HttpServer` 与 `.jsonl` 轨迹夹具建立全离线测试套件，覆盖 4 协议请求组装、模型拉取、SSE/NDJSON 分片解码、401/403/429/5xx 错误分类与重试边界、协程取消传播、`AiModelSelector` 与“配置 × 数据集”可复用测试矩阵雏形。
+- [x] `icu.windea.pls.ai.model`：落地协议中立核心请求、消息、流事件（`AiStreamChunk`）、Token 用量（`AiUsage`）与错误密封分类（`AiHttpException`、`AiError` 及 `isRetryable` 判定）。
+- [x] `icu.windea.pls.ai.providers`：落地 `AiProtocol`、`AiProviderPresets`（单文件集中 presets）、`AiModelDescriptor`、`AiModelSelector`、无状态 `AiProvider` 契约及 4 种协议实现。
+- [x] `icu.windea.pls.ai.transport`：落地 `AiHttpTransport`（JDK `HttpClient` + `ProxyService` + 协程取消清理 + 重试退避 + 错误解析）、`SseEvent` 分帧器、NDJSON 读取与 4 套有状态 `AiStreamDecoder`。
+- [x] `src/test/kotlin/icu/windea/pls/ai/`：基于 `com.sun.net.httpserver.HttpServer` 与 `.jsonl` 轨迹夹具建立全离线测试套件，覆盖 4 协议请求组装、模型拉取、SSE/NDJSON 分片解码、401/403/429/5xx 错误分类与重试边界、协程取消传播、`AiModelSelector` 与“配置 × 数据集”可复用测试矩阵雏形。
 
 ### Phase 2：`context/`、`prompts/` 与 `util/` 领域编排
 
@@ -106,7 +106,16 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 
 ## 关键代码位置
 
-- 待 Phase 1 至 Phase 3 落地后逐步补充。
+### Phase 1：协议中立底座、三层提供商与传输层
+
+- 模型层：`src/main/kotlin/icu/windea/pls/ai/model/AiMessage.kt`、`AiChatRequest.kt`、`AiUsage.kt`、`AiStreamChunk.kt`、`AiErrors.kt`
+- 提供商层：`src/main/kotlin/icu/windea/pls/ai/providers/AiProtocol.kt`、`AiModelDescriptor.kt`、`AiProviderOptions.kt`、`AiProviderPresets.kt`、`AiModelSelector.kt`、`AiProvider.kt`、`OpenAiProvider.kt`、`AnthropicProvider.kt`、`GoogleProvider.kt`、`OllamaProvider.kt`、`AiProviders.kt`
+- 传输与解码层：`src/main/kotlin/icu/windea/pls/ai/transport/SseEvent.kt`、`AiStreamDecoder.kt`、`AiErrorParser.kt`、`AiHttpTransport.kt`
+- 离线测试与夹具：`src/test/kotlin/icu/windea/pls/ai/providers/AiProviderRequestsAndModelsTest.kt`、`src/test/kotlin/icu/windea/pls/ai/transport/AiStreamDecoderTest.kt`、`src/test/kotlin/icu/windea/pls/ai/transport/AiHttpTransportOfflineMatrixTest.kt`、`src/test/resources/ai/stream_traces/*.jsonl`
+
+### 阶段实测验证记录
+
+- Phase 1（`2026-12-03`）：`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*"` 构建通过。共执行 61 个测试，其中 54 个通过（含 19 个 Phase 1 新增离线测试与 35 个既有的 `PromptTemplateEngineTest`）、7 个受 `ChronicleAssume.includeAi()` 门控的既有测试按预期跳过、0 个失败。
 
 ---
 
@@ -117,9 +126,12 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 3. **Prompt Caching 实际命中与本地化指令效果**：需在 Phase 2 / Phase 4 结合真实端点响应 `usage` 字段（如 `cached_tokens`、`cache_read_input_tokens`）评估静态前缀拆分与 XML 隔离标签对实际翻译质量及缓存命中的影响。
 4. **错误提示脱敏与日志观测性**：需核查流式失败日志与请求调试输出，确保永不将 API Key 或敏感凭据请求头写入 `idea.log`。
 5. **非流式与流式共用路径边界**：模型拉取与连接测试在当前阶段需要关注超时配置（短连接/读取超时）与首个有效包短路取消的行为一致性。
+6. **`JsonService` 非美化模式与 `prettyPrintIndent` 约束**：Phase 1 实测发现 `JsonOptions` 默认 `prettyPrintIndent = "  "`；当以 `prettyPrint = false` 调用 `JsonService.write` 时，若未将 `prettyPrintIndent` 保持为 `"    "`，`kotlinx.serialization` 会抛出 `IllegalArgumentException`。当前已在 `AiProviderSupport` 中显式指定 `prettyPrintIndent = "    "`，后续可评估是否在 `JsonService.resolveFormat` 中仅在 `prettyPrint == true` 时设置 `prettyPrintIndent`。
+7. **`AiHttpTransport` 客户端生命周期与关闭时机**：当前按 `(Proxy?, connectTimeoutMs)` 缓存 JDK `HttpClient` 实例以复用连接池与线程；在 Phase 3 迁移设置与插件卸载收口时，需评估是否需要按端点变化或生命周期清理闲置客户端实例。
 
 ---
 
 ## 修订记录
 
 - `2026-12-03`：创建初始自包含 ADR，确立核心架构决策、执行蓝图与评估问题清单，开始 Phase 1 底座实现。
+- `2026-12-03`：完成 Phase 1 核心底座落地与全离线测试矩阵验证，更新勾选状态、关键代码路径、实测结果及新发现评估问题（#6、#7）。
