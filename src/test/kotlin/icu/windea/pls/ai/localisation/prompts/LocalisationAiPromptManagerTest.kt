@@ -41,11 +41,11 @@ class LocalisationAiPromptManagerTest {
         Assert.assertEquals(emptySet<String>(), loader.extractPlaceholders(loader.load(LocalisationAiPromptManager.TRANSLATE_SYSTEM_PATH)))
         Assert.assertEquals(emptySet<String>(), loader.extractPlaceholders(loader.load(LocalisationAiPromptManager.POLISH_SYSTEM_PATH)))
         Assert.assertEquals(
-            setOf("game_type_title", "game_type_id", "target_locale_text", "target_locale_id"),
+            setOf("game_type_title", "game_type_id", "source_locale", "target_locale"),
             loader.extractPlaceholders(loader.load(LocalisationAiPromptManager.TRANSLATE_TASK_PATH)),
         )
         Assert.assertEquals(
-            setOf("game_type_title", "game_type_id"),
+            setOf("game_type_title", "game_type_id", "source_locale"),
             loader.extractPlaceholders(loader.load(LocalisationAiPromptManager.POLISH_TASK_PATH)),
         )
         for (feature in LocalisationRichTextFeature.entries) {
@@ -70,6 +70,7 @@ class LocalisationAiPromptManagerTest {
                 mapOf(
                     "game_type_title" to "Stellaris",
                     "game_type_id" to "stellaris",
+                    "source_locale" to "l_english (English)",
                     "unexpected_key" to "value",
                 ),
             )
@@ -106,6 +107,7 @@ class LocalisationAiPromptManagerTest {
         Assert.assertTrue(staticTranslatePrefix.contains("</rules>"))
 
         val locale = CwtLocaleConfig.resolveFallback()
+        val cnLocale = icu.windea.pls.lang.util.ParadoxLocaleManager.getLocaleConfig("l_simp_chinese")
         val batch1Context = AiContextCollectionResult(
             items = listOf(
                 AiContextItem("meta", LocalisationAiContextSections.METADATA, "Game: Stellaris", priority = 10),
@@ -125,6 +127,7 @@ class LocalisationAiPromptManagerTest {
         val job1Batch1 = LocalisationAiPromptManager.buildTranslationPrompts(
             entries = listOf(LocalisationPromptEntry("k1", "Hello")),
             targetLocale = locale,
+            sourceLocale = cnLocale,
             gameType = ParadoxGameType.Stellaris,
             extraInstructions = "  Line 1: keep sci-fi tone.\r\n\r\nLine 2: prefer concise UI labels.  ",
             contextResult = batch1Context,
@@ -132,6 +135,7 @@ class LocalisationAiPromptManagerTest {
         val job1Batch2 = LocalisationAiPromptManager.buildTranslationPrompts(
             entries = listOf(LocalisationPromptEntry("k2", "World")),
             targetLocale = locale,
+            sourceLocale = cnLocale,
             gameType = ParadoxGameType.Stellaris,
             extraInstructions = "  Line 1: keep sci-fi tone.\r\n\r\nLine 2: prefer concise UI labels.  ",
             contextResult = batch2Context,
@@ -144,9 +148,13 @@ class LocalisationAiPromptManagerTest {
             contextResult = null,
         )
 
-        // 跨游戏、跨附加说明共享完全静态前缀
+        // 跨游戏、跨附加说明共享完全静态前缀，并且 Locale 格式与 idWithText 对齐
         Assert.assertTrue(job1Batch1.systemPrompt.startsWith(staticTranslatePrefix))
+        Assert.assertTrue(job1Batch1.systemPrompt.contains("Source locale: l_simp_chinese (Simple Chinese)"))
+        Assert.assertTrue(job1Batch1.systemPrompt.contains("Target locale: l_english (English)"))
         Assert.assertTrue(job2.systemPrompt.startsWith(staticTranslatePrefix))
+        Assert.assertFalse(job2.systemPrompt.contains("Source locale:"))
+        Assert.assertTrue(job2.systemPrompt.contains("Target locale: l_english (English)"))
         // 同作业不同分块的完整 System Prompt 保持字节级一致
         Assert.assertEquals(job1Batch1.systemPrompt, job1Batch2.systemPrompt)
 
@@ -181,13 +189,22 @@ class LocalisationAiPromptManagerTest {
         Assert.assertTrue(staticPolishPrefix.contains("professional video game localisation editor"))
         Assert.assertFalse(staticPolishPrefix.contains("experienced mod author"))
 
-        val messages = LocalisationAiPromptManager.buildPolishingPrompts(
+        val messagesWithoutLocale = LocalisationAiPromptManager.buildPolishingPrompts(
             entries = listOf(LocalisationPromptEntry("ui_ok", "Confirm")),
             gameType = ParadoxGameType.Vic3,
         )
-        Assert.assertTrue(messages.systemPrompt.startsWith(staticPolishPrefix))
-        Assert.assertTrue(messages.systemPrompt.contains("Victoria 3 (vic3)"))
-        Assert.assertFalse(messages.systemPrompt.contains("Target locale"))
-        Assert.assertTrue(messages.userPrompt.contains("<entries>\nui_ok: \"Confirm\"\n</entries>"))
+        Assert.assertTrue(messagesWithoutLocale.systemPrompt.startsWith(staticPolishPrefix))
+        Assert.assertTrue(messagesWithoutLocale.systemPrompt.contains("Victoria 3 (vic3)"))
+        Assert.assertFalse(messagesWithoutLocale.systemPrompt.contains("Target locale"))
+        Assert.assertFalse(messagesWithoutLocale.systemPrompt.contains("Locale:"))
+        Assert.assertTrue(messagesWithoutLocale.userPrompt.contains("<entries>\nui_ok: \"Confirm\"\n</entries>"))
+
+        val messagesWithLocale = LocalisationAiPromptManager.buildPolishingPrompts(
+            entries = listOf(LocalisationPromptEntry("ui_ok", "确认")),
+            sourceLocale = icu.windea.pls.lang.util.ParadoxLocaleManager.getLocaleConfig("l_simp_chinese"),
+            gameType = ParadoxGameType.Vic3,
+        )
+        Assert.assertTrue(messagesWithLocale.systemPrompt.contains("Locale: l_simp_chinese (Simple Chinese)"))
+        Assert.assertFalse(messagesWithLocale.systemPrompt.contains("Target locale"))
     }
 }

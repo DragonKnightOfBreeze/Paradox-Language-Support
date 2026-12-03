@@ -311,6 +311,7 @@ data class AiProviderMatrixTarget(
             baseUrl = baseUrl,
             apiKey = apiKey,
             apiKeyEnvNames = preset.apiKeyEnvNames,
+            isAggregator = preset.isAggregator,
             connectTimeoutMs = connectTimeoutMs,
             requestTimeoutMs = requestTimeoutMs,
             maxRetries = maxRetries,
@@ -536,13 +537,16 @@ object AiTestMatrixSupport {
     ): String {
         target.resolveExplicitModel(environment)?.let { return it }
         val models = AiProviders.get(target.protocol).listModels(providerOptions, transport)
-        return AiModelSelector.DEFAULT.selectFastModel(models)?.id
+        return AiModelSelector.DEFAULT.selectFastModel(models, isAggregator = providerOptions.isAggregator)?.id
             ?: models.firstOrNull()?.id
             ?: error("Provider '${target.id}' returned an empty model list and no model override env var was set.")
     }
 
-    fun selectCandidateModelsForOffline(models: List<AiModelDescriptor>): AiModelDescriptor {
-        return AiModelSelector.DEFAULT.selectFastModel(models)
+    fun selectCandidateModelsForOffline(
+        models: List<AiModelDescriptor>,
+        isAggregator: Boolean = false,
+    ): AiModelDescriptor {
+        return AiModelSelector.DEFAULT.selectFastModel(models, isAggregator = isAggregator)
             ?: models.firstOrNull()
             ?: error("Offline mock returned empty model list")
     }
@@ -631,7 +635,8 @@ object AiTestMatrixSupport {
         return when (protocol) {
             AiProtocol.OPENAI -> when (targetId) {
                 "deepseek" -> """{"data":[{"id":"deepseek-reasoner"},{"id":"deepseek-chat"}]}"""
-                "openrouter" -> """{"data":[{"id":"openai/gpt-4.1"},{"id":"openai/gpt-4o-mini"},{"id":"openai/gpt-5-nano"}]}"""
+                "openrouter" -> """{"data":[{"id":"anthropic/claude-haiku-4-5"},{"id":"openai/gpt-4.1"},{"id":"openai/gpt-4o-mini"},{"id":"openai/gpt-5-nano"}]}"""
+                "aihubmix" -> """{"data":[{"id":"claude-haiku-4-5"},{"id":"gpt-4o-mini"},{"id":"deepseek-reasoner"},{"id":"deepseek-chat"}]}"""
                 else -> """{"data":[{"id":"$targetId-pro"},{"id":"$targetId-mini"}]}"""
             }
             AiProtocol.ANTHROPIC -> """{"data":[{"id":"claude-sonnet-4-5","display_name":"Claude Sonnet 4.5"},{"id":"claude-haiku-4-5","display_name":"Claude Haiku 4.5"}]}"""

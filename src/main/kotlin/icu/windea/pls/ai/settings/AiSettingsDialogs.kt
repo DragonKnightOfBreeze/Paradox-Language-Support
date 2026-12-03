@@ -55,6 +55,7 @@ class AiProviderDialog(
     private val isNew: Boolean,
 ) : DialogWrapper(null) {
     private var currentPresetId: String? = initialProvider.presetId
+    private var currentIsAggregator: Boolean = initialProvider.effectiveIsAggregator()
     private val idField = JBTextField(initialProvider.id)
     private val nameField = JBTextField(initialProvider.name)
     private val enabledCheckBox = JBCheckBox(ChronicleAiBundle.message("settings.ai.provider.dialog.enabled"), initialProvider.enabled)
@@ -281,9 +282,11 @@ class AiProviderDialog(
     private fun applyPresetTemplate(preset: AiProviderPreset?) {
         if (preset == null) {
             currentPresetId = null
+            currentIsAggregator = false
             return
         }
         currentPresetId = preset.id
+        currentIsAggregator = preset.isAggregator
         idField.text = generateUniqueId(preset.id, existingIds)
         nameField.text = preset.name
         protocolCombo.selectedItem = preset.protocol
@@ -324,7 +327,7 @@ class AiProviderDialog(
                     statusLabel.text = ChronicleAiBundle.message("settings.ai.providers.fetchSuccess", fetched.size)
                     if (fetched.isNotEmpty()) {
                         val existingIdsSet = modelListModel.items.mapTo(hashSetOf()) { it.id }
-                        val picker = AiFetchModelsDialog(fetched, existingIdsSet)
+                        val picker = AiFetchModelsDialog(fetched, existingIdsSet, isAggregator = draft.effectiveIsAggregator())
                         if (picker.showAndGet()) {
                             for (chosen in picker.selectedModels) {
                                 if (chosen.id !in existingIdsSet) {
@@ -415,6 +418,7 @@ class AiProviderDialog(
             protocol = protocol,
             baseUrl = baseUrlField.text.trim(),
             presetId = currentPresetId,
+            isAggregator = currentIsAggregator,
             preferEnvApiKey = preferEnvCheckBox.isSelected,
             apiKeyEnvNames = envNames,
             customHeaders = parseHeaders(headersArea.text),
@@ -538,6 +542,7 @@ class AiModelDialog(initialModel: AiModelSettings) : DialogWrapper(null) {
 class AiFetchModelsDialog(
     private val allModels: List<AiModelDescriptor>,
     private val alreadyConfiguredIds: Set<String>,
+    private val isAggregator: Boolean = false,
 ) : DialogWrapper(null) {
     private val searchField = SearchTextField(false)
     private val checkBoxList = CheckBoxList<AiModelDescriptor>()
@@ -573,7 +578,7 @@ class AiFetchModelsDialog(
     }
 
     override fun createCenterPanel(): JComponent {
-        val fastModel = AiModelSelector.DEFAULT.selectFastModel(allModels)
+        val fastModel = AiModelSelector.DEFAULT.selectFastModel(allModels, isAggregator = isAggregator)
         val panel = panel {
             if (fastModel != null) {
                 row {

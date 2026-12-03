@@ -116,7 +116,14 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
         Assert.assertTrue(contextText.contains("`_tt`"))
         Assert.assertTrue(contextText.contains("[before] ai_fixture_intro:"))
         Assert.assertTrue(contextText.contains("[after] ai_fixture_outro:"))
-        Assert.assertTrue("Missing [l_english] reference in contextText:\n$contextText", contextText.contains("[l_english] trait_psionic_echo: \"Psionic Echo\""))
+        Assert.assertFalse(
+            "Target locale [l_english] must not leak into other-locale references:\n$contextText",
+            contextText.contains("Reference texts in other locales:"),
+        )
+        Assert.assertFalse(
+            "Target locale entry [l_english] trait_psionic_echo must not leak:\n$contextText",
+            contextText.contains("[l_english] trait_psionic_echo:"),
+        )
         Assert.assertTrue(contextText.contains("ai_fixture_intro: \"编年史星区简报\" -> \"Chronicle Sector Bulletin\""))
         Assert.assertTrue("Missing resolved cascade parameter:\n$contextText", contextText.contains("ai_param_hop1:"))
         Assert.assertTrue("Missing resolved scripted variable:\n$contextText", contextText.contains("@ai_archive_cap = 250"))
@@ -187,7 +194,14 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
         Assert.assertTrue(contextText.contains("Hearts of Iron IV (hoi4)"))
         Assert.assertTrue(contextText.contains("Old World Chronicle Fixture"))
         Assert.assertTrue("Missing resolved HOI4 parameter:\n$contextText", contextText.contains("emp_imperial_decree_term: \"Reikland Martial Writ\""))
-        Assert.assertTrue(contextText.contains("[l_english] emp_reikland_muster_desc:"))
+        Assert.assertFalse(
+            "Target locale [l_english] must not leak into other-locale references:\n$contextText",
+            contextText.contains("Reference texts in other locales:"),
+        )
+        Assert.assertFalse(
+            "Target locale [l_english] emp_reikland_muster_desc must not leak:\n$contextText",
+            contextText.contains("[l_english] emp_reikland_muster_desc:"),
+        )
 
         val syntaxIds = contextResult.itemsFor(LocalisationAiContextSections.SYNTAX_NOTES).map { it.id }.toSet()
         Assert.assertTrue("localisation.syntax.parameter" in syntaxIds)
@@ -236,6 +250,14 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
         Assert.assertTrue("Missing resolved Vic3 parameter:\n$contextText", contextText.contains("azeroth_sunwell_edict: \"Silvermoon Transit Accord\""))
         Assert.assertTrue("Missing resolved Vic3 concept:\n$contextText", contextText.contains("concept_stormwind_charter: \"Stormwind Royal Charter\""))
         Assert.assertTrue("Missing [concept_sunwell_tribute] resolution:\n$contextText", contextText.contains("concept_sunwell_tribute: \"Sunwell Arcane Tribute\""))
+        Assert.assertFalse(
+            "Target locale [l_english] must not leak into other-locale references:\n$contextText",
+            contextText.contains("Reference texts in other locales:"),
+        )
+        Assert.assertFalse(
+            "Target locale [l_english] azeroth_silvermoon_dispatch must not leak:\n$contextText",
+            contextText.contains("[l_english] azeroth_silvermoon_dispatch:"),
+        )
 
         val syntaxIds = contextResult.itemsFor(LocalisationAiContextSections.SYNTAX_NOTES).map { it.id }.toSet()
         val expectedSyntaxIds = loaded.dataset.expectedRichTextFeatures.map { "localisation.syntax.${it.id}" }.toSet()

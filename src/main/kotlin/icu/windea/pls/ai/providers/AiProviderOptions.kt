@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonObject
  * @property baseUrl API 基础端点地址。
  * @property apiKey 显式配置的密钥文本；为空时可回退至 [apiKeyEnvNames]。
  * @property apiKeyEnvNames 按优先级排列的候选环境变量名列表。
+ * @property isAggregator 是否为多模型聚合中转服务商（影响自动快速模型选型策略）。
  * @property customHeaders 渠道级自定义 HTTP 请求头。
  * @property extraBody 渠道级额外 JSON 请求体参数。
  * @property connectTimeoutMs 连接超时毫秒数。
@@ -24,6 +25,7 @@ data class AiProviderOptions(
     val baseUrl: String,
     val apiKey: String? = null,
     val apiKeyEnvNames: List<String> = emptyList(),
+    val isAggregator: Boolean = false,
     val customHeaders: Map<String, String> = emptyMap(),
     val extraBody: JsonObject? = null,
     val connectTimeoutMs: Long = 15_000L,

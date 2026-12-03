@@ -75,13 +75,40 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
     }
 
     @Test
+    fun deepSeek_validPolishing() {
+        runValidDatasetTest(
+            target = AiProviderMatrixTargets.DEEPSEEK,
+            dataset = AiTestDatasets.STELLARIS_LOCALISATION,
+            operationOverride = LocalisationAiOperation.POLISH,
+        )
+    }
+
+    @Test
     fun googleGemini_validTranslation() {
         runValidDatasetTest(AiProviderMatrixTargets.GOOGLE)
     }
 
     @Test
+    fun googleGemini_validPolishing() {
+        runValidDatasetTest(
+            target = AiProviderMatrixTargets.GOOGLE,
+            dataset = AiTestDatasets.STELLARIS_LOCALISATION,
+            operationOverride = LocalisationAiOperation.POLISH,
+        )
+    }
+
+    @Test
     fun aiHubMix_validTranslation() {
         runValidDatasetTest(AiProviderMatrixTargets.AIHUBMIX)
+    }
+
+    @Test
+    fun aiHubMix_validPolishing() {
+        runValidDatasetTest(
+            target = AiProviderMatrixTargets.AIHUBMIX,
+            dataset = AiTestDatasets.STELLARIS_LOCALISATION,
+            operationOverride = LocalisationAiOperation.POLISH,
+        )
     }
 
     @Test
@@ -177,6 +204,7 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
         target: AiProviderMatrixTarget,
         dataset: AiLocalisationTestDataset = AiTestDatasets.STELLARIS_LOCALISATION,
         requireKey: Boolean = target.preset.requiresApiKey,
+        operationOverride: LocalisationAiOperation? = null,
     ) {
         val apiKey = target.resolveApiKey()
         if (requireKey) {
@@ -198,14 +226,19 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
             requestTimeoutMs = 90_000L,
             maxRetries = 1,
         )
-        val operation = if (target.defaultOperation == LocalisationAiOperation.POLISH) {
+        val operation = operationOverride ?: if (target.defaultOperation == LocalisationAiOperation.POLISH) {
             LocalisationAiOperation.POLISH
         } else {
             dataset.operation
         }
         val targetLocale = if (operation == LocalisationAiOperation.TRANSLATE) dataset.resolveTargetLocale() else null
 
-        val (auditOptions, auditSink) = AiTestMatrixSupport.createAuditContext("live/${dataset.id}-${target.id}")
+        val subDir = if (operation == LocalisationAiOperation.POLISH) {
+            "live/polish-${dataset.id}-${target.id}"
+        } else {
+            "live/${dataset.id}-${target.id}"
+        }
+        val (auditOptions, auditSink) = AiTestMatrixSupport.createAuditContext(subDir)
         val (selectedModelId, summary) = runBlocking {
             val modelId = AiTestMatrixSupport.selectFastOrFirstModelId(target, providerOptions, liveTransport)
             val request = LocalisationAiRequest(
@@ -234,6 +267,18 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
             "[${target.id}] All processed entries must have non-blank newText (model=$selectedModelId)",
             entries.all { it.newText.isNotBlank() },
         )
+        val expectedDirPrefix = if (operation == LocalisationAiOperation.POLISH) {
+            "localisation-polishing@"
+        } else {
+            "localisation-translation@"
+        }
+        val sessionDir = java.nio.file.Files.list(auditOptions.outputDirectory).use { stream ->
+            stream.filter { it.fileName.toString().startsWith(expectedDirPrefix) }.findFirst().orElse(null)
+        }
+        Assert.assertNotNull("[${target.id}] Missing audit session dir $expectedDirPrefix", sessionDir)
+        val chunk1 = sessionDir!!.resolve("chunks").resolve("001")
+        Assert.assertTrue(java.nio.file.Files.isRegularFile(chunk1.resolve("input.txt")))
+        Assert.assertTrue(java.nio.file.Files.isRegularFile(chunk1.resolve("output.txt")))
         println(
             "[AI LIVE MATRIX PASS] provider=${target.id}, dataset=${dataset.id}, op=$operation, " +
                 "model=$selectedModelId, processed=${summary.processedCount}, warnings=${summary.warnings.size}, " +

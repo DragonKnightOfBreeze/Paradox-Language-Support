@@ -9,6 +9,7 @@ package icu.windea.pls.ai.providers
  * @property defaultBaseUrl 默认基础端点地址。
  * @property apiKeyEnvNames 候选环境变量名列表（按优先级排序）。
  * @property requiresApiKey 是否常规要求提供 API Key。
+ * @property isAggregator 是否为多模型聚合中转服务商。
  * @property consoleUrl 可选 API Key / 控制台管理页面地址。
  * @property billingUrl 可选计费 / 充值页面地址。
  */
@@ -19,6 +20,7 @@ data class AiProviderPreset(
     val defaultBaseUrl: String,
     val apiKeyEnvNames: List<String> = emptyList(),
     val requiresApiKey: Boolean = true,
+    val isAggregator: Boolean = false,
     val consoleUrl: String? = null,
     val billingUrl: String? = null,
 ) {
@@ -36,6 +38,7 @@ data class AiProviderPreset(
             baseUrl = baseUrl,
             apiKey = apiKey,
             apiKeyEnvNames = apiKeyEnvNames,
+            isAggregator = isAggregator,
             customHeaders = customHeaders,
             maxRetries = maxRetries,
         )
@@ -124,6 +127,7 @@ object AiProviderPresets {
         protocol = AiProtocol.OPENAI,
         defaultBaseUrl = "https://openrouter.ai/api/v1",
         apiKeyEnvNames = listOf("OPENROUTER_API_KEY"),
+        isAggregator = true,
         consoleUrl = "https://openrouter.ai/keys",
         billingUrl = "https://openrouter.ai/credits",
     )
@@ -134,6 +138,7 @@ object AiProviderPresets {
         protocol = AiProtocol.OPENAI,
         defaultBaseUrl = "https://aihubmix.com/v1",
         apiKeyEnvNames = listOf("AIHUBMIX_API_KEY"),
+        isAggregator = true,
         consoleUrl = "https://aihubmix.com/token",
         billingUrl = "https://aihubmix.com/topup",
     )

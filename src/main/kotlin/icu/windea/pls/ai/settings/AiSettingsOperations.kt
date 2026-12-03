@@ -110,7 +110,7 @@ object AiSettingsOperations {
 
             if (targetModelId == null) {
                 val remoteModels = adapter.listModels(providerOptions, transport)
-                targetModelId = modelSelector.selectFastModel(remoteModels)?.id
+                targetModelId = modelSelector.selectFastModel(remoteModels, isAggregator = providerOptions.isAggregator)?.id
                     ?: remoteModels.firstOrNull()?.id
                 logger.debug {
                     "[AI SETTINGS] Auto-selected test model=$targetModelId from ${remoteModels.size} fetched model(s) for provider=${provider.id}"

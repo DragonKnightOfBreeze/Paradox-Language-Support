@@ -246,6 +246,26 @@ class AiProviderRequestsAndModelsTest {
         val mixedAggregator = listOf("Doubao-lite-32k", "o1-mini-2024-09-12", "qwen2.5-7b-instruct", "gpt-4.1-mini", "gemini-2.5-flash-image")
         Assert.assertEquals("gpt-4.1-mini", AiModelSelector.DEFAULT.selectFastModelId(mixedAggregator))
 
+        // luna 纳入轻量快速词元
+        Assert.assertTrue(selector.isFastModelId("gemini-2.5-luna"))
+        Assert.assertEquals("vendor-luna", selector.selectFastModelId(listOf("vendor-pro", "vendor-luna")))
+
+        // 中转站模式优先：non-reasoning -> deepseek -> gpt -> claude -> gemini -> 其他 -> isFast -> 版本降序
+        val aggregatorMixed = listOf("claude-haiku-4-5", "gpt-4o-mini", "gemini-2.5-flash", "deepseek-reasoner", "deepseek-chat")
+        Assert.assertEquals("deepseek-chat", selector.selectFastModelId(aggregatorMixed, isAggregator = true))
+
+        val gptOverClaude = listOf("claude-haiku-4-5", "gpt-4o-mini", "gemini-2.5-flash")
+        Assert.assertEquals("gpt-4o-mini", selector.selectFastModelId(gptOverClaude, isAggregator = true))
+
+        // 非中转站模式保持轻量关键字与版本号优先
+        Assert.assertEquals("claude-haiku-4-5", selector.selectFastModelId(aggregatorMixed, isAggregator = false))
+
+        // 预设标记透传
+        Assert.assertTrue(AiProviderPresets.OPENROUTER.isAggregator)
+        Assert.assertTrue(AiProviderPresets.AIHUBMIX.isAggregator)
+        Assert.assertFalse(AiProviderPresets.DEEPSEEK.isAggregator)
+        Assert.assertTrue(AiProviderPresets.AIHUBMIX.toOptions().isAggregator)
+
         Assert.assertNull(AiModelSelector.DEFAULT.selectFastModel(emptyList()))
     }
 

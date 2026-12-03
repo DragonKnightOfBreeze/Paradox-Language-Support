@@ -6,6 +6,7 @@ import icu.windea.pls.ai.localisation.LocalisationAiManager
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
 import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
 import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
+import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
 import icu.windea.pls.ai.model.AiError
 import icu.windea.pls.ai.model.AiHttpException
 import icu.windea.pls.ai.providers.AiModelOptions
@@ -21,11 +22,12 @@ import org.junit.Assert
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
+import java.nio.file.Files
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * 「测试数据集 × 预设提供商」全离线确定性矩阵测试（覆盖端到端成功链路与非法 API Key 鉴权失败边界）。
+ * 「测试数据集 × 预设提供商」全离线确定性矩阵测试（覆盖翻译与润色成功链路以及非法 API Key 鉴权失败边界）。
  *
  * @see AiTestDatasets
  * @see AiProviderMatrixTargets
@@ -50,11 +52,31 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
 
     @Test
     fun offlineMatrix_datasetsTimesProviders_successRoundTrip() {
-        for (dataset in AiTestDatasets.all) {
+        runOfflineSuccessMatrix(operationOverride = null, tagPrefix = "EN")
+    }
+
+    @Test
+    fun offlineMatrix_datasetsTimesProviders_polishingRoundTrip() {
+        runOfflineSuccessMatrix(operationOverride = LocalisationAiOperation.POLISH, tagPrefix = "POLISHED")
+    }
+
+    private fun runOfflineSuccessMatrix(
+        operationOverride: LocalisationAiOperation?,
+        tagPrefix: String,
+    ) {
+        val datasets = if (operationOverride == LocalisationAiOperation.POLISH) {
+            listOf(AiTestDatasets.STELLARIS_LOCALISATION, AiTestDatasets.HOI4_LOCALISATION, AiTestDatasets.VIC3_LOCALISATION)
+        } else {
+            AiTestDatasets.all
+        }
+
+        for (dataset in datasets) {
             clearIntegrationTest()
             val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, dataset)
             val entries = loaded.sampleContexts()
             Assert.assertTrue("Dataset ${dataset.id} should have sample entries", entries.isNotEmpty())
+            val operation = operationOverride ?: dataset.operation
+            val targetLocale = if (operation == LocalisationAiOperation.TRANSLATE) dataset.resolveTargetLocale() else null
 
             for (target in AiProviderMatrixTargets.all) {
                 entries.forEach { it.newText = it.text }
@@ -74,7 +96,7 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
                             val chunkEntries = entries.filter { entriesBlock.contains("${it.key}:") }
                                 .ifEmpty { entries }
                             val chunkResponseText = chunkEntries.joinToString("\n") { ctx ->
-                                """${ctx.prefix}"[EN:${target.id}] ${ctx.text}""""
+                                """${ctx.prefix}"[$tagPrefix:${target.id}] ${ctx.text}""""
                             }
                             AiTestMatrixSupport.respondStream(exchange, target.protocol, chunkResponseText)
                         }
@@ -89,23 +111,30 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
                         maxRetries = 1,
                     )
 
-                    val (auditOptions, auditSink) = AiTestMatrixSupport.createAuditContext("offline/${dataset.id}-${target.id}")
+                    val auditSubDir = if (operation == LocalisationAiOperation.POLISH) {
+                        "offline/polish-${dataset.id}-${target.id}"
+                    } else {
+                        "offline/${dataset.id}-${target.id}"
+                    }
+                    val (auditOptions, auditSink) = AiTestMatrixSupport.createAuditContext(auditSubDir)
                     val summary = runBlocking {
                         val models = provider.listModels(providerOptions, fastTransport)
-                        val selectedModel = AiTestMatrixSupport.selectCandidateModelsForOffline(models)
-                        if (target.protocol == AiProtocol.GOOGLE) {
-                            Assert.assertEquals("gemini-2.5-flash", selectedModel.id)
+                        val selectedModel = AiTestMatrixSupport.selectCandidateModelsForOffline(models, isAggregator = providerOptions.isAggregator)
+                        when {
+                            target.protocol == AiProtocol.GOOGLE -> Assert.assertEquals("gemini-2.5-flash", selectedModel.id)
+                            target.id == "aihubmix" -> Assert.assertEquals("deepseek-chat", selectedModel.id)
+                            target.id == "openrouter" -> Assert.assertEquals("openai/gpt-5-nano", selectedModel.id)
                         }
 
                         val request = LocalisationAiRequest(
-                            operation = dataset.operation,
+                            operation = operation,
                             project = project,
                             file = loaded.targetFile,
                             contexts = entries,
                             providerOptions = providerOptions,
                             modelOptions = AiModelOptions(id = selectedModel.id),
                             presetId = target.id,
-                            targetLocale = dataset.resolveTargetLocale(),
+                            targetLocale = targetLocale,
                             aiOptions = LocalisationAiOptions(
                                 chunkMaxEntries = 2,
                                 chunkMaxChars = 6_000,
@@ -117,14 +146,28 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
                         LocalisationAiManager.execute(request, transport = fastTransport, auditSink = auditSink)
                     }
 
-                    Assert.assertEquals("Processed count mismatch for ${dataset.id} x ${target.id}", entries.size, summary.processedCount)
-                    Assert.assertTrue(entries.all { it.newText.startsWith("[EN:${target.id}] ") })
+                    Assert.assertEquals("Processed count mismatch for $operation ${dataset.id} x ${target.id}", entries.size, summary.processedCount)
+                    Assert.assertTrue(entries.all { it.newText.startsWith("[$tagPrefix:${target.id}] ") })
                     if (entries.size > 2) {
                         Assert.assertTrue(
-                            "Expected previous-batch memory anchor in 2nd chunk request for ${dataset.id} x ${target.id}",
+                            "Expected previous-batch memory anchor in 2nd chunk request for $operation ${dataset.id} x ${target.id}",
                             capturedRequests.last().contains("Previous batch reference pairs"),
                         )
                     }
+
+                    val expectedDirPrefix = if (operation == LocalisationAiOperation.POLISH) {
+                        "localisation-polishing@"
+                    } else {
+                        "localisation-translation@"
+                    }
+                    val auditDir = auditOptions.outputDirectory
+                    val sessionDir = Files.list(auditDir).use { stream ->
+                        stream.filter { it.fileName.toString().startsWith(expectedDirPrefix) }.findFirst().orElse(null)
+                    }
+                    Assert.assertNotNull("Expected audit session dir with prefix $expectedDirPrefix under $auditDir", sessionDir)
+                    val chunk1Dir = sessionDir!!.resolve("chunks").resolve("001")
+                    Assert.assertTrue("Missing chunks/001/input.txt", Files.isRegularFile(chunk1Dir.resolve("input.txt")))
+                    Assert.assertTrue("Missing chunks/001/output.txt", Files.isRegularFile(chunk1Dir.resolve("output.txt")))
                 }
             }
         }

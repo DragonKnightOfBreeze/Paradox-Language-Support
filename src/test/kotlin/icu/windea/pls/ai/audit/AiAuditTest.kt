@@ -159,6 +159,7 @@ class AiAuditTest : BasePlatformTestCase(), ChronicleTestScope {
                 ),
                 systemPrompt = "System prompt with $secret",
                 userPrompt = "User prompt text",
+                inputText = "k1: \"Hello\" with $secret",
                 thinkingText = "Thought chain trace",
                 outputText = "k1: \"你好\"",
                 warnings = listOf("extra_key skipped"),
@@ -175,7 +176,7 @@ class AiAuditTest : BasePlatformTestCase(), ChronicleTestScope {
         )
 
         val chunkDir = sessionDir.resolve("chunks").resolve("001")
-        for (name in listOf("metadata.json", "context.json", "system-prompt.md", "user-prompt.md", "thinking.txt", "output.txt")) {
+        for (name in listOf("metadata.json", "context.json", "system-prompt.md", "user-prompt.md", "input.txt", "thinking.txt", "output.txt")) {
             Assert.assertTrue("Missing chunk artifact $name", chunkDir.resolve(name).exists())
         }
 
@@ -199,9 +200,12 @@ class AiAuditTest : BasePlatformTestCase(), ChronicleTestScope {
         // 所有审计产物与控制台输出不得泄漏明文密钥
         val sessionLogText = sessionDir.resolve("session.log").readText()
         val systemPromptText = chunkDir.resolve("system-prompt.md").readText()
+        val inputText = chunkDir.resolve("input.txt").readText()
         Assert.assertFalse(sessionJsonText.contains(secret))
         Assert.assertFalse(sessionLogText.contains(secret))
         Assert.assertFalse(systemPromptText.contains(secret))
+        Assert.assertFalse(inputText.contains(secret))
+        Assert.assertTrue(inputText.contains("***"))
         Assert.assertTrue(sessionLogText.contains("***"))
         Assert.assertTrue(printedLines.any { it.contains("[AI AUDIT START]") && it.contains(sessionDir.toString()) })
         Assert.assertTrue(printedLines.any { it.contains("[AI AUDIT CHUNK]") && it.contains("cached=80") })
@@ -302,6 +306,11 @@ class AiAuditTest : BasePlatformTestCase(), ChronicleTestScope {
             Assert.assertEquals(74, sessionRecord.usage?.totalTokens)
 
             val chunkDir = sessionDir.resolve("chunks").resolve("001")
+            val inputText = chunkDir.resolve("input.txt").readText()
+            val userPromptText = chunkDir.resolve("user-prompt.md").readText()
+            val expectedEntries = userPromptText.substringAfter("<entries>\n").substringBefore("\n</entries>")
+            Assert.assertEquals("greeting_hi: \"Hello Commander\"", inputText)
+            Assert.assertEquals(expectedEntries, inputText)
             Assert.assertTrue(chunkDir.resolve("thinking.txt").readText().contains("Analyzing sci-fi tone"))
             Assert.assertTrue(chunkDir.resolve("output.txt").readText().contains("greeting_hi"))
             Assert.assertTrue(consoleLines.any { it.contains("[AI AUDIT FINISH]") && it.contains(sessionDir.toString()) })

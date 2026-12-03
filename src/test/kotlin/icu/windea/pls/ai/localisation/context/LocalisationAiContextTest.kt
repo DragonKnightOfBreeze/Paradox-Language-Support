@@ -168,6 +168,183 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
     }
 
     @Test
+    fun collect_otherLocaleReferences_excludesTargetLocaleAndPrefersThirdLocale() {
+        initConfigGroups(project, ParadoxGameType.Stellaris)
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/multi_ref_l_english.yml")
+        myFixture.configureByText(
+            "multi_ref_l_english.yml",
+            """
+            l_english:
+             shared_entry:0 "Target English Answer"
+            """.trimIndent(),
+        )
+        ParadoxAnalysisInjectionManager.clearMarkedFileInfo()
+
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/french/multi_ref_l_french.yml")
+        myFixture.configureByText(
+            "multi_ref_l_french.yml",
+            """
+            l_french:
+             shared_entry:0 "Réponse française"
+            """.trimIndent(),
+        )
+        ParadoxAnalysisInjectionManager.clearMarkedFileInfo()
+
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/german/multi_ref_l_german.yml")
+        myFixture.configureByText(
+            "multi_ref_l_german.yml",
+            """
+            l_german:
+             shared_entry:0 "Deutsche Referenz"
+            """.trimIndent(),
+        )
+        ParadoxAnalysisInjectionManager.clearMarkedFileInfo()
+
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/simp_chinese/multi_ref_l_simp_chinese.yml")
+        val targetFile = myFixture.configureByText(
+            "multi_ref_l_simp_chinese.yml",
+            """
+            l_simp_chinese:
+             shared_entry:0 "待翻译中文条目"
+            """.trimIndent(),
+        ) as ParadoxLocalisationFile
+        ParadoxAnalysisInjectionManager.clearMarkedFileInfo()
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val contexts = runSmartReadAction {
+            ParadoxLocalisationFileManipulationService.localisations(targetFile)
+                .map { ParadoxLocalisationManipulationContext.create(it) }
+                .toList()
+        }
+        val enLocale = CwtLocaleConfig.resolveFallback()
+        val settingsState = ChronicleSettings.getInstance().state
+        val oldPreferred = settingsState.preferredLocale
+        settingsState.preferredLocale = "l_german"
+        try {
+            // 1. targetLocale = l_english 时，严格排除 l_english 与 l_simp_chinese，命中第三语言参考（并按 preferPreferredLocale 优先 l_german）
+            val preferThird = runBlocking {
+                AiContextManager.collect(
+                    LocalisationAiContextRequest(
+                        project = project,
+                        file = targetFile,
+                        allContexts = contexts,
+                        batchContexts = contexts,
+                        targetLocale = enLocale,
+                        options = LocalisationAiContextOptions(
+                            includeMetadata = false,
+                            includeKeyNamespaceHints = false,
+                            includeNeighborEntries = false,
+                            includeRichTextSyntaxNotes = false,
+                            includeSyntheticMemory = false,
+                            includeParameterResolutions = false,
+                            includeConceptResolutions = false,
+                            includeOtherLocaleReferences = true,
+                            referenceLocales = listOf("l_english", "l_french", "l_german"),
+                            maxReferenceEntries = 5,
+                            preferPreferredLocaleForReferences = true,
+                        ),
+                    ),
+                    contributors = listOf(LocalisationOtherLocaleContextContributor()),
+                )
+            }
+            val preferThirdText = preferThird.formatSections(LocalisationAiContextSections.CONTEXT)
+            Assert.assertFalse("Target locale must be excluded:\n$preferThirdText", preferThirdText.contains("[l_english]"))
+            Assert.assertFalse("Target answer text must not leak:\n$preferThirdText", preferThirdText.contains("Target English Answer"))
+            Assert.assertTrue("Expected third-locale German reference:\n$preferThirdText", preferThirdText.contains("[l_german] shared_entry: \"Deutsche Referenz\""))
+
+            // 2. 关闭 preferPreferredLocaleForReferences 时按配置顺序命中第一门第三语言（l_french），同样绝不泄露 l_english
+            val configOrderThird = runBlocking {
+                AiContextManager.collect(
+                    LocalisationAiContextRequest(
+                        project = project,
+                        file = targetFile,
+                        allContexts = contexts,
+                        batchContexts = contexts,
+                        targetLocale = enLocale,
+                        options = LocalisationAiContextOptions(
+                            includeMetadata = false,
+                            includeKeyNamespaceHints = false,
+                            includeNeighborEntries = false,
+                            includeRichTextSyntaxNotes = false,
+                            includeSyntheticMemory = false,
+                            includeParameterResolutions = false,
+                            includeConceptResolutions = false,
+                            includeOtherLocaleReferences = true,
+                            referenceLocales = listOf("l_english", "l_french", "l_german"),
+                            maxReferenceEntries = 5,
+                            preferPreferredLocaleForReferences = false,
+                        ),
+                    ),
+                    contributors = listOf(LocalisationOtherLocaleContextContributor()),
+                )
+            }
+            val configOrderText = configOrderThird.formatSections(LocalisationAiContextSections.CONTEXT)
+            Assert.assertFalse(configOrderText.contains("[l_english]"))
+            Assert.assertTrue(configOrderText.contains("[l_french] shared_entry: \"Réponse française\""))
+        } finally {
+            settingsState.preferredLocale = oldPreferred
+        }
+    }
+
+    @Test
+    fun collect_parameterResolution_selfReferenceDoesNotLeakTargetLocaleText() {
+        initConfigGroups(project, ParadoxGameType.Stellaris)
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/self_leak_l_english.yml")
+        myFixture.configureByText(
+            "self_leak_l_english.yml",
+            $$"""
+            l_english:
+             self_loop_entry:0 "Existing Target Self Answer ($self_loop_entry$)"
+             helper_term_entry:0 "Canonical Helper"
+            """.trimIndent(),
+        )
+        ParadoxAnalysisInjectionManager.clearMarkedFileInfo()
+
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/simp_chinese/self_leak_l_simp_chinese.yml")
+        val targetFile = myFixture.configureByText(
+            "self_leak_l_simp_chinese.yml",
+            $$"""
+            l_simp_chinese:
+             self_loop_entry:0 "待翻译条目 $self_loop_entry$ 与 $helper_term_entry$"
+            """.trimIndent(),
+        ) as ParadoxLocalisationFile
+        ParadoxAnalysisInjectionManager.clearMarkedFileInfo()
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val contexts = runSmartReadAction {
+            ParadoxLocalisationFileManipulationService.localisations(targetFile)
+                .map { ParadoxLocalisationManipulationContext.create(it) }
+                .toList()
+        }
+        val result = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = targetFile,
+                    allContexts = contexts,
+                    batchContexts = contexts,
+                    targetLocale = CwtLocaleConfig.resolveFallback(),
+                    options = LocalisationAiContextOptions(
+                        includeMetadata = false,
+                        includeKeyNamespaceHints = false,
+                        includeNeighborEntries = false,
+                        includeOtherLocaleReferences = false,
+                        includeRichTextSyntaxNotes = false,
+                        includeSyntheticMemory = false,
+                        includeConceptResolutions = false,
+                        includeParameterResolutions = true,
+                    ),
+                ),
+                contributors = listOf(LocalisationParameterResolutionContextContributor()),
+            )
+        }
+        val contextText = result.formatSections(LocalisationAiContextSections.CONTEXT)
+        Assert.assertFalse("Self-referencing entry must not leak target locale text:\n$contextText", contextText.contains("self_loop_entry"))
+        Assert.assertFalse("Target self answer must not appear:\n$contextText", contextText.contains("Existing Target Self Answer"))
+        Assert.assertTrue("Non-self helper parameter should still resolve:\n$contextText", contextText.contains("helper_term_entry: \"Canonical Helper\""))
+    }
+
+    @Test
     fun collect_richTextSyntaxNotesOnDemand_stellarisAndJomini() {
         val syntaxContributor = LocalisationRichTextSyntaxContextContributor()
         // 1. Stellaris：仅包含 colorful text、parameter、concept command 时，不注入 command/icon/text_format/text_icon

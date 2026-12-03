@@ -3,8 +3,8 @@ package icu.windea.pls.ai.providers
 /**
  * 轻量级快速模型启发式选择器。
  *
- * 用于从在线拉取的模型列表或候选集合中优先挑选轻量（含 `flash` / `mini` / `nano` / `haiku` / `lite`）
- * 且语义版本号最新的对话模型，服务于快速推荐与自动化测试选型。
+ * 用于从在线拉取的模型列表或候选集合中优先挑选轻量（含 `flash` / `mini` / `nano` / `haiku` / `lite` / `luna`）
+ * 且语义版本号最新的对话模型；对多模型聚合中转渠道支持按主流厂商家族优先级收敛选型。
  */
 class AiModelSelector {
     private val fastKeywords = setOf(
@@ -13,6 +13,13 @@ class AiModelSelector {
         "nano",
         "haiku",
         "lite",
+        "luna",
+    )
+    private val aggregatorFamilyRanks = mapOf(
+        "deepseek" to 0,
+        "gpt" to 1,
+        "claude" to 2,
+        "gemini" to 3,
     )
     private val nonChatKeywords = setOf(
         "embedding",
@@ -55,14 +62,18 @@ class AiModelSelector {
     private val isoYearRegex = Regex("""^(20\d{2})$""")
     private val twoDigitRegex = Regex("""^\d{2}$""")
 
-    /** 从描述符列表中挑选最符合“快速且最新”的模型，列表为空时返回 `null`。 */
-    fun selectFastModel(models: List<AiModelDescriptor>): AiModelDescriptor? {
-        return models.minWithOrNull(descriptorComparator)
+    /**
+     * 从描述符列表中挑选最符合快速且最新的模型，列表为空时返回 `null`。
+     *
+     * 当 [isAggregator] 为 `true` 时，优先保证非推理对话能力并按 `deepseek` → `gpt` → `claude` → `gemini` 家族优先级选型。
+     */
+    fun selectFastModel(models: List<AiModelDescriptor>, isAggregator: Boolean = false): AiModelDescriptor? {
+        return models.minWithOrNull(comparatorFor(isAggregator))
     }
 
-    /** 从模型 ID 集合中挑选最符合“快速且最新”的模型 ID，集合为空时返回 `null`。 */
-    fun selectFastModelId(modelIds: Iterable<String>): String? {
-        return modelIds.map { AiModelDescriptor(id = it) }.minWithOrNull(descriptorComparator)?.id
+    /** 从模型 ID 集合中挑选最符合快速且最新的模型 ID，集合为空时返回 `null`。 */
+    fun selectFastModelId(modelIds: Iterable<String>, isAggregator: Boolean = false): String? {
+        return modelIds.map { AiModelDescriptor(id = it) }.minWithOrNull(comparatorFor(isAggregator))?.id
     }
 
     /** 判断模型 ID 是否命中轻量快速关键字。 */
@@ -71,8 +82,10 @@ class AiModelSelector {
         return tokens.any { it in fastKeywords }
     }
 
-    private val descriptorComparator = Comparator<AiModelDescriptor> { a, b ->
-        compareScores(score(a.id), score(b.id))
+    private fun comparatorFor(isAggregator: Boolean): Comparator<AiModelDescriptor> {
+        return Comparator { a, b ->
+            compareScores(score(a.id), score(b.id), isAggregator = isAggregator)
+        }
     }
 
     private fun score(modelId: String): ModelScore {
@@ -81,17 +94,28 @@ class AiModelSelector {
         val isFast = tokens.any { it in fastKeywords }
         val isStable = tokens.none { it in unstableKeywords }
         val isNonReasoning = tokens.none { it in reasoningKeywords }
+        val familyRank = resolveFamilyRank(tokens)
         val version = extractVersion(tokens)
         val dateStamp = extractDateStamp(tokens)
         return ModelScore(
             isChatCapable = isChatCapable,
             isFast = isFast,
+            familyRank = familyRank,
             version = version,
             isStable = isStable,
             dateStamp = dateStamp,
             isNonReasoning = isNonReasoning,
             id = modelId,
         )
+    }
+
+    private fun resolveFamilyRank(tokens: List<String>): Int {
+        var bestRank = Int.MAX_VALUE
+        for (token in tokens) {
+            val rank = aggregatorFamilyRanks[token] ?: continue
+            if (rank < bestRank) bestRank = rank
+        }
+        return bestRank
     }
 
     private fun tokenize(modelId: String): List<String> {
@@ -159,8 +183,18 @@ class AiModelSelector {
         return month in 1..12 && day in 1..31
     }
 
-    private fun compareScores(a: ModelScore, b: ModelScore): Int {
+    private fun compareScores(a: ModelScore, b: ModelScore, isAggregator: Boolean): Int {
         if (a.isChatCapable != b.isChatCapable) return if (a.isChatCapable) -1 else 1
+        if (isAggregator) {
+            if (a.isNonReasoning != b.isNonReasoning) return if (a.isNonReasoning) -1 else 1
+            if (a.familyRank != b.familyRank) return a.familyRank.compareTo(b.familyRank)
+            if (a.isFast != b.isFast) return if (a.isFast) -1 else 1
+            val versionCmp = compareVersionsDesc(a.version, b.version)
+            if (versionCmp != 0) return versionCmp
+            if (a.isStable != b.isStable) return if (a.isStable) -1 else 1
+            if (a.dateStamp != b.dateStamp) return b.dateStamp.compareTo(a.dateStamp)
+            return a.id.compareTo(b.id)
+        }
         if (a.isFast != b.isFast) return if (a.isFast) -1 else 1
         val versionCmp = compareVersionsDesc(a.version, b.version)
         if (versionCmp != 0) return versionCmp
@@ -186,6 +220,7 @@ class AiModelSelector {
     private data class ModelScore(
         val isChatCapable: Boolean,
         val isFast: Boolean,
+        val familyRank: Int,
         val version: List<Int>,
         val isStable: Boolean,
         val dateStamp: Int,

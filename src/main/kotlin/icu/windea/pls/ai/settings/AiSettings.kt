@@ -111,6 +111,7 @@ class AiSettings : SerializablePersistentStateComponent<AiSettings.State>(State(
  * @property protocol 底层通信协议。
  * @property baseUrl API 基础端点地址。
  * @property presetId 关联的内置预设 ID（若有，用于跳转控制台/计费页面等元数据）。
+ * @property isAggregator 是否为多模型聚合中转服务商（用于快速模型选型策略）。
  * @property preferEnvApiKey 是否优先从环境变量读取 API Key。
  * @property apiKeyEnvNames 按优先级排列的候选环境变量名列表。
  * @property customHeaders 渠道级自定义 HTTP 请求头。
@@ -128,6 +129,7 @@ data class AiProviderSettings(
     val protocol: AiProtocol = AiProtocol.OPENAI,
     val baseUrl: String = "",
     val presetId: String? = null,
+    val isAggregator: Boolean = false,
     val preferEnvApiKey: Boolean = false,
     val apiKeyEnvNames: List<String> = emptyList(),
     val customHeaders: Map<String, String> = emptyMap(),
@@ -142,6 +144,9 @@ data class AiProviderSettings(
         return presetId?.let { AiProviderPresets.findById(it) } ?: AiProviderPresets.findById(id)
     }
 
+    /** 判定当前提供商是否应视为多模型聚合中转渠道。 */
+    fun effectiveIsAggregator(): Boolean = isAggregator || (findPreset()?.isAggregator == true)
+
     /** 投影为运行时不可变的 [AiProviderOptions]。 */
     fun toOptions(
         resolvedApiKey: String?,
@@ -154,6 +159,7 @@ data class AiProviderSettings(
             baseUrl = baseUrl.trim(),
             apiKey = resolvedApiKey?.trim()?.takeIf { it.isNotEmpty() },
             apiKeyEnvNames = apiKeyEnvNames,
+            isAggregator = effectiveIsAggregator(),
             customHeaders = customHeaders,
             extraBody = AiSettings.parseExtraBodyOrNull(extraBodyJson),
             connectTimeoutMs = (connectTimeoutMs ?: behavior.connectTimeoutMs).coerceAtLeast(100L),
@@ -172,6 +178,7 @@ data class AiProviderSettings(
                 protocol = preset.protocol,
                 baseUrl = preset.defaultBaseUrl,
                 presetId = preset.id,
+                isAggregator = preset.isAggregator,
                 preferEnvApiKey = false,
                 apiKeyEnvNames = preset.apiKeyEnvNames,
             )
