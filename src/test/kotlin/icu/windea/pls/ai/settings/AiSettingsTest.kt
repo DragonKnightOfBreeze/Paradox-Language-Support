@@ -1,0 +1,228 @@
+package icu.windea.pls.ai.settings
+
+import com.sun.net.httpserver.HttpServer
+import icu.windea.pls.ai.context.AiContextOptions
+import icu.windea.pls.ai.providers.AiProtocol
+import icu.windea.pls.ai.providers.AiProviderPresets
+import icu.windea.pls.ai.transport.AiHttpTransport
+import icu.windea.pls.ai.util.ParadoxLocalisationAiOptions
+import icu.windea.pls.core.data.JsonOptions
+import icu.windea.pls.core.data.JsonService
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.JUnit4
+import java.net.InetSocketAddress
+import java.util.concurrent.Executors
+
+/**
+ * [AiSettings] 状态模型序列化、选项投影与 [AiCredentialManager] 脱敏/环境变量解析单测。
+ *
+ * @see AiSettings
+ * @see AiCredentialManager
+ */
+@RunWith(JUnit4::class)
+class AiSettingsTest {
+    @Test
+    fun defaultState_isSafeAndAllFeaturesAndContextEnabled() {
+        val state = AiSettings.State()
+        Assert.assertFalse(state.enabled)
+        Assert.assertNull(state.defaultProviderId)
+        Assert.assertNull(state.defaultModelId)
+        Assert.assertTrue(state.providers.isEmpty())
+        Assert.assertNull(state.resolveSelection())
+
+        Assert.assertTrue(state.features.enableLocalisationTranslation)
+        Assert.assertTrue(state.features.enableLocalisationPolishing)
+        Assert.assertEquals("", state.features.extraInstructions)
+
+        Assert.assertTrue(state.context.enabled)
+        Assert.assertTrue(state.context.includeMetadata)
+        Assert.assertTrue(state.context.includeKeyNamespaceHints)
+        Assert.assertTrue(state.context.includeNeighborEntries)
+        Assert.assertTrue(state.context.includeOtherLocaleReferences)
+        Assert.assertTrue(state.context.includeRichTextSyntaxNotes)
+        Assert.assertTrue(state.context.includeSyntheticMemory)
+        Assert.assertEquals(AiContextOptions.DEFAULT, state.context.toOptions())
+
+        Assert.assertEquals(ParadoxLocalisationAiOptions.DEFAULT, state.toLocalisationAiOptions())
+    }
+
+    @Test
+    fun state_jsonRoundTripAndProjection() {
+        val presetProvider = AiProviderSettings.fromPreset(AiProviderPresets.DEEPSEEK).copy(
+            extraBodyJson = """{"reasoning":{"effort":"low"}}""",
+            models = listOf(
+                AiModelSettings(
+                    id = "deepseek-chat",
+                    displayName = "DeepSeek Chat",
+                    temperature = 0.3,
+                    maxTokens = 2048,
+                    supportsThinking = false,
+                ),
+            ),
+        )
+        val state = AiSettings.State(
+            enabled = true,
+            defaultProviderId = "deepseek",
+            defaultModelId = "deepseek-chat",
+            providers = listOf(presetProvider),
+            features = AiFeatureSettings(
+                enableLocalisationTranslation = true,
+                enableLocalisationPolishing = false,
+                extraInstructions = "Line 1\nLine 2",
+            ),
+            context = AiContextSettings(
+                referenceLocales = listOf("l_english", " l_french "),
+                maxMemoryAnchors = 5,
+            ),
+            behavior = AiBehaviorSettings(
+                chunkMaxEntries = 30,
+                chunkMaxChars = 4500,
+                chunkMaxEstimatedTokens = 1200,
+                connectTimeoutMs = 8_000L,
+                requestTimeoutMs = 60_000L,
+                maxRetries = 2,
+            ),
+        )
+
+        val roundTripOptions = JsonOptions(encodeDefaults = true, ignoreUnknownKeys = true)
+        val encoded = JsonService.write(state, roundTripOptions)
+        val decoded = JsonService.read<AiSettings.State>(encoded, roundTripOptions)
+        Assert.assertEquals(state, decoded)
+
+        val selection = decoded.resolveSelection()
+        Assert.assertNotNull(selection)
+        val (provider, model) = selection!!
+        Assert.assertEquals("deepseek", provider.id)
+        Assert.assertEquals(AiProtocol.OPENAI, provider.protocol)
+        Assert.assertEquals(AiProviderPresets.DEEPSEEK, provider.findPreset())
+
+        val providerOptions = provider.toOptions(resolvedApiKey = "sk-test", behavior = decoded.behavior)
+        Assert.assertEquals("sk-test", providerOptions.apiKey)
+        Assert.assertEquals(8_000L, providerOptions.connectTimeoutMs)
+        Assert.assertEquals(60_000L, providerOptions.requestTimeoutMs)
+        Assert.assertEquals(2, providerOptions.maxRetries)
+        Assert.assertNotNull(providerOptions.extraBody)
+        Assert.assertEquals(
+            JsonPrimitive("low"),
+            providerOptions.extraBody!!["reasoning"]?.let { (it as kotlinx.serialization.json.JsonObject)["effort"] },
+        )
+
+        val modelOptions = model.toOptions()
+        Assert.assertEquals("deepseek-chat", modelOptions.id)
+        Assert.assertEquals("DeepSeek Chat", modelOptions.displayName)
+        Assert.assertEquals(0.3, modelOptions.temperature!!, 1e-6)
+        Assert.assertEquals(2048, modelOptions.maxTokens)
+
+        val locOptions = decoded.toLocalisationAiOptions()
+        Assert.assertEquals(30, locOptions.chunkMaxEntries)
+        Assert.assertEquals(4500, locOptions.chunkMaxChars)
+        Assert.assertEquals(1200, locOptions.chunkMaxEstimatedTokens)
+        Assert.assertEquals(listOf("l_english", "l_french"), locOptions.contextOptions.referenceLocales)
+        Assert.assertEquals(5, locOptions.contextOptions.maxMemoryAnchors)
+        Assert.assertEquals(AiHttpTransport.DEFAULT_CONNECT_TIMEOUT_MS, AiBehaviorSettings().connectTimeoutMs)
+    }
+
+    @Test
+    fun credentialManager_envResolutionAndRedaction() {
+        val env = mapOf(
+            "EMPTY_VAR" to "   ",
+            "BACKUP_KEY" to "sk-secret-from-env-9999",
+        )
+        val resolved = AiCredentialManager.resolveEnvApiKey(listOf("MISSING_VAR", "EMPTY_VAR", "BACKUP_KEY"), env)
+        Assert.assertEquals("sk-secret-from-env-9999", resolved)
+
+        val draftWithEnvPreferred = runBlocking {
+            AiCredentialManager.resolveDraftApiKey(
+                provider = AiProviderSettings(
+                    id = "custom",
+                    preferEnvApiKey = true,
+                    apiKeyEnvNames = listOf("BACKUP_KEY"),
+                ),
+                draftApiKey = "sk-draft-1234",
+                environment = env,
+            )
+        }
+        Assert.assertEquals("sk-secret-from-env-9999", draftWithEnvPreferred)
+
+        val rawError = "HTTP 401 with Authorization: Bearer sk-secret-123456 and ?key=AIzaSySecretValue99"
+        val sanitized = AiCredentialManager.redactSecrets(rawError, listOf("sk-secret-123456", "AIzaSySecretValue99"))
+        Assert.assertFalse(sanitized.contains("sk-secret-123456"))
+        Assert.assertFalse(sanitized.contains("AIzaSySecretValue99"))
+        Assert.assertTrue(sanitized.contains("***"))
+
+        val sanitizedHeaders = AiCredentialManager.sanitizeHeadersForLog(
+            mapOf(
+                "Authorization" to "Bearer secret",
+                "x-api-key" to "secret-key",
+                "Content-Type" to "application/json",
+            ),
+        )
+        Assert.assertEquals("***", sanitizedHeaders["Authorization"])
+        Assert.assertEquals("***", sanitizedHeaders["x-api-key"])
+        Assert.assertEquals("application/json", sanitizedHeaders["Content-Type"])
+    }
+
+    @Test
+    fun settingsOperations_fetchModelsAndShortCircuitTestConnection() {
+        val fastTransport = AiHttpTransport(
+            defaultMaxRetries = 0,
+            initialRetryDelayMs = 10L,
+            maxRetryDelayMs = 10L,
+            includePlatformProxySettings = false,
+        )
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        val executor = Executors.newCachedThreadPool()
+        server.executor = executor
+        server.createContext("/") { exchange ->
+            when {
+                exchange.requestMethod == "GET" && exchange.requestURI.path.endsWith("/models") -> {
+                    val body = """{"data":[{"id":"gpt-4o"},{"id":"gpt-4o-mini"}]}""".toByteArray(Charsets.UTF_8)
+                    exchange.responseHeaders.add("Content-Type", "application/json")
+                    exchange.sendResponseHeaders(200, body.size.toLong())
+                    exchange.responseBody.use { it.write(body) }
+                }
+                else -> {
+                    val body = buildString {
+                        append("data: {\"choices\":[{\"delta\":{\"content\":\"OK\"}}]}\n\n")
+                        append("data: {\"choices\":[{\"delta\":{\"content\":\" extra ignored after short circuit\"}}]}\n\n")
+                        append("data: [DONE]\n\n")
+                    }.toByteArray(Charsets.UTF_8)
+                    exchange.responseHeaders.add("Content-Type", "text/event-stream; charset=utf-8")
+                    exchange.sendResponseHeaders(200, body.size.toLong())
+                    exchange.responseBody.use { it.write(body) }
+                }
+            }
+        }
+        server.start()
+        try {
+            val baseUrl = "http://127.0.0.1:${server.address.port}/v1"
+            val provider = AiProviderSettings(
+                id = "offline-openai",
+                name = "Offline OpenAI",
+                protocol = AiProtocol.OPENAI,
+                baseUrl = baseUrl,
+            )
+            runBlocking {
+                val models = AiSettingsOperations.fetchModels(provider, draftApiKey = "sk-draft-secret", transport = fastTransport)
+                Assert.assertEquals(listOf("gpt-4o", "gpt-4o-mini"), models.map { it.id })
+
+                val result = AiSettingsOperations.testConnection(
+                    provider = provider,
+                    draftApiKey = "sk-draft-secret",
+                    modelId = null,
+                    transport = fastTransport,
+                )
+                Assert.assertTrue(result.success)
+                Assert.assertEquals("gpt-4o-mini", result.modelId)
+                Assert.assertTrue(result.message.contains("gpt-4o-mini"))
+            }
+        } finally {
+            server.stop(0)
+            executor.shutdownNow()
+        }
+    }
+}

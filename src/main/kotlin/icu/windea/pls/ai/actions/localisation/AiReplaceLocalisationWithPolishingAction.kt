@@ -13,81 +13,91 @@ import com.intellij.platform.util.coroutines.forEachConcurrent
 import com.intellij.platform.util.progress.reportRawProgress
 import icu.windea.pls.ChronicleBundle
 import icu.windea.pls.ai.ChronicleAiBundle
-import icu.windea.pls.ai.manipulation.AiManipulationService
-import icu.windea.pls.ai.manipulation.ParadoxLocalisationAiManipulationService
-import icu.windea.pls.ai.model.requests.PolishLocalisationAiRequest
-import icu.windea.pls.ai.model.results.LocalisationAiResult
+import icu.windea.pls.ai.prompts.LocalisationAiOperation
+import icu.windea.pls.ai.settings.AiSettings
+import icu.windea.pls.ai.util.AiLocalisationPopupResult
+import icu.windea.pls.ai.util.ParadoxLocalisationAiManager
+import icu.windea.pls.ai.util.ParadoxLocalisationAiUiSupport
+import icu.windea.pls.ai.util.ResolvedLocalisationAiRuntime
 import icu.windea.pls.base.notification.ChronicleNotificationGroups
-import icu.windea.pls.base.settings.ChronicleAiSettings
 import icu.windea.pls.core.collections.synced
 import icu.windea.pls.core.withErrorRef
 import icu.windea.pls.lang.actions.localisation.ManipulateLocalisationActionBase
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationService
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
-class AiReplaceLocalisationWithPolishingAction : ManipulateLocalisationActionBase.WithPopup<String>(), DumbAware {
+class AiReplaceLocalisationWithPolishingAction : ManipulateLocalisationActionBase.WithPopup<AiLocalisationPopupResult>(), DumbAware {
     override fun isAvailable(e: AnActionEvent, project: Project): Boolean {
-        return super.isAvailable(e, project) && ChronicleAiSettings.getInstance().isEnabled()
+        return super.isAvailable(e, project) && AiSettings.getInstance().isPolishingEnabled()
     }
 
-    override fun createPopup(e: AnActionEvent, project: Project, callback: (String) -> Unit): JBPopup {
-        return ParadoxLocalisationAiManipulationService.createPopup(project, callback)
+    override fun createPopup(e: AnActionEvent, project: Project, callback: (AiLocalisationPopupResult) -> Unit): JBPopup {
+        return ParadoxLocalisationAiUiSupport.createPopup(project, callback)
     }
 
     @Suppress("UnstableApiUsage")
-    override suspend fun doHandleAll(e: AnActionEvent, project: Project, context: Context<String>) {
+    override suspend fun doHandleAll(e: AnActionEvent, project: Project, context: Context<AiLocalisationPopupResult>) {
         // 进度条 - 显示的进度文本不会变化，按已处理的文件来显示当前进度
         // 并发性 - 文件级别
 
         val (files, data) = context
-        val description = AiManipulationService.getOptimizedDescription(data)
         withBackgroundProgress(project, ChronicleAiBundle.message("action.replaceLocalisationWithPolishing.progress.title")) action@{
             val total = files.size
             val allContexts = mutableListOf<ParadoxLocalisationManipulationContext>().synced()
             val processedRef = AtomicInteger()
             val errorRef = AtomicReference<Throwable>()
-            var withWarnings = false
+            val warningsFlag = AtomicBoolean(false)
+            val runtime = withErrorRef(errorRef) { ParadoxLocalisationAiUiSupport.resolveRuntime(data) }.getOrNull()
 
-            reportRawProgress { rawReporter ->
-                val stepText = ChronicleBundle.message("manipulation.localisation.polish.replace.progress.filesStep", total)
-                rawReporter.text(stepText)
+            if (runtime != null) {
+                reportRawProgress { rawReporter ->
+                    val stepText = ChronicleBundle.message("manipulation.localisation.polish.replace.progress.filesStep", total)
+                    rawReporter.text(stepText)
 
-                files.forEachConcurrent { file ->
-                    val elements = findElements(e, file)
-                    val contexts = readAction { elements.map { ParadoxLocalisationManipulationContext.create(it) }.toList() }
-                    val contextsToHandle = contexts.filter { context -> context.needProcess }
-                    allContexts.addAll(contextsToHandle)
+                    files.forEachConcurrent { file ->
+                        val elements = findElements(e, file)
+                        val contexts = readAction { elements.map { ParadoxLocalisationManipulationContext.create(it) }.toList() }
+                        val contextsToHandle = contexts.filter { it.needProcess }
+                        allContexts.addAll(contextsToHandle)
 
-                    run {
-                        if (contextsToHandle.isEmpty()) return@run
-                        val request = PolishLocalisationAiRequest(project, file, contextsToHandle, description)
-                        val callback: suspend (LocalisationAiResult) -> Unit = {
-                            val context = request.localisationContexts[request.index]
-                            withErrorRef(errorRef) { replaceText(context, project) }.getOrNull()
+                        if (contextsToHandle.isNotEmpty()) {
+                            val request = ParadoxLocalisationAiUiSupport.buildRequest(
+                                operation = LocalisationAiOperation.POLISH,
+                                project = project,
+                                file = file,
+                                contexts = contextsToHandle,
+                                runtime = runtime,
+                            )
+                            val summary = withErrorRef(errorRef) {
+                                ParadoxLocalisationAiManager.execute(request) { locContext, _ ->
+                                    withErrorRef(errorRef) { replaceText(locContext, project) }.getOrNull()
+                                }
+                            }.getOrNull()
+                            if (summary != null && (summary.processedCount != contextsToHandle.size || summary.warnings.isNotEmpty() || summary.delimiterWarnings.isNotEmpty())) {
+                                warningsFlag.set(true)
+                            }
                         }
-                        withErrorRef(errorRef) { handleText(request, callback) }.getOrNull()
 
-                        // 不期望的结果，但是不报错（假定这是因为AI仅翻译了部分条目导致的）
-                        if (request.index != contextsToHandle.size) withWarnings = true
+                        val processed = processedRef.incrementAndGet()
+                        rawReporter.fraction(processed / total.toDouble())
+                        rawReporter.text("$stepText ($processed / $total)")
                     }
-
-                    val processed = processedRef.incrementAndGet()
-                    rawReporter.fraction(processed / total.toDouble())
-                    rawReporter.text("$stepText ($processed / $total)")
                 }
             }
 
-            createNotification(processedRef.get(), errorRef.get(), withWarnings)
-                .addAction(ParadoxLocalisationManipulationService.createRevertAction(allContexts))
-                .addAction(ParadoxLocalisationManipulationService.createReapplyAction(allContexts))
-                .notify(project)
+            val error = errorRef.get()
+            val notification = createNotification(processedRef.get(), error, warningsFlag.get(), runtime)
+            if (allContexts.isNotEmpty()) {
+                notification
+                    .addAction(ParadoxLocalisationManipulationService.createRevertAction(allContexts))
+                    .addAction(ParadoxLocalisationManipulationService.createReapplyAction(allContexts))
+            }
+            ParadoxLocalisationAiUiSupport.attachFailureActions(notification, project, error, runtime)
+            notification.notify(project)
         }
-    }
-
-    private suspend fun handleText(request: PolishLocalisationAiRequest, callback: suspend (LocalisationAiResult) -> Unit) {
-        ParadoxLocalisationAiManipulationService.handleTextWithAiPolishing(request, callback)
     }
 
     private suspend fun replaceText(context: ParadoxLocalisationManipulationContext, project: Project) {
@@ -95,7 +105,12 @@ class AiReplaceLocalisationWithPolishingAction : ManipulateLocalisationActionBas
         ParadoxLocalisationManipulationService.replaceText(context, project, commandName)
     }
 
-    private fun createNotification(processed: Int, error: Throwable?, withWarnings: Boolean): Notification {
+    private fun createNotification(
+        processed: Int,
+        error: Throwable?,
+        withWarnings: Boolean,
+        runtime: ResolvedLocalisationAiRuntime?,
+    ): Notification {
         if (error == null) {
             if (!withWarnings) {
                 val content = ChronicleAiBundle.message("action.replaceLocalisationWithPolishing.notification", Messages.success(processed))
@@ -105,10 +120,11 @@ class AiReplaceLocalisationWithPolishingAction : ManipulateLocalisationActionBas
             return ChronicleNotificationGroups.manipulation().createNotification(content, NotificationType.WARNING)
         }
 
-        thisLogger().warn(error)
-        val errorMessage = AiManipulationService.getOptimizedErrorMessage(error)
+        val errorMessage = ParadoxLocalisationAiUiSupport.getSanitizedErrorMessage(error, runtime)
+        thisLogger().warn(errorMessage ?: error.message, error)
         val errorDetails = errorMessage?.let { ChronicleBundle.message("manipulation.localisation.error", it) }.orEmpty()
-        val content = ChronicleAiBundle.message("action.replaceLocalisationWithPolishing.notification", Messages.partialSuccess(processed)) + errorDetails
+        val status = if (processed == 0) Messages.failed(processed) else Messages.partialSuccess(processed)
+        val content = ChronicleAiBundle.message("action.replaceLocalisationWithPolishing.notification", status) + errorDetails
         return ChronicleNotificationGroups.manipulation().createNotification(content, NotificationType.WARNING)
     }
 }

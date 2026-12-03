@@ -152,26 +152,6 @@ dependencies {
     // kotlinx-serialization - https://github.com/Kotlin/kotlinx.serialization
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
-    // AI integration
-
-    // LangChain4J - https://github.com/langchain4j/langchain4j
-    implementation("dev.langchain4j:langchain4j:1.22.0") {
-        exclude(group = "org.jspecify", module = "jspecify")
-        exclude(group = "org.slf4j", module = "slf4j-api")
-    }
-    implementation("dev.langchain4j:langchain4j-open-ai:1.22.0") {
-        exclude(group = "org.jspecify", module = "jspecify")
-        exclude(group = "org.slf4j", module = "slf4j-api")
-    }
-    implementation("dev.langchain4j:langchain4j-anthropic:1.22.0") {
-        exclude(group = "org.jspecify", module = "jspecify")
-        exclude(group = "org.slf4j", module = "slf4j-api")
-    }
-    implementation("dev.langchain4j:langchain4j-ollama:1.22.0") {
-        exclude(group = "org.jspecify", module = "jspecify")
-        exclude(group = "org.slf4j", module = "slf4j-api")
-    }
-
     // Persistence
 
     // sqlite - https://github.com/xerial/sqlite-jdbc
