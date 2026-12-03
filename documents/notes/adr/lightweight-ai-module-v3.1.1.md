@@ -3,7 +3,7 @@
 > - 模块：AI 集成（`icu.windea.pls.ai`）
 > - 版本：`v3.1.1`
 > - 日期：`2026-12-03`
-> - 状态：已完成（Phase 1~7 已全部完成并经实测与打包验证，正式封存定案）
+> - 状态：阶段性告一段落（Phase 1~8 已完成阶段性实现并经实测与打包验证，待继续验收与后续修订）
 > - 标签：`ai` / `lightweight` / `transport` / `providers` / `settings` / `architecture`
 > - 关联提案：[lightweight-ai-module.md](../proposals/lightweight-ai-module.md)、[plugin-settings-refactor-and-redesign.md](../proposals/plugin-settings-refactor-and-redesign.md)、[options-vs-settings.md](../proposals/options-vs-settings.md)
 > - 参考调研：[report-ai-module-3.1.0.md](../reports/report-ai-module-3.1.0.md)、[report-ai-reference-rikkahub-3.1.0.md](../reports/report-ai-reference-rikkahub-3.1.0.md)、[report-ai-reference-proxyai-3.1.0.md](../reports/report-ai-reference-proxyai-3.1.0.md)、[report-ai-reference-opencode-3.1.0.md](../reports/report-ai-reference-opencode-3.1.0.md)
@@ -112,6 +112,24 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 在 `LocalisationAiOfflineMatrixTest` 与 `LocalisationAiMatrixTest` 中将 `LocalisationAiOperation.POLISH` 纳入多游戏/多提供商矩阵（核验 `localisation-polishing@<uuid>` 审计目录与 `input.txt`/`output.txt`）。
   - `AiProviderPreset` 与 `AiProviderOptions` / `AiProviderSettings` 新增并透传 `isAggregator: Boolean = false`（`openrouter`、`aihubmix` 设为 `true`）。`AiModelSelector` 将 `"luna"` 纳入 `fastKeywords`，并支持 `isAggregator` 排序：`isChatCapable` → `isNonReasoning` → 厂商家族优先级（`deepseek` → `gpt` → `claude` → `gemini` → 其他）→ `isFast` → 版本号降序 → `isStable` → 日期降序 → `id` 字典序。
 
+### 11. Phase 8（后续修订 1）：配置持久化修复、交互反馈优化、分块上限上调与模型思考/能力元数据
+
+- **根因诊断与修复：`AiSettings` 设置持久化丢失**：
+  - **问题根因**：`AiSettingsConfigurable.apply()` 原先直接调用 `AiSettings.getInstance().loadState(newState)`；对于 `SerializablePersistentStateComponent`，`loadState` 用于平台反序列化注入状态而不递增 `stateModificationCount`，导致 IntelliJ 配置存储认为状态未脏而不落盘 `paradox-language-support.xml`。
+  - **修复方案**：改为调用 `AiSettings.getInstance().update { newState }`（内部委托 `updateState` 递增修改计数），并在 `AiSettingsPersistenceTest` 补充 `stateModificationCount` 递增回归断言。
+- **修复 Add Provider 弹窗定位与关键选项 `contextHelp`**：
+  - `ToolbarDecorator.setAddAction` 改用 `button.preferredPopupPoint`（回退至 `JBPopupFactory.getInstance().guessBestPopupLocation(providerList)`）并调用 `popup.show(targetPoint)`，修复在设置对话框顶部左上角弹出的问题。
+  - 在 `AiSettingsConfigurable` 中仅对核心功能与开关项（Features 启用与附加指令、Context 总开关及参数/概念解析开关、Behavior 审计开关；General 主开关已含提示）补充简洁 `contextHelp` 说明，避免在数值参数上堆砌冗长帮助。
+- **后台进度 `Thinking...` 与分块索引提示**：
+  - 在 `icu.windea.pls.ai.localisation.model` 新增 `LocalisationAiProgressStage`（`STARTING`、`THINKING`、`STREAMING`）与 `LocalisationAiProgressEvent(chunkIndex, totalChunks, stage)`。
+  - `LocalisationAiManager.execute` / `streamInternal` 新增可选 `onProgress: suspend (LocalisationAiProgressEvent) -> Unit = {}` 回调，按分块与阶段切换（`STARTING` → 首个 `ThinkingDelta` 触发 `THINKING` → 首个 `TextDelta` 触发 `STREAMING`）做去重上报，避免逐 token 刷新拖慢 UI；同步接入全部 3 个 `actions/` 与 6 个 `intentions/` 的 `reportRawProgress`。
+- **上调默认分块阈值与配置默认值去重**：
+  - 将 `LocalisationAiOptions` 默认阈值上调至 `DEFAULT_CHUNK_MAX_ENTRIES = 100`、`DEFAULT_CHUNK_MAX_CHARS = 24_000`、`DEFAULT_CHUNK_MAX_ESTIMATED_TOKENS = 6_000`；消除 `AiSettingsConfigurable.DraftModel` 中的重复常量定义，统一复用各领域 `Options` 默认常量，并同步放宽设置面板分块上限（`1..2_000` / `100..1_000_000` / `50..500_000`）。
+- **`AiThinkingLevel`、`AiModality`、模型元数据流转与保守最低思考参数下发**：
+  - 在 `icu.windea.pls.ai.providers` 新增 `AiThinkingLevel`（`AUTO`、`NONE`、`MINIMAL`、`LOW`、`MEDIUM`、`HIGH`）与 `AiModality`（`TEXT`、`IMAGE`、`AUDIO`、`VIDEO`，默认 `setOf(AiModality.TEXT)`）。
+  - 在 `AiModelDescriptor`、`AiModelSettings` 与 `AiModelOptions` 统一补全 `supportsThinking`、`supportedThinkingLevels`、`thinkingLevel`、`contextLength`、`inputModalities`、`outputModalities`；新增共享工厂 `AiModelSettings.fromDescriptor(...)` 修复 `AiSettingsConfigurable` 与 `AiSettingsDialogs` 添加/拉取模型时丢弃能力元数据的缺陷，并在提供商模型列表与 `AiModelDialog` 展示并允许编辑 `thinkingLevel`。
+  - 升级 4 协议 `AiProvider.parseListModelsResponse` 与 `OllamaProvider.listModels`（增量探测 `/api/show` 获取 `capabilities` 与 `context_length`，异常或非 JSON 回退列表元数据且始终放行 `CancellationException`），叠加保守的模型家族能力推断，并在 `buildChatRequest` 中对默认 `thinkingLevel == AiThinkingLevel.AUTO` 下发各厂商/版本允许的安全最低思考参数（避免对仅支持最低 `low` 的 `Gemini 3.7+/4.x` 误传 `minimal` 或对不支持 `reasoning_effort` 的中转站/DeepSeek 端点误传参数导致 HTTP 400）。
+
 ---
 
 ## 执行蓝图与分阶段任务列表
@@ -137,11 +155,11 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - [x] 迁移 `actions/` 与 `intentions/` 至新 `ParadoxLocalisationAiManager`（启用即显示入口，配置缺失或调用失败时通过右下角通知提供设置与计费/控制台快捷动作）。
 - [x] 清理旧 `services/`、`manipulation/`、`providers/`（旧 `ChatModel*`）、旧模板引擎及 `base.settings` 中的旧 `ChronicleAiSettings*`。
 
-### Phase 4：全链路验证、文档清理与定案封存
+### Phase 4：全链路验证、文档清理与阶段收尾
 
 - [x] 补全并运行“离线矩阵 + `ChronicleAssume.includeAi()` 真实端点冒烟”测试及平台 `AiSettings` XML 持久化往返集成测试。
 - [x] 清理 `documents/design/prompt-template-engine.md`，更新 `docs/zh/ai.md`、`docs/en/ai.md`、`CHANGELOG.md`、`documents/notes/roadmap/v3.1.1.md` 及相关提案/索引，并完成全仓 Markdown 内链检查。
-- [x] 完成本 ADR 的关键代码位置、实测与打包对比整理及状态封存。
+- [x] 完成本 ADR 的关键代码位置、实测与打包对比整理（Phase 4 阶段性收尾，待继续验收与后续修订）。
 
 ### Phase 5：架构收敛重构、`ai.audit` 审计与日志细化
 
@@ -169,6 +187,15 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - [x] 在 `LocalisationAiOfflineMatrixTest` 与 `LocalisationAiMatrixTest` 补齐 `POLISH` 维度覆盖。
 - [x] 为 `AiProviderPreset`/`AiProviderOptions`/`AiProviderSettings` 透传 `isAggregator`，调整 `AiModelSelector`（含 `luna` 与中转站家族优先级）并补全单测。
 - [x] 同步用户文档、`CHANGELOG.md`、`roadmap/v3.1.1.md` 与本 ADR，完成离线全量测试、真实端点矩阵及 `buildPlugin` 验证后本地提交。
+
+### Phase 8：后续修订 1（配置持久化、进度提示、分块阈值与模型思考/元数据）
+
+- [x] 更新本 ADR 回修状态措辞并沉淀 Phase 8 问题根因、设计与任务清单。
+- [x] 修复 `AiSettingsConfigurable.apply()` 使用 `AiSettings.update` 确保持久化递增 `stateModificationCount`，并补充 `AiSettingsPersistenceTest` 回归验证。
+- [x] 修复 `AiSettingsConfigurable` Add Provider 弹窗锚点定位，并为核心设置开关补充简洁 `contextHelp`。
+- [x] 新增 `LocalisationAiProgressEvent`/`LocalisationAiProgressStage`，在 `LocalisationAiManager` 发射去重阶段事件并接入全部 3 个 action 与 6 个 intention 的后台进度显示。
+- [x] 上调 `LocalisationAiOptions` 默认分块阈值（`100` / `24_000` / `6_000`）并消除 `DraftModel` 重复默认值定义。
+- [x] 新增 `AiThinkingLevel`/`AiModality` 与模型元数据全链路流转、4 协议元数据解析与 `Ollama` `/api/show` 探测、保守思考参数下发及设置对话框思考等级编辑，并更新单测与离线/真实端点矩阵及 `buildPlugin` 验证。
 
 ---
 
@@ -222,6 +249,13 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - 中转站标识与选型策略：`src/main/kotlin/icu/windea/pls/ai/providers/AiProviderPresets.kt`、`AiProviderOptions.kt`、`AiModelSelector.kt`、`src/main/kotlin/icu/windea/pls/ai/settings/AiSettings.kt`、`AiSettingsDialogs.kt`、`AiSettingsOperations.kt`
 - 覆盖测试：`src/test/kotlin/icu/windea/pls/ai/audit/AiAuditTest.kt`、`localisation/prompts/LocalisationAiPromptManagerTest.kt`、`localisation/context/LocalisationAiContextTest.kt`、`providers/AiProviderRequestsAndModelsTest.kt`、`matrix/{AiTestMatrixSupport.kt,LocalisationAiDatasetContextTest.kt,LocalisationAiOfflineMatrixTest.kt,LocalisationAiMatrixTest.kt}`
 
+### Phase 8：后续修订 1（配置持久化、进度反馈、分块上限与思考元数据）
+
+- 模型能力与 4 协议适配器：`src/main/kotlin/icu/windea/pls/ai/providers/AiThinkingLevel.kt`、`AiModality.kt`、`AiModelCapabilities.kt`、`AiModelDescriptor.kt`、`AiModelOptions.kt`、`AiProvider.kt`、`OpenAiProvider.kt`、`GoogleProvider.kt`、`AnthropicProvider.kt`、`OllamaProvider.kt`
+- 设置持久化、弹窗定位与 UI 编辑：`src/main/kotlin/icu/windea/pls/ai/settings/AiSettings.kt`、`AiSettingsConfigurable.kt`、`AiSettingsDialogs.kt`、`src/main/resources/messages/ChronicleAiBundle*.properties`
+- 分块阈值与进度事件：`src/main/kotlin/icu/windea/pls/ai/localisation/model/LocalisationAiOptions.kt`、`LocalisationAiProgressEvent.kt`、`LocalisationAiManager.kt`、`LocalisationAiUiSupport.kt`、`actions/*.kt`、`intentions/*.kt`
+- 覆盖测试：`src/test/kotlin/icu/windea/pls/ai/settings/{AiSettingsPersistenceTest.kt,AiSettingsTest.kt}`、`localisation/LocalisationAiManagerTest.kt`、`providers/AiProviderRequestsAndModelsTest.kt`、`transport/AiHttpTransportOfflineMatrixTest.kt`、`matrix/{LocalisationAiOfflineMatrixTest.kt,LocalisationAiMatrixTest.kt}`
+
 ### 阶段实测验证记录
 
 - Phase 1（`2026-12-03`）：`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*"` 构建通过。共执行 61 个测试，其中 54 个通过（含 19 个 Phase 1 新增离线测试与 35 个既有的 `PromptTemplateEngineTest`）、7 个受 `ChronicleAssume.includeAi()` 门控的既有测试按预期跳过、0 个失败。
@@ -256,6 +290,11 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 默认离线测试套件（`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*" --no-daemon --console=plain`）通过：共执行 `81` 个测试，其中 `59` 个通过（含 `input.txt` 脱敏/一致性校验、`translate`/`polish` `Source locale`/`Locale` `id (text)` 对齐、第三语言正例与自引用防泄露、`4` 数据集 × `10` 预设翻译与 `3` 数据集 × `10` 预设润色离线矩阵、`luna` 与中转站选型单测）、`22` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败。
   - 真实端点全量矩阵验证（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest" --no-daemon --console=plain`）：`22` 个用例中初始通过 `13` 个、`7` 个按环境缺失/条件跳过、`1` 个因本地未运行 `localhost:11434` Ollama 守护进程失败（`ollama_validTranslation` `ConnectException`）、`deepSeek_invalidApiKeyFailsWithAuthError` 遇偶发 TLS 握手重置失败并经单独复跑通过（有效通过共计 `14` 个真实端点用例，含 `DeepSeek` 翻译/润色/HOI4/Vic3、`Google Gemini` 翻译/润色、`AIHubMix` 翻译/润色自动选用 `deepseek-v4.1-flash` 且翻译阶段 `other_locale_references` 计数为 `0`，以及 `6` 项非法密钥探针）。
   - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过（`buildSearchableOptions` 扫描 `399` configurables），输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `29,068,199` 字节（`27.72 MB`）。
+- Phase 8（`2026-12-04`）：
+  - 完成 `AiSettingsConfigurable.apply()` `AiSettings.update` 持久化修复、Add Provider 弹窗 `RelativePoint` 锚点修复、核心开关简洁 `contextHelp`、去重分块与 `Thinking...` 阶段后台进度回调接入全部 3 个 action 与 6 个 intention、默认分块阈值上调（`100` / `24_000` / `6_000`）及 `DraftModel` 默认值去重，以及 `AiThinkingLevel`/`AiModality` 元数据全链路解析（含 `Ollama` `/api/show` 探测）与 4 协议保守思考参数下发。
+  - 默认离线测试套件（`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*" --no-daemon --console=plain`）通过：共执行 `86` 个测试，其中 `64` 个通过（含 `stateModificationCount` 持久化递增、进度去重事件、`AiModelSettings.fromDescriptor` 序列化往返、4 协议元数据解析与 `Ollama` `/api/show` 探测、保守最低思考参数与边界裁剪单测，以及全部离线矩阵），`22` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败、`0` 个错误。
+  - 真实端点全量矩阵验证（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest" --no-daemon --console=plain`）通过：`22` 个用例中 `15` 个通过（含 `DeepSeek` `deepseek-flash` 翻译/润色/HOI4/Vic3、`Google Gemini` `gemini-3.8-flash` 翻译 `1251` tokens / 润色 `1384` tokens 且 `0` 次 HTTP 400、`AIHubMix` `deepseek-v4.1-flash` 翻译 `1839` tokens / 润色 `4505` tokens、`Ollama` `gemma4:e4b` `1958` tokens 及全部 `6` 项非法密钥探针）、`7` 个按未配置外部密钥跳过、`0` 个失败、`0` 个错误。
+  - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过（`buildSearchableOptions` 扫描 `399` configurables），输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `29,135,697` 字节（`27.79 MB`）。
 
 ---
 
@@ -270,6 +309,8 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 5. **`ParadoxGameType.getDefault()` 的平台耦合与扩展端点复验**：保持纯组装/单测接口以 `ParadoxGameType.Core` 作为默认参数（避免无 `Application` 单测 NPE），并在配置了有效密钥及本地/远端 Ollama 服务的环境下按需复验 `LocalisationAiMatrixTest` 中跳过或受限于环境的服务商用例。
 6. **存量通用多类型单文件后续按需拆分**：`AiSettings.kt`、`AiErrors.kt` 等既有通用文件中的多类型集合不在 Phase 5 回改，待后续迭代按需逐步拆分为更细粒度的单主类型文件。
 7. **反向关联定义上下文扩展（未实施）**：基于 `ParadoxLocalisationService.resolveRelatedDefinitions` 与 `relatedLocalisationPatterns` 从本地化键名反向查找所属事件或定义的上下文化策略，Phase 6 暂不实现，留待后续结合成本与噪点评估按需引入。
+8. **基于 `contextLength` 的自适应上下文压缩策略（未来演进）**：当前仅在模型元数据层提取并持久化 `contextLength`，暂未根据模型上下文窗口动态裁剪或压缩 `<context>` 内容，留待后续迭代按需引入。
+9. **多模态输入/输出格式支持（未来演进）**：当前已预留 `AiModality` 与 `inputModalities`/`outputModalities` 元数据字段且默认仅使用 `TEXT`，非文本多模态请求载荷与流事件留待后续扩展。
 
 ---
 
@@ -279,11 +320,13 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - `2026-12-03`：完成 Phase 1 核心底座落地与全离线测试矩阵验证，更新勾选状态、关键代码路径、实测结果及新发现评估问题（#6、#7）。
 - `2026-12-03`：完成 Phase 2 `context/`、`prompts/`、`util/` 领域编排与 `LocalisationAiResult.fromLine` 加固落地及对应测试验证，更新勾选状态、关键代码路径、实测结果及新发现评估问题（#8、#9）。
 - `2026-12-03`：完成 Phase 3 `ai.settings` 垂直自包含、UI/入口迁移、`LangChain4J` 依赖剥离及旧代码/资源清理，更新勾选状态、关键代码路径、依赖核查与实测记录及新评估问题（#10）。
-- `2026-12-03`：完成 Phase 4 平台持久化集成测试（`AiSettingsPersistenceTest`）、真实端点冒烟验证（`LocalisationAiSmokeTest`）、文档与索引清理更新、`buildPlugin` 分发包体积对比及 ADR 定案封存。
+- `2026-12-03`：完成 Phase 4 平台持久化集成测试（`AiSettingsPersistenceTest`）、真实端点冒烟验证（`LocalisationAiSmokeTest`）、文档与索引清理更新、`buildPlugin` 分发包体积对比，Phase 4 阶段性告一段落。
 - `2026-12-03`：构建 `ai/stellaris_localisation/` 群星多文件测试数据集与解耦的「数据集 × 提供商」测试矩阵（替换旧 `LocalisationAiSmokeTest`），同步加固 `AiErrorParser`、`AiHttpTransport` 与 `AiModelSelector`，完成离线与真实端点逐项验证并更新 ADR 实测记录。
 - `2026-12-03`：补充 Phase 5 架构收敛重构（`ai.localisation` 垂直分包、组件去单例）、`ai.audit` 审计基础设施与 `debug` 日志细化蓝图，进入 Phase 5 实施。
-- `2026-12-03`：完成 Phase 5 架构收敛重构（打平 `AiResult`、纯化 `ai.context`/`ai.prompts`、建立 `ai.localisation` 垂直包并撤除 `ai.util`、组件去单例）、`ChronicleDataPathService.aiAuditPath` 与 `ai.audit` 审计基础设施、`AiSettings.enableAudit` 与 `debug` 日志细化，完成测试迁移/扩充、文档更新及 `buildPlugin` 验证，正式结束本 ADR。
+- `2026-12-03`：完成 Phase 5 架构收敛重构（打平 `AiResult`、纯化 `ai.context`/`ai.prompts`、建立 `ai.localisation` 垂直包并撤除 `ai.util`、组件去单例）、`ChronicleDataPathService.aiAuditPath` 与 `ai.audit` 审计基础设施、`AiSettings.enableAudit` 与 `debug` 日志细化，完成测试迁移/扩充、文档更新及 `buildPlugin` 验证，Phase 5 实现已收尾（待继续验收与后续修订）。
 - `2026-12-03`：补充 Phase 6 引用解析类 `AiContextContributor`（参数/封装变量级联防环与双路径概念解析）、精简配置收敛及多游戏测试数据集方案，进入 Phase 6 实施。
-- `2026-12-03`：完成 Phase 6 引用解析类上下文贡献者、5 项默认配置收敛、Stellaris/HOI4/Vic3 多游戏测试数据集与矩阵扩展、文档与路线图更新、全量离线测试与 DeepSeek 多游戏真实端点验证及 `buildPlugin` 打包检查，正式定案封存本 ADR。
+- `2026-12-03`：完成 Phase 6 引用解析类上下文贡献者、5 项默认配置收敛、Stellaris/HOI4/Vic3 多游戏测试数据集与矩阵扩展、文档与路线图更新、全量离线测试与 DeepSeek 多游戏真实端点验证及 `buildPlugin` 打包检查，Phase 6 实现已收尾（待继续验收与后续修订）。
 - `2026-12-03`：补充 Phase 7 设计蓝图（跨语言目标语泄露防护、Prompt/Context Locale 格式对齐、审计 `input.txt`、`POLISH` 矩阵维度与中转站模型选型优先级），进入 Phase 7 实施。
-- `2026-12-04`：完成 Phase 7 全项修复、多游戏翻译/润色测试矩阵、真实端点与 `buildPlugin` 验证及文档同步，正式封存定案本 ADR。
+- `2026-12-04`：完成 Phase 7 全项修复、多游戏翻译/润色测试矩阵、真实端点与 `buildPlugin` 验证及文档同步，Phase 7 实现已收尾（待继续验收与后续修订）。
+- `2026-12-04`：统一全文状态与验收口径为“阶段性告一段落”，补充 Phase 8（后续修订 1）问题根因、设计蓝图与未来演进条目，进入 Phase 8 实施。
+- `2026-12-04`：完成 Phase 8（后续修订 1）全部修复、交互优化与模型能力/思考等级链路改造，同步更新用户文档、`CHANGELOG.md`、`roadmap/v3.1.1.md` 与本 ADR，完成全量离线测试、真实端点矩阵及 `buildPlugin` 验证，本阶段实现已收尾（待继续验收与后续修订）。

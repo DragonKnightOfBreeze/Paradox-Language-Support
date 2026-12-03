@@ -30,9 +30,9 @@
 - **提供商（Providers）**：采用 `Protocol（协议） -> Provider（提供商） -> Model（模型）` 三层结构管理渠道。
   - **支持协议（`AiProtocol`）**：OpenAI Compatible（`OPENAI`）、Anthropic（`ANTHROPIC`）、Google Gemini（`GOOGLE`）与 Ollama（`OLLAMA`）。
   - **内置预设**：提供 `OpenAI`、`Anthropic`、`Google Gemini`、`DeepSeek`、`Kimi (Moonshot)`、`GLM (Zhipu)`、`Qwen (DashScope)`、`OpenRouter`、`AIHubMix` 与 `Ollama` 预设模板，也支持基于任意协议新建自定义提供商。
-  - **在线测试与模型管理**：编辑提供商时支持非阻塞 **测试连接** 与 **拉取模型**（支持关键词筛选勾选），并保留手动输入模型 ID 的兜底方式；内置聚合中转预设（`OpenRouter`、`AIHubMix`）会自动按非推理对话与主流模型家族优先级推荐快速测试模型；可配置模型启用状态、温度、最大输出 Token、推理思考支持、自定义 HTTP 请求头、额外 JSON 请求体与超时/重试覆盖。
+  - **在线测试与模型管理**：编辑提供商时支持非阻塞 **测试连接** 与 **拉取模型**（支持关键词筛选勾选，并自动解析思考能力、上下文长度与模态元数据），并保留手动输入模型 ID 的兜底方式；内置聚合中转预设（`OpenRouter`、`AIHubMix`）会自动按非推理对话与主流模型家族优先级推荐快速测试模型；可配置模型启用状态、温度、最大输出 Token、思考能力开关与 **思考等级**（默认 `Auto`，按安全保守策略关闭思考或降至最低允许等级）、自定义 HTTP 请求头、额外 JSON 请求体与超时/重试覆盖。
   - **凭据与环境变量（`AiCredentialManager`）**：API 密钥按稳定的提供商 ID 异步保存至 IDE 的 `PasswordSafe`（不以明文存入 XML），并完整支持通过环境变量读取与覆盖（如 `OPENAI_API_KEY`、`ANTHROPIC_API_KEY`、`GEMINI_API_KEY` / `GOOGLE_API_KEY`、`DEEPSEEK_API_KEY` / `DEEPSEEK_KEY` 等，可在提供商设置中自定义候选变量名并选择是否优先使用环境变量）。
-- **行为细节（Behavior Details）**：配置分块双阈值（默认单块最多 `50` 条、估算 `6,000` 字符、`1,800` Token）、富文本定界符不一致告警、输出键名不一致时中止当前分块、默认关闭的 **记录 AI 请求与响应审计日志（默认关闭）** 开关，以及默认连接超时（`15,000` ms）、请求超时（`120,000` ms）与最大重试次数（`3`）。
+- **行为细节（Behavior Details）**：配置分块双阈值（默认单块最多 `100` 条、估算 `24,000` 字符、`6,000` Token）、富文本定界符不一致告警、输出键名不一致时中止当前分块、默认关闭的 **保存 AI 会话审计日志到磁盘** 开关，以及默认连接超时（`15,000` ms）、请求超时（`120,000` ms）与最大重试次数（`3`）。
 
 > [!important]
 > **从旧版本升级说明**：自 `v3.1.1` 起，AI 模块完成了轻量重构，设置持久化已切换为 `ChronicleAiSettings`（`AiSettings`），采用干净切换而不保留旧版 `PlsAiSettings` / `ChronicleAiSettings` 旧格式自动迁移器。
@@ -104,7 +104,7 @@
 3. **分块、流式请求与记忆衔接**：
    - 根据行为细节中的最大条目数与估算字符/Token 双阈值切分批次，避免超出模型上下文或输出长度限制。
    - 每个批次完成后提取末尾若干对有效输出作为下一批次的合成记忆锚点。
-   - 对于批量动作，插件会在文件级别并发执行，并通过自研轻量客户端以 SSE 流式接收响应。
+   - 对于批量动作，插件会在文件级别并发执行，并通过自研轻量客户端以 SSE 流式接收响应，后台进度条也会按分块阶段实时显示准备、思考（`Thinking...`）与生成状态。
 4. **校验、审计与结果应用**：解析并校验返回的键名（支持容错清洗常见 Markdown/思考包裹），按需检查富文本定界符完整性，随后复制到剪贴板或直接在编辑器中替换原文本。若在 **行为细节** 中开启了审计输出，插件还会异步静默（已脱敏）记录每个会话的摘要与分块产物至 `~/.windea/chronicle/ai-audit/{taskName}@{uuid}/`（包含 `session.json`、`session.log` 与按块划分的 `chunks/<001>/` `metadata.json`、`context.json`、`system-prompt.md`、`user-prompt.md`、`input.txt`、`thinking.txt` 及 `output.txt`）；常规 IDE Debug 日志仅输出耗时、状态码、贡献者摘要、长度与短预览，不直接打印大段正文或密钥。
 
 > [!info]
