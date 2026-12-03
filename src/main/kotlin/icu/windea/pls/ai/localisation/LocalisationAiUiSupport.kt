@@ -164,11 +164,11 @@ object LocalisationAiUiSupport {
                 text(ChronicleAiBundle.message("localisation.popup.tip")).align(AlignX.LEFT).smaller().smallerFont()
             }
             row {
-                label(ChronicleAiBundle.message("popup.provider")).smaller()
+                label(ChronicleAiBundle.message("popup.provider")).widthGroup("options").smaller()
                 cell(providerCombo).smaller()
             }
             row {
-                label(ChronicleAiBundle.message("popup.model")).smaller()
+                label(ChronicleAiBundle.message("popup.model")).widthGroup("options").smaller()
                 cell(modelCombo).smaller()
             }
         }
