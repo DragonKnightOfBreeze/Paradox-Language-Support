@@ -1,0 +1,8 @@
+l_english:
+ ai_fixture_intro:0 "Chronicle Sector Bulletin"
+ trait_psionic_echo:0 "Psionic Echo"
+ trait_psionic_echo_desc:0 "§LTheir minds carry faint Shroud resonances: council deliberations echo twice across sector networks.§!"
+ ai_fixture_council_tt:0 "§YWarning§!: $COUNT|G$ envoys at [Root.GetName] generate £unity£['concept_psionic_echo', Echoes]."
+ edict_neural_archive:0 "Neural Archive"
+ edict_neural_archive_desc:0 "Directive Note: \"Preserve telemetry logs\" across [Root.GetHomeWorldName]. Automated relays monitor deep-space probes, archive decaying Shroud echoes, correlate border anomalies across every frontier colony, synchronize sector fleet manifests, and verify diplomatic ciphers without halting ongoing planetary construction projects across star clusters."
+ ai_fixture_outro:0 "End of transmission."

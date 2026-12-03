@@ -1,0 +1,32 @@
+types = {
+    type[trait] = {
+        path = "game/common/traits"
+        path_extension = .txt
+        localisation = {
+            ## primary
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+    type[edict] = {
+        path = "game/common/edicts"
+        path_extension = .txt
+        localisation = {
+            ## primary
+            name = "edict_$"
+            desc = "edict_$_desc"
+        }
+    }
+}
+
+trait = {
+    cost = int
+    ## cardinality = 0..1
+    custom_tooltip = localisation
+}
+
+edict = {
+    length = int
+    ## cardinality = 0..1
+    icon = scalar
+}
