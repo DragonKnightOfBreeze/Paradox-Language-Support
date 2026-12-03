@@ -106,8 +106,8 @@ class LocalisationAiPromptManagerTest {
         Assert.assertTrue(staticTranslatePrefix.contains("<rules>"))
         Assert.assertTrue(staticTranslatePrefix.contains("</rules>"))
 
-        val locale = CwtLocaleConfig.resolveFallback()
-        val cnLocale = icu.windea.pls.lang.util.ParadoxLocaleManager.getLocaleConfig("l_simp_chinese")
+        val locale = fakeLocale("l_english", "English")
+        val cnLocale = fakeLocale("l_simp_chinese", "Simplified Chinese")
         val batch1Context = AiContextCollectionResult(
             items = listOf(
                 AiContextItem("meta", LocalisationAiContextSections.METADATA, "Game: Stellaris", priority = 10),
@@ -201,10 +201,27 @@ class LocalisationAiPromptManagerTest {
 
         val messagesWithLocale = LocalisationAiPromptManager.buildPolishingPrompts(
             entries = listOf(LocalisationPromptEntry("ui_ok", "确认")),
-            sourceLocale = icu.windea.pls.lang.util.ParadoxLocaleManager.getLocaleConfig("l_simp_chinese"),
+            sourceLocale = fakeLocale("l_simp_chinese", "Simplified Chinese"),
             gameType = ParadoxGameType.Vic3,
         )
         Assert.assertTrue(messagesWithLocale.systemPrompt.contains("Locale: l_simp_chinese (Simplified Chinese)"))
         Assert.assertFalse(messagesWithLocale.systemPrompt.contains("Target locale"))
+    }
+
+    @Test
+    fun localePresentableTextFormatsNameAndOptionalDescription() {
+        val english = fakeLocale("l_english", "English")
+        Assert.assertEquals("l_english (English)", english.presentableText)
+        val blankTextLocale = fakeLocale("l_custom", "  ")
+        Assert.assertEquals("l_custom", blankTextLocale.presentableText)
+    }
+
+    private fun fakeLocale(localeId: String, description: String): CwtLocaleConfig {
+        val base = CwtLocaleConfig.resolveFallback()
+        return object : CwtLocaleConfig by base {
+            override val name: String get() = localeId
+            override val text: String get() = description
+            override val presentableText: String get() = super.presentableText
+        }
     }
 }

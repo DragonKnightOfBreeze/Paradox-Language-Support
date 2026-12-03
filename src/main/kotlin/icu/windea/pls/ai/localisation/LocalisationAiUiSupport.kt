@@ -336,13 +336,36 @@ object LocalisationAiUiSupport {
 
     /**
      * 将 [LocalisationAiProgressEvent] 格式化为后台进度条文本，可选前置总步骤前缀。
+     * 仅在分块总数大于 1 时附加批次数，避免单批调用出现多余的 `(1/1)`。
      */
     fun formatProgressText(event: LocalisationAiProgressEvent, prefix: String? = null): String {
-        val stageText = when (event.stage) {
-            LocalisationAiProgressStage.STARTING -> ChronicleAiBundle.message("ai.progress.localisation.starting", event.chunkIndex, event.totalChunks)
-            LocalisationAiProgressStage.THINKING -> ChronicleAiBundle.message("ai.progress.localisation.thinking", event.chunkIndex, event.totalChunks)
-            LocalisationAiProgressStage.STREAMING -> ChronicleAiBundle.message("ai.progress.localisation.streaming", event.chunkIndex, event.totalChunks)
+        val stageText = if (event.totalChunks > 1) {
+            when (event.stage) {
+                LocalisationAiProgressStage.STARTING -> ChronicleAiBundle.message("ai.progress.localisation.starting.chunked", event.chunkIndex, event.totalChunks)
+                LocalisationAiProgressStage.THINKING -> ChronicleAiBundle.message("ai.progress.localisation.thinking.chunked", event.chunkIndex, event.totalChunks)
+                LocalisationAiProgressStage.STREAMING -> ChronicleAiBundle.message("ai.progress.localisation.streaming.chunked", event.chunkIndex, event.totalChunks)
+            }
+        } else {
+            when (event.stage) {
+                LocalisationAiProgressStage.STARTING -> ChronicleAiBundle.message("ai.progress.localisation.starting")
+                LocalisationAiProgressStage.THINKING -> ChronicleAiBundle.message("ai.progress.localisation.thinking")
+                LocalisationAiProgressStage.STREAMING -> ChronicleAiBundle.message("ai.progress.localisation.streaming")
+            }
         }
         return if (prefix.isNullOrBlank()) stageText else "$prefix — $stageText"
+    }
+
+    /**
+     * 格式化单层进度详情文本；当总数大于 1 时附加 `(index/total)`。
+     */
+    fun formatProgressDetails(name: String, index: Int, total: Int): String {
+        return if (total > 1) "$name ($index/$total)" else name
+    }
+
+    /**
+     * 格式化单文件模式下的条目进度详情文本；当条目总数大于 1 时附加 `(index/total)`。
+     */
+    fun formatEntryProgressDetails(fileName: String, key: String, index: Int, total: Int): String {
+        return if (total > 1) "$fileName: $key ($index/$total)" else "$fileName: $key"
     }
 }

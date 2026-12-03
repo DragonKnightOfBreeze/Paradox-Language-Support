@@ -57,6 +57,7 @@ class AiCopyLocalisationWithTranslationIntention : ManipulateLocalisationIntenti
                 reportRawProgress { rawReporter ->
                     val stepText = ChronicleBundle.message("manipulation.localisation.translate.progress.step")
                     rawReporter.text(stepText)
+                    rawReporter.details(LocalisationAiUiSupport.formatProgressDetails(contextsToHandle.first().key, 0, total))
                     rawReporter.fraction(0.0)
 
                     val request = LocalisationAiUiSupport.buildRequest(
@@ -74,8 +75,8 @@ class AiCopyLocalisationWithTranslationIntention : ManipulateLocalisationIntenti
                                 rawReporter.text(LocalisationAiUiSupport.formatProgressText(progressEvent, stepText))
                             },
                         ) { _, result ->
-                            val processed =  processedRef.incrementAndGet()
-                            rawReporter.details(result.key + " ($processed/$total)")
+                            val processed = processedRef.incrementAndGet()
+                            rawReporter.details(LocalisationAiUiSupport.formatProgressDetails(result.key, processed, total))
                             rawReporter.fraction(processed / total.toDouble())
                         }
                     }.getOrNull()

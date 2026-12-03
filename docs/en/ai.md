@@ -104,7 +104,7 @@ When an AI feature is triggered, the plugin executes the following steps:
 3. **Chunking, Streaming, and Anchor Memory**:
    - Splits batches according to both entry count and estimated character/token thresholds to fit model limits.
    - Extracts trailing valid pairs from each completed chunk as synthetic anchor memory for the next chunk.
-   - Executes batch actions concurrently at the file level and streams responses via the lightweight built-in HTTP/SSE client, while reporting per-chunk stage indicators (`Preparing...`, `Thinking...`, `Generating...`) to the background progress bar.
+   - Executes batch actions concurrently at the file level and streams responses via the lightweight built-in HTTP/SSE client, reporting per-stage indicators (`Preparing...`, `Thinking...`, `Generating...`) along with multi-chunk counters and per-entry details for single-file/intention runs.
 4. **Validate, Audit, and Apply Results**: Parses and verifies returned keys (with defensive stripping of common wrapper artifacts), optionally checks rich text delimiters, and then copies results to the clipboard or replaces text in the editor. When audit output is enabled under **Behavior Details**, the plugin also records redacted session summaries and per-chunk artifacts under `~/.windea/chronicle/ai-audit/{taskName}@{uuid}/` (`session.json`, `session.log`, and `chunks/<001>/` containing `metadata.json`, `context.json`, `system-prompt.md`, `user-prompt.md`, `input.txt`, `thinking.txt`, and `output.txt`); standard IDE debug logs record latency, status codes, contributor summaries, lengths, and short previews without dumping full payloads or secrets.
 
 > [!info]

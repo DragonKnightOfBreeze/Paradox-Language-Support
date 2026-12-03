@@ -3,7 +3,7 @@
 > - 模块：AI 集成（`icu.windea.pls.ai`）
 > - 版本：`v3.1.1`
 > - 日期：`2026-12-03`
-> - 状态：阶段性告一段落（Phase 1~8 已完成阶段性实现并经实测与打包验证，待继续验收与后续修订）
+> - 状态：阶段性告一段落（Phase 1~8 已收尾，正在推进 Phase 9 后续修订 2，待继续验收与后续修订）
 > - 标签：`ai` / `lightweight` / `transport` / `providers` / `settings` / `architecture`
 > - 关联提案：[lightweight-ai-module.md](../proposals/lightweight-ai-module.md)、[plugin-settings-refactor-and-redesign.md](../proposals/plugin-settings-refactor-and-redesign.md)、[options-vs-settings.md](../proposals/options-vs-settings.md)
 > - 参考调研：[report-ai-module-3.1.0.md](../reports/report-ai-module-3.1.0.md)、[report-ai-reference-rikkahub-3.1.0.md](../reports/report-ai-reference-rikkahub-3.1.0.md)、[report-ai-reference-proxyai-3.1.0.md](../reports/report-ai-reference-proxyai-3.1.0.md)、[report-ai-reference-opencode-3.1.0.md](../reports/report-ai-reference-opencode-3.1.0.md)
@@ -130,6 +130,18 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 在 `AiModelDescriptor`、`AiModelSettings` 与 `AiModelOptions` 统一补全 `supportsThinking`、`supportedThinkingLevels`、`thinkingLevel`、`contextLength`、`inputModalities`、`outputModalities`；新增共享工厂 `AiModelSettings.fromDescriptor(...)` 修复 `AiSettingsConfigurable` 与 `AiSettingsDialogs` 添加/拉取模型时丢弃能力元数据的缺陷，并在提供商模型列表与 `AiModelDialog` 展示并允许编辑 `thinkingLevel`。
   - 升级 4 协议 `AiProvider.parseListModelsResponse` 与 `OllamaProvider.listModels`（增量探测 `/api/show` 获取 `capabilities` 与 `context_length`，异常或非 JSON 回退列表元数据且始终放行 `CancellationException`），叠加保守的模型家族能力推断，并在 `buildChatRequest` 中对默认 `thinkingLevel == AiThinkingLevel.AUTO` 下发各厂商/版本允许的安全最低思考参数（避免对仅支持最低 `low` 的 `Gemini 3.7+/4.x` 误传 `minimal` 或对不支持 `reasoning_effort` 的中转站/DeepSeek 端点误传参数导致 HTTP 400）。
 
+### 12. Phase 9（后续修订 2）：进度显示精简对齐、DeepSeek 思考控制修复与设置持久化根治
+
+- **近 7 笔人工修订复核与进度状态优化**：
+  - 清理 6 个本地化 Intention 中 `val processed =  processedRef.incrementAndGet()` 的多余空格，并补充针对 `LocalisationAiSummary.hasWarnings()`、`CwtLocaleConfig.presentableText` 与进度格式化逻辑的单元测试；统一 `settings.ai.general.comment.*` 文案前缀层次。
+  - 精简与实时化后台进度展示：主文本 `rawReporter.text` 仅在 `totalChunks > 1` 时追加分块序号（如 `(1/2)`），单块（`totalChunks <= 1`）时省略 `(1/1)`；在 `actions/` 开始处理文件时即更新 `rawReporter.details`（单文件时按条目实时刷新，多文件时仅按文件计数避免与分块维度混淆），在 `intentions/` 中于开始与逐条完成时实时刷新当前键与进度。
+- **DeepSeek 思考能力探测与控制字段修复**：
+  - **问题排查**：DeepSeek 官方新一代模型（`deepseek-flash`、`deepseek-chat`、`deepseek-v4*`、`deepseek-reasoner`）默认启用思考（`high` effort）；此前 `AiModelCapabilities` 未将混合思考模型识别为 `supportsThinking = true`，且当 `/models` 的 `supported_parameters` 未包含 `"reasoning"` 时可能将其压回 `false`，同时 `OpenAiProvider` 对 DeepSeek 一律跳过思考控制字段导致实测大量产出 `reasoningTokens`。
+  - **修复方案**：区分 DeepSeek 混合思考模型（`[NONE, LOW, HIGH]`，默认 `AUTO` 取 `NONE`）与纯推理模型（`[LOW, HIGH]`，默认 `AUTO` 取 `LOW`）；`inferDescriptor` 优先保留已知家族的思考支持判定；`OpenAiProvider.buildChatRequest` 对 DeepSeek 混合模型在 `AUTO`/`NONE` 时发送 `"thinking": {"type": "disabled"}`，在 `MINIMAL`/`LOW` 发送 `"thinking": {"type": "enabled"}` + `"reasoning_effort": "low"`，在 `MEDIUM`/`HIGH` 发送 `"thinking": {"type": "enabled"}` + `"reasoning_effort": "high"`（纯推理模型安全回退 `LOW`，不发非法 `disabled`；OpenRouter 渠道按兼容 `reasoning_effort` 下发）。
+- **彻底根治设置重启重置（`ChronicleAiSettings` 未写入 `paradox-language-support.xml`）**：
+  - **排查发现**：对比沙箱 `config_runIde/options/paradox-language-support.xml` 与 `idea.log` 发现，在两次连续 `runIde` 会话中，同文件的 `PlsSettings`/`PlsConfigSettings`/`PlsProfilesSettings` 均正常落盘，而开启并成功使用 DeepSeek 后正常退出的会话仍完全未向 `paradox-language-support.xml`（或 `app-internal-state.db`）写入 `<component name="ChronicleAiSettings">`。反编译 IDEA `263` `StateStorageBaseKt.serializeState`、`KotlinxSerializationBinding` 与 `ComponentInfoKt` 显示，`SerializablePersistentStateComponent` 在真实 IDE 插件运行期会经平台 `KotlinxSerializationBinding`（平台侧 `Json` + `SerializersKt.serializer(Type)` 与插件随附 `kotlinx-serialization` JAR 跨类加载器边界）及 `SettingsController.doSetItem` 路由；而测试环境 `BasePlatformTestCase` 无插件类加载器隔离且无 `SettingsSync` 控制器，因而单靠 `serialize(service.state)` 或内存测试未能暴露。
+  - **修复方案**：将 `AiSettings` 从 `SerializablePersistentStateComponent<State>` 迁移为与平台兼容性最稳妥的 `PersistentStateComponentWithModificationTracker<Element>`（`org.jdom.Element` 走 `StateStorageBaseKt.serializeState` 原始 `Element` 分支，彻底脱离 `XmlSerializer` / `KotlinxSerializationBinding` 与跨类加载器绑定问题），内部使用 `JsonService`（`JsonOptions(prettyPrint = true, encodeDefaults = false, ignoreUnknownKeys = true)`）以 `<state><![CDATA[...]]></state>` 持久化 `AiSettings.State`，在 `update(...)` 与可编辑状态变更时通过 `AtomicReference` + `SimpleModificationTracker` 递增修改计数（`loadState` 同时兼容直接 CDATA 与 `<state>` 子元素格式且不误标脏），并用同时覆盖 `AiSettingsConfigurable`（`createPanel` → `apply`）与 `saveSettings(..., forceSavingAllSettings = false)` 真实写盘 + 从磁盘 XML 重加载的集成测试锁定。
+
 ---
 
 ## 执行蓝图与分阶段任务列表
@@ -198,6 +210,14 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - [x] 新增 `AiThinkingLevel`/`AiModality` 与模型元数据全链路流转、4 协议元数据解析与 `Ollama` `/api/show` 探测、保守思考参数下发及设置对话框思考等级编辑，并更新单测与离线/真实端点矩阵及 `buildPlugin` 验证。
 - [x] 优化进度指示，统一使用 `text` + `details` + `fraction`。
 
+### Phase 9：后续修订 2（进度优化、DeepSeek 思考控制与持久化根治）
+
+- [x] 更新本 ADR 记录 Phase 9 排查发现、根因分析、改造设计与任务清单。
+- [x] 复核近期修订：清理 6 个 Intention 中 `processedRef.incrementAndGet()` 的双空格，统一 `settings.ai.general.comment.*` 呈现层次，并补充 `hasWarnings()`、`CwtLocaleConfig.presentableText` 与进度格式化单测。
+- [x] 优化后台进度文本与实时 `details`：单块任务省略 `(1/1)`，在 `actions/` 与 `intentions/` 开始及逐项阶段精确刷新 `details`。
+- [x] 修复 DeepSeek 思考能力探测（混合思考与纯推理区分及已知家族不被压回 `false`）及 `OpenAiProvider.buildChatRequest` `thinking` / `reasoning_effort` 参数下发，并验证单测与 `LocalisationAiMatrixTest`。
+- [x] 彻底迁移 `AiSettings` 为 `PersistentStateComponentWithModificationTracker<Element>` + `JsonService`（`<state><![CDATA[...]]></state>`），并用 `AiSettingsConfigurable` + `saveSettings(forceSavingAllSettings = false)` 真实写盘重加载集成测试锁定。
+
 ---
 
 ## 关键代码位置
@@ -257,6 +277,13 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - 分块阈值与进度事件：`src/main/kotlin/icu/windea/pls/ai/localisation/model/LocalisationAiOptions.kt`、`LocalisationAiProgressEvent.kt`、`LocalisationAiManager.kt`、`LocalisationAiUiSupport.kt`、`actions/*.kt`、`intentions/*.kt`
 - 覆盖测试：`src/test/kotlin/icu/windea/pls/ai/settings/{AiSettingsPersistenceTest.kt,AiSettingsTest.kt}`、`localisation/LocalisationAiManagerTest.kt`、`providers/AiProviderRequestsAndModelsTest.kt`、`transport/AiHttpTransportOfflineMatrixTest.kt`、`matrix/{LocalisationAiOfflineMatrixTest.kt,LocalisationAiMatrixTest.kt}`
 
+### Phase 9：后续修订 2（进度优化、DeepSeek 思考控制与持久化根治）
+
+- 设置持久化：`src/main/kotlin/icu/windea/pls/ai/settings/AiSettings.kt`（迁移为 `PersistentStateComponentWithModificationTracker<Element>` + `JsonService`）
+- 思考探测与参数下发：`src/main/kotlin/icu/windea/pls/ai/providers/AiModelCapabilities.kt`、`OpenAiProvider.kt`
+- 后台进度与本地化入口：`src/main/kotlin/icu/windea/pls/ai/localisation/LocalisationAiUiSupport.kt`、`actions/*.kt`、`intentions/*.kt`、`src/main/resources/messages/ChronicleAiBundle*.properties`
+- 覆盖测试：`src/test/kotlin/icu/windea/pls/ai/settings/AiSettingsPersistenceTest.kt`、`providers/AiProviderRequestsAndModelsTest.kt`、`localisation/LocalisationAiManagerTest.kt`、`localisation/prompts/LocalisationAiPromptManagerTest.kt`、`matrix/LocalisationAiMatrixTest.kt`
+
 ### 阶段实测验证记录
 
 - Phase 1（`2026-12-03`）：`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*"` 构建通过。共执行 61 个测试，其中 54 个通过（含 19 个 Phase 1 新增离线测试与 35 个既有的 `PromptTemplateEngineTest`）、7 个受 `ChronicleAssume.includeAi()` 门控的既有测试按预期跳过、0 个失败。
@@ -296,6 +323,11 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 默认离线测试套件（`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*" --no-daemon --console=plain`）通过：共执行 `86` 个测试，其中 `64` 个通过（含 `stateModificationCount` 持久化递增、进度去重事件、`AiModelSettings.fromDescriptor` 序列化往返、4 协议元数据解析与 `Ollama` `/api/show` 探测、保守最低思考参数与边界裁剪单测，以及全部离线矩阵），`22` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败、`0` 个错误。
   - 真实端点全量矩阵验证（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest" --no-daemon --console=plain`）通过：`22` 个用例中 `15` 个通过（含 `DeepSeek` `deepseek-flash` 翻译/润色/HOI4/Vic3、`Google Gemini` `gemini-3.8-flash` 翻译 `1251` tokens / 润色 `1384` tokens 且 `0` 次 HTTP 400、`AIHubMix` `deepseek-v4.1-flash` 翻译 `1839` tokens / 润色 `4505` tokens、`Ollama` `gemma4:e4b` `1958` tokens 及全部 `6` 项非法密钥探针）、`7` 个按未配置外部密钥跳过、`0` 个失败、`0` 个错误。
   - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过（`buildSearchableOptions` 扫描 `399` configurables），输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `29,135,697` 字节（`27.79 MB`）。
+- Phase 9（`2026-12-04`）：
+  - 完成 `AiSettings` 持久化机制向 `PersistentStateComponentWithModificationTracker<Element>` 迁移（摆脱 `KotlinxSerializationBinding` 跨类加载器绑定风险并兼容 `<state><![CDATA[...]]></state>` 与旧格式直接 CDATA）、DeepSeek 混合思考与纯推理探测及 `OpenAiProvider` `"thinking": {"type": "disabled"}` / `enabled` 参数控制修复、6 个 Intention 双空格清理、单块进度省略 `(1/1)` 与文件/条目实时 `details` 刷新，以及 `settings.ai.general.comment.*`、`hasWarnings()` 与 `CwtLocaleConfig.presentableText` 单测补充。
+  - 默认离线测试套件（`./gradlew test --tests "icu.windea.pls.ai.*" --no-daemon --console=plain`）通过：共 `91` 个测试，其中 `69` 个实跑全部通过（含 `AiSettingsPersistenceTest` 完整 `AiSettingsConfigurable.createComponent()` → `apply()` → `saveSettings(forceSavingAllSettings = false)` 真实写盘重加载验证、`AiProviderRequestsAndModelsTest` DeepSeek 混合/纯推理与 `supported_parameters` 单测、`LocalisationAiManagerTest` 进度格式化与 `hasWarnings()`/`presentableText` 验证），`22` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败、`0` 个错误。
+  - 真实端点全量矩阵验证（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest" --no-daemon --console=plain`）通过：`22` 个用例中 `15` 个通过、`7` 个按未配置外部密钥跳过、`0` 个失败、`0` 个错误；核查本次 `build/test-results/ai-audit/live/*/session.json` 实测数据，`aihubmix` (`deepseek-v4.1-flash`, 2 轮)、`deepseek` (`deepseek-flash`, 4 轮)、`google` (`gemini-3.8-flash`, 2 轮) 与 `ollama` (`gemma4:e4b`, 1 轮) 均全部成功且 `reasoningTokens` 均为 `0`，零 HTTP 400 报错。
+  - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过，输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `29,142,721` 字节（`27.79 MB`）。
 
 ---
 
@@ -331,3 +363,5 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - `2026-12-04`：完成 Phase 7 全项修复、多游戏翻译/润色测试矩阵、真实端点与 `buildPlugin` 验证及文档同步，Phase 7 实现已收尾（待继续验收与后续修订）。
 - `2026-12-04`：统一全文状态与验收口径为“阶段性告一段落”，补充 Phase 8（后续修订 1）问题根因、设计蓝图与未来演进条目，进入 Phase 8 实施。
 - `2026-12-04`：完成 Phase 8（后续修订 1）全部修复、交互优化与模型能力/思考等级链路改造，同步更新用户文档、`CHANGELOG.md`、`roadmap/v3.1.1.md` 与本 ADR，完成全量离线测试、真实端点矩阵及 `buildPlugin` 验证，本阶段实现已收尾（待继续验收与后续修订）。
+- `2026-12-04`：补充 Phase 9（后续修订 2）排查发现、DeepSeek 思考探测/控制设计、`PersistentStateComponentWithModificationTracker<Element>` 持久化根治方案与进度优化清单，进入 Phase 9 实施。
+- `2026-12-04`：完成 Phase 9（后续修订 2）全部修复、测试加固、真实端点与 `buildPlugin` 验证，并同步更新用户文档、`roadmap/v3.1.1.md` 与本 ADR，Phase 9 阶段性告一段落（待继续验收与后续修订）。

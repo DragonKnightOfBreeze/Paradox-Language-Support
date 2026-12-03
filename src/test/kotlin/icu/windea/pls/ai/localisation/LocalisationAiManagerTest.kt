@@ -4,12 +4,15 @@ import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import icu.windea.pls.ai.ChronicleAiBundle
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
 import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
 import icu.windea.pls.ai.localisation.model.LocalisationAiProgressEvent
 import icu.windea.pls.ai.localisation.model.LocalisationAiProgressStage
 import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
+import icu.windea.pls.ai.localisation.model.LocalisationAiSummary
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
+import icu.windea.pls.ai.localisation.validation.LocalisationRichTextCheckResult
 import icu.windea.pls.ai.providers.AiModelOptions
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderOptions
@@ -418,6 +421,54 @@ class LocalisationAiManagerTest : BasePlatformTestCase(), ChronicleTestScope {
             ),
             recordedEvents.toList(),
         )
+    }
+
+    @Test
+    fun uiSupportFormatsProgressTextAndDetailsConsistently() {
+        Assert.assertEquals(
+            ChronicleAiBundle.message("ai.progress.localisation.starting"),
+            LocalisationAiUiSupport.formatProgressText(LocalisationAiProgressEvent(1, 1, LocalisationAiProgressStage.STARTING)),
+        )
+        Assert.assertFalse(
+            LocalisationAiUiSupport.formatProgressText(LocalisationAiProgressEvent(1, 1, LocalisationAiProgressStage.THINKING)).contains("1/1"),
+        )
+        Assert.assertEquals(
+            "Step — ${ChronicleAiBundle.message("ai.progress.localisation.streaming")}",
+            LocalisationAiUiSupport.formatProgressText(LocalisationAiProgressEvent(1, 1, LocalisationAiProgressStage.STREAMING), "Step"),
+        )
+        Assert.assertEquals(
+            "Step — ${ChronicleAiBundle.message("ai.progress.localisation.thinking.chunked", 2, 3)}",
+            LocalisationAiUiSupport.formatProgressText(LocalisationAiProgressEvent(2, 3, LocalisationAiProgressStage.THINKING), "Step"),
+        )
+
+        Assert.assertEquals("loc.yml", LocalisationAiUiSupport.formatProgressDetails("loc.yml", 1, 1))
+        Assert.assertEquals("loc.yml (2/3)", LocalisationAiUiSupport.formatProgressDetails("loc.yml", 2, 3))
+        Assert.assertEquals("loc.yml: k1", LocalisationAiUiSupport.formatEntryProgressDetails("loc.yml", "k1", 1, 1))
+        Assert.assertEquals("loc.yml: k1 (2/4)", LocalisationAiUiSupport.formatEntryProgressDetails("loc.yml", "k1", 2, 4))
+    }
+
+    @Test
+    fun summaryHasWarningsCoversCountMismatchAndWarningLists() {
+        Assert.assertFalse(LocalisationAiSummary(totalCount = 3, processedCount = 3, chunkCount = 1).hasWarnings())
+        Assert.assertTrue(LocalisationAiSummary(totalCount = 3, processedCount = 2, chunkCount = 1).hasWarnings())
+        Assert.assertTrue(LocalisationAiSummary(totalCount = 3, processedCount = 3, chunkCount = 1, warnings = listOf("partial")).hasWarnings())
+        Assert.assertTrue(
+            LocalisationAiSummary(
+                totalCount = 3,
+                processedCount = 3,
+                chunkCount = 1,
+                delimiterWarnings = listOf(LocalisationRichTextCheckResult("k1", listOf("mismatch"))),
+            ).hasWarnings(),
+        )
+    }
+
+    @Test
+    fun realLocaleConfigProvidesExpectedPresentableText() {
+        initConfigGroups(project, ParadoxGameType.Stellaris)
+        val english = icu.windea.pls.lang.util.ParadoxLocaleManager.getLocaleConfig("l_english")!!
+        val simpChinese = icu.windea.pls.lang.util.ParadoxLocaleManager.getLocaleConfig("l_simp_chinese")!!
+        Assert.assertEquals("l_english (${english.text})", english.presentableText)
+        Assert.assertEquals("l_simp_chinese (${simpChinese.text})", simpChinese.presentableText)
     }
 
     private fun extractSystemMessage(payload: JsonObject): String {

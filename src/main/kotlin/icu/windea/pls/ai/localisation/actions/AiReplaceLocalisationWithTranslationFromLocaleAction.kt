@@ -49,6 +49,7 @@ class AiReplaceLocalisationWithTranslationFromLocaleAction : ManipulateLocalisat
         withBackgroundProgress(project, ChronicleAiBundle.message("action.replaceLocalisationWithTranslationFromLocale.progress.title", selectedLocale.text)) action@{
             val allContexts = mutableListOf<ParadoxLocalisationManipulationContext>().synced()
             val total = files.size
+            val startedRef = AtomicInteger()
             val processedRef = AtomicInteger()
             val errorRef = AtomicReference<Throwable>()
             val warningsFlag = AtomicBoolean(false)
@@ -56,11 +57,18 @@ class AiReplaceLocalisationWithTranslationFromLocaleAction : ManipulateLocalisat
 
             if (runtime != null) {
                 reportRawProgress { rawReporter ->
-                    val stepText = ChronicleBundle.message("manipulation.localisation.search.translate.replace.progress.filesStep", total)
+                    val stepText = if (total > 1) {
+                        ChronicleBundle.message("manipulation.localisation.search.translate.replace.progress.filesStep", total)
+                    } else {
+                        ChronicleAiBundle.message("ai.progress.localisation.searchTranslate.replace.step")
+                    }
                     rawReporter.text(stepText)
                     rawReporter.fraction(0.0)
 
                     files.forEachConcurrent { file ->
+                        val started = startedRef.incrementAndGet()
+                        rawReporter.details(LocalisationAiUiSupport.formatProgressDetails(file.name, started, total))
+
                         val elements = findElements(e, file)
                         val contexts = readAction { elements.map { ParadoxLocalisationManipulationContext.create(it) }.toList() }
                         val contextsToHandle = contexts.filter { it.needProcess }
@@ -72,6 +80,11 @@ class AiReplaceLocalisationWithTranslationFromLocaleAction : ManipulateLocalisat
                                 withErrorRef(errorRef) { searchText(locContext, project, selectedLocale) }.getOrNull()
                             }
                             val targetLocale = readAction { selectLocale(file) } ?: return@run
+                            val entryTotal = contextsToHandle.size
+                            val entryProcessedRef = AtomicInteger()
+                            if (total == 1) {
+                                rawReporter.details(LocalisationAiUiSupport.formatEntryProgressDetails(file.name, contextsToHandle.first().key, 0, entryTotal))
+                            }
                             val request = LocalisationAiUiSupport.buildRequest(
                                 operation = LocalisationAiOperation.TRANSLATE,
                                 project = project,
@@ -86,15 +99,20 @@ class AiReplaceLocalisationWithTranslationFromLocaleAction : ManipulateLocalisat
                                     onProgress = { progressEvent ->
                                         rawReporter.text(LocalisationAiUiSupport.formatProgressText(progressEvent, stepText))
                                     },
-                                ) { locContext, _ ->
+                                ) { locContext, result ->
                                     withErrorRef(errorRef) { replaceText(locContext, project) }.getOrNull()
+                                    if (total == 1) {
+                                        val entryProcessed = entryProcessedRef.incrementAndGet()
+                                        rawReporter.details(LocalisationAiUiSupport.formatEntryProgressDetails(file.name, result.key, entryProcessed, entryTotal))
+                                        rawReporter.fraction(entryProcessed / entryTotal.toDouble())
+                                    }
                                 }
                             }.getOrNull()
                             if (summary != null && summary.hasWarnings()) warningsFlag.set(true)
                         }
 
                         val processed = processedRef.incrementAndGet()
-                        rawReporter.details(file.name + " ($processed/$total)")
+                        rawReporter.details(LocalisationAiUiSupport.formatProgressDetails(file.name, processed, total))
                         rawReporter.fraction(processed / total.toDouble())
                     }
                 }
