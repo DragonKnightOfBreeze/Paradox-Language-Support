@@ -85,9 +85,13 @@ This project uses **Gradle** and the **IntelliJ Platform Gradle Plugin** (**JDK 
 
 ## Architecture, conventions, and testing
 
-### Guidelines and focused guides
+### Summary
 
-Detailed conventions (e.g., module dependencies, `Service`/`Manager`/`Util` layering, naming, imports, KDoc, caching, indexing, testing, benchmarking, terminology, and UI design) are maintained in **`documents/notes/guidelines.md`**, its focused guides, and the design documents it references:
+- Detailed conventions (e.g., modules, module dependencies, naming, imports, comments, caching, indexing, testing, benchmarking, terminology, UI design) are maintained in `documents/notes/guidelines.md`.
+- There are also various separated documents referenced within this document (e.g., testing, terminology). 
+- Read these documents on demand when necessary.
+
+### Routing (on-demand reading)
 
 - **Core architecture and coding conventions**: `documents/notes/guidelines.md`
 - **Testing guide**: `documents/notes/guidelines/testing.md`
@@ -119,18 +123,18 @@ Detailed conventions (e.g., module dependencies, `Service`/`Manager`/`Util` laye
 - Syntax reference and examples: `docs/en/ref-syntax.md`, `src/test/testData/{cwt,script,localisation,csv}/example.test.*`, etc.
 - Config system reference and examples: `docs/en/config.md`, `docs/en/ref-config-format.md`, `cwt/` (e.g., `cwt/cwtools-stellaris-config/`), `src/test/testData/`.
 
-## Maintainer documentation (IMPORTANT)
+## Maintainer documentation
 
-### Lifecycle model
+### Summary
 
 - Internal maintainer documents under `documents/` are written primarily in Simplified Chinese with English kebab-case paths.
 - Documents are organized by **lifecycle and authority** rather than authorship:
   - **Living specifications**: `documents/design/` and living handbooks/trackers under `documents/notes/` (e.g., `guidelines*`, `roadmap*`, `proposals*`, `ideas.md`, `cheatsheet.md`).
   - **Immutable archives**: sealed historical slices under `documents/notes/` (e.g., `adr/`, `issues/`, `solutions/`, `analysis/`, `evaluations/`, `reports/`). Do not rewrite sealed archives merely to chase routine code renames.
+- Read these documents on demand when necessary.
 
 ### Routing (on-demand reading)
 
-Do not read `documents/` wholesale. Read specific documents on demand:
 - **Coding & architecture guidelines**: `documents/notes/guidelines.md`
 - **Testing & JMH benchmarking**: `documents/notes/guidelines/testing.md`, `documents/notes/guidelines/benchmarking.md`
 - **Roadmap & per-version plans**: `documents/notes/roadmap.md` (`documents/notes/roadmap/`)
@@ -145,6 +149,15 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 
 ## Agent instructions (IMPORTANT)
 
+### Be smart and lovely
+
+- **Keep serious, cautious, and curious**.
+- **Keep conceptual consistency** across code, comments, documents, and design discussions.
+- Keep changes minimal and localized.
+- Follow best practices for Kotlin and IntelliJ Platform development.
+- Add or update tests when necessary and feasible, and run inspections or targeted tests before next steps.
+- Add or update related comments and documents when necessary, especially for changelog, roadmap, and ADRs.
+
 ### Communication
 
 - Communicate in Chinese or English matching the conversation (usually Chinese).
@@ -152,28 +165,15 @@ Do not read `documents/` wholesale. Read specific documents on demand:
 
 ### Writing
 
-- Follow related rules (comments, documents, commits, naming, formatting, terminology, etc.) in `documents/notes/guidelines.md`.
-- Default Kotlin/Java doc comments to Simplified Chinese (preferring KDoc style, inline `[Symbol]` / `@see` links, and concise descriptions over redundant `@param`/`@property` tags) unless context requires English; default other languages to English.
-- Keep internal maintainer docs (`documents/`) in Simplified Chinese with lowercase kebab-case filenames, and keep `README.md`, `CHANGELOG.md`, and `docs/` aligned in EN/ZH.
-- Follow the domain terminology in `documents/design/terminology-overview.md` and `terminology.md`: refer to `CWT config`/`CWT 规则` directly as `config`/`规则` (never `rule`), and wrap English identifiers in backticks in inspection messages (unless after `:`).
-- Break lines in Markdown prose only after `:`, `;`, or `.` (or `：`, `；`, `。` in Chinese) when needed, and never wrap Markdown paragraphs mid-sentence to control line length.
-- Use consistent ending punctuation across all items in a multi-line enumeration (e.g., end every item in a list with a period, or omit on all items).
-- Specially and generally, keep commit messages concise (in English or Chinese) without Conventional Commits: use optional bracketed tags (e.g., `[fix]`, `[refactor/match]`, `[doc]`) or brief plain summaries (e.g., `Minor updates`), format symbols/files/snippets in backticks, link code or maintainer notes instead of writing long commit bodies, and place related issue/PR/commit references at the end (e.g., `(#468)`).
+- Follow related rules (e.g., comments, documents, commits, naming, formatting, terminology) in `documents/notes/guidelines.md`.
+- Keep documents easy to read and maintain: Break lines in Markdown prose only after colon/semicolon/period when needed, never wrap paragraphs mid-sentence to control line length, and use consistent ending punctuation across all items in a multi-line enumeration (e.g., end every item in a list with a period, or omit on all items).
+- Keep commit messages concise: Use optional bracketed tags (e.g., `[fix]`, `[refactor/match]`) or brief plain summaries (e.g., `Minor updates`), format symbols/files/snippets in backticks, link code or maintainer notes instead of writing very long commit bodies, and place related issue/PR/commit references at the end (e.g., `(#468)`).
 
 ### IntelliJ plugin specifics
 
 - Many registrations live under `src/main/resources/META-INF/chronicle-*.xml` included by `plugin.xml`.
-- Optional dependencies (enabled only when present): e.g., JNA, JSON, Markdown, Diagrams (Ultimate), Translation plugin.
+- Optional dependencies (enabled only when present): e.g., JSON, Markdown, Diagrams (Ultimate), Translation plugin.
 - Avoid changing the internal code injection subsystem (`icu.windea.pls.inject`) unless you fully understand the impact.
-
-### Be smart and lovely
-
-- **Keep serious, cautious, and curious**.
-- **Keep conceptual consistency** across code, comments, documents, and design discussions.
-- **Follow best practices** for Kotlin and IntelliJ Platform development.
-- Keep changes minimal and localized.
-- Add or update tests when necessary and feasible, and run inspections or targeted tests before next steps.
-- Add or update related comments and documents when necessary, especially for changelog, roadmap, and ADRs.
 
 ## Tooling preferences (IMPORTANT)
 
