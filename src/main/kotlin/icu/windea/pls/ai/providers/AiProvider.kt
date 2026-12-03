@@ -207,4 +207,11 @@ internal object AiProviderSupport {
     fun JsonObject.arrayOrNull(key: String): JsonArray? {
         return this[key] as? JsonArray
     }
+
+    fun JsonObject.stringListOrNull(key: String): List<String>? {
+        val array = arrayOrNull(key) ?: return null
+        return array.mapNotNull { elem ->
+            (elem as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+        }
+    }
 }

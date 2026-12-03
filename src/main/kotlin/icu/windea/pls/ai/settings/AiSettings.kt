@@ -9,11 +9,14 @@ import icu.windea.pls.ai.audit.AiAuditOptions
 import icu.windea.pls.ai.context.AiContextOptions
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
 import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
+import icu.windea.pls.ai.providers.AiModality
+import icu.windea.pls.ai.providers.AiModelDescriptor
 import icu.windea.pls.ai.providers.AiModelOptions
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderOptions
 import icu.windea.pls.ai.providers.AiProviderPreset
 import icu.windea.pls.ai.providers.AiProviderPresets
+import icu.windea.pls.ai.providers.AiThinkingLevel
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.core.data.JsonService
 import icu.windea.pls.model.constants.ChronicleConstants
@@ -196,6 +199,11 @@ data class AiProviderSettings(
  * @property temperature 可选默认采样温度。
  * @property maxTokens 可选默认最大输出 Token 上限。
  * @property supportsThinking 是否支持推理/思考过程输出。
+ * @property supportedThinkingLevels 模型支持的思考等级集合。
+ * @property thinkingLevel 思考等级设置（默认 [AiThinkingLevel.AUTO] 按安全最低/关闭策略处理）。
+ * @property contextLength 可选上下文窗口长度元数据。
+ * @property inputModalities 支持的输入模态集合（默认仅含 [AiModality.TEXT]）。
+ * @property outputModalities 支持的输出模态集合（默认仅含 [AiModality.TEXT]）。
  * @property customHeaders 模型级自定义 HTTP 请求头。
  * @property extraBodyJson 模型级额外 JSON 请求体文本（需为合法 JSON 对象）。
  */
@@ -207,6 +215,11 @@ data class AiModelSettings(
     val temperature: Double? = null,
     val maxTokens: Int? = null,
     val supportsThinking: Boolean = false,
+    val supportedThinkingLevels: Set<AiThinkingLevel> = emptySet(),
+    val thinkingLevel: AiThinkingLevel = AiThinkingLevel.AUTO,
+    val contextLength: Int? = null,
+    val inputModalities: Set<AiModality> = AiModelDescriptor.DEFAULT_MODALITIES,
+    val outputModalities: Set<AiModality> = AiModelDescriptor.DEFAULT_MODALITIES,
     val customHeaders: Map<String, String> = emptyMap(),
     val extraBodyJson: String? = null,
 ) {
@@ -221,9 +234,30 @@ data class AiModelSettings(
             temperature = temperature,
             maxTokens = maxTokens,
             supportsThinking = supportsThinking,
+            supportedThinkingLevels = supportedThinkingLevels,
+            thinkingLevel = thinkingLevel,
+            contextLength = contextLength,
+            inputModalities = inputModalities.ifEmpty { AiModelDescriptor.DEFAULT_MODALITIES },
+            outputModalities = outputModalities.ifEmpty { AiModelDescriptor.DEFAULT_MODALITIES },
             customHeaders = customHeaders,
             extraBody = AiSettings.parseExtraBodyOrNull(extraBodyJson),
         )
+    }
+
+    companion object {
+        /** 从在线拉取或静态推断得到的 [AiModelDescriptor] 构造可持久化的 [AiModelSettings]。 */
+        fun fromDescriptor(descriptor: AiModelDescriptor, enabled: Boolean = true): AiModelSettings {
+            return AiModelSettings(
+                id = descriptor.id,
+                displayName = descriptor.displayName.takeIf { it != descriptor.id }.orEmpty(),
+                enabled = enabled,
+                supportsThinking = descriptor.supportsThinking,
+                supportedThinkingLevels = descriptor.supportedThinkingLevels,
+                contextLength = descriptor.contextLength,
+                inputModalities = descriptor.inputModalities.ifEmpty { AiModelDescriptor.DEFAULT_MODALITIES },
+                outputModalities = descriptor.outputModalities.ifEmpty { AiModelDescriptor.DEFAULT_MODALITIES },
+            )
+        }
     }
 }
 

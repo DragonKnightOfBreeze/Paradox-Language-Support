@@ -6,6 +6,7 @@ import icu.windea.pls.ai.model.AiRole
 import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.ai.model.AiUsage
 import icu.windea.pls.ai.providers.AiProviderSupport.arrayOrNull
+import icu.windea.pls.ai.providers.AiProviderSupport.booleanOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.buildEndpointUri
 import icu.windea.pls.ai.providers.AiProviderSupport.buildMergedJsonBody
 import icu.windea.pls.ai.providers.AiProviderSupport.collectSystemPrompt
@@ -54,7 +55,19 @@ class AnthropicProvider(
             val obj = elem as? JsonObject ?: return@mapNotNull null
             val id = obj.stringOrNull("id")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val displayName = obj.stringOrNull("display_name")?.takeIf { it.isNotBlank() } ?: id
-            AiModelDescriptor(id = id, displayName = displayName)
+            val contextLength = obj.intOrNull("max_input_tokens")
+                ?: obj.intOrNull("context_length")
+                ?: obj.intOrNull("max_tokens")
+            val explicitThinking = obj.objectOrNull("capabilities")
+                ?.objectOrNull("thinking")
+                ?.booleanOrNull("supported")
+            AiModelCapabilities.inferDescriptor(
+                protocol = protocol,
+                id = id,
+                displayName = displayName,
+                explicitSupportsThinking = explicitThinking,
+                explicitContextLength = contextLength,
+            )
         }
     }
 
@@ -77,10 +90,11 @@ class AnthropicProvider(
         )
         val systemPrompt = collectSystemPrompt(request)
         val temperature = request.temperature ?: modelOptions.temperature
-        val maxTokens = request.maxTokens ?: modelOptions.maxTokens ?: DEFAULT_MAX_TOKENS
+        val baseMaxTokens = request.maxTokens ?: modelOptions.maxTokens ?: DEFAULT_MAX_TOKENS
+        val thinkingParams = AiModelCapabilities.resolveAnthropicThinking(modelOptions, baseMaxTokens)
         val body = buildMergedJsonBody(providerOptions.extraBody, modelOptions.extraBody, request.extraBody) {
             put("model", modelOptions.id)
-            put("max_tokens", maxTokens)
+            put("max_tokens", thinkingParams.adjustedMaxTokens)
             if (systemPrompt != null) put("system", systemPrompt)
             putJsonArray("messages") {
                 for (message in request.messages) {
@@ -93,6 +107,8 @@ class AnthropicProvider(
             }
             put("stream", true)
             if (temperature != null) put("temperature", temperature)
+            thinkingParams.thinking?.let { put("thinking", it) }
+            thinkingParams.outputConfig?.let { put("output_config", it) }
         }
         return AiPreparedRequest(
             uri = buildEndpointUri(providerOptions.baseUrl, "messages"),

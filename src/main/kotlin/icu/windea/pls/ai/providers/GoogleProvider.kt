@@ -56,10 +56,12 @@ class GoogleProvider(
             val rawName = obj.stringOrNull("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val id = rawName.removePrefix("models/")
             val displayName = obj.stringOrNull("displayName")?.takeIf { it.isNotBlank() } ?: id
-            AiModelDescriptor(
+            AiModelCapabilities.inferDescriptor(
+                protocol = protocol,
                 id = id,
                 displayName = displayName,
-                contextLength = obj.intOrNull("inputTokenLimit"),
+                explicitSupportsThinking = obj.booleanOrNull("thinking"),
+                explicitContextLength = obj.intOrNull("inputTokenLimit"),
             )
         }
     }
@@ -84,6 +86,7 @@ class GoogleProvider(
         val temperature = request.temperature ?: modelOptions.temperature
         val maxTokens = request.maxTokens ?: modelOptions.maxTokens
         val modelId = modelOptions.id.removePrefix("models/")
+        val thinkingConfig = AiModelCapabilities.resolveGoogleThinkingConfig(modelOptions)
         val body = buildMergedJsonBody(providerOptions.extraBody, modelOptions.extraBody, request.extraBody) {
             if (systemPrompt != null) {
                 put("systemInstruction", buildJsonObject {
@@ -107,10 +110,11 @@ class GoogleProvider(
                     }
                 }
             }
-            if (temperature != null || maxTokens != null) {
+            if (temperature != null || maxTokens != null || thinkingConfig != null) {
                 put("generationConfig", buildJsonObject {
                     if (temperature != null) put("temperature", temperature)
                     if (maxTokens != null) put("maxOutputTokens", maxTokens)
+                    if (thinkingConfig != null) put("thinkingConfig", thinkingConfig)
                 })
             }
         }

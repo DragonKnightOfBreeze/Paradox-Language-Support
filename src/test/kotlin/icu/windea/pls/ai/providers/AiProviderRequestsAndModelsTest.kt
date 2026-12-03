@@ -1,13 +1,18 @@
 package icu.windea.pls.ai.providers
 
+import com.sun.net.httpserver.HttpServer
 import icu.windea.pls.ai.model.AiChatRequest
 import icu.windea.pls.ai.model.AiMessage
 import icu.windea.pls.ai.model.AiRole
+import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.core.data.JsonService
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -16,6 +21,8 @@ import org.junit.Assert
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
+import java.net.InetSocketAddress
+import java.util.concurrent.Executors
 
 /**
  * 验证四套协议请求构造、模型列表解析、预设与 [AiModelSelector] 启发式选择逻辑。
@@ -278,6 +285,207 @@ class AiProviderRequestsAndModelsTest {
         Assert.assertTrue(resolved is GoogleProvider)
         Assert.assertSame(customTransport, resolved.defaultTransport)
         Assert.assertNotSame(AiProviders.get(AiProtocol.GOOGLE), resolved)
+    }
+
+    @Test
+    fun parseListModels_extractsMetadataAndFamilyCapabilities() {
+        val openRouterJson = """
+            {
+              "data": [
+                {
+                  "id": "openai/o3-mini",
+                  "name": "OpenAI o3-mini",
+                  "context_length": 200000,
+                  "supported_parameters": ["reasoning", "max_tokens"],
+                  "architecture": {
+                    "input_modalities": ["text"],
+                    "output_modalities": ["text"]
+                  }
+                },
+                {
+                  "id": "google/gemini-2.5-flash",
+                  "name": "Gemini 2.5 Flash",
+                  "top_provider": { "context_length": 1000000 },
+                  "architecture": {
+                    "input_modalities": ["text", "image", "audio"],
+                    "output_modalities": ["text"]
+                  }
+                }
+              ]
+            }
+        """.trimIndent()
+        val openAiModels = OpenAiProvider.DEFAULT.parseListModelsResponse(openRouterJson)
+        Assert.assertEquals(2, openAiModels.size)
+        Assert.assertEquals(200_000, openAiModels[0].contextLength)
+        Assert.assertTrue(openAiModels[0].supportsThinking)
+        Assert.assertEquals(1_000_000, openAiModels[1].contextLength)
+        Assert.assertTrue(openAiModels[1].supportsThinking)
+        Assert.assertEquals(setOf(AiModality.TEXT, AiModality.IMAGE, AiModality.AUDIO), openAiModels[1].inputModalities)
+
+        val googleJson = """
+            {
+              "models": [
+                {"name": "models/gemini-3.8-flash", "displayName": "Gemini 3.8 Flash", "inputTokenLimit": 1048576, "thinking": true},
+                {"name": "models/gemini-2.0-flash", "displayName": "Gemini 2.0 Flash", "inputTokenLimit": 1048576, "thinking": false}
+              ]
+            }
+        """.trimIndent()
+        val googleModels = GoogleProvider.DEFAULT.parseListModelsResponse(googleJson)
+        Assert.assertEquals(2, googleModels.size)
+        Assert.assertTrue(googleModels[0].supportsThinking)
+        Assert.assertEquals(setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH), googleModels[0].supportedThinkingLevels)
+        Assert.assertFalse(googleModels[1].supportsThinking)
+
+        val anthropicJson = """
+            {
+              "data": [
+                {"id": "claude-sonnet-4-6", "display_name": "Claude Sonnet 4.6", "max_input_tokens": 200000, "capabilities": {"thinking": {"supported": true}}},
+                {"id": "claude-3-haiku-20240307", "display_name": "Claude 3 Haiku"}
+              ]
+            }
+        """.trimIndent()
+        val anthropicModels = AnthropicProvider.DEFAULT.parseListModelsResponse(anthropicJson)
+        Assert.assertEquals(2, anthropicModels.size)
+        Assert.assertTrue(anthropicModels[0].supportsThinking)
+        Assert.assertEquals(200_000, anthropicModels[0].contextLength)
+        Assert.assertFalse(anthropicModels[1].supportsThinking)
+    }
+
+    @Test
+    fun ollamaListModels_probesApiShowAndFallsBackGracefully() {
+        val fastTransport = AiHttpTransport(
+            defaultMaxRetries = 0,
+            initialRetryDelayMs = 10L,
+            maxRetryDelayMs = 10L,
+            includePlatformProxySettings = false,
+        )
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        val executor = Executors.newCachedThreadPool()
+        server.executor = executor
+        server.createContext("/") { exchange ->
+            val reqBody = exchange.requestBody.bufferedReader(Charsets.UTF_8).readText()
+            when {
+                exchange.requestMethod == "GET" && exchange.requestURI.path.endsWith("/api/tags") -> {
+                    val payload = """{"models":[{"name":"qwen3:8b"},{"name":"broken-show:1b"}]}""".toByteArray(Charsets.UTF_8)
+                    exchange.responseHeaders.add("Content-Type", "application/json")
+                    exchange.sendResponseHeaders(200, payload.size.toLong())
+                    exchange.responseBody.use { it.write(payload) }
+                }
+                exchange.requestURI.path.endsWith("/api/show") && reqBody.contains("qwen3:8b") -> {
+                    val payload = """{"capabilities":["completion","thinking","vision"],"model_info":{"qwen3.context_length":40960}}""".toByteArray(Charsets.UTF_8)
+                    exchange.responseHeaders.add("Content-Type", "application/json")
+                    exchange.sendResponseHeaders(200, payload.size.toLong())
+                    exchange.responseBody.use { it.write(payload) }
+                }
+                else -> {
+                    val payload = """not-json-error""".toByteArray(Charsets.UTF_8)
+                    exchange.sendResponseHeaders(404, payload.size.toLong())
+                    exchange.responseBody.use { it.write(payload) }
+                }
+            }
+        }
+        server.start()
+        try {
+            val models = runBlocking {
+                OllamaProvider.DEFAULT.listModels(
+                    providerOptions = AiProviderOptions(
+                        id = "ollama",
+                        protocol = AiProtocol.OLLAMA,
+                        baseUrl = "http://127.0.0.1:${server.address.port}",
+                    ),
+                    transport = fastTransport,
+                )
+            }
+            Assert.assertEquals(2, models.size)
+            val qwen = models[0]
+            Assert.assertEquals("qwen3:8b", qwen.id)
+            Assert.assertTrue(qwen.supportsThinking)
+            Assert.assertEquals(40_960, qwen.contextLength)
+            Assert.assertEquals(setOf(AiModality.TEXT, AiModality.IMAGE), qwen.inputModalities)
+
+            val fallback = models[1]
+            Assert.assertEquals("broken-show:1b", fallback.id)
+            Assert.assertFalse(fallback.supportsThinking)
+            Assert.assertNull(fallback.contextLength)
+        } finally {
+            server.stop(0)
+            executor.shutdownNow()
+        }
+    }
+
+    @Test
+    fun buildChatRequest_appliesConservativeThinkingAcrossProtocols() {
+        val chatReq = AiChatRequest(messages = listOf(AiMessage(AiRole.USER, "hi")))
+
+        // 1. Google Gemini
+        val gProvider = AiProviderPresets.GOOGLE.toOptions(apiKey = "AIza-test")
+        val g25Flash = JsonService.read<JsonObject>(GoogleProvider.DEFAULT.buildChatRequest(gProvider, AiModelOptions(id = "gemini-2.5-flash"), chatReq).body!!)
+        Assert.assertEquals(0, g25Flash["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject["thinkingBudget"]!!.jsonPrimitive.intOrNull)
+
+        val g25Pro = JsonService.read<JsonObject>(GoogleProvider.DEFAULT.buildChatRequest(gProvider, AiModelOptions(id = "gemini-2.5-pro"), chatReq).body!!)
+        Assert.assertEquals(128, g25Pro["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject["thinkingBudget"]!!.jsonPrimitive.intOrNull)
+
+        val g30Flash = JsonService.read<JsonObject>(GoogleProvider.DEFAULT.buildChatRequest(gProvider, AiModelOptions(id = "gemini-3.0-flash"), chatReq).body!!)
+        val g30Thinking = g30Flash["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject
+        Assert.assertEquals("minimal", g30Thinking["thinkingLevel"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertFalse(g30Thinking.containsKey("thinkingBudget"))
+
+        val g38FlashAuto = JsonService.read<JsonObject>(GoogleProvider.DEFAULT.buildChatRequest(gProvider, AiModelOptions(id = "gemini-3.8-flash"), chatReq).body!!)
+        val g38AutoThinking = g38FlashAuto["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject
+        Assert.assertEquals("low", g38AutoThinking["thinkingLevel"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertFalse(g38AutoThinking.containsKey("thinkingBudget"))
+
+        val g38FlashNone = JsonService.read<JsonObject>(GoogleProvider.DEFAULT.buildChatRequest(gProvider, AiModelOptions(id = "gemini-3.8-flash", thinkingLevel = AiThinkingLevel.NONE), chatReq).body!!)
+        Assert.assertEquals("low", g38FlashNone["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject["thinkingLevel"]!!.jsonPrimitive.contentOrNull)
+
+        val g20Flash = JsonService.read<JsonObject>(GoogleProvider.DEFAULT.buildChatRequest(gProvider, AiModelOptions(id = "gemini-2.0-flash"), chatReq).body!!)
+        Assert.assertNull(g20Flash["generationConfig"])
+
+        // 2. OpenAI & compatible channels
+        val officialOpenAi = AiProviderPresets.OPENAI.toOptions(apiKey = "sk-test")
+        val oaiGpt5 = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(officialOpenAi, AiModelOptions(id = "gpt-5-mini"), chatReq).body!!)
+        Assert.assertEquals("low", oaiGpt5["reasoning_effort"]?.jsonPrimitive?.contentOrNull)
+
+        val deepSeekProvider = AiProviderPresets.DEEPSEEK.toOptions(apiKey = "sk-ds")
+        val dsReasoner = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(deepSeekProvider, AiModelOptions(id = "deepseek-reasoner"), chatReq).body!!)
+        Assert.assertFalse(dsReasoner.containsKey("reasoning_effort"))
+
+        val aihubmixProvider = AiProviderPresets.AIHUBMIX.toOptions(apiKey = "sk-hub")
+        val hubDeepSeek = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(aihubmixProvider, AiModelOptions(id = "deepseek-v4.1-flash"), chatReq).body!!)
+        Assert.assertFalse(hubDeepSeek.containsKey("reasoning_effort"))
+
+        val unknownRelay = AiProviderOptions(id = "relay", protocol = AiProtocol.OPENAI, baseUrl = "https://example.invalid/v1", apiKey = "sk-x")
+        val relayAuto = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(unknownRelay, AiModelOptions(id = "o3-mini"), chatReq).body!!)
+        Assert.assertFalse(relayAuto.containsKey("reasoning_effort"))
+        val relayHigh = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(unknownRelay, AiModelOptions(id = "o3-mini", thinkingLevel = AiThinkingLevel.HIGH), chatReq).body!!)
+        Assert.assertEquals("high", relayHigh["reasoning_effort"]?.jsonPrimitive?.contentOrNull)
+
+        // 3. Anthropic
+        val antProvider = AiProviderPresets.ANTHROPIC.toOptions(apiKey = "sk-ant")
+        val antHaiku = JsonService.read<JsonObject>(AnthropicProvider.DEFAULT.buildChatRequest(antProvider, AiModelOptions(id = "claude-haiku-4-5"), chatReq).body!!)
+        Assert.assertEquals("disabled", antHaiku["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+
+        val antAdaptive = JsonService.read<JsonObject>(AnthropicProvider.DEFAULT.buildChatRequest(antProvider, AiModelOptions(id = "claude-sonnet-4-6"), chatReq).body!!)
+        Assert.assertEquals("adaptive", antAdaptive["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertEquals("low", antAdaptive["output_config"]!!.jsonObject["effort"]!!.jsonPrimitive.contentOrNull)
+
+        val antHigh = JsonService.read<JsonObject>(AnthropicProvider.DEFAULT.buildChatRequest(antProvider, AiModelOptions(id = "claude-haiku-4-5", thinkingLevel = AiThinkingLevel.HIGH), chatReq).body!!)
+        Assert.assertEquals("enabled", antHigh["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertEquals(8192, antHigh["thinking"]!!.jsonObject["budget_tokens"]!!.jsonPrimitive.intOrNull)
+
+        // 4. Ollama
+        val ollamaProvider = AiProviderPresets.OLLAMA.toOptions()
+        val ollamaQwenAuto = JsonService.read<JsonObject>(OllamaProvider.DEFAULT.buildChatRequest(ollamaProvider, AiModelOptions(id = "qwen3:8b"), chatReq).body!!)
+        Assert.assertEquals(false, ollamaQwenAuto["think"]!!.jsonPrimitive.booleanOrNull)
+
+        val ollamaQwenHigh = JsonService.read<JsonObject>(OllamaProvider.DEFAULT.buildChatRequest(ollamaProvider, AiModelOptions(id = "qwen3:8b", thinkingLevel = AiThinkingLevel.HIGH), chatReq).body!!)
+        Assert.assertEquals(true, ollamaQwenHigh["think"]!!.jsonPrimitive.booleanOrNull)
+
+        val ollamaGptOssAuto = JsonService.read<JsonObject>(OllamaProvider.DEFAULT.buildChatRequest(ollamaProvider, AiModelOptions(id = "gpt-oss:20b"), chatReq).body!!)
+        Assert.assertEquals("low", ollamaGptOssAuto["think"]!!.jsonPrimitive.contentOrNull)
+
+        val ollamaPlain = JsonService.read<JsonObject>(OllamaProvider.DEFAULT.buildChatRequest(ollamaProvider, AiModelOptions(id = "qwen2.5:7b"), chatReq).body!!)
+        Assert.assertFalse(ollamaPlain.containsKey("think"))
     }
 
     // endregion

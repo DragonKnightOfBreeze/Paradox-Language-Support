@@ -13,15 +13,20 @@ import icu.windea.pls.ai.providers.AiProviderSupport.decodeJsonObjectOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.intOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
 import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
+import icu.windea.pls.ai.providers.AiProviderSupport.stringListOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
 import icu.windea.pls.ai.transport.AiErrorParser
+import icu.windea.pls.ai.transport.AiHttpCallTelemetry
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.ai.transport.AiPreparedRequest
 import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
@@ -54,8 +59,94 @@ class OllamaProvider(
             val obj = elem as? JsonObject ?: return@mapNotNull null
             val id = (obj.stringOrNull("name") ?: obj.stringOrNull("model"))?.takeIf { it.isNotBlank() }
                 ?: return@mapNotNull null
-            AiModelDescriptor(id = id, displayName = id)
+            val caps = obj.stringListOrNull("capabilities")?.map { it.lowercase() }
+            val explicitThinking = caps?.let { "thinking" in it }
+            val modalities = caps?.let { AiModelCapabilities.normalizeModalities(it) }.orEmpty()
+            AiModelCapabilities.inferDescriptor(
+                protocol = protocol,
+                id = id,
+                displayName = id,
+                explicitSupportsThinking = explicitThinking,
+                explicitContextLength = obj.intOrNull("context_length"),
+                explicitInputModalities = modalities,
+            )
         }
+    }
+
+    override suspend fun listModels(
+        providerOptions: AiProviderOptions,
+        transport: AiHttpTransport,
+        onTelemetry: ((AiHttpCallTelemetry) -> Unit)?,
+    ): List<AiModelDescriptor> {
+        val baseDescriptors = super.listModels(providerOptions, transport, onTelemetry)
+        if (baseDescriptors.isEmpty()) return emptyList()
+        return baseDescriptors.map { descriptor ->
+            probeModelDetails(descriptor, providerOptions, transport) ?: descriptor
+        }
+    }
+
+    private suspend fun probeModelDetails(
+        descriptor: AiModelDescriptor,
+        providerOptions: AiProviderOptions,
+        transport: AiHttpTransport,
+    ): AiModelDescriptor? {
+        val defaults = buildMap {
+            put("Content-Type", "application/json")
+            put("Accept", "application/json")
+            providerOptions.resolveApiKey()?.let { put("Authorization", "Bearer $it") }
+        }
+        val showBody = buildMergedJsonBody(null, null, null) {
+            put("model", descriptor.id)
+        }
+        val showRequest = AiPreparedRequest(
+            uri = buildEndpointUri(providerOptions.baseUrl, "api/show"),
+            method = "POST",
+            headers = mergeHeaders(defaults, providerOptions.customHeaders),
+            body = showBody,
+        )
+        val raw = try {
+            transport.executeText(
+                request = showRequest,
+                connectTimeoutMs = providerOptions.connectTimeoutMs,
+                requestTimeoutMs = providerOptions.requestTimeoutMs,
+                maxRetries = 0,
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            return null
+        }
+        val root = decodeJsonObjectOrNull(raw) ?: return null
+        return parseShowMetadata(descriptor, root)
+    }
+
+    private fun parseShowMetadata(descriptor: AiModelDescriptor, root: JsonObject): AiModelDescriptor {
+        val caps = root.stringListOrNull("capabilities")?.map { it.lowercase() }
+        val explicitThinking = caps?.let { "thinking" in it }
+        val inputModalities = caps?.let { AiModelCapabilities.normalizeModalities(it) } ?: descriptor.inputModalities
+        val contextLength = root.objectOrNull("model_info")?.entries?.firstNotNullOfOrNull { (key, value) ->
+            if (key.endsWith(".context_length")) (value as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 } else null
+        } ?: descriptor.contextLength
+        val thinkingLevels = root.objectOrNull("thinking")?.stringListOrNull("values")
+            ?.mapNotNullTo(linkedSetOf()) { rawLevel ->
+                when (rawLevel.lowercase()) {
+                    "low" -> AiThinkingLevel.LOW
+                    "medium" -> AiThinkingLevel.MEDIUM
+                    "high" -> AiThinkingLevel.HIGH
+                    else -> null
+                }
+            }
+            .orEmpty()
+        return AiModelCapabilities.inferDescriptor(
+            protocol = protocol,
+            id = descriptor.id,
+            displayName = descriptor.displayName,
+            explicitSupportsThinking = explicitThinking,
+            explicitSupportedLevels = thinkingLevels,
+            explicitContextLength = contextLength,
+            explicitInputModalities = inputModalities,
+            explicitOutputModalities = descriptor.outputModalities,
+        )
     }
 
     override fun buildChatRequest(
@@ -76,6 +167,7 @@ class OllamaProvider(
         )
         val temperature = request.temperature ?: modelOptions.temperature
         val maxTokens = request.maxTokens ?: modelOptions.maxTokens
+        val thinkValue = AiModelCapabilities.resolveOllamaThinkValue(modelOptions)
         val body = buildMergedJsonBody(providerOptions.extraBody, modelOptions.extraBody, request.extraBody) {
             put("model", modelOptions.id)
             putJsonArray("messages") {
@@ -93,6 +185,7 @@ class OllamaProvider(
                 }
             }
             put("stream", true)
+            if (thinkValue != null) put("think", thinkValue)
             if (temperature != null || maxTokens != null) {
                 put("options", buildJsonObject {
                     if (temperature != null) put("temperature", temperature)

@@ -12,6 +12,7 @@ import icu.windea.pls.ai.providers.AiProviderSupport.decodeJsonObjectOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.intOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
 import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
+import icu.windea.pls.ai.providers.AiProviderSupport.stringListOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
 import icu.windea.pls.ai.transport.AiErrorParser
 import icu.windea.pls.ai.transport.AiHttpTransport
@@ -53,10 +54,24 @@ class OpenAiProvider(
             val obj = elem as? JsonObject ?: return@mapNotNull null
             val id = obj.stringOrNull("id")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val displayName = obj.stringOrNull("name")?.takeIf { it.isNotBlank() } ?: id
-            AiModelDescriptor(
+            val contextLength = obj.intOrNull("context_length")
+                ?: obj.intOrNull("max_context_length")
+                ?: obj.objectOrNull("top_provider")?.intOrNull("context_length")
+            val supportedParams = obj.stringListOrNull("supported_parameters")?.map { it.lowercase() }
+            val explicitSupportsThinking = supportedParams?.any {
+                it == "reasoning" || it == "reasoning_effort" || it == "include_reasoning"
+            }
+            val archObj = obj.objectOrNull("architecture")
+            val rawInputMods = archObj?.stringListOrNull("input_modalities") ?: obj.stringListOrNull("input_modalities")
+            val rawOutputMods = archObj?.stringListOrNull("output_modalities") ?: obj.stringListOrNull("output_modalities")
+            AiModelCapabilities.inferDescriptor(
+                protocol = protocol,
                 id = id,
                 displayName = displayName,
-                contextLength = obj.intOrNull("context_length"),
+                explicitSupportsThinking = explicitSupportsThinking,
+                explicitContextLength = contextLength,
+                explicitInputModalities = rawInputMods?.let { AiModelCapabilities.normalizeModalities(it) }.orEmpty(),
+                explicitOutputModalities = rawOutputMods?.let { AiModelCapabilities.normalizeModalities(it) }.orEmpty(),
             )
         }
     }
@@ -79,6 +94,7 @@ class OpenAiProvider(
         )
         val temperature = request.temperature ?: modelOptions.temperature
         val maxTokens = request.maxTokens ?: modelOptions.maxTokens
+        val reasoningEffort = AiModelCapabilities.resolveOpenAiReasoningEffort(providerOptions, modelOptions)
         val body = buildMergedJsonBody(providerOptions.extraBody, modelOptions.extraBody, request.extraBody) {
             put("model", modelOptions.id)
             putJsonArray("messages") {
@@ -99,6 +115,7 @@ class OpenAiProvider(
             put("stream_options", buildJsonObject { put("include_usage", true) })
             if (temperature != null) put("temperature", temperature)
             if (maxTokens != null) put("max_tokens", maxTokens)
+            if (reasoningEffort != null) put("reasoning_effort", reasoningEffort)
         }
         return AiPreparedRequest(
             uri = buildEndpointUri(providerOptions.baseUrl, "chat/completions"),

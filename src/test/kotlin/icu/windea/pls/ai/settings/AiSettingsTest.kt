@@ -4,8 +4,11 @@ import com.sun.net.httpserver.HttpServer
 import icu.windea.pls.ai.audit.AiAuditOptions
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
 import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
+import icu.windea.pls.ai.providers.AiModality
+import icu.windea.pls.ai.providers.AiModelDescriptor
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderPresets
+import icu.windea.pls.ai.providers.AiThinkingLevel
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.core.data.JsonOptions
 import icu.windea.pls.core.data.JsonService
@@ -54,6 +57,9 @@ class AiSettingsTest {
         Assert.assertEquals(LocalisationAiContextOptions.DEFAULT, state.context.toOptions())
         Assert.assertFalse(state.behavior.enableAudit)
 
+        Assert.assertEquals(100, LocalisationAiOptions.DEFAULT_CHUNK_MAX_ENTRIES)
+        Assert.assertEquals(24_000, LocalisationAiOptions.DEFAULT_CHUNK_MAX_CHARS)
+        Assert.assertEquals(6_000, LocalisationAiOptions.DEFAULT_CHUNK_MAX_ESTIMATED_TOKENS)
         Assert.assertEquals(LocalisationAiOptions.DEFAULT, state.toLocalisationAiOptions())
     }
 
@@ -243,5 +249,31 @@ class AiSettingsTest {
             server.stop(0)
             executor.shutdownNow()
         }
+    }
+
+    @Test
+    fun modelSettings_fromDescriptorPreservesMetadataAndRoundTrips() {
+        val descriptor = AiModelDescriptor(
+            id = "gemini-3.8-flash",
+            displayName = "Gemini 3.8 Flash",
+            supportsThinking = true,
+            supportedThinkingLevels = setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH),
+            contextLength = 1_048_576,
+            inputModalities = setOf(AiModality.TEXT, AiModality.IMAGE, AiModality.AUDIO),
+            outputModalities = setOf(AiModality.TEXT),
+        )
+        val settings = AiModelSettings.fromDescriptor(descriptor)
+            .copy(thinkingLevel = AiThinkingLevel.MEDIUM)
+        val jsonText = JsonService.write(settings)
+        val decoded = JsonService.read<AiModelSettings>(jsonText)
+        Assert.assertEquals(settings, decoded)
+
+        val options = decoded.toOptions()
+        Assert.assertTrue(options.supportsThinking)
+        Assert.assertEquals(setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH), options.supportedThinkingLevels)
+        Assert.assertEquals(AiThinkingLevel.MEDIUM, options.thinkingLevel)
+        Assert.assertEquals(1_048_576, options.contextLength)
+        Assert.assertEquals(setOf(AiModality.TEXT, AiModality.IMAGE, AiModality.AUDIO), options.inputModalities)
+        Assert.assertEquals(setOf(AiModality.TEXT), options.outputModalities)
     }
 }

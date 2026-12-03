@@ -80,11 +80,14 @@ class AiHttpTransportOfflineMatrixTest {
             }
             capturedPaths += pathWithQuery
             val reqBody = exchange.requestBody.bufferedReader(Charsets.UTF_8).readText()
-            if (reqBody.isNotEmpty()) capturedBodies += reqBody
 
             when {
                 exchange.requestMethod == "GET" -> respondJson(exchange, 200, modelsPayloadFor(protocol))
-                else -> respondStream(exchange, protocol, dataset.expectedOutput)
+                pathWithQuery.endsWith("/api/show") -> respondJson(exchange, 200, """{"capabilities":["completion"]}""")
+                else -> {
+                    if (reqBody.isNotEmpty()) capturedBodies += reqBody
+                    respondStream(exchange, protocol, dataset.expectedOutput)
+                }
             }
         }) { baseUrl ->
             val provider = AiProviders.get(protocol)

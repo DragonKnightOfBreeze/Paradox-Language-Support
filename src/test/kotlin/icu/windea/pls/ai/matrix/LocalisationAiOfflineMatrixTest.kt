@@ -86,14 +86,19 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
 
                 AiTestMatrixSupport.withMockServer({ exchange ->
                     val reqBody = exchange.requestBody.bufferedReader(Charsets.UTF_8).readText()
-                    if (reqBody.isNotEmpty()) capturedRequests += reqBody
-                    when (exchange.requestMethod) {
-                        "GET" -> AiTestMatrixSupport.respondJson(
+                    when {
+                        exchange.requestMethod == "GET" -> AiTestMatrixSupport.respondJson(
                             exchange,
                             200,
                             AiTestMatrixSupport.modelsPayloadFor(target.protocol, target.id),
                         )
+                        exchange.requestURI.path.endsWith("/api/show") -> AiTestMatrixSupport.respondJson(
+                            exchange,
+                            200,
+                            """{"capabilities":["completion"]}""",
+                        )
                         else -> {
+                            if (reqBody.isNotEmpty()) capturedRequests += reqBody
                             val entriesBlock = reqBody.substringAfterLast("<entries>", "").substringBefore("</entries>", "")
                             val chunkEntries = entries.filter { entriesBlock.contains("${it.key}:") }
                                 .ifEmpty { entries }

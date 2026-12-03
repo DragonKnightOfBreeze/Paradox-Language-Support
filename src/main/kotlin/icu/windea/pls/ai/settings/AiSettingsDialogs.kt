@@ -25,11 +25,13 @@ import com.intellij.ui.dsl.builder.*
 import com.intellij.ui.dsl.listCellRenderer.*
 import icu.windea.pls.ChronicleFacade
 import icu.windea.pls.ai.ChronicleAiBundle
+import icu.windea.pls.ai.providers.AiModelCapabilities
 import icu.windea.pls.ai.providers.AiModelDescriptor
 import icu.windea.pls.ai.providers.AiModelSelector
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderPreset
 import icu.windea.pls.ai.providers.AiProviderPresets
+import icu.windea.pls.ai.providers.AiThinkingLevel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -98,8 +100,10 @@ class AiProviderDialog(
                 if (!value.enabled) {
                     append(" [disabled]", SimpleTextAttributes.GRAYED_ITALIC_ATTRIBUTES)
                 }
-                if (value.supportsThinking) {
-                    append(" [thinking]", SimpleTextAttributes.GRAYED_ATTRIBUTES)
+                if (value.supportsThinking || value.thinkingLevel != AiThinkingLevel.AUTO) {
+                    val levelTag = value.thinkingLevel.takeIf { it != AiThinkingLevel.AUTO }?.name?.lowercase()
+                    val label = if (levelTag != null) " [thinking: $levelTag]" else " [thinking]"
+                    append(label, SimpleTextAttributes.GRAYED_ATTRIBUTES)
                 }
             }
         }
@@ -331,13 +335,7 @@ class AiProviderDialog(
                         if (picker.showAndGet()) {
                             for (chosen in picker.selectedModels) {
                                 if (chosen.id !in existingIdsSet) {
-                                    modelListModel.add(
-                                        AiModelSettings(
-                                            id = chosen.id,
-                                            displayName = chosen.displayName.takeIf { it != chosen.id }.orEmpty(),
-                                            enabled = true,
-                                        ),
-                                    )
+                                    modelListModel.add(AiModelSettings.fromDescriptor(chosen, enabled = true))
                                     existingIdsSet += chosen.id
                                 }
                             }
@@ -385,7 +383,9 @@ class AiProviderDialog(
         )?.trim()
         if (id.isNullOrEmpty()) return
         if (modelListModel.items.none { it.id == id }) {
-            modelListModel.add(AiModelSettings(id = id, enabled = true))
+            val protocol = (protocolCombo.selectedItem as? AiProtocol) ?: AiProtocol.OPENAI
+            val inferred = AiModelCapabilities.inferDescriptor(protocol = protocol, id = id)
+            modelListModel.add(AiModelSettings.fromDescriptor(inferred, enabled = true))
         }
     }
 
@@ -463,11 +463,15 @@ class AiProviderDialog(
 /**
  * 单个模型参数编辑对话框。
  */
-class AiModelDialog(initialModel: AiModelSettings) : DialogWrapper(null) {
+class AiModelDialog(private val initialModel: AiModelSettings) : DialogWrapper(null) {
     private val idField = JBTextField(initialModel.id)
     private val displayNameField = JBTextField(initialModel.displayName)
     private val enabledCheckBox = JBCheckBox(ChronicleAiBundle.message("settings.ai.model.dialog.enabled"), initialModel.enabled)
     private val thinkingCheckBox = JBCheckBox(ChronicleAiBundle.message("settings.ai.model.dialog.supportsThinking"), initialModel.supportsThinking)
+    private val thinkingLevelCombo = ComboBox(AiThinkingLevel.entries.toTypedArray()).apply {
+        selectedItem = initialModel.thinkingLevel
+        renderer = textListCellRenderer { it?.displayName ?: "" }
+    }
     private val temperatureField = JBTextField(initialModel.temperature?.toString().orEmpty())
     private val maxTokensField = JBTextField(initialModel.maxTokens?.toString().orEmpty())
     private val headersArea = JBTextArea(AiProviderDialog.formatHeaders(initialModel.customHeaders), 3, 36)
@@ -492,6 +496,9 @@ class AiModelDialog(initialModel: AiModelSettings) : DialogWrapper(null) {
             row {
                 cell(enabledCheckBox)
                 cell(thinkingCheckBox)
+            }
+            row(ChronicleAiBundle.message("settings.ai.model.dialog.thinkingLevel")) {
+                cell(thinkingLevelCombo)
             }
             row(ChronicleAiBundle.message("settings.ai.model.dialog.temperature")) {
                 cell(temperatureField).columns(COLUMNS_SHORT)
@@ -522,11 +529,12 @@ class AiModelDialog(initialModel: AiModelSettings) : DialogWrapper(null) {
     }
 
     override fun doOKAction() {
-        resultModel = AiModelSettings(
+        resultModel = initialModel.copy(
             id = idField.text.trim(),
             displayName = displayNameField.text.trim(),
             enabled = enabledCheckBox.isSelected,
             supportsThinking = thinkingCheckBox.isSelected,
+            thinkingLevel = (thinkingLevelCombo.selectedItem as? AiThinkingLevel) ?: AiThinkingLevel.AUTO,
             temperature = temperatureField.text.trim().toDoubleOrNull(),
             maxTokens = maxTokensField.text.trim().toIntOrNull(),
             customHeaders = AiProviderDialog.parseHeaders(headersArea.text),
