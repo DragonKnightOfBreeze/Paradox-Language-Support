@@ -74,6 +74,7 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
                 chunkMaxEstimatedTokens = 1600,
                 validateRichTextDelimiters = false,
                 failOnKeyMismatch = true,
+                enableAudit = true,
                 connectTimeoutMs = 10_000L,
                 requestTimeoutMs = 90_000L,
                 maxRetries = 1,

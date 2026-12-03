@@ -2,7 +2,10 @@ package icu.windea.pls.ai.matrix
 
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import icu.windea.pls.ai.context.AiContextOptions
+import icu.windea.pls.ai.localisation.LocalisationAiManager
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
+import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
+import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
 import icu.windea.pls.ai.model.AiError
 import icu.windea.pls.ai.model.AiHttpException
 import icu.windea.pls.ai.providers.AiModelOptions
@@ -10,9 +13,6 @@ import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviders
 import icu.windea.pls.ai.settings.AiCredentialManager
 import icu.windea.pls.ai.transport.AiHttpTransport
-import icu.windea.pls.ai.util.ParadoxLocalisationAiManager
-import icu.windea.pls.ai.util.ParadoxLocalisationAiOptions
-import icu.windea.pls.ai.util.ParadoxLocalisationAiRequest
 import icu.windea.pls.test.ChronicleTestScope
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger
  *
  * @see AiTestDatasets
  * @see AiProviderMatrixTargets
- * @see ParadoxLocalisationAiManager
+ * @see LocalisationAiManager
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")
@@ -89,6 +89,7 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
                         maxRetries = 1,
                     )
 
+                    val (auditOptions, auditSink) = AiTestMatrixSupport.createAuditContext("offline/${dataset.id}-${target.id}")
                     val summary = runBlocking {
                         val models = provider.listModels(providerOptions, fastTransport)
                         val selectedModel = AiTestMatrixSupport.selectCandidateModelsForOffline(models)
@@ -96,22 +97,24 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
                             Assert.assertEquals("gemini-2.5-flash", selectedModel.id)
                         }
 
-                        val request = ParadoxLocalisationAiRequest(
+                        val request = LocalisationAiRequest(
                             operation = dataset.operation,
                             project = project,
                             file = loaded.targetFile,
                             contexts = entries,
                             providerOptions = providerOptions,
                             modelOptions = AiModelOptions(id = selectedModel.id),
+                            presetId = target.id,
                             targetLocale = dataset.resolveTargetLocale(),
-                            aiOptions = ParadoxLocalisationAiOptions(
+                            aiOptions = LocalisationAiOptions(
                                 chunkMaxEntries = 2,
                                 chunkMaxChars = 6_000,
                                 chunkMaxEstimatedTokens = 1_800,
-                                contextOptions = AiContextOptions(maxMemoryAnchors = 2),
+                                contextOptions = LocalisationAiContextOptions(maxMemoryAnchors = 2),
+                                auditOptions = auditOptions,
                             ),
                         )
-                        ParadoxLocalisationAiManager.execute(request, transport = fastTransport)
+                        LocalisationAiManager.execute(request, transport = fastTransport, auditSink = auditSink)
                     }
 
                     Assert.assertEquals("Processed count mismatch for ${dataset.id} x ${target.id}", entries.size, summary.processedCount)
@@ -157,14 +160,15 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
 
                     val failure = runCatching {
                         runBlocking {
-                            ParadoxLocalisationAiManager.execute(
-                                ParadoxLocalisationAiRequest(
+                            LocalisationAiManager.execute(
+                                LocalisationAiRequest(
                                     operation = dataset.operation,
                                     project = project,
                                     file = loaded.targetFile,
                                     contexts = entries,
                                     providerOptions = providerOptions,
                                     modelOptions = AiModelOptions(id = target.fallbackProbeModelId),
+                                    presetId = target.id,
                                     targetLocale = dataset.resolveTargetLocale(),
                                 ),
                                 transport = fastTransport,

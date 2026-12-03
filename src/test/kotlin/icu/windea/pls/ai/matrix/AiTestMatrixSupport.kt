@@ -6,8 +6,13 @@ import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.fixtures.CodeInsightTestFixture
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
-import icu.windea.pls.ai.context.LocalisationRichTextFeature
-import icu.windea.pls.ai.prompts.LocalisationAiOperation
+import icu.windea.pls.ai.audit.AiAuditOptions
+import icu.windea.pls.ai.audit.AiAuditSink
+import icu.windea.pls.ai.audit.CompositeAiAuditSink
+import icu.windea.pls.ai.audit.ConsoleAiAuditSink
+import icu.windea.pls.ai.audit.FileAiAuditSink
+import icu.windea.pls.ai.localisation.context.LocalisationRichTextFeature
+import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
 import icu.windea.pls.ai.providers.AiModelDescriptor
 import icu.windea.pls.ai.providers.AiModelSelector
 import icu.windea.pls.ai.providers.AiProtocol
@@ -404,6 +409,16 @@ object AiTestMatrixSupport {
         }
     }
 
+    fun createAuditContext(subDir: String): Pair<AiAuditOptions, AiAuditSink> {
+        val outputDir = Path.of("build", "test-results", "ai-audit", subDir).toAbsolutePath().normalize()
+        val fileSink = FileAiAuditSink { outputDir }
+        val consoleSink = ConsoleAiAuditSink(
+            printer = ::println,
+            sessionDirectoryResolver = fileSink::resolveSessionDirectory,
+        )
+        return AiAuditOptions(enabled = true, outputDirectory = outputDir) to CompositeAiAuditSink(listOf(fileSink, consoleSink))
+    }
+
     suspend fun selectFastOrFirstModelId(
         target: AiProviderMatrixTarget,
         providerOptions: AiProviderOptions,
@@ -412,13 +427,13 @@ object AiTestMatrixSupport {
     ): String {
         target.resolveExplicitModel(environment)?.let { return it }
         val models = AiProviders.get(target.protocol).listModels(providerOptions, transport)
-        return AiModelSelector.selectFastModel(models)?.id
+        return AiModelSelector.DEFAULT.selectFastModel(models)?.id
             ?: models.firstOrNull()?.id
             ?: error("Provider '${target.id}' returned an empty model list and no model override env var was set.")
     }
 
     fun selectCandidateModelsForOffline(models: List<AiModelDescriptor>): AiModelDescriptor {
-        return AiModelSelector.selectFastModel(models)
+        return AiModelSelector.DEFAULT.selectFastModel(models)
             ?: models.firstOrNull()
             ?: error("Offline mock returned empty model list")
     }

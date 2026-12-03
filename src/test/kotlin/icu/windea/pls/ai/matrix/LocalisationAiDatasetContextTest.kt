@@ -4,12 +4,13 @@ import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.ai.context.AiContextManager
-import icu.windea.pls.ai.context.AiContextMemoryAnchor
-import icu.windea.pls.ai.context.AiContextOptions
-import icu.windea.pls.ai.context.AiContextRequest
-import icu.windea.pls.ai.context.AiContextSection
-import icu.windea.pls.ai.util.ParadoxLocalisationAiManager
-import icu.windea.pls.ai.util.ParadoxLocalisationAiOptions
+import icu.windea.pls.ai.localisation.LocalisationAiManager
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributors
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
+import icu.windea.pls.ai.localisation.context.LocalisationAiMemoryAnchor
+import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
 import icu.windea.pls.core.runSmartReadAction
 import icu.windea.pls.lang.definitionInfo
 import icu.windea.pls.lang.search.ParadoxDefinitionSearch
@@ -28,7 +29,7 @@ import org.junit.runners.JUnit4
  *
  * @see AiTestDatasets.STELLARIS_LOCALISATION
  * @see AiContextManager
- * @see ParadoxLocalisationAiManager
+ * @see LocalisationAiManager
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")
@@ -67,14 +68,14 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
 
         val contextResult = runBlocking {
             AiContextManager.collect(
-                AiContextRequest(
+                LocalisationAiContextRequest(
                     project = project,
                     file = loaded.targetFile,
                     allContexts = processable,
                     batchContexts = middleBatch,
                     targetLocale = loaded.dataset.resolveTargetLocale(),
-                    memoryAnchors = listOf(AiContextMemoryAnchor("ai_fixture_intro", "编年史星区简报", "Chronicle Sector Bulletin")),
-                    options = AiContextOptions(
+                    memoryAnchors = listOf(LocalisationAiMemoryAnchor("ai_fixture_intro", "编年史星区简报", "Chronicle Sector Bulletin")),
+                    options = LocalisationAiContextOptions(
                         neighborWindowSize = 1,
                         maxReferenceEntries = 5,
                         maxMemoryAnchors = 3,
@@ -82,10 +83,15 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
                         maxEstimatedTokens = 2_400,
                     ),
                 ),
+                contributors = LocalisationAiContextContributors.DEFAULT,
             )
         }
 
-        val contextText = contextResult.contextText
+        val contextText = contextResult.formatSections(
+            LocalisationAiContextSections.METADATA,
+            LocalisationAiContextSections.CONTEXT,
+            LocalisationAiContextSections.MEMORY,
+        )
         Assert.assertTrue(contextText.contains("Stellaris (stellaris)"))
         Assert.assertTrue(contextText.contains("- Mod: Chronicle AI Stellaris Fixture"))
         Assert.assertTrue(contextText.contains("localisation/simp_chinese/ai_fixture_l_simp_chinese.yml"))
@@ -98,14 +104,14 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
         Assert.assertTrue("Missing [l_english] reference in contextText:\n$contextText", contextText.contains("[l_english] trait_psionic_echo: \"Psionic Echo\""))
         Assert.assertTrue(contextText.contains("ai_fixture_intro: \"编年史星区简报\" -> \"Chronicle Sector Bulletin\""))
 
-        val syntaxIds = contextResult.itemsFor(AiContextSection.SYNTAX_NOTES).map { it.id }.toSet()
+        val syntaxIds = contextResult.itemsFor(LocalisationAiContextSections.SYNTAX_NOTES).map { it.id }.toSet()
         val expectedSyntaxIds = loaded.dataset.expectedRichTextFeatures.map { "localisation.syntax.${it.id}" }.toSet()
         Assert.assertEquals(expectedSyntaxIds, syntaxIds)
 
         // 3. 验证超长单条（edict_neural_archive_desc）会在小阈值分块策略下独立成块
-        val chunks = ParadoxLocalisationAiManager.chunkContexts(
+        val chunks = LocalisationAiManager.chunkContexts(
             processable,
-            ParadoxLocalisationAiOptions(
+            LocalisationAiOptions(
                 chunkMaxEntries = 4,
                 chunkMaxChars = 220,
                 chunkMaxEstimatedTokens = 100,

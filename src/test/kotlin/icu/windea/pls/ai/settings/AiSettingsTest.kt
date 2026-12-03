@@ -1,11 +1,12 @@
 package icu.windea.pls.ai.settings
 
 import com.sun.net.httpserver.HttpServer
-import icu.windea.pls.ai.context.AiContextOptions
+import icu.windea.pls.ai.audit.AiAuditOptions
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
+import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderPresets
 import icu.windea.pls.ai.transport.AiHttpTransport
-import icu.windea.pls.ai.util.ParadoxLocalisationAiOptions
 import icu.windea.pls.core.data.JsonOptions
 import icu.windea.pls.core.data.JsonService
 import kotlinx.coroutines.runBlocking
@@ -45,9 +46,10 @@ class AiSettingsTest {
         Assert.assertTrue(state.context.includeOtherLocaleReferences)
         Assert.assertTrue(state.context.includeRichTextSyntaxNotes)
         Assert.assertTrue(state.context.includeSyntheticMemory)
-        Assert.assertEquals(AiContextOptions.DEFAULT, state.context.toOptions())
+        Assert.assertEquals(LocalisationAiContextOptions.DEFAULT, state.context.toOptions())
+        Assert.assertFalse(state.behavior.enableAudit)
 
-        Assert.assertEquals(ParadoxLocalisationAiOptions.DEFAULT, state.toLocalisationAiOptions())
+        Assert.assertEquals(LocalisationAiOptions.DEFAULT, state.toLocalisationAiOptions())
     }
 
     @Test
@@ -82,6 +84,7 @@ class AiSettingsTest {
                 chunkMaxEntries = 30,
                 chunkMaxChars = 4500,
                 chunkMaxEstimatedTokens = 1200,
+                enableAudit = true,
                 connectTimeoutMs = 8_000L,
                 requestTimeoutMs = 60_000L,
                 maxRetries = 2,
@@ -123,6 +126,7 @@ class AiSettingsTest {
         Assert.assertEquals(1200, locOptions.chunkMaxEstimatedTokens)
         Assert.assertEquals(listOf("l_english", "l_french"), locOptions.contextOptions.referenceLocales)
         Assert.assertEquals(5, locOptions.contextOptions.maxMemoryAnchors)
+        Assert.assertEquals(AiAuditOptions(enabled = true), locOptions.auditOptions)
         Assert.assertEquals(AiHttpTransport.DEFAULT_CONNECT_TIMEOUT_MS, AiBehaviorSettings().connectTimeoutMs)
     }
 

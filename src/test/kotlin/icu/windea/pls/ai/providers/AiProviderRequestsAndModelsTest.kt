@@ -227,25 +227,38 @@ class AiProviderRequestsAndModelsTest {
 
     @Test
     fun modelSelector_prefersFastKeywordsAndLatestVersion() {
+        val selector = AiModelSelector()
         val gemini = listOf("gemini-2.5-pro", "gemini-1.5-flash", "gemini-2.0-flash", "gemini-2.5-flash")
-        Assert.assertEquals("gemini-2.5-flash", AiModelSelector.selectFastModelId(gemini))
+        Assert.assertEquals("gemini-2.5-flash", selector.selectFastModelId(gemini))
 
         val openAi = listOf("gpt-4o", "gpt-4o-mini", "gpt-4.1", "gpt-4.1-mini", "text-embedding-3-small")
-        Assert.assertEquals("gpt-4.1-mini", AiModelSelector.selectFastModelId(openAi))
+        Assert.assertEquals("gpt-4.1-mini", selector.selectFastModelId(openAi))
 
         val claude = listOf("claude-3-5-haiku-20241022", "claude-3-7-sonnet-20250219", "claude-haiku-4-5-20251001")
-        Assert.assertEquals("claude-haiku-4-5-20251001", AiModelSelector.selectFastModelId(claude))
+        Assert.assertEquals("claude-haiku-4-5-20251001", selector.selectFastModelId(claude))
 
         val deepseek = listOf("deepseek-reasoner", "deepseek-chat")
-        Assert.assertEquals("deepseek-chat", AiModelSelector.selectFastModelId(deepseek))
+        Assert.assertEquals("deepseek-chat", selector.selectFastModelId(deepseek))
 
         val withNonChatAndLite = listOf("text-embedding-004", "gemini-2.0-flash-lite-preview", "gemini-2.0-flash-lite")
-        Assert.assertEquals("gemini-2.0-flash-lite", AiModelSelector.selectFastModelId(withNonChatAndLite))
+        Assert.assertEquals("gemini-2.0-flash-lite", selector.selectFastModelId(withNonChatAndLite))
 
         val mixedAggregator = listOf("Doubao-lite-32k", "o1-mini-2024-09-12", "qwen2.5-7b-instruct", "gpt-4.1-mini", "gemini-2.5-flash-image")
-        Assert.assertEquals("gpt-4.1-mini", AiModelSelector.selectFastModelId(mixedAggregator))
+        Assert.assertEquals("gpt-4.1-mini", AiModelSelector.DEFAULT.selectFastModelId(mixedAggregator))
 
-        Assert.assertNull(AiModelSelector.selectFastModel(emptyList()))
+        Assert.assertNull(AiModelSelector.DEFAULT.selectFastModel(emptyList()))
+    }
+
+    @Test
+    fun providers_supportNonSingletonConstructorInjection() {
+        val customTransport = icu.windea.pls.ai.transport.AiHttpTransport(defaultMaxRetries = 0)
+        val openAi = OpenAiProvider(customTransport)
+        Assert.assertSame(customTransport, openAi.defaultTransport)
+
+        val resolved = AiProviders.get(AiProtocol.GOOGLE, customTransport)
+        Assert.assertTrue(resolved is GoogleProvider)
+        Assert.assertSame(customTransport, resolved.defaultTransport)
+        Assert.assertNotSame(AiProviders.get(AiProtocol.GOOGLE), resolved)
     }
 
     // endregion

@@ -2,17 +2,18 @@ package icu.windea.pls.ai.matrix
 
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import icu.windea.pls.ai.localisation.LocalisationAiManager
+import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
+import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
+import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
 import icu.windea.pls.ai.model.AiChatRequest
 import icu.windea.pls.ai.model.AiError
 import icu.windea.pls.ai.model.AiHttpException
 import icu.windea.pls.ai.model.AiMessage
 import icu.windea.pls.ai.model.AiRole
-import icu.windea.pls.ai.prompts.LocalisationAiOperation
 import icu.windea.pls.ai.providers.AiModelOptions
 import icu.windea.pls.ai.providers.AiProviders
 import icu.windea.pls.ai.transport.AiHttpTransport
-import icu.windea.pls.ai.util.ParadoxLocalisationAiManager
-import icu.windea.pls.ai.util.ParadoxLocalisationAiRequest
 import icu.windea.pls.test.ChronicleAssume
 import icu.windea.pls.test.ChronicleTestScope
 import kotlinx.coroutines.flow.toList
@@ -32,7 +33,7 @@ import org.junit.runners.JUnit4
  *
  * @see AiTestDatasets
  * @see AiProviderMatrixTargets
- * @see ParadoxLocalisationAiManager
+ * @see LocalisationAiManager
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")
@@ -194,18 +195,21 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
         }
         val targetLocale = if (operation == LocalisationAiOperation.TRANSLATE) dataset.resolveTargetLocale() else null
 
+        val (auditOptions, auditSink) = AiTestMatrixSupport.createAuditContext("live/${dataset.id}-${target.id}")
         val (selectedModelId, summary) = runBlocking {
             val modelId = AiTestMatrixSupport.selectFastOrFirstModelId(target, providerOptions, liveTransport)
-            val request = ParadoxLocalisationAiRequest(
+            val request = LocalisationAiRequest(
                 operation = operation,
                 project = project,
                 file = loaded.targetFile,
                 contexts = entries,
                 providerOptions = providerOptions,
                 modelOptions = AiModelOptions(id = modelId),
+                presetId = target.id,
                 targetLocale = targetLocale,
+                aiOptions = LocalisationAiOptions(auditOptions = auditOptions),
             )
-            modelId to ParadoxLocalisationAiManager.execute(request, transport = liveTransport)
+            modelId to LocalisationAiManager.execute(request, transport = liveTransport, auditSink = auditSink)
         }
 
         if (apiKey != null) {
