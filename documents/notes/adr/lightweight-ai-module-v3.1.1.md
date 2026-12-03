@@ -90,11 +90,11 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 
 ### Phase 3：剥离 `LangChain4J`、`ai.settings` 垂直自包含与入口迁移
 
-- [ ] 在 `build.gradle.kts` 中移除 `dev.langchain4j:*` 依赖声明。
-- [ ] 落地 `icu.windea.pls.ai.settings`（`AiSettings` 基于 `SerializablePersistentStateComponent` + 扁平 `@Serializable` 模型、异步 `PasswordSafe`、默认折叠分组的 `AiSettingsConfigurable`、首轮稳妥方案的 Provider 列表 + `DialogWrapper`、异步“测试连接”与“拉取模型”）。
-- [ ] 在 `chronicle-ai.xml` 注册 `<applicationConfigurable id="chronicle.ai" ...>`，并将 `ChronicleIntegrationSettingsConfigurable` 跳转改为 `OptionsService.select("chronicle.ai")`。
-- [ ] 迁移 `actions/` 与 `intentions/` 至新 `ParadoxLocalisationAiManager`（启用即显示入口，配置缺失或调用失败时通过右下角通知提供设置与计费/控制台快捷动作）。
-- [ ] 清理旧 `services/`、`manipulation/`、`providers/`（旧 `ChatModel*`）、旧模板引擎及 `base.settings` 中的旧 `ChronicleAiSettings*`。
+- [x] 在 `build.gradle.kts` 中移除 `dev.langchain4j:*` 依赖声明。
+- [x] 落地 `icu.windea.pls.ai.settings`（`AiSettings` 基于 `SerializablePersistentStateComponent` + 扁平 `@Serializable` 模型、异步 `PasswordSafe`、默认折叠分组的 `AiSettingsConfigurable`、首轮稳妥方案的 Provider 列表 + `DialogWrapper`、异步“测试连接”与“拉取模型”）。
+- [x] 在 `chronicle-ai.xml` 注册 `<applicationConfigurable id="chronicle.ai" ...>`，并将 `ChronicleIntegrationSettingsConfigurable` 跳转改为 `OptionsService.select("chronicle.ai")`。
+- [x] 迁移 `actions/` 与 `intentions/` 至新 `ParadoxLocalisationAiManager`（启用即显示入口，配置缺失或调用失败时通过右下角通知提供设置与计费/控制台快捷动作）。
+- [x] 清理旧 `services/`、`manipulation/`、`providers/`（旧 `ChatModel*`）、旧模板引擎及 `base.settings` 中的旧 `ChronicleAiSettings*`。
 
 ### Phase 4：全链路验证、文档清理与定案封存
 
@@ -121,10 +121,20 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - 领域编排层：`src/main/kotlin/icu/windea/pls/ai/util/ParadoxLocalisationRichTextValidator.kt`、`ParadoxLocalisationAiModels.kt`、`ParadoxLocalisationAiManager.kt`
 - Phase 2 测试：`src/test/kotlin/icu/windea/pls/ai/context/AiContextManagerTest.kt`、`src/test/kotlin/icu/windea/pls/ai/prompts/AiPromptManagerTest.kt`、`src/test/kotlin/icu/windea/pls/ai/model/results/LocalisationAiResultTest.kt`、`src/test/kotlin/icu/windea/pls/ai/util/ParadoxLocalisationAiManagerTest.kt`
 
+### Phase 3：`ai.settings` 垂直自包含、入口迁移与依赖剥离
+
+- 设置与凭据层：`src/main/kotlin/icu/windea/pls/ai/settings/AiSettings.kt`、`AiCredentialManager.kt`、`AiSettingsOperations.kt`、`AiSettingsDialogs.kt`、`AiSettingsConfigurable.kt`
+- 动作、意向与共享弹窗/通知辅助：`src/main/kotlin/icu/windea/pls/ai/util/ParadoxLocalisationAiUiSupport.kt`、`src/main/kotlin/icu/windea/pls/ai/actions/localisation/*.kt`、`src/main/kotlin/icu/windea/pls/ai/intentions/localisation/*.kt`
+- 描述符、资源束与跨页路由：`src/main/resources/META-INF/chronicle-ai.xml`、`src/main/resources/META-INF/chronicle-base.xml`、`src/main/resources/messages/ChronicleAiBundle*.properties`、`src/main/resources/messages/ChronicleBaseBundle*.properties`、`src/main/kotlin/icu/windea/pls/base/settings/ChronicleIntegrationSettingsConfigurable.kt`
+- Phase 3 测试：`src/test/kotlin/icu/windea/pls/ai/settings/AiSettingsTest.kt`
+
 ### 阶段实测验证记录
 
 - Phase 1（`2026-12-03`）：`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*"` 构建通过。共执行 61 个测试，其中 54 个通过（含 19 个 Phase 1 新增离线测试与 35 个既有的 `PromptTemplateEngineTest`）、7 个受 `ChronicleAssume.includeAi()` 门控的既有测试按预期跳过、0 个失败。
 - Phase 2（`2026-12-03`）：`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*" --no-daemon --console=plain` 构建通过。共执行 79 个测试，其中 72 个通过（含 18 个 Phase 2 新增测试、19 个 Phase 1 离线测试与 35 个既有的 `PromptTemplateEngineTest`）、7 个受 `ChronicleAssume.includeAi()` 门控的既有测试按预期跳过、0 个失败。
+- Phase 3（`2026-12-03`）：
+  - 移除 `build.gradle.kts` 中 4 个 `dev.langchain4j:*` 依赖并清理全部旧版 `LangChain4J` 链路、旧模板引擎与旧设置实现后，`./gradlew dependencies --configuration runtimeClasspath --no-daemon --console=plain` 输出中已无 `langchain4j`、`jackson` 与 `mutiny-zero` 依赖。
+  - `./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*" --no-daemon --console=plain` 全量编译与测试通过：共执行 41 个测试（涵盖 `AiSettingsTest`、`AiContextManagerTest`、`AiPromptManagerTest`、`LocalisationAiResultTest`、`ParadoxLocalisationAiManagerTest`、`AiProviderRequestsAndModelsTest`、`AiStreamDecoderTest`、`AiHttpTransportOfflineMatrixTest`），41 个全部通过、0 个跳过、0 个失败。
 
 ---
 
@@ -138,7 +148,8 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 6. **`JsonService` 非美化模式与 `prettyPrintIndent` 约束**：Phase 1 实测发现 `JsonOptions` 默认 `prettyPrintIndent = "  "`；当以 `prettyPrint = false` 调用 `JsonService.write` 时，若未将 `prettyPrintIndent` 保持为 `"    "`，`kotlinx.serialization` 会抛出 `IllegalArgumentException`。当前已在 `AiProviderSupport` 中显式指定 `prettyPrintIndent = "    "`，后续可评估是否在 `JsonService.resolveFormat` 中仅在 `prettyPrint == true` 时设置 `prettyPrintIndent`。
 7. **`AiHttpTransport` 客户端生命周期与关闭时机**：当前按 `(Proxy?, connectTimeoutMs)` 缓存 JDK `HttpClient` 实例以复用连接池与线程；在 Phase 3 迁移设置与插件卸载收口时，需评估是否需要按端点变化或生命周期清理闲置客户端实例。
 8. **`ParadoxGameType.getDefault()` 对平台应用服务的隐式依赖**：Phase 2 单测发现 `ParadoxGameType.getDefault()` 会读取 `ChronicleSettings.getInstance()`，在无 `Application` 环境的纯 JUnit4 单测中作为默认参数求值会触发 `NullPointerException`；纯函数/无头组装接口应以 `ParadoxGameType.Core` 作为默认参数，将默认游戏类型解析留在平台调度边界内部。
-9. **本地化文本内部非转义引号与跨语言参考语言选型策略**：`ParadoxLocalisationRichTextValidator` 目前对定界符做轻量静态核验并输出告警，而 `LocalisationOtherLocaleContextContributor` 默认仅查询 `l_english` 作为参考；Phase 3 迁移入口时可结合设置页评估是否允许用户配置偏好参考语言环境列表，并在必要时对嵌套富文本（如概念替换文本内部的局部语法）提供更细粒度的校验开关。
+9. **本地化文本内部非转义引号与跨语言参考语言选型策略**：`ParadoxLocalisationRichTextValidator` 目前对定界符做轻量静态核验并输出告警，而 `LocalisationOtherLocaleContextContributor` 默认仅查询 `l_english` 作为参考；Phase 3 已在 `AiContextSettings` 与设置页提供 `referenceLocales` 配置项，后续可结合实际反馈进一步细化嵌套富文本的局部校验开关。
+10. **Phase 4 真实端点冒烟与 `SerializablePersistentStateComponent` 集成实测**：Phase 3 清理了绑定旧 `ChatModelProvider` 的 3 个 `ChronicleAssume.includeAi()` 门控旧测试，Phase 4 需基于 `AiProviders`、`AiSettings` 与 `ParadoxLocalisationAiManager` 重建真实端点冒烟测试，并补充平台容器下的 `AiSettings` XML 持久化往返集成验证。
 
 ---
 
@@ -147,3 +158,4 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - `2026-12-03`：创建初始自包含 ADR，确立核心架构决策、执行蓝图与评估问题清单，开始 Phase 1 底座实现。
 - `2026-12-03`：完成 Phase 1 核心底座落地与全离线测试矩阵验证，更新勾选状态、关键代码路径、实测结果及新发现评估问题（#6、#7）。
 - `2026-12-03`：完成 Phase 2 `context/`、`prompts/`、`util/` 领域编排与 `LocalisationAiResult.fromLine` 加固落地及对应测试验证，更新勾选状态、关键代码路径、实测结果及新发现评估问题（#8、#9）。
+- `2026-12-03`：完成 Phase 3 `ai.settings` 垂直自包含、UI/入口迁移、`LangChain4J` 依赖剥离及旧代码/资源清理，更新勾选状态、关键代码路径、依赖核查与实测记录及新评估问题（#10）。
