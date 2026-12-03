@@ -243,7 +243,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
             cell(defaultModelCombo).columns(COLUMNS_LARGE)
         }
         row {
-            comment(ChronicleAiBundle.message("settings.ai.general.mvpNotice"), MAX_LINE_LENGTH_WORD_WRAP)
+            comment(ChronicleAiBundle.message("settings.ai.general.notice"), MAX_LINE_LENGTH_WORD_WRAP)
         }
     }
 
@@ -278,18 +278,22 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.neighbors")).bindSelected(draft::includeNeighborEntries)
         }
-        row(ChronicleAiBundle.message("settings.ai.context.neighborWindowSize")) {
-            intTextField(0..50, 1).bindIntText(draft::neighborWindowSize)
+        indent {
+            row(ChronicleAiBundle.message("settings.ai.context.neighborWindowSize")) {
+                intTextField(0..50, 1).bindIntText(draft::neighborWindowSize)
+            }
         }
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.otherLocales")).bindSelected(draft::includeOtherLocaleReferences)
         }
-        row(ChronicleAiBundle.message("settings.ai.context.referenceLocales")) {
-            textField().columns(COLUMNS_MEDIUM).bindText(draft::referenceLocalesText)
-                .comment(ChronicleAiBundle.message("settings.ai.context.referenceLocales.comment"))
-        }
-        row(ChronicleAiBundle.message("settings.ai.context.maxReferenceEntries")) {
-            intTextField(0..50, 1).bindIntText(draft::maxReferenceEntries)
+        indent {
+            row(ChronicleAiBundle.message("settings.ai.context.referenceLocales")) {
+                textField().columns(COLUMNS_MEDIUM).bindText(draft::referenceLocalesText)
+                    .comment(ChronicleAiBundle.message("settings.ai.context.referenceLocales.comment"))
+            }
+            row(ChronicleAiBundle.message("settings.ai.context.maxReferenceEntries")) {
+                intTextField(0..50, 1).bindIntText(draft::maxReferenceEntries)
+            }
         }
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.richTextSyntax")).bindSelected(draft::includeRichTextSyntaxNotes)
@@ -297,14 +301,16 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.syntheticMemory")).bindSelected(draft::includeSyntheticMemory)
         }
-        row(ChronicleAiBundle.message("settings.ai.context.maxMemoryAnchors")) {
-            intTextField(0..20, 1).bindIntText(draft::maxMemoryAnchors)
-        }
-        row(ChronicleAiBundle.message("settings.ai.context.maxChars")) {
-            intTextField(0..100_000, 100).bindIntText(draft::maxContextChars)
-        }
-        row(ChronicleAiBundle.message("settings.ai.context.maxTokens")) {
-            intTextField(0..50_000, 50).bindIntText(draft::maxEstimatedTokens)
+        indent {
+            row(ChronicleAiBundle.message("settings.ai.context.maxMemoryAnchors")) {
+                intTextField(0..20, 1).bindIntText(draft::maxMemoryAnchors)
+            }
+            row(ChronicleAiBundle.message("settings.ai.context.maxChars")) {
+                intTextField(0..100_000, 100).bindIntText(draft::maxContextChars)
+            }
+            row(ChronicleAiBundle.message("settings.ai.context.maxTokens")) {
+                intTextField(0..50_000, 50).bindIntText(draft::maxEstimatedTokens)
+            }
         }
     }
 
@@ -374,7 +380,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     }
 
     override fun apply() {
-        super<BoundConfigurable>.apply()
+        super.apply()
         val newState = draft.toState()
         AiSettings.getInstance().loadState(newState)
         val keysToSave = pendingApiKeys.toMap()

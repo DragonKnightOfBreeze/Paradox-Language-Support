@@ -3,8 +3,7 @@
 As foundational infrastructure, beyond language support and general toolchains, this plugin also provides built-in AI features focused on localisation text processing (MVP scope), offering assistance for translating and polishing mod text.
 
 > [!note]
-> The plugin’s positioning is as infrastructure: language support and general toolchains.
-> The AI module is intentionally scoped to Paradox localisation translation and polishing; it does not include, and is not planned to include, general agent loops, RAG pipelines, or inline code completion.
+> The plugin's AI integration is currently in MVP status, and does not provide nor plan to provide advanced features such as general agent loops.
 
 ## Settings Page {#settings-page}
 
@@ -52,7 +51,7 @@ When AI integration is enabled, these entry points stay available and can be tri
 <!-- @see icu.windea.pls.ai.actions.localisation -->
 
 When triggering translation or polishing, the popup supports **multi-line one-off extra instructions** (`Ctrl + Enter` to submit, `Esc` to cancel) and an optional `(Provider, Model)` override (leaving it unset falls back to the settings default).
-If no enabled `(Provider, Model)` is selected or a request fails, an IDE notification displays a sanitized summary along with quick actions such as **Open AI Settings** (and **Open Provider Console** / **Open Billing Page** when defined by the preset).
+If no enabled `(Provider, Model)` is selected or a request fails, an IDE notification displays a sanitized summary along with quick actions such as **OpenAI Settings** (and **Open Provider Console** / **Open Billing Page** when defined by the preset).
 
 ### Translate Localisation Text
 
