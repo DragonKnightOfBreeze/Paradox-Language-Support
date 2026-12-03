@@ -30,22 +30,22 @@
 ```text
 actions/ & intentions/          ← IDE 入口层（动作、意向；启用开关后始终可见）
         ↓
-util/ (待核定: 或 managers/)     ← 领域编排层（如 ParadoxLocalisationAiManager）
+util/                           ← 领域编排层（如 ParadoxLocalisationAiManager，后续可按需增设组件子包）
    ├── context/                 ← 上下文注入模块（编排器 + 可开关 AiContextContributor）
    ├── prompts/                 ← 提示词组装（英文静态资源 loadText + 受控 {{var}}）
    └── providers/               ← 三层模型: Protocol(4) → Provider(预设/自定义) → Model(在线拉取)
         ↓
 transport/                      ← JDK HttpClient + ProxyService + SSE/NDJSON 读取与流解码
 model/                          ← 协议中立请求/流事件/错误契约 + 领域请求/结果模型
-settings/ (与 base.settings 权衡)← SerializablePersistentStateComponent + 异步 PasswordSafe
+settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent + 异步 PasswordSafe + UI
 ```
 
 ### 1. 入口层与中间编排层（去 `Service` 歧义）
 
 - **`actions/` & `intentions/`**：保留按领域划分的子包（如 `localisation/`）。只要启用了 AI 总开关且启用了对应功能开关，入口即保持可用（不再隐藏未配好模型时的入口）。调用时若因未配置、未选模型、密钥失效或余额不足失败，在右下角弹出警告通知，并附带快捷 `NotificationAction`（例如直达 AI 设置页面、打开预设渠道的管理/计费控制台网页）。
-- **中间编排层（`util/` vs `managers/`）**：
+- **中间编排层（`util/`）**：
   - 废除空标记接口 `AiService`、带状态基类 `ManipulateLocalisationAiService` 以及语义偏窄的 `manipulation/` 与 `services/` 目录。
-  - 优先考虑使用 `util/`（与 `lang.util` 存放高层 `*Manager` 对齐，放置 `ParadoxLocalisationAiManager` 等领域编排器），同时将原 `AiManipulationService` 中零散的辅助函数内联到调用处或收束进对应子模块（如错误格式化收归 `model/` 或 `transport/`，描述截断内联或归入请求构造）。若后续按领域扩充认为 `util` 不够贴切，再酌情定名为 `managers/` 或 `features/`。
+  - 确认采用 `util/` 包名（与 `lang.util` 存放高层 `*Manager` 对齐，放置 `ParadoxLocalisationAiManager` 等领域编排器），同时将原 `AiManipulationService` 中零散的辅助函数内联到调用处或收束进对应子模块（如错误格式化收归 `model/` 或 `transport/`，描述截断内联或归入请求构造）。后续随着功能扩展，可在 `util/` 下按需新增面向特定组件的子包。
 
 ### 2. 三层 `providers` 架构（`Protocol` → `Provider` → `Model`）
 
@@ -81,7 +81,7 @@ settings/ (与 base.settings 权衡)← SerializablePersistentStateComponent + �
 
 ### 4. `prompts` 模块瘦身、缓存友好与可自定义附加说明
 
-- **废除自定义模板引擎**：删除 455 行 `PromptTemplateEngine` / `PromptTemplateImpl`、指令注册表及 655 行引擎测试（同步归档或更新 `documents/design/prompt-template-engine.md`）。
+- **废除自定义模板引擎**：删除 455 行 `PromptTemplateEngine` / `PromptTemplateImpl`、指令注册表及 655 行引擎测试，并将 [prompt-template-engine.md](../../design/prompt-template-engine.md) 与用户参考文档（`docs/zh/ai.md`、`docs/en/ai.md`）明确纳入同步清理与更新范围。
 - **仅使用规范英文提示词**：移除 `src/main/resources/prompts/` 中重复的 4 份 `_zh.md` 文件，只保留规范精炼的英文 `.md` 片段资源（顺手修正旧版 `localisation-text-syntax.md` 中参数示例缺 `$` 与文本图标格式笔误）。
 - **简单加载与类型安全组装**：资源通过轻量的 `loadText` 加载（允许必要内存缓存），内部**不再解析任何 `@if`/`@include` 指令**，仅支持受控的 `{{var}}` 占位符替换；所有条件逻辑、段落拼装与由 `context/` 产出的片段注入均由 Kotlin 侧的 `AiPromptManager`（或 `...Prompts`）完成，并补充单测校验变量键与占位符严格一致。
 - **Prompt Caching 友好的前缀结构与 XML 分隔**：将**完全静态不变的角色定义、输出格式规范与禁止项置于 System Prompt 最前部**，确保跨游戏、跨文件、跨批次共享稳定前缀以兼容各家提示词缓存；将随任务或批次变化的内容（游戏类型、目标语言、上下文贡献、按需扫描的语法提示、附加说明、待处理条目）按稳定度由高到低依次置于后部或用户消息中，并使用清晰的 XML 标签（如 `<rules>`、`<extra_instructions>`、`<context>`、`<syntax_notes>`、`<entries>`）隔离指令边界与含特殊符号的本地化文本。
@@ -97,14 +97,14 @@ settings/ (与 base.settings 权衡)← SerializablePersistentStateComponent + �
   - 将“行为细节”中的分块改为**条目数上限 + 估算字符/token 上限**双阈值控制，单条超长文本独立成块，避免撑爆上下文。
   - 加固 `LocalisationAiResult.fromLine` 与收集器：显式剥离 Markdown 代码块围栏、忽略空行与解释性前缀、兼容缺失或多余引号、防止输出行多于输入条目时索引越界，并对关键占位符/富文本定界符做轻量一致性校验或告警。
 
-### 6. 设置持久化与设置页面重设计
+### 6. 设置持久化与设置页面重设计（路线 A 垂直自包含）
 
-- **所在位置权衡**：`ChronicleAiSettings` 与 `ChronicleAiSettingsConfigurable` 可迁入 `icu.windea.pls.ai.settings` 并在 `chronicle-ai.xml` 中注册（保持 `ai` 模块垂直自包含，`base` 中仅通过 ID `chronicle.ai` 路由跳转），或暂留 `base.settings`（待实现阶段最终拍板，并与 [plugin-settings-refactor-and-redesign.md](plugin-settings-refactor-and-redesign.md) 协同）。
-- **率先试用现代持久化**：迁移至 `SerializablePersistentStateComponent` + `@Serializable` 不可变状态（参见 [options-vs-settings.md](options-vs-settings.md)），替换掉旧的 `@State(name = "PlsAiSettings")` 与 `BaseState` 属性委托，采取干净切换不编写专门的旧 XML 迁移器（在 `CHANGELOG.md` 与 `roadmap` 中注明）。API Key 按稳定端点 ID 通过异步 `PasswordSafe` 读写，全面支持环境变量覆盖。
+- **所在位置与命名契约（路线 A）**：依据 [plugin-settings-refactor-and-redesign.md](plugin-settings-refactor-and-redesign.md) 确立的路线 A，`AiSettings`、`AiSettingsConfigurable`、异步凭据辅助类与嵌套不可变模型统一归入 `icu.windea.pls.ai.settings`，并在 `chronicle-ai.xml` 中注册 `<applicationConfigurable id="chronicle.ai" ...>`；`ChronicleIntegrationSettingsConfigurable` 改用 `OptionsService.select("chronicle.ai")` 完成跨设置页跳转；资源束 `ChronicleAiBundle` 继续保留在 `icu.windea.pls.ai` 根包下。
+- **率先试用现代持久化与扁平状态模型**：迁移至 `SerializablePersistentStateComponent` + 扁平 `@Serializable data class` 状态模型与 `AiProtocol` 枚举（不引入 `sealed class` 多态序列化，参见 [options-vs-settings.md](options-vs-settings.md)），替换掉旧的 `@State(name = "PlsAiSettings")` 与 `BaseState` 属性委托，采取干净切换不编写专门的旧 XML 迁移器（在 `CHANGELOG.md`、路线图与用户文档 `docs/{zh,en}/ai.md` 中同步更新说明）。API Key 按稳定端点 ID 通过异步 `PasswordSafe` 读写，全面支持环境变量覆盖。
 - **设置页布局（默认折叠分组）**：
   - 顶部放置总开关、默认 Provider/Model 快捷选择（或提示可在弹窗选择），并**显式声明当前模块的“MVP 定位（不提供且未来也不计划内置进阶通用代理/代码补全功能）”与“常见故障排除指引（确认配置并选择了可用模型）”**。
   - 下方采用**默认折叠**的清晰分组：**功能**（默认全部启用）、**上下文注入**（各 `ContextContributor` 默认全部启用，含少数附加数量配置）、**提供商**、**行为细节**（原“截断策略”正名，含分块双阈值、超时等参数）。
-  - 提供商分组的 UI 形态优先倾向紧凑型**卡片式列表**（图标、标题、协议/状态标签、可选描述与右侧操作控件，类似精简版插件列表）或采用统一风格的**经典多列表格**，配合 `DialogWrapper` 编辑 Provider 基础/高级设置与在线拉取的 Model 列表。
+  - 提供商列表 UI 首轮采用折中稳妥方案（`TableView` + `ToolbarDecorator` 或紧凑双行 `JBList` + `DialogWrapper` 编辑基础/高级设置与在线拉取的 Model 列表），更复杂的卡片式 UI 留待测试完备后再评估演进。
   - 表单内置**内联异步非阻塞“测试连接”与“拉取模型”**（直接基于未保存草稿发起，携带 `Dispatchers.EDT + ModalityState` 恢复 UI 状态，收到首个有效响应即短路取消以节省消耗；显式点击配合禁用态或取消前次请求，无需定时器防抖）。
 
 ## 可复用测试基线
