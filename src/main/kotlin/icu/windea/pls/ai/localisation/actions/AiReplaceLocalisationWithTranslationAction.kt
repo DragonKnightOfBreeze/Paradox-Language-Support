@@ -13,8 +13,8 @@ import com.intellij.platform.util.coroutines.forEachConcurrent
 import com.intellij.platform.util.progress.reportRawProgress
 import icu.windea.pls.ChronicleBundle
 import icu.windea.pls.ai.ChronicleAiBundle
-import icu.windea.pls.ai.localisation.AiLocalisationPopupResult
 import icu.windea.pls.ai.localisation.LocalisationAiManager
+import icu.windea.pls.ai.localisation.LocalisationAiPopupResult
 import icu.windea.pls.ai.localisation.LocalisationAiUiSupport
 import icu.windea.pls.ai.localisation.ResolvedLocalisationAiRuntime
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
@@ -30,17 +30,17 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
-class AiReplaceLocalisationWithTranslationAction : ManipulateLocalisationActionBase.WithLocalePopupAndPopup<AiLocalisationPopupResult>(), DumbAware {
+class AiReplaceLocalisationWithTranslationAction : ManipulateLocalisationActionBase.WithLocalePopupAndPopup<LocalisationAiPopupResult>(), DumbAware {
     override fun isAvailable(e: AnActionEvent, project: Project): Boolean {
         return super.isAvailable(e, project) && AiSettings.getInstance().isLocalisationTranslationEnabled()
     }
 
-    override fun createPopup(e: AnActionEvent, project: Project, callback: (AiLocalisationPopupResult) -> Unit): JBPopup {
-        return LocalisationAiUiSupport.createPopup(project, callback)
+    override fun createPopup(e: AnActionEvent, project: Project, callback: (LocalisationAiPopupResult) -> Unit): JBPopup {
+        return LocalisationAiUiSupport.createPopup(LocalisationAiOperation.TRANSLATE, project, callback)
     }
 
     @Suppress("UnstableApiUsage")
-    override suspend fun doHandleAll(e: AnActionEvent, project: Project, context: Context<AiLocalisationPopupResult>) {
+    override suspend fun doHandleAll(e: AnActionEvent, project: Project, context: Context<LocalisationAiPopupResult>) {
         // 进度条 - 显示的进度文本不会变化，按已处理的文件来显示当前进度
         // 并发性 - 文件级别
 

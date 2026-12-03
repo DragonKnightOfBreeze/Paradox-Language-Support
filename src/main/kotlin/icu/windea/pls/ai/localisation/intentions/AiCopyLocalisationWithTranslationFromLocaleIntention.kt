@@ -12,8 +12,8 @@ import com.intellij.platform.util.progress.reportRawProgress
 import com.intellij.psi.PsiFile
 import icu.windea.pls.ChronicleBundle
 import icu.windea.pls.ai.ChronicleAiBundle
-import icu.windea.pls.ai.localisation.AiLocalisationPopupResult
 import icu.windea.pls.ai.localisation.LocalisationAiManager
+import icu.windea.pls.ai.localisation.LocalisationAiPopupResult
 import icu.windea.pls.ai.localisation.LocalisationAiUiSupport
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
 import icu.windea.pls.ai.settings.AiSettings
@@ -31,19 +31,19 @@ import java.util.concurrent.atomic.AtomicReference
  *
  * 复制的文本格式为：`KEY:0 "TEXT"`
  */
-class AiCopyLocalisationWithTranslationFromLocaleIntention : ManipulateLocalisationIntentionBase.WithLocalePopupAndPopup<AiLocalisationPopupResult>(), DumbAware {
+class AiCopyLocalisationWithTranslationFromLocaleIntention : ManipulateLocalisationIntentionBase.WithLocalePopupAndPopup<LocalisationAiPopupResult>(), DumbAware {
     override fun getFamilyName() = ChronicleAiBundle.message("intention.copyLocalisationWithTranslationFromLocale")
 
     override fun isAvailable(project: Project, editor: Editor, file: PsiFile): Boolean {
         return super.isAvailable(project, editor, file) && AiSettings.getInstance().isLocalisationTranslationEnabled()
     }
 
-    override fun createPopup(project: Project, editor: Editor, file: PsiFile, callback: (AiLocalisationPopupResult) -> Unit): JBPopup {
-        return LocalisationAiUiSupport.createPopup(project, callback)
+    override fun createPopup(project: Project, editor: Editor, file: PsiFile, callback: (LocalisationAiPopupResult) -> Unit): JBPopup {
+        return LocalisationAiUiSupport.createPopup(LocalisationAiOperation.TRANSLATE, project, callback)
     }
 
     @Suppress("UnstableApiUsage")
-    override suspend fun doHandle(project: Project, file: PsiFile, context: Context<AiLocalisationPopupResult>) {
+    override suspend fun doHandle(project: Project, file: PsiFile, context: Context<LocalisationAiPopupResult>) {
         val (elements, selectedLocale, data) = context
         withBackgroundProgress(project, ChronicleAiBundle.message("intention.copyLocalisationWithTranslationFromLocale.progress.title", selectedLocale.text)) action@{
             val contexts = readAction { elements.map { ParadoxLocalisationManipulationContext.create(it) }.toList() }

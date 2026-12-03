@@ -20,6 +20,7 @@ import icu.windea.pls.ai.ChronicleAiBundle
 import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
 import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
+import icu.windea.pls.ai.model.MissingAiConfigurationException
 import icu.windea.pls.ai.providers.AiModelOptions
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderOptions
@@ -48,19 +49,11 @@ import javax.swing.KeyStroke
 /**
  * 本地化 AI 快捷弹窗提交结果。
  */
-data class AiLocalisationPopupResult(
+data class LocalisationAiPopupResult(
     val extraInstructions: String = "",
     val providerId: String? = null,
     val modelId: String? = null,
 )
-
-/**
- * 本地化 AI 缺失可用 `(Provider, Model)` 配置时抛出的结构化异常。
- */
-class MissingAiConfigurationException(
-    message: String,
-    val providerPreset: AiProviderPreset? = null,
-) : IllegalStateException(message)
 
 /**
  * 已解析并脱敏的运行期调用上下文。
@@ -81,11 +74,7 @@ object LocalisationAiUiSupport {
     /**
      * 创建支持多行附加说明输入与 `(Provider, Model)` 快捷切换的弹窗。
      */
-    fun createPopup(
-        operation: LocalisationAiOperation,
-        project: Project,
-        callback: (AiLocalisationPopupResult) -> Unit,
-    ): JBPopup {
+    fun createPopup(operation: LocalisationAiOperation, project: Project, callback: (LocalisationAiPopupResult) -> Unit): JBPopup {
         val aiSettings = AiSettings.getInstance()
         val initialState = aiSettings.state
         val enabledProviders = initialState.providers.filter { it.enabled }
@@ -139,7 +128,7 @@ object LocalisationAiUiSupport {
             val selectedProvider = providerCombo.selectedItem as? AiProviderSettings
             val selectedModel = modelCombo.selectedItem as? AiModelSettings
             callback(
-                AiLocalisationPopupResult(
+                LocalisationAiPopupResult(
                     extraInstructions = textArea.text.trim(),
                     providerId = selectedProvider?.id,
                     modelId = selectedModel?.id,
@@ -172,7 +161,6 @@ object LocalisationAiUiSupport {
             row {
                 text(ChronicleAiBundle.message("localisation.popup.tip")).align(AlignX.LEFT).smaller().smallerFont()
             }
-            // 3.1.1 将 provider 和 model 分别放到不同行，以避免 UI 宽度可能不够的问题
             row {
                 label(ChronicleAiBundle.message("popup.provider")).smaller()
                 cell(providerCombo).smaller()
@@ -194,7 +182,7 @@ object LocalisationAiUiSupport {
             .setCancelOnClickOutside(false)
             .setCancelOnWindowDeactivation(false)
             .setCancelButton(MinimizeButton(ChronicleBundle.message("tooltip.hide")))
-            .setMinSize(Dimension(640, 180))
+            .setMinSize(Dimension(600, 200))
             .setDimensionServiceKey(project, "PLS_LOCALISATION_AI_MANIPULATION_POPUP", false)
             .setOkHandler(submitAction)
             .createPopup()
@@ -211,7 +199,7 @@ object LocalisationAiUiSupport {
     /**
      * 基于当前 [AiSettings] 与弹窗选择解析运行期参数，按需异步读取 `PasswordSafe` 凭据。
      */
-    suspend fun resolveRuntime(popupResult: AiLocalisationPopupResult?): ResolvedLocalisationAiRuntime {
+    suspend fun resolveRuntime(popupResult: LocalisationAiPopupResult?): ResolvedLocalisationAiRuntime {
         val state = AiSettings.getInstance().state
         val selection = state.resolveSelection(
             providerId = popupResult?.providerId ?: state.defaultProviderId,
@@ -272,14 +260,6 @@ object LocalisationAiUiSupport {
     }
 
     /**
-     * 格式化脱敏后的错误通知细节。
-     */
-    fun getSanitizedErrorMessage(error: Throwable?, runtime: ResolvedLocalisationAiRuntime? = null): String? {
-        if (error == null) return null
-        return AiSettingsOperations.sanitizeErrorMessage(error, listOf(runtime?.resolvedApiKey))
-    }
-
-    /**
      * 构建包含成功/部分成功/失败状态、脱敏错误信息及快捷动作的统一通知。
      */
     fun createOutcomeNotification(
@@ -336,11 +316,19 @@ object LocalisationAiUiSupport {
         return notification
     }
 
-    private fun mergeExtraInstructions(global: String?, local: String?): String? {
+    fun mergeExtraInstructions(global: String?, local: String?): String? {
         val parts = listOfNotNull(
             global?.trim()?.takeIf { it.isNotEmpty() },
             local?.trim()?.takeIf { it.isNotEmpty() },
         )
         return if (parts.isEmpty()) null else parts.joinToString("\n\n")
+    }
+
+    /**
+     * 格式化脱敏后的错误通知细节。
+     */
+    fun getSanitizedErrorMessage(error: Throwable?, runtime: ResolvedLocalisationAiRuntime? = null): String? {
+        if (error == null) return null
+        return AiSettingsOperations.sanitizeErrorMessage(error, listOf(runtime?.resolvedApiKey))
     }
 }

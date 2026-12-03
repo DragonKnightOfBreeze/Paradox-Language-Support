@@ -288,7 +288,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                     componentSet = { _, value -> extraInstructionsArea.text = value },
                     prop = draft::extraInstructions.toMutableProperty(),
                 )
-                .comment(ChronicleAiBundle.message("settings.ai.features.extraInstructions.comment"))
+                .comment(ChronicleAiBundle.message("settings.ai.features.extraInstructions.comment"), MAX_LINE_LENGTH_WORD_WRAP)
         }
     }
 
@@ -316,7 +316,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         indent {
             row(ChronicleAiBundle.message("settings.ai.context.referenceLocales")) {
                 textField().columns(COLUMNS_MEDIUM).bindText(draft::referenceLocalesText)
-                    .comment(ChronicleAiBundle.message("settings.ai.context.referenceLocales.comment"))
+                    .comment(ChronicleAiBundle.message("settings.ai.context.referenceLocales.comment"), MAX_LINE_LENGTH_WORD_WRAP)
             }
             row(ChronicleAiBundle.message("settings.ai.context.maxReferenceEntries")) {
                 intTextField(0..50, 1).bindIntText(draft::maxReferenceEntries)
@@ -418,7 +418,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.behavior.enableAudit"))
                 .bindSelected(draft::enableAudit)
-                .comment(ChronicleAiBundle.message("settings.ai.behavior.enableAudit.comment"))
+                .comment(ChronicleAiBundle.message("settings.ai.behavior.enableAudit.comment"), MAX_LINE_LENGTH_WORD_WRAP)
         }
     }
 

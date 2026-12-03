@@ -56,7 +56,7 @@ data class DatasetFileSpec(
  *
  * 新增数据集只需追加此描述符并加入 [AiTestDatasets.all]，即可自动接入全部提供商与协议矩阵。
  */
-data class AiLocalisationTestDataset(
+data class LocalisationAiTestDataset(
     val id: String,
     val rootRelPath: String,
     val configRelPath: String?,
@@ -79,8 +79,8 @@ data class AiLocalisationTestDataset(
 /**
  * 已装载至 IntelliJ 测试工程的数据集运行时快照。
  */
-data class AiLoadedDataset(
-    val dataset: AiLocalisationTestDataset,
+data class LocalisationAiLoadedDataset(
+    val dataset: LocalisationAiTestDataset,
     val rootInfo: ParadoxRootInfo,
     val targetFile: ParadoxLocalisationFile,
     val allContexts: List<ParadoxLocalisationManipulationContext>,
@@ -98,7 +98,7 @@ data class AiLoadedDataset(
  * 内置本地化测试数据集目录。
  */
 object AiTestDatasets {
-    val STELLARIS_LOCALISATION = AiLocalisationTestDataset(
+    val STELLARIS_LOCALISATION = LocalisationAiTestDataset(
         id = "stellaris-localisation",
         rootRelPath = "ai/stellaris_localisation",
         configRelPath = "ai/stellaris_localisation/.config",
@@ -166,7 +166,7 @@ object AiTestDatasets {
         ),
     )
 
-    val HOI4_LOCALISATION = AiLocalisationTestDataset(
+    val HOI4_LOCALISATION = LocalisationAiTestDataset(
         id = "hoi4-localisation",
         rootRelPath = "ai/hoi4_localisation",
         configRelPath = "ai/hoi4_localisation/.config",
@@ -199,7 +199,7 @@ object AiTestDatasets {
         ),
     )
 
-    val VIC3_LOCALISATION = AiLocalisationTestDataset(
+    val VIC3_LOCALISATION = LocalisationAiTestDataset(
         id = "vic3-localisation",
         rootRelPath = "ai/vic3_localisation",
         configRelPath = "ai/vic3_localisation/.config",
@@ -230,7 +230,7 @@ object AiTestDatasets {
         ),
     )
 
-    val STELLARIS_WILDERNESS = AiLocalisationTestDataset(
+    val STELLARIS_WILDERNESS = LocalisationAiTestDataset(
         id = "stellaris-wilderness",
         rootRelPath = "ai",
         configRelPath = null,
@@ -251,7 +251,7 @@ object AiTestDatasets {
         ),
     )
 
-    val all: List<AiLocalisationTestDataset> = listOf(
+    val all: List<LocalisationAiTestDataset> = listOf(
         STELLARIS_LOCALISATION,
         HOI4_LOCALISATION,
         VIC3_LOCALISATION,
@@ -427,8 +427,8 @@ object AiTestMatrixSupport {
     fun loadDataset(
         fixture: CodeInsightTestFixture,
         scope: ChronicleTestScope,
-        dataset: AiLocalisationTestDataset,
-    ): AiLoadedDataset {
+        dataset: LocalisationAiTestDataset,
+    ): LocalisationAiLoadedDataset {
         with(scope) {
             markIntegrationTest()
             markRootDirectory(dataset.rootRelPath)
@@ -469,7 +469,7 @@ object AiTestMatrixSupport {
                     .toList()
             }
 
-            return AiLoadedDataset(
+            return LocalisationAiLoadedDataset(
                 dataset = dataset,
                 rootInfo = rootInfo,
                 targetFile = psiFile,

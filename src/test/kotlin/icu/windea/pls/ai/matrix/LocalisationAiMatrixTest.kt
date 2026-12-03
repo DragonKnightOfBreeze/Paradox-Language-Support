@@ -203,7 +203,7 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
 
     private fun runValidDatasetTest(
         target: AiProviderMatrixTarget,
-        dataset: AiLocalisationTestDataset = AiTestDatasets.STELLARIS_LOCALISATION,
+        dataset: LocalisationAiTestDataset = AiTestDatasets.STELLARIS_LOCALISATION,
         requireKey: Boolean = target.preset.requiresApiKey,
         operationOverride: LocalisationAiOperation? = null,
     ) {
