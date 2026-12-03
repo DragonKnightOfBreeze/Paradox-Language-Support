@@ -6,7 +6,6 @@ import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
 import icu.windea.pls.ai.prompts.AiPromptLoader
 import icu.windea.pls.ai.prompts.AiPromptMessages
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
-import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
 import icu.windea.pls.model.ParadoxGameType
 
 /**
@@ -33,30 +32,6 @@ object LocalisationAiPromptManager {
             LocalisationAiOperation.POLISH -> POLISH_SYSTEM_PATH
         }
         return loader.render(path)
-    }
-
-    /** 基于 [ParadoxLocalisationManipulationContext] 列表构建本地化提示词。 */
-    fun buildLocalisationPromptsFromContexts(
-        operation: LocalisationAiOperation,
-        contexts: List<ParadoxLocalisationManipulationContext>,
-        targetLocale: CwtLocaleConfig? = null,
-        sourceLocale: CwtLocaleConfig? = null,
-        gameType: ParadoxGameType = ParadoxGameType.Core,
-        extraInstructions: String? = null,
-        contextResult: AiContextCollectionResult? = null,
-        loader: AiPromptLoader = AiPromptLoader.DEFAULT,
-    ): AiPromptMessages {
-        val entries = contexts.map { LocalisationPromptEntry(it.key, it.newText) }
-        return buildLocalisationPrompts(
-            operation = operation,
-            entries = entries,
-            targetLocale = targetLocale,
-            sourceLocale = sourceLocale,
-            gameType = gameType,
-            extraInstructions = extraInstructions,
-            contextResult = contextResult,
-            loader = loader,
-        )
     }
 
     /** 构建本地化翻译或润色提示词。 */
