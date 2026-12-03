@@ -23,6 +23,8 @@ Detailed sections below start collapsed by default:
   - **Localisation key namespace and prefix/suffix clues**
   - **Adjacent entries window in the same file** (default `3` before/after)
   - **Existing reference text from other locales** (comma-separated reference locale IDs, defaulting to `l_english` and at most `5` entries)
+  - **Parameter and scripted variable resolution** (scans `$PARAM$` parameters and `$@sv$` scripted variable references in the current batch with cycle-guarded cascade expansion, defaulting to max cascade depth `2`)
+  - **Game concept reference resolution** (supports both `['concept']` and `[Concept('...', '...')]` commands, extracting related localisations and `tooltip_override` terminology; shares the default `8`-entry resolved reference limit and the prefer-IDE-preferred-locale policy with parameter resolution)
   - **On-demand rich text syntax notes** (scans PSI nodes actually present in the current batch and injects matching preservation rules only when needed)
   - **Synthetic anchor memory** (injects a small number of `key: source -> result` anchors from the end of the previous batch, defaulting to `3` pairs)
 - **Providers**: Manages channels through a three-layer `Protocol -> Provider -> Model` contract.
@@ -97,7 +99,7 @@ The following variants are supported:
 
 When an AI feature is triggered, the plugin executes the following steps:
 
-1. **Collect Context**: Runs enabled `AiContextContributor` components inside a non-blocking read action (`smartReadAction`) to gather metadata, key namespaces, adjacent entries, cross-locale references, on-demand syntax notes, and previous-batch anchor memory, releasing all read locks before network IO.
+1. **Collect Context**: Runs enabled `AiContextContributor` components inside a non-blocking read action (`smartReadAction`) to gather metadata, key namespaces, adjacent entries, cross-locale references, resolved parameters/scripted variables/game concepts, on-demand syntax notes, and previous-batch anchor memory, releasing all read locks before network IO.
 2. **Build Prompt**: `LocalisationAiPromptManager` loads static English Markdown prompt fragments and assembles layered messages; a fixed static prefix comes first in the system prompt for prompt caching, followed by task directives and global extra instructions, while dynamic context, on-demand syntax rules, and delimited entries reside in the user message.
 3. **Chunking, Streaming, and Anchor Memory**:
    - Splits batches according to both entry count and estimated character/token thresholds to fit model limits.

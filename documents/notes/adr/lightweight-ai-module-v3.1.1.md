@@ -3,7 +3,7 @@
 > - 模块：AI 集成（`icu.windea.pls.ai`）
 > - 版本：`v3.1.1`
 > - 日期：`2026-12-03`
-> - 状态：已完成（Phase 1~5 已在 `explore/lightweight-ai-module` 分支全部落地并完成验证）
+> - 状态：已完成（Phase 1~6 已全部完成并经实测与打包验证，正式封存定案）
 > - 标签：`ai` / `lightweight` / `transport` / `providers` / `settings` / `architecture`
 > - 关联提案：[lightweight-ai-module.md](../proposals/lightweight-ai-module.md)、[plugin-settings-refactor-and-redesign.md](../proposals/plugin-settings-refactor-and-redesign.md)、[options-vs-settings.md](../proposals/options-vs-settings.md)
 > - 参考调研：[report-ai-module-3.1.0.md](../reports/report-ai-module-3.1.0.md)、[report-ai-reference-rikkahub-3.1.0.md](../reports/report-ai-reference-rikkahub-3.1.0.md)、[report-ai-reference-proxyai-3.1.0.md](../reports/report-ai-reference-proxyai-3.1.0.md)、[report-ai-reference-opencode-3.1.0.md](../reports/report-ai-reference-opencode-3.1.0.md)
@@ -89,6 +89,15 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - **独立审计包（`icu.windea.pls.ai.audit`）**：包含不可变 `AiAuditOptions`、`AiAuditSink`（`FileAiAuditSink`、`ConsoleAiAuditSink`、`CompositeAiAuditSink`）、`AiAuditSession` 与 `AiAuditManager`。默认按 `{taskName}@{uuid}` 划分会话目录，输出 `session.json`、`session.log` 与 `chunks/<001>/`（`metadata.json`、`context.json`、`system-prompt.md`、`user-prompt.md`、`thinking.txt`、`output.txt`）；强制对 URL/headers/error 脱敏，写盘失败仅记录 `warn` 不阻断主流程。
 - **设置项与日志边界**：`AiSettings` 新增默认关闭的 `enableAudit: Boolean = false`（仅暴露开关，不暴露会话目录格式定制）；全程不引入 `trace` 级别，`info` 补全 `provider`/`model`/汇总 `AiUsage`/告警计数，`debug` 补全传输细节、激活上下文贡献者、模型拉取/选型及长度/token/脱敏预览（全量 Prompt 与原始输出交由按需审计落盘）。
 
+### 9. Phase 6：引用解析上下文注入与多游戏测试数据集
+
+- **参数与封装变量解析贡献者（`LocalisationParameterResolutionContextContributor`）**：在读锁作用域内扫描当前批次的 `ParadoxLocalisationParameter`（兼容 `$PARAM|G$` 等格式修饰符）与封装变量引用（`$@sv$`，`resolveScriptedVariable()`）。对普通参数按键名解析目标本地化条目，支持有界递归级联展开（配合访问键/名称防环栈与默认深度上限 `maxResolutionDepth = 2`），未解析参数静默跳过不阻断执行。
+- **概念引用双路径解析贡献者（`LocalisationConceptResolutionContextContributor`）**：
+  - **Stellaris 概念命令路径**：识别 `ParadoxLocalisationConceptCommand`（`['concept']` / `['concept', text]`），结合 `ParadoxGameConceptManager.get(...)`（支持主名与 `alias`）、`tooltip_override` 与 `ParadoxDefinitionManager.getRelatedLocalisations(...)` 提取关联本地化文本。
+  - **通用命令路径（Vic3 / EU5 等）**：识别 `ParadoxLocalisationCommandText` 上的 `localisation_links` 引用（如 `[Concept('...', '...')]` 解析得到的 `game_concept` 定义），按 `ParadoxDefinitionManager.getRelatedLocalisations(...)` 提取对应 `$` / `game_concept_$` 等本地化文本。
+- **精简进阶配置与语言优先级策略**：在 `AiContextSettings` / `LocalisationAiContextOptions` 新增 5 项默认开启的精简配置：`includeParameterResolutions = true`、`includeConceptResolutions = true`、`maxResolutionDepth = 2`、`maxResolvedReferences = 8`、`preferPreferredLocaleForReferences = true`；语言回退策略支持在“优先 `ParadoxLocaleManager.getPreferredLocaleConfig()`”与“优先当前上下文语言再回退”之间切换（底层显式枚举候选语言并跳过全无匹配时回退至任意可用语言）。
+- **多游戏测试数据集与非实现边界**：扩展 `stellaris_localisation/`（补充 `event`、`game_concept`、`building`、`job`、`ascension_perk` 与 `.config/stellaris/` 规则）并新建 `hoi4_localisation/`、`vic3_localisation/`（使用美式拼写 `localization/` 与 `localisation_links.cwt`），暂不实施基于 `ParadoxLocalisationService.resolveRelatedDefinitions` 的反向关联策略。
+
 ---
 
 ## 执行蓝图与分阶段任务列表
@@ -129,6 +138,14 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - [x] 迁移测试至新包结构，新增 `AiAuditTest` 与 `ChronicleDataPathServiceTest` 覆盖，在矩阵测试中接入审计输出并验证通过。
 - [x] 同步用户文档、`CHANGELOG.md`、`roadmap/v3.1.1.md` 与本 ADR，完成全量测试与 `buildPlugin` 验证。
 
+### Phase 6：引用解析类 `AiContextContributor` 与多游戏测试数据集
+
+- [x] 更新本 ADR 沉淀 Phase 6 设计方案、配置边界与非实现扩展记录。
+- [x] 新增 `LocalisationParameterResolutionContextContributor` 与 `LocalisationConceptResolutionContextContributor` 并接入默认贡献者链。
+- [x] 在 `LocalisationAiContextOptions`、`AiSettings`、`AiSettingsConfigurable` 与 `ChronicleAiBundle*.properties` 收敛接入 5 项引用解析配置并验证持久化。
+- [x] 扩充 `stellaris_localisation/` 并新建 `hoi4_localisation/` 与 `vic3_localisation/` 多游戏测试数据集，补充单测、上下文集成测试与矩阵测试。
+- [x] 同步用户文档、`CHANGELOG.md`、`roadmap/v3.1.1.md` 与本 ADR，完成离线测试、可选真实端点验证与 `buildPlugin` 打包检查。
+
 ---
 
 ## 关键代码位置
@@ -168,6 +185,12 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - 审计基础设施与路径扩展：`src/main/kotlin/icu/windea/pls/base/io/ChronicleDataPathService.kt`、`ChronicleDataPathServiceImpl.kt`、`src/main/kotlin/icu/windea/pls/ai/audit/AiAuditOptions.kt`、`AiAuditModels.kt`、`AiAuditSink.kt`、`FileAiAuditSink.kt`、`ConsoleAiAuditSink.kt`、`CompositeAiAuditSink.kt`、`AiAuditSession.kt`、`AiAuditManager.kt`
 - Phase 5 测试迁移与审计测试：`src/test/kotlin/icu/windea/pls/base/io/ChronicleDataPathServiceTest.kt`、`src/test/kotlin/icu/windea/pls/ai/audit/AiAuditTest.kt`、`src/test/kotlin/icu/windea/pls/ai/context/AiContextManagerTest.kt`、`src/test/kotlin/icu/windea/pls/ai/localisation/LocalisationAiManagerTest.kt`、`src/test/kotlin/icu/windea/pls/ai/localisation/context/LocalisationAiContextTest.kt`、`src/test/kotlin/icu/windea/pls/ai/localisation/model/LocalisationAiResultTest.kt`、`src/test/kotlin/icu/windea/pls/ai/localisation/prompts/LocalisationAiPromptManagerTest.kt`、`src/test/kotlin/icu/windea/pls/ai/matrix/*`
 
+### Phase 6：引用解析上下文贡献者、精简设置与多游戏测试集
+
+- 引用解析上下文与共享回退辅助：`src/main/kotlin/icu/windea/pls/ai/localisation/context/LocalisationAiContextResolutionSupport.kt`、`LocalisationParameterResolutionContextContributor.kt`、`LocalisationConceptResolutionContextContributor.kt`、`LocalisationAiContextModels.kt`
+- 设置与多语言资源：`src/main/kotlin/icu/windea/pls/ai/settings/AiSettings.kt`、`AiSettingsConfigurable.kt`、`src/main/resources/messages/ChronicleAiBundle.properties`、`ChronicleAiBundle_zh.properties`
+- 多游戏测试数据集与矩阵测试：`src/test/testData/ai/stellaris_localisation/`、`src/test/testData/ai/hoi4_localisation/`、`src/test/testData/ai/vic3_localisation/`、`src/test/kotlin/icu/windea/pls/ai/localisation/context/LocalisationAiContextTest.kt`、`src/test/kotlin/icu/windea/pls/ai/matrix/AiTestMatrixSupport.kt`、`LocalisationAiDatasetContextTest.kt`、`LocalisationAiMatrixTest.kt`、`src/test/kotlin/icu/windea/pls/ai/settings/AiSettingsTest.kt`、`AiSettingsPersistenceTest.kt`
+
 ### 阶段实测验证记录
 
 - Phase 1（`2026-12-03`）：`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*"` 构建通过。共执行 61 个测试，其中 54 个通过（含 19 个 Phase 1 新增离线测试与 35 个既有的 `PromptTemplateEngineTest`）、7 个受 `ChronicleAssume.includeAi()` 门控的既有测试按预期跳过、0 个失败。
@@ -192,6 +215,11 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 默认离线测试套件（`./gradlew test --tests "icu.windea.pls.ai.*" --tests "icu.windea.pls.base.io.ChronicleDataPathServiceTest" --no-daemon --console=plain`）通过：共执行 `69` 个测试，其中 `52` 个通过（含 `AiAuditTest`、`AiContextManagerTest`、`LocalisationAiContextTest`、`LocalisationAiManagerTest`、`LocalisationAiResultTest`、`LocalisationAiPromptManagerTest`、`AiProviderRequestsAndModelsTest`、`AiSettingsTest`、`AiSettingsPersistenceTest`、`AiStreamDecoderTest`、`AiHttpTransportOfflineMatrixTest`、离线矩阵测试与 `ChronicleDataPathServiceTest`）、`17` 个 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败，并在 `build/test-results/ai-audit/offline/` 完整落盘逐分块审计产物。
   - 真实端点矩阵复验（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest" --no-daemon --console=plain`）：`17` 个测试中 `9` 个通过（`DeepSeek` `1487` tokens / cached `1024` / reasoning `169`、`Google Gemini` `1669` tokens / reasoning `388`、`AIHubMix` `1943` tokens，以及全部 `6` 个非法密钥鉴权探针，对应审计目录落盘于 `build/test-results/ai-audit/live/`）、`7` 个按环境缺失/配置条件跳过、`1` 个失败（`ollama_validTranslation` 因本地 `localhost:11434` 未运行 Ollama 守护进程返回 `ConnectException`）。
   - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过（`buildSearchableOptions` 扫描 `399` configurables），输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `29,031,855` 字节（`27.69 MB`）。
+- Phase 6（`2026-12-03`）：
+  - 完成 `LocalisationParameterResolutionContextContributor` 与 `LocalisationConceptResolutionContextContributor` 落地及默认贡献者链接入，收敛 5 项默认开启的进阶引用解析配置，并扩充 Stellaris、HOI4、Vic3 多游戏测试数据集。
+  - 默认离线测试套件（`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*" --no-daemon --console=plain`）通过：共执行 `75` 个测试，其中 `56` 个通过（含全部 `4` 套数据集 × `10` 预设的离线矩阵、新增参数/封装变量与双路径概念解析集成测试、`AiSettingsPersistenceTest` 等）、`19` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败，且审计产物正确记录 `localisation.parameter_resolutions` 与 `localisation.concept_resolutions` 统计。
+  - 真实端点 DeepSeek 子集验证（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest.deepSeek_*" --no-daemon --console=plain`）通过：`4` 个用例全部通过（Stellaris `1557` tokens / cached `384` / reasoning `164`、HOI4 `1219` tokens / cached `128` / reasoning `199`、Vic3 `902` tokens / cached `128` / reasoning `26` 及非法密钥 `401` 探针），各数据集均处理 `4/4` 条目且 `warningCount == 0`。
+  - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过（`buildSearchableOptions` 扫描 `399` configurables），输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `29,060,770` 字节（`27.71 MB`）。
 
 ---
 
@@ -205,6 +233,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 4. **流式/非流式超时边界与 `JsonService` 非美化配置**：跟踪模型拉取、连接测试的短超时与首个有效响应短路取消稳定性，并在恰当时候评估是否在 `JsonService.resolveFormat` 中仅于 `prettyPrint == true` 时设置 `prettyPrintIndent`。
 5. **`ParadoxGameType.getDefault()` 的平台耦合与扩展端点复验**：保持纯组装/单测接口以 `ParadoxGameType.Core` 作为默认参数（避免无 `Application` 单测 NPE），并在配置了有效密钥及本地/远端 Ollama 服务的环境下按需复验 `LocalisationAiMatrixTest` 中跳过或受限于环境的服务商用例。
 6. **存量通用多类型单文件后续按需拆分**：`AiSettings.kt`、`AiErrors.kt` 等既有通用文件中的多类型集合不在 Phase 5 回改，待后续迭代按需逐步拆分为更细粒度的单主类型文件。
+7. **反向关联定义上下文扩展（未实施）**：基于 `ParadoxLocalisationService.resolveRelatedDefinitions` 与 `relatedLocalisationPatterns` 从本地化键名反向查找所属事件或定义的上下文化策略，Phase 6 暂不实现，留待后续结合成本与噪点评估按需引入。
 
 ---
 
@@ -218,3 +247,5 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - `2026-12-03`：构建 `ai/stellaris_localisation/` 群星多文件测试数据集与解耦的「数据集 × 提供商」测试矩阵（替换旧 `LocalisationAiSmokeTest`），同步加固 `AiErrorParser`、`AiHttpTransport` 与 `AiModelSelector`，完成离线与真实端点逐项验证并更新 ADR 实测记录。
 - `2026-12-03`：补充 Phase 5 架构收敛重构（`ai.localisation` 垂直分包、组件去单例）、`ai.audit` 审计基础设施与 `debug` 日志细化蓝图，进入 Phase 5 实施。
 - `2026-12-03`：完成 Phase 5 架构收敛重构（打平 `AiResult`、纯化 `ai.context`/`ai.prompts`、建立 `ai.localisation` 垂直包并撤除 `ai.util`、组件去单例）、`ChronicleDataPathService.aiAuditPath` 与 `ai.audit` 审计基础设施、`AiSettings.enableAudit` 与 `debug` 日志细化，完成测试迁移/扩充、文档更新及 `buildPlugin` 验证，正式结束本 ADR。
+- `2026-12-03`：补充 Phase 6 引用解析类 `AiContextContributor`（参数/封装变量级联防环与双路径概念解析）、精简配置收敛及多游戏测试数据集方案，进入 Phase 6 实施。
+- `2026-12-03`：完成 Phase 6 引用解析类上下文贡献者、5 项默认配置收敛、Stellaris/HOI4/Vic3 多游戏测试数据集与矩阵扩展、文档与路线图更新、全量离线测试与 DeepSeek 多游戏真实端点验证及 `buildPlugin` 打包检查，正式定案封存本 ADR。

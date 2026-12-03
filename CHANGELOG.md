@@ -9,7 +9,7 @@
 ## 3.1.1
 
 - [x] 修复自 IDEA 2026.1 起无法从快速文档等 `BrowserUtil` 入口通过 `steam://` 自定义协议链接正确打开 Steam 客户端的问题，并同步优化 `SpecialUrlService` 的调度与上下文传递 / Fix the issue since IDEA 2026.1 where `steam://` custom protocol links from quick documentation and other `BrowserUtil` entries failed to open the Steam client, and refine coroutine dispatching and context propagation in `SpecialUrlService`
-- [x] 重构 AI 模块并移除 `LangChain4J` 依赖，改为基于 JDK `HttpClient` 与 Kotlin 协程的轻量客户端，使用三层 `Protocol -> Provider -> Model` 提供商体系、独立可控上下文注入、静态英文提示词组装与按需脱敏审计基础设施，优化架构并瘦身插件包 / Refactor the AI module and remove `LangChain4J` dependencies in favor of a lightweight client based on JDK `HttpClient` and Kotlin coroutines, using a three-layer `Protocol -> Provider -> Model` provider system, independent controllable context injection, static English prompt assembly, and opt-in redacted audit infrastructure, to optimize the architecture and slim down the plugin package
+- [x] 重构 AI 模块并移除 `LangChain4J` 依赖，改为基于 JDK `HttpClient` 与 Kotlin 协程的轻量客户端，使用三层 `Protocol -> Provider -> Model` 提供商体系、独立可控上下文注入（含参数/封装变量级联与游戏概念双路径引用解析）、静态英文提示词组装与按需脱敏审计基础设施，优化架构并瘦身插件包 / Refactor the AI module and remove `LangChain4J` dependencies in favor of a lightweight client based on JDK `HttpClient` and Kotlin coroutines, using a three-layer `Protocol -> Provider -> Model` provider system, independent controllable context injection (including cascading parameter/scripted-variable and dual-path game-concept resolution), static English prompt assembly, and opt-in redacted audit infrastructure, to optimize the architecture and slim down the plugin package
 - [ ] 改进测试数据 / Improve test data 
 - [ ] 补充测试用例 / Add test cases
 
