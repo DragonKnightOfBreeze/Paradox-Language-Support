@@ -249,6 +249,11 @@ data class AiContextSettings(
     val includeRichTextSyntaxNotes: Boolean = true,
     val includeSyntheticMemory: Boolean = true,
     val maxMemoryAnchors: Int = LocalisationAiContextOptions.DEFAULT_MAX_MEMORY_ANCHORS,
+    val includeParameterResolutions: Boolean = true,
+    val includeConceptResolutions: Boolean = true,
+    val maxResolutionDepth: Int = LocalisationAiContextOptions.DEFAULT_MAX_RESOLUTION_DEPTH,
+    val maxResolvedReferences: Int = LocalisationAiContextOptions.DEFAULT_MAX_RESOLVED_REFERENCES,
+    val preferPreferredLocaleForReferences: Boolean = true,
     val maxContextChars: Int = AiContextOptions.DEFAULT_MAX_CONTEXT_CHARS,
     val maxEstimatedTokens: Int = AiContextOptions.DEFAULT_MAX_ESTIMATED_TOKENS,
 ) {
@@ -266,6 +271,11 @@ data class AiContextSettings(
             includeRichTextSyntaxNotes = includeRichTextSyntaxNotes,
             includeSyntheticMemory = includeSyntheticMemory,
             maxMemoryAnchors = maxMemoryAnchors.coerceAtLeast(0),
+            includeParameterResolutions = includeParameterResolutions,
+            includeConceptResolutions = includeConceptResolutions,
+            maxResolutionDepth = maxResolutionDepth.coerceAtLeast(0),
+            maxResolvedReferences = maxResolvedReferences.coerceAtLeast(0),
+            preferPreferredLocaleForReferences = preferPreferredLocaleForReferences,
             maxContextChars = maxContextChars.coerceAtLeast(0),
             maxEstimatedTokens = maxEstimatedTokens.coerceAtLeast(0),
         )

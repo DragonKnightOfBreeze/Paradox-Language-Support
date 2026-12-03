@@ -45,6 +45,11 @@ data class LocalisationAiContextOptions(
     val includeRichTextSyntaxNotes: Boolean = true,
     val includeSyntheticMemory: Boolean = true,
     val maxMemoryAnchors: Int = DEFAULT_MAX_MEMORY_ANCHORS,
+    val includeParameterResolutions: Boolean = true,
+    val includeConceptResolutions: Boolean = true,
+    val maxResolutionDepth: Int = DEFAULT_MAX_RESOLUTION_DEPTH,
+    val maxResolvedReferences: Int = DEFAULT_MAX_RESOLVED_REFERENCES,
+    val preferPreferredLocaleForReferences: Boolean = true,
     override val maxContextChars: Int = AiContextOptions.DEFAULT_MAX_CONTEXT_CHARS,
     override val maxEstimatedTokens: Int = AiContextOptions.DEFAULT_MAX_ESTIMATED_TOKENS,
 ) : AiContextOptions {
@@ -52,6 +57,8 @@ data class LocalisationAiContextOptions(
         const val DEFAULT_NEIGHBOR_WINDOW_SIZE: Int = 3
         const val DEFAULT_MAX_REFERENCE_ENTRIES: Int = 5
         const val DEFAULT_MAX_MEMORY_ANCHORS: Int = 3
+        const val DEFAULT_MAX_RESOLUTION_DEPTH: Int = 2
+        const val DEFAULT_MAX_RESOLVED_REFERENCES: Int = 8
         val DEFAULT_REFERENCE_LOCALES: List<String> = listOf(ParadoxLocaleManager.ID_FALLBACK)
 
         @JvmField val DEFAULT: LocalisationAiContextOptions = LocalisationAiContextOptions()
@@ -104,6 +111,8 @@ object LocalisationAiContextContributors {
         LocalisationKeyNamespaceContextContributor.DEFAULT,
         SyntheticMemoryContextContributor.DEFAULT,
         LocalisationOtherLocaleContextContributor.DEFAULT,
+        LocalisationParameterResolutionContextContributor.DEFAULT,
+        LocalisationConceptResolutionContextContributor.DEFAULT,
         LocalisationNeighborContextContributor.DEFAULT,
     )
 }

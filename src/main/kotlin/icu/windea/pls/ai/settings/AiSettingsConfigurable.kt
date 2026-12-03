@@ -68,6 +68,11 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         var includeRichTextSyntaxNotes: Boolean = true
         var includeSyntheticMemory: Boolean = true
         var maxMemoryAnchors: Int = 3
+        var includeParameterResolutions: Boolean = true
+        var includeConceptResolutions: Boolean = true
+        var maxResolutionDepth: Int = 2
+        var maxResolvedReferences: Int = 8
+        var preferPreferredLocaleForReferences: Boolean = true
         var maxContextChars: Int = 4_000
         var maxEstimatedTokens: Int = 1_200
 
@@ -102,6 +107,11 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
             includeRichTextSyntaxNotes = state.context.includeRichTextSyntaxNotes
             includeSyntheticMemory = state.context.includeSyntheticMemory
             maxMemoryAnchors = state.context.maxMemoryAnchors
+            includeParameterResolutions = state.context.includeParameterResolutions
+            includeConceptResolutions = state.context.includeConceptResolutions
+            maxResolutionDepth = state.context.maxResolutionDepth
+            maxResolvedReferences = state.context.maxResolvedReferences
+            preferPreferredLocaleForReferences = state.context.preferPreferredLocaleForReferences
             maxContextChars = state.context.maxContextChars
             maxEstimatedTokens = state.context.maxEstimatedTokens
 
@@ -140,6 +150,11 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                     includeRichTextSyntaxNotes = includeRichTextSyntaxNotes,
                     includeSyntheticMemory = includeSyntheticMemory,
                     maxMemoryAnchors = maxMemoryAnchors.coerceAtLeast(0),
+                    includeParameterResolutions = includeParameterResolutions,
+                    includeConceptResolutions = includeConceptResolutions,
+                    maxResolutionDepth = maxResolutionDepth.coerceAtLeast(0),
+                    maxResolvedReferences = maxResolvedReferences.coerceAtLeast(0),
+                    preferPreferredLocaleForReferences = preferPreferredLocaleForReferences,
                     maxContextChars = maxContextChars.coerceAtLeast(0),
                     maxEstimatedTokens = maxEstimatedTokens.coerceAtLeast(0),
                 ),
@@ -300,6 +315,24 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         }
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.richTextSyntax")).bindSelected(draft::includeRichTextSyntaxNotes)
+        }
+        row {
+            checkBox(ChronicleAiBundle.message("settings.ai.context.parameterResolutions")).bindSelected(draft::includeParameterResolutions)
+        }
+        row {
+            checkBox(ChronicleAiBundle.message("settings.ai.context.conceptResolutions")).bindSelected(draft::includeConceptResolutions)
+        }
+        indent {
+            row(ChronicleAiBundle.message("settings.ai.context.maxResolutionDepth")) {
+                intTextField(0..10, 1).bindIntText(draft::maxResolutionDepth)
+            }
+            row(ChronicleAiBundle.message("settings.ai.context.maxResolvedReferences")) {
+                intTextField(0..50, 1).bindIntText(draft::maxResolvedReferences)
+            }
+            row {
+                checkBox(ChronicleAiBundle.message("settings.ai.context.preferPreferredLocale"))
+                    .bindSelected(draft::preferPreferredLocaleForReferences)
+            }
         }
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.context.syntheticMemory")).bindSelected(draft::includeSyntheticMemory)
