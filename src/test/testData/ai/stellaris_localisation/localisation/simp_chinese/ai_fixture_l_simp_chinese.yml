@@ -5,4 +5,6 @@ l_simp_chinese:
  ai_fixture_council_tt:0 "§Y警告§!：位于[Root.GetName]的$COUNT|G$名特使可产生£unity£['concept_psionic_echo', 回响]。"
  edict_neural_archive:0 "神经档案库"
  edict_neural_archive_desc:0 "法令备注：跨越[Root.GetHomeWorldName]保留\"遥测日志\"。自动中继站会持续监控深空探测器、归档衰减的虚境回响、关联各个边境殖民地的边界异常现象、同步星区舰队清单，并在不中断跨星团行星建设工程的情况下核验外交密文。"
+ ai_chronicle.1.title:0 "来自$ai_param_hop1|G$的信号"
+ ai_chronicle.1.desc:0 "在['alias_psionic_resonance', 共鸣]与['concept_neural_archive']生效期间，档案配额达到$@ai_archive_cap$单位，并伴随$UNRESOLVED_RUNTIME$。"
  ai_fixture_outro:0 "传输结束。"

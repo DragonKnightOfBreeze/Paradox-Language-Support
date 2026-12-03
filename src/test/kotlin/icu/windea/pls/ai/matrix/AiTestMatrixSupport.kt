@@ -31,7 +31,9 @@ import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
 import icu.windea.pls.lang.util.ParadoxLocaleManager
 import icu.windea.pls.localisation.psi.ParadoxLocalisationFile
 import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.model.ParadoxGameTypeInfo
 import icu.windea.pls.model.ParadoxRootInfo
+import icu.windea.pls.model.analysis.ParadoxRootMetadata
 import icu.windea.pls.test.ChronicleTestScope
 import java.net.InetSocketAddress
 import java.nio.file.Files
@@ -104,12 +106,44 @@ object AiTestDatasets {
         expectedModName = "Chronicle AI Stellaris Fixture",
         supportFiles = listOf(
             DatasetFileSpec(
+                sourceRelPath = "ai/stellaris_localisation/common/scripted_variables/ai_test_variables.txt",
+                projectRelPath = "common/scripted_variables/ai_test_variables.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/stellaris_localisation/common/game_concepts/ai_test_concepts.txt",
+                projectRelPath = "common/game_concepts/ai_test_concepts.txt",
+            ),
+            DatasetFileSpec(
                 sourceRelPath = "ai/stellaris_localisation/common/traits/ai_test_traits.txt",
                 projectRelPath = "common/traits/ai_test_traits.txt",
             ),
             DatasetFileSpec(
                 sourceRelPath = "ai/stellaris_localisation/common/edicts/ai_test_edicts.txt",
                 projectRelPath = "common/edicts/ai_test_edicts.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/stellaris_localisation/common/buildings/ai_test_buildings.txt",
+                projectRelPath = "common/buildings/ai_test_buildings.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/stellaris_localisation/common/pop_jobs/ai_test_jobs.txt",
+                projectRelPath = "common/pop_jobs/ai_test_jobs.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/stellaris_localisation/common/ascension_perks/ai_test_perks.txt",
+                projectRelPath = "common/ascension_perks/ai_test_perks.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/stellaris_localisation/events/ai_test_events.txt",
+                projectRelPath = "events/ai_test_events.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/stellaris_localisation/localisation/english/ai_fixture_references_l_english.yml",
+                projectRelPath = "localisation/english/ai_fixture_references_l_english.yml",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/stellaris_localisation/localisation/simp_chinese/ai_fixture_references_l_simp_chinese.yml",
+                projectRelPath = "localisation/simp_chinese/ai_fixture_references_l_simp_chinese.yml",
             ),
             DatasetFileSpec(
                 sourceRelPath = "ai/stellaris_localisation/localisation/english/ai_fixture_l_english.yml",
@@ -129,6 +163,70 @@ object AiTestDatasets {
             LocalisationRichTextFeature.COMMAND,
             LocalisationRichTextFeature.ICON,
             LocalisationRichTextFeature.CONCEPT_COMMAND,
+        ),
+    )
+
+    val HOI4_LOCALISATION = AiLocalisationTestDataset(
+        id = "hoi4-localisation",
+        rootRelPath = "ai/hoi4_localisation",
+        configRelPath = "ai/hoi4_localisation/.config",
+        gameType = ParadoxGameType.Hoi4,
+        expectedModName = "Old World Chronicle Fixture",
+        supportFiles = listOf(
+            DatasetFileSpec(
+                sourceRelPath = "ai/hoi4_localisation/common/national_focus/altdorf_focuses.txt",
+                projectRelPath = "common/national_focus/altdorf_focuses.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/hoi4_localisation/events/old_world_events.txt",
+                projectRelPath = "events/old_world_events.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/hoi4_localisation/localisation/english/old_world_l_english.yml",
+                projectRelPath = "localisation/english/old_world_l_english.yml",
+            ),
+        ),
+        targetFile = DatasetFileSpec(
+            sourceRelPath = "ai/hoi4_localisation/localisation/simp_chinese/old_world_l_simp_chinese.yml",
+            projectRelPath = "localisation/simp_chinese/old_world_l_simp_chinese.yml",
+        ),
+        operation = LocalisationAiOperation.TRANSLATE,
+        targetLocaleId = ParadoxLocaleManager.ID_FALLBACK,
+        sampleLimit = 4,
+        expectedRichTextFeatures = setOf(
+            LocalisationRichTextFeature.PARAMETER,
+            LocalisationRichTextFeature.COMMAND,
+        ),
+    )
+
+    val VIC3_LOCALISATION = AiLocalisationTestDataset(
+        id = "vic3-localisation",
+        rootRelPath = "ai/vic3_localisation",
+        configRelPath = "ai/vic3_localisation/.config",
+        gameType = ParadoxGameType.Vic3,
+        expectedModName = "Eastern Kingdoms Chronicle",
+        supportFiles = listOf(
+            DatasetFileSpec(
+                sourceRelPath = "ai/vic3_localisation/common/game_concepts/azeroth_concepts.txt",
+                projectRelPath = "common/game_concepts/azeroth_concepts.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/vic3_localisation/localization/english/azeroth_l_english.yml",
+                projectRelPath = "localization/english/azeroth_l_english.yml",
+            ),
+        ),
+        targetFile = DatasetFileSpec(
+            sourceRelPath = "ai/vic3_localisation/localization/simp_chinese/azeroth_l_simp_chinese.yml",
+            projectRelPath = "localization/simp_chinese/azeroth_l_simp_chinese.yml",
+        ),
+        operation = LocalisationAiOperation.TRANSLATE,
+        targetLocaleId = ParadoxLocaleManager.ID_FALLBACK,
+        sampleLimit = 4,
+        expectedRichTextFeatures = setOf(
+            LocalisationRichTextFeature.PARAMETER,
+            LocalisationRichTextFeature.COMMAND,
+            LocalisationRichTextFeature.TEXT_FORMAT,
+            LocalisationRichTextFeature.TEXT_ICON,
         ),
     )
 
@@ -155,6 +253,8 @@ object AiTestDatasets {
 
     val all: List<AiLocalisationTestDataset> = listOf(
         STELLARIS_LOCALISATION,
+        HOI4_LOCALISATION,
+        VIC3_LOCALISATION,
         STELLARIS_WILDERNESS,
     )
 }
@@ -339,10 +439,11 @@ object AiTestMatrixSupport {
             initConfigGroups(fixture.project, dataset.gameType)
 
             val diskDescriptor = rootPath.resolve("descriptor.mod")
-            val projectRootVf = if (Files.isRegularFile(diskDescriptor)) {
-                fixture.copyFileToProject("${dataset.rootRelPath}/descriptor.mod", "descriptor.mod").parent
-            } else {
-                null
+            val diskMetadata = rootPath.resolve(".metadata/metadata.json")
+            val projectRootVf = when {
+                Files.isRegularFile(diskDescriptor) -> fixture.copyFileToProject("${dataset.rootRelPath}/descriptor.mod", "descriptor.mod").parent
+                Files.isRegularFile(diskMetadata) -> fixture.copyFileToProject("${dataset.rootRelPath}/.metadata/metadata.json", ".metadata/metadata.json").parent.parent
+                else -> null
             }
             val rootInfo = resolveDatasetRootInfo(rootPath, projectRootVf, this, dataset.gameType)
             if (projectRootVf != null) {
@@ -382,12 +483,20 @@ object AiTestMatrixSupport {
         scope: ChronicleTestScope,
         gameType: ParadoxGameType,
     ): ParadoxRootInfo {
-        if (projectRootVf != null && Files.isRegularFile(rootPath.resolve("descriptor.mod"))) {
+        if (projectRootVf != null && (Files.isRegularFile(rootPath.resolve("descriptor.mod")) || Files.isRegularFile(rootPath.resolve(".metadata/metadata.json")))) {
             val diskRootVf = rootPath.toVirtualFile(refreshIfNeed = true)
             if (diskRootVf != null) {
                 val resolved = ParadoxAnalysisService.resolveRootInfo(diskRootVf)
                 if (resolved is ParadoxRootInfo.Mod) {
-                    return resolved.copy(rootFile = projectRootVf)
+                    val baseMetadata = resolved.metadata
+                    val metadata = if (baseMetadata.gameTypeInfo?.gameType == gameType) {
+                        baseMetadata
+                    } else {
+                        object : ParadoxRootMetadata.Mod by baseMetadata {
+                            override val gameTypeInfo: ParadoxGameTypeInfo = ParadoxGameTypeInfo(gameType) { gameType.title }
+                        }
+                    }
+                    return ParadoxRootInfo.Mod(projectRootVf, metadata)
                 }
             }
         }

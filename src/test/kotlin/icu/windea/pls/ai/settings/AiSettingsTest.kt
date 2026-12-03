@@ -46,6 +46,11 @@ class AiSettingsTest {
         Assert.assertTrue(state.context.includeOtherLocaleReferences)
         Assert.assertTrue(state.context.includeRichTextSyntaxNotes)
         Assert.assertTrue(state.context.includeSyntheticMemory)
+        Assert.assertTrue(state.context.includeParameterResolutions)
+        Assert.assertTrue(state.context.includeConceptResolutions)
+        Assert.assertEquals(2, state.context.maxResolutionDepth)
+        Assert.assertEquals(8, state.context.maxResolvedReferences)
+        Assert.assertTrue(state.context.preferPreferredLocaleForReferences)
         Assert.assertEquals(LocalisationAiContextOptions.DEFAULT, state.context.toOptions())
         Assert.assertFalse(state.behavior.enableAudit)
 
@@ -79,6 +84,11 @@ class AiSettingsTest {
             context = AiContextSettings(
                 referenceLocales = listOf("l_english", " l_french "),
                 maxMemoryAnchors = 5,
+                includeParameterResolutions = false,
+                includeConceptResolutions = false,
+                maxResolutionDepth = 4,
+                maxResolvedReferences = 12,
+                preferPreferredLocaleForReferences = false,
             ),
             behavior = AiBehaviorSettings(
                 chunkMaxEntries = 30,
@@ -126,6 +136,11 @@ class AiSettingsTest {
         Assert.assertEquals(1200, locOptions.chunkMaxEstimatedTokens)
         Assert.assertEquals(listOf("l_english", "l_french"), locOptions.contextOptions.referenceLocales)
         Assert.assertEquals(5, locOptions.contextOptions.maxMemoryAnchors)
+        Assert.assertFalse(locOptions.contextOptions.includeParameterResolutions)
+        Assert.assertFalse(locOptions.contextOptions.includeConceptResolutions)
+        Assert.assertEquals(4, locOptions.contextOptions.maxResolutionDepth)
+        Assert.assertEquals(12, locOptions.contextOptions.maxResolvedReferences)
+        Assert.assertFalse(locOptions.contextOptions.preferPreferredLocaleForReferences)
         Assert.assertEquals(AiAuditOptions(enabled = true), locOptions.auditOptions)
         Assert.assertEquals(AiHttpTransport.DEFAULT_CONNECT_TIMEOUT_MS, AiBehaviorSettings().connectTimeoutMs)
     }

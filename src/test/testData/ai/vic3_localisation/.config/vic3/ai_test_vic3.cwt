@@ -1,0 +1,31 @@
+types = {
+    type[game_concept] = {
+        path = "game/common/game_concepts"
+        path_extension = .txt
+        localisation = {
+            ## required
+            name = "$"
+        }
+    }
+}
+
+game_concept = {
+    ## cardinality = 0..1
+    shown_in_encyclopedia = bool
+}
+
+localisation_links = {
+    concept = {
+        type = value
+        from_data = yes
+        data_source = <game_concept>
+    }
+    concept_complex = {
+        type = value
+        output_scope = value
+        from_argument = yes
+        data_source = <game_concept>
+        data_source = localisation
+        prefix = Concept
+    }
+}

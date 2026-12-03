@@ -65,6 +65,16 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
     }
 
     @Test
+    fun deepSeek_hoi4Translation() {
+        runValidDatasetTest(AiProviderMatrixTargets.DEEPSEEK, AiTestDatasets.HOI4_LOCALISATION)
+    }
+
+    @Test
+    fun deepSeek_vic3Translation() {
+        runValidDatasetTest(AiProviderMatrixTargets.DEEPSEEK, AiTestDatasets.VIC3_LOCALISATION)
+    }
+
+    @Test
     fun googleGemini_validTranslation() {
         runValidDatasetTest(AiProviderMatrixTargets.GOOGLE)
     }

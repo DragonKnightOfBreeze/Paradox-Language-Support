@@ -1,12 +1,20 @@
 package icu.windea.pls.ai.localisation.context
 
+import com.intellij.openapi.vfs.LocalFileSystem
+import com.intellij.psi.PsiManager
+import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.ai.context.AiContextManager
+import icu.windea.pls.ai.matrix.AiTestDatasets
+import icu.windea.pls.ai.matrix.AiTestMatrixSupport
+import icu.windea.pls.base.settings.ChronicleSettings
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
 import icu.windea.pls.core.runSmartReadAction
+import icu.windea.pls.lang.analysis.ParadoxAnalysisInjectionManager
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationFileManipulationService
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
+import icu.windea.pls.lang.util.ParadoxLocaleManager
 import icu.windea.pls.localisation.psi.ParadoxLocalisationFile
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
@@ -280,5 +288,291 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
         val vic3SyntaxText = vic3Result.formatSections(LocalisationAiContextSections.SYNTAX_NOTES)
         Assert.assertTrue(vic3SyntaxText.contains("#{expression} {richText}#!"))
         Assert.assertTrue(vic3SyntaxText.contains("@{id}!"))
+    }
+
+    @Test
+    fun collect_parameterAndScriptedVariableResolutions_cascadeDepthCycleAndFormatModifiers() {
+        initConfigGroups(project, ParadoxGameType.Stellaris)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_variables/ai_test_variables.txt")
+        myFixture.configureByText(
+            "ai_test_variables.txt",
+            """
+            @ai_archive_cap = 250
+            """.trimIndent(),
+        )
+        ParadoxAnalysisInjectionManager.clearMarkedFileInfo()
+
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/param_test_l_english.yml")
+        val targetFile = myFixture.configureByText(
+            "param_test_l_english.yml",
+            $$"""
+            l_english:
+             entry_root:0 "Main $ai_param_target|G$ with $ai_param_hop1$ and $@ai_archive_cap$ and $ai_cycle_a$ and $ai_self_loop$ plus $MISSING_RUNTIME$ $@missing_var$"
+             ai_param_target:0 "Magistrate"
+             ai_param_hop1:0 "Relay ($ai_param_hop2$)"
+             ai_param_hop2:0 "Array ($ai_param_hop3$)"
+             ai_param_hop3:0 "Third-Hop Beacon"
+             ai_cycle_a:0 "Alpha ($ai_cycle_b$)"
+             ai_cycle_b:0 "Beta ($ai_cycle_a$)"
+             ai_self_loop:0 "Self ($ai_self_loop$)"
+            """.trimIndent(),
+        ) as ParadoxLocalisationFile
+        ParadoxAnalysisInjectionManager.clearMarkedFileInfo()
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val contexts = runSmartReadAction {
+            ParadoxLocalisationFileManipulationService.localisations(targetFile)
+                .map { ParadoxLocalisationManipulationContext.create(it) }
+                .toList()
+        }
+        val rootOnly = listOf(contexts.first())
+        val contributor = LocalisationParameterResolutionContextContributor()
+
+        // 1. maxResolutionDepth = 2：展开至 hop1 -> hop2，并在 hop3 截断；cycles/self-loop/missing 安全收敛
+        val depth2Result = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = targetFile,
+                    allContexts = contexts,
+                    batchContexts = rootOnly,
+                    targetLocale = CwtLocaleConfig.resolveFallback(),
+                    options = LocalisationAiContextOptions(
+                        includeMetadata = false,
+                        includeKeyNamespaceHints = false,
+                        includeNeighborEntries = false,
+                        includeOtherLocaleReferences = false,
+                        includeRichTextSyntaxNotes = false,
+                        includeSyntheticMemory = false,
+                        includeConceptResolutions = false,
+                        includeParameterResolutions = true,
+                        maxResolutionDepth = 2,
+                        maxResolvedReferences = 10,
+                    ),
+                ),
+                contributors = listOf(contributor),
+            )
+        }
+
+        val depth2Text = depth2Result.formatSections(LocalisationAiContextSections.CONTEXT)
+        Assert.assertTrue(depth2Text.contains("ai_param_target: \"Magistrate\""))
+        Assert.assertTrue(depth2Text.contains("ai_param_hop1: \"Relay (\$ai_param_hop2\$)\""))
+        Assert.assertTrue(depth2Text.contains("ai_param_hop2: \"Array (\$ai_param_hop3\$)\""))
+        Assert.assertFalse("Depth 3 should not expand when maxResolutionDepth=2:\n$depth2Text", depth2Text.contains("Third-Hop Beacon"))
+        Assert.assertTrue(depth2Text.contains("@ai_archive_cap = 250"))
+        Assert.assertTrue(depth2Text.contains("ai_cycle_a:"))
+        Assert.assertTrue(depth2Text.contains("ai_cycle_b:"))
+        Assert.assertTrue(depth2Text.contains("ai_self_loop:"))
+        Assert.assertFalse(depth2Text.contains("MISSING_RUNTIME"))
+        Assert.assertFalse(depth2Text.contains("missing_var"))
+
+        // 2. maxResolutionDepth = 3：继续展开至第 3 跳 hop3
+        val depth3Result = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = targetFile,
+                    allContexts = contexts,
+                    batchContexts = rootOnly,
+                    targetLocale = CwtLocaleConfig.resolveFallback(),
+                    options = LocalisationAiContextOptions(
+                        includeMetadata = false,
+                        includeKeyNamespaceHints = false,
+                        includeNeighborEntries = false,
+                        includeOtherLocaleReferences = false,
+                        includeRichTextSyntaxNotes = false,
+                        includeSyntheticMemory = false,
+                        includeConceptResolutions = false,
+                        includeParameterResolutions = true,
+                        maxResolutionDepth = 3,
+                        maxResolvedReferences = 10,
+                    ),
+                ),
+                contributors = listOf(contributor),
+            )
+        }
+        val depth3Text = depth3Result.formatSections(LocalisationAiContextSections.CONTEXT)
+        Assert.assertTrue(depth3Text.contains("Third-Hop Beacon"))
+    }
+
+    @Test
+    fun collect_parameterResolution_localePreferencePolicy() {
+        initConfigGroups(project, ParadoxGameType.Stellaris)
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/pref_l_english.yml")
+        myFixture.configureByText(
+            "pref_l_english.yml",
+            """
+            l_english:
+             shared_term:0 "English Term"
+            """.trimIndent(),
+        )
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/simp_chinese/pref_l_simp_chinese.yml")
+        val cnFile = myFixture.configureByText(
+            "pref_l_simp_chinese.yml",
+            $$"""
+            l_simp_chinese:
+             shared_term:0 "中文术语"
+             use_term:0 "Use $shared_term$"
+            """.trimIndent(),
+        ) as ParadoxLocalisationFile
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val contexts = runSmartReadAction {
+            ParadoxLocalisationFileManipulationService.localisations(cnFile)
+                .map { ParadoxLocalisationManipulationContext.create(it) }
+                .toList()
+        }
+        val contributor = LocalisationParameterResolutionContextContributor()
+        val settingsState = ChronicleSettings.getInstance().state
+        val oldPreferred = settingsState.preferredLocale
+        settingsState.preferredLocale = ParadoxLocaleManager.ID_FALLBACK
+        try {
+            val usePreferred = runBlocking {
+                AiContextManager.collect(
+                    LocalisationAiContextRequest(
+                        project = project,
+                        file = cnFile,
+                        allContexts = contexts,
+                        batchContexts = listOf(contexts[1]),
+                        targetLocale = CwtLocaleConfig.resolveFallback(),
+                        options = LocalisationAiContextOptions(
+                            includeMetadata = false,
+                            includeKeyNamespaceHints = false,
+                            includeNeighborEntries = false,
+                            includeOtherLocaleReferences = false,
+                            includeRichTextSyntaxNotes = false,
+                            includeSyntheticMemory = false,
+                            includeConceptResolutions = false,
+                            preferPreferredLocaleForReferences = true,
+                        ),
+                    ),
+                    contributors = listOf(contributor),
+                )
+            }
+            Assert.assertTrue(usePreferred.formatSections(LocalisationAiContextSections.CONTEXT).contains("[l_english] shared_term: \"English Term\""))
+
+            // preferredLocale 为 l_english，但当前上下文为 l_simp_chinese 且关闭 preferPreferredLocaleForReferences 时，优先命中 l_simp_chinese
+            val cnLocale = ParadoxLocaleManager.getLocaleConfig("l_simp_chinese")
+            val useContextFirst = runBlocking {
+                AiContextManager.collect(
+                    LocalisationAiContextRequest(
+                        project = project,
+                        file = cnFile,
+                        allContexts = contexts,
+                        batchContexts = listOf(contexts[1]),
+                        targetLocale = cnLocale,
+                        options = LocalisationAiContextOptions(
+                            includeMetadata = false,
+                            includeKeyNamespaceHints = false,
+                            includeNeighborEntries = false,
+                            includeOtherLocaleReferences = false,
+                            includeRichTextSyntaxNotes = false,
+                            includeSyntheticMemory = false,
+                            includeConceptResolutions = false,
+                            preferPreferredLocaleForReferences = false,
+                        ),
+                    ),
+                    contributors = listOf(contributor),
+                )
+            }
+            Assert.assertTrue(useContextFirst.formatSections(LocalisationAiContextSections.CONTEXT).contains("[l_simp_chinese] shared_term: \"中文术语\""))
+        } finally {
+            settingsState.preferredLocale = oldPreferred
+        }
+    }
+
+    @Test
+    fun collect_stellarisConceptResolution_aliasAndTooltipOverride() {
+        val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.STELLARIS_LOCALISATION)
+
+        markFileInfo(loaded.rootInfo, "localisation/english/concept_usage_l_english.yml")
+        val targetFile = myFixture.configureByText(
+            "concept_usage_l_english.yml",
+            """
+            l_english:
+             concept_usage_entry:0 "Via alias ['alias_psionic_resonance', Echo] and override ['concept_neural_archive']."
+            """.trimIndent(),
+        ) as ParadoxLocalisationFile
+        targetFile.virtualFile.injectFileInfo(loaded.rootInfo, "localisation/english/concept_usage_l_english.yml")
+        ParadoxAnalysisInjectionManager.clearMarkedFileInfo()
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val contexts = runSmartReadAction {
+            ParadoxLocalisationFileManipulationService.localisations(targetFile)
+                .map { ParadoxLocalisationManipulationContext.create(it) }
+                .toList()
+        }
+        val result = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = targetFile,
+                    allContexts = contexts,
+                    batchContexts = contexts,
+                    targetLocale = CwtLocaleConfig.resolveFallback(),
+                    options = LocalisationAiContextOptions(
+                        includeMetadata = false,
+                        includeKeyNamespaceHints = false,
+                        includeNeighborEntries = false,
+                        includeOtherLocaleReferences = false,
+                        includeRichTextSyntaxNotes = false,
+                        includeSyntheticMemory = false,
+                        includeParameterResolutions = false,
+                        includeConceptResolutions = true,
+                    ),
+                ),
+                contributors = listOf(LocalisationConceptResolutionContextContributor()),
+            )
+        }
+
+        val contextText = result.formatSections(LocalisationAiContextSections.CONTEXT)
+        Assert.assertTrue("Missing alias-resolved concept:\n$contextText", contextText.contains("concept_psionic_echo: \"Psionic Echo\""))
+        Assert.assertTrue("Missing concept_desc:\n$contextText", contextText.contains("concept_psionic_echo_desc:"))
+        Assert.assertTrue("Missing tooltip_override:\n$contextText", contextText.contains("ai_concept_archive_override_tt:"))
+    }
+
+    @Test
+    fun collect_vic3CommandConceptResolution_extractsConceptAndNestedParameter() {
+        val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.VIC3_LOCALISATION)
+        val vic3Vf = loaded.targetFile.virtualFile.fileSystem
+            .findFileByPath("${loaded.rootInfo.rootFile?.path}/localization/english/azeroth_l_english.yml")
+            ?: myFixture.findFileInTempDir("localization/english/azeroth_l_english.yml")
+        val psiFile = runSmartReadAction {
+            PsiManager.getInstance(project).findFile(vic3Vf) as ParadoxLocalisationFile
+        }
+        val contexts = runSmartReadAction {
+            ParadoxLocalisationFileManipulationService.localisations(psiFile)
+                .map { ParadoxLocalisationManipulationContext.create(it) }
+                .toList()
+        }
+        val dispatchBatch = contexts.filter { it.key == "azeroth_silvermoon_dispatch" }
+
+        val result = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = psiFile,
+                    allContexts = contexts,
+                    batchContexts = dispatchBatch,
+                    targetLocale = CwtLocaleConfig.resolveFallback(),
+                    options = LocalisationAiContextOptions(
+                        includeMetadata = false,
+                        includeKeyNamespaceHints = false,
+                        includeNeighborEntries = false,
+                        includeOtherLocaleReferences = false,
+                        includeRichTextSyntaxNotes = false,
+                        includeSyntheticMemory = false,
+                        includeParameterResolutions = true,
+                        includeConceptResolutions = true,
+                    ),
+                ),
+                contributors = LocalisationAiContextContributors.DEFAULT,
+            )
+        }
+
+        val contextText = result.formatSections(LocalisationAiContextSections.CONTEXT)
+        Assert.assertTrue("Missing Concept('...') definition:\n$contextText", contextText.contains("concept_stormwind_charter: \"Stormwind Royal Charter\""))
+        Assert.assertTrue("Missing nested |q parameter:\n$contextText", contextText.contains("azeroth_sunwell_edict: \"Silvermoon Transit Accord\""))
     }
 }

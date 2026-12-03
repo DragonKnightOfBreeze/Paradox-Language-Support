@@ -1,0 +1,7 @@
+concept_psionic_echo = {
+    alias = { alias_psionic_resonance }
+}
+
+concept_neural_archive = {
+    tooltip_override = ai_concept_archive_override_tt
+}

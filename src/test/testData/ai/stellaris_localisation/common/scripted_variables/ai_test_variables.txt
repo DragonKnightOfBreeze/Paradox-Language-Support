@@ -1,0 +1,2 @@
+@ai_archive_cap = 250
+@ai_relay_efficiency = 15

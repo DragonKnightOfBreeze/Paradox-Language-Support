@@ -65,6 +65,11 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
                 referenceLocales = listOf("l_english", "l_japanese"),
                 maxReferenceEntries = 6,
                 maxMemoryAnchors = 4,
+                includeParameterResolutions = false,
+                includeConceptResolutions = true,
+                maxResolutionDepth = 3,
+                maxResolvedReferences = 12,
+                preferPreferredLocaleForReferences = false,
                 maxContextChars = 5000,
                 maxEstimatedTokens = 1500,
             ),
@@ -131,6 +136,11 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             Assert.assertTrue(partialState.features.enableLocalisationTranslation)
             Assert.assertTrue(partialState.context.enabled)
             Assert.assertEquals(AiContextSettings().referenceLocales, partialState.context.referenceLocales)
+            Assert.assertTrue(partialState.context.includeParameterResolutions)
+            Assert.assertTrue(partialState.context.includeConceptResolutions)
+            Assert.assertEquals(2, partialState.context.maxResolutionDepth)
+            Assert.assertEquals(8, partialState.context.maxResolvedReferences)
+            Assert.assertTrue(partialState.context.preferPreferredLocaleForReferences)
 
             // 验证空元素（新配置或已删除存储节点）反序列化为默认 State
             val emptyService = AiSettings()

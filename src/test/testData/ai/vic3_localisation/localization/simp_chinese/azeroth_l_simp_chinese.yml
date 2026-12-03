@@ -1,0 +1,9 @@
+l_simp_chinese:
+ concept_stormwind_charter:0 "暴风城皇家宪章"
+ concept_stormwind_charter_desc:0 "统一艾尔文行会关税与港口特许权的行政法令。"
+ concept_sunwell_tribute:0 "太阳之井奥术贡赋"
+ concept_sunwell_tribute_desc:0 "维系银月城魔导师议会运转的定期魔网税赋。"
+ azeroth_sunwell_edict:0 "银月城通行协定"
+ azeroth_silvermoon_dispatch:0 "#v 皇家敕令：#![Concept('concept_stormwind_charter', '$azeroth_sunwell_edict|q$')]向港口行会征收@gold! $VALUE|+0$。"
+ azeroth_dalaran_charter:0 "议会在保留[Concept('concept_sunwell_tribute', '太阳之井贡赋')]与@influence!外交影响的同时，维系#high $azeroth_sunwell_edict$#!。"
+ azeroth_karazhan_ledger:0 "保持星界账簿平衡，不得擅改#v [concept_stormwind_charter]#!关税条款。"

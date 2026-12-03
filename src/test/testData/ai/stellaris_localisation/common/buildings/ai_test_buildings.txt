@@ -1,0 +1,3 @@
+building_shroud_conduit = {
+    is_capped_by_modifier = yes
+}

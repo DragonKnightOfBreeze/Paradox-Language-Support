@@ -59,12 +59,27 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
             val edictDef = ParadoxDefinitionSearch.searchElement("neural_archive", "edict", selector).find()
             Assert.assertNotNull("Expected custom CWT edict definition to resolve", edictDef)
             Assert.assertEquals("edict", edictDef?.definitionInfo?.type)
+
+            val conceptDef = ParadoxDefinitionSearch.searchElement("concept_neural_archive", "game_concept", selector).find()
+            Assert.assertNotNull("Expected custom CWT game_concept definition to resolve", conceptDef)
+
+            val buildingDef = ParadoxDefinitionSearch.searchElement("building_shroud_conduit", "building", selector).find()
+            Assert.assertNotNull("Expected custom CWT building definition to resolve", buildingDef)
+
+            val jobDef = ParadoxDefinitionSearch.searchElement("chronicle_archivist", "job", selector).find()
+            Assert.assertNotNull("Expected custom CWT job definition to resolve", jobDef)
+
+            val perkDef = ParadoxDefinitionSearch.searchElement("ap_psionic_echoes", "ascension_perk", selector).find()
+            Assert.assertNotNull("Expected custom CWT ascension_perk definition to resolve", perkDef)
+
+            val eventDef = ParadoxDefinitionSearch.searchElement("ai_chronicle.1", "event", selector).find()
+            Assert.assertNotNull("Expected custom CWT event definition to resolve", eventDef)
         }
 
-        // 2. 验证中间批（排除首尾邻近条目）完整提取元信息、命名空间、邻近条目、跨语言参考与全部 7 类富文本语法提示
+        // 2. 验证中间批（排除首尾邻近条目）完整提取元信息、命名空间、邻近条目、跨语言参考、参数/概念解析与富文本语法提示
         val processable = loaded.allProcessableContexts()
-        Assert.assertEquals(7, processable.size)
-        val middleBatch = processable.subList(1, processable.size - 1) // trait_psionic_echo .. edict_neural_archive_desc
+        Assert.assertEquals(9, processable.size)
+        val middleBatch = processable.subList(1, processable.size - 1) // trait_psionic_echo .. ai_chronicle.1.desc
 
         val contextResult = runBlocking {
             AiContextManager.collect(
@@ -79,8 +94,8 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
                         neighborWindowSize = 1,
                         maxReferenceEntries = 5,
                         maxMemoryAnchors = 3,
-                        maxContextChars = 8_000,
-                        maxEstimatedTokens = 2_400,
+                        maxContextChars = 12_000,
+                        maxEstimatedTokens = 3_600,
                     ),
                 ),
                 contributors = LocalisationAiContextContributors.DEFAULT,
@@ -103,6 +118,10 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
         Assert.assertTrue(contextText.contains("[after] ai_fixture_outro:"))
         Assert.assertTrue("Missing [l_english] reference in contextText:\n$contextText", contextText.contains("[l_english] trait_psionic_echo: \"Psionic Echo\""))
         Assert.assertTrue(contextText.contains("ai_fixture_intro: \"编年史星区简报\" -> \"Chronicle Sector Bulletin\""))
+        Assert.assertTrue("Missing resolved cascade parameter:\n$contextText", contextText.contains("ai_param_hop1:"))
+        Assert.assertTrue("Missing resolved scripted variable:\n$contextText", contextText.contains("@ai_archive_cap = 250"))
+        Assert.assertTrue("Missing resolved alias concept:\n$contextText", contextText.contains("concept_psionic_echo:"))
+        Assert.assertTrue("Missing resolved concept override:\n$contextText", contextText.contains("ai_concept_archive_override_tt:"))
 
         val syntaxIds = contextResult.itemsFor(LocalisationAiContextSections.SYNTAX_NOTES).map { it.id }.toSet()
         val expectedSyntaxIds = loaded.dataset.expectedRichTextFeatures.map { "localisation.syntax.${it.id}" }.toSet()
@@ -121,5 +140,107 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
         val oversizedChunk = chunks.firstOrNull { chunk -> chunk.any { it.key == "edict_neural_archive_desc" } }
         Assert.assertNotNull(oversizedChunk)
         Assert.assertEquals(listOf("edict_neural_archive_desc"), oversizedChunk!!.map { it.key })
+    }
+
+    @Test
+    fun hoi4Dataset_extractsFocusEventDefinitionsParametersAndRichText() {
+        val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.HOI4_LOCALISATION)
+
+        Assert.assertTrue(loaded.rootInfo is ParadoxRootInfo.Mod)
+        Assert.assertEquals("Old World Chronicle Fixture", (loaded.rootInfo as ParadoxRootInfo.Mod).name)
+
+        runSmartReadAction {
+            val selector = ParadoxDefinitionSearch.selector(project, loaded.targetFile)
+                .withSearchScope(GlobalSearchScope.projectScope(project))
+            val focusDef = ParadoxDefinitionSearch.searchElement("emp_reikland_muster", "focus", selector).find()
+            Assert.assertNotNull("Expected HOI4 focus definition to resolve", focusDef)
+
+            val eventDef = ParadoxDefinitionSearch.searchElement("old_world.1", "event", selector).find()
+            Assert.assertNotNull("Expected HOI4 country_event definition to resolve", eventDef)
+
+            val newsDef = ParadoxDefinitionSearch.searchElement("old_world.2", "event", selector).find()
+            Assert.assertNotNull("Expected HOI4 news_event definition to resolve", newsDef)
+        }
+
+        val processable = loaded.allProcessableContexts()
+        Assert.assertEquals(11, processable.size)
+        val batch = processable.filter { it.key == "emp_reikland_muster_desc" || it.key == "old_world.1.d" }
+
+        val contextResult = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = loaded.targetFile,
+                    allContexts = processable,
+                    batchContexts = batch,
+                    targetLocale = loaded.dataset.resolveTargetLocale(),
+                    options = LocalisationAiContextOptions(
+                        maxContextChars = 8_000,
+                        maxEstimatedTokens = 2_400,
+                    ),
+                ),
+                contributors = LocalisationAiContextContributors.DEFAULT,
+            )
+        }
+
+        val contextText = contextResult.formatSections(LocalisationAiContextSections.METADATA, LocalisationAiContextSections.CONTEXT)
+        Assert.assertTrue(contextText.contains("Hearts of Iron IV (hoi4)"))
+        Assert.assertTrue(contextText.contains("Old World Chronicle Fixture"))
+        Assert.assertTrue("Missing resolved HOI4 parameter:\n$contextText", contextText.contains("emp_imperial_decree_term: \"Reikland Martial Writ\""))
+        Assert.assertTrue(contextText.contains("[l_english] emp_reikland_muster_desc:"))
+
+        val syntaxIds = contextResult.itemsFor(LocalisationAiContextSections.SYNTAX_NOTES).map { it.id }.toSet()
+        Assert.assertTrue("localisation.syntax.parameter" in syntaxIds)
+        Assert.assertTrue("localisation.syntax.command" in syntaxIds)
+    }
+
+    @Test
+    fun vic3Dataset_extractsMetadataConceptsTextFormatsAndParameters() {
+        val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.VIC3_LOCALISATION)
+
+        Assert.assertTrue(loaded.rootInfo is ParadoxRootInfo.Mod)
+        Assert.assertEquals("Eastern Kingdoms Chronicle", (loaded.rootInfo as ParadoxRootInfo.Mod).name)
+
+        runSmartReadAction {
+            val selector = ParadoxDefinitionSearch.selector(project, loaded.targetFile)
+                .withSearchScope(GlobalSearchScope.projectScope(project))
+            val charter = ParadoxDefinitionSearch.searchElement("concept_stormwind_charter", "game_concept", selector).find()
+            Assert.assertNotNull("Expected Vic3 game_concept definition to resolve", charter)
+        }
+
+        val processable = loaded.allProcessableContexts()
+        Assert.assertEquals(8, processable.size)
+        val batch = processable.filter { it.key.startsWith("azeroth_") && it.key != "azeroth_sunwell_edict" }
+
+        val contextResult = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = loaded.targetFile,
+                    allContexts = processable,
+                    batchContexts = batch,
+                    targetLocale = loaded.dataset.resolveTargetLocale(),
+                    options = LocalisationAiContextOptions(
+                        maxContextChars = 8_000,
+                        maxEstimatedTokens = 2_400,
+                    ),
+                ),
+                contributors = LocalisationAiContextContributors.DEFAULT,
+            )
+        }
+
+        val contextText = contextResult.formatSections(LocalisationAiContextSections.METADATA, LocalisationAiContextSections.CONTEXT)
+        Assert.assertTrue(contextText.contains("Victoria 3 (vic3)"))
+        Assert.assertTrue(contextText.contains("Eastern Kingdoms Chronicle"))
+        Assert.assertTrue(contextText.contains("localization/simp_chinese/azeroth_l_simp_chinese.yml"))
+        Assert.assertTrue("Missing resolved Vic3 parameter:\n$contextText", contextText.contains("azeroth_sunwell_edict: \"Silvermoon Transit Accord\""))
+        Assert.assertTrue("Missing resolved Vic3 concept:\n$contextText", contextText.contains("concept_stormwind_charter: \"Stormwind Royal Charter\""))
+        Assert.assertTrue("Missing [concept_sunwell_tribute] resolution:\n$contextText", contextText.contains("concept_sunwell_tribute: \"Sunwell Arcane Tribute\""))
+
+        val syntaxIds = contextResult.itemsFor(LocalisationAiContextSections.SYNTAX_NOTES).map { it.id }.toSet()
+        val expectedSyntaxIds = loaded.dataset.expectedRichTextFeatures.map { "localisation.syntax.${it.id}" }.toSet()
+        Assert.assertEquals(expectedSyntaxIds, syntaxIds)
+        Assert.assertTrue("localisation.parameter_resolutions" in contextResult.activeContributorIds)
+        Assert.assertTrue("localisation.concept_resolutions" in contextResult.activeContributorIds)
     }
 }

@@ -17,6 +17,49 @@ types = {
             desc = "edict_$_desc"
         }
     }
+    type[game_concept] = {
+        path = "game/common/game_concepts"
+        path_extension = .txt
+        localisation = {
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+    type[building] = {
+        path = "game/common/buildings"
+        path_extension = .txt
+        localisation = {
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+    type[job] = {
+        path = "game/common/pop_jobs"
+        path_extension = .txt
+        localisation = {
+            name = "job_$"
+            desc = "job_$_desc"
+        }
+    }
+    type[ascension_perk] = {
+        path = "game/common/ascension_perks"
+        path_extension = .txt
+        localisation = {
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+    type[event] = {
+        name_field = id
+        path = "game/events"
+        path_extension = .txt
+        ## type_key_filter = country_event
+        subtype[country] = {}
+        localisation = {
+            title = title
+            desc = desc
+        }
+    }
 }
 
 trait = {
@@ -29,4 +72,43 @@ edict = {
     length = int
     ## cardinality = 0..1
     icon = scalar
+}
+
+game_concept = {
+    ## cardinality = 0..1
+    alias = {
+        ## cardinality = 0..inf
+        scalar
+    }
+    ## cardinality = 0..1
+    tooltip_override = localisation
+}
+
+building = {
+    ## cardinality = 0..1
+    is_capped_by_modifier = bool
+}
+
+job = {
+    ## cardinality = 0..1
+    is_capped_by_modifier = bool
+}
+
+ascension_perk = {
+    ## cardinality = 0..1
+    potential = {
+        always = bool
+    }
+}
+
+event = {
+    id = scalar
+    ## cardinality = 0..1
+    title = localisation
+    ## cardinality = 0..1
+    desc = localisation
+    ## cardinality = 0..inf
+    option = {
+        name = localisation
+    }
 }
