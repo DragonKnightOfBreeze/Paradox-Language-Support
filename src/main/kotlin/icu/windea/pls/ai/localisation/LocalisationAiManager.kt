@@ -314,7 +314,7 @@ object LocalisationAiManager {
                         if (parsed.key != targetContext.key) {
                             if (request.aiOptions.failOnKeyMismatch) {
                                 throw IllegalStateException(
-                                    ChronicleAiBundle.message("manipulation.localisation.error.3", targetContext.key, parsed.key),
+                                    ChronicleAiBundle.message("manipulation.localisation.error.mismatchedKey", targetContext.key, parsed.key),
                                 )
                             }
                             val warning = "Chunk #$chunkNumber entry #$chunkCursor key mismatched (expected '${targetContext.key}', actual '${parsed.key}'); skipped"

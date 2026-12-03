@@ -119,7 +119,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - **修复方案**：改为调用 `AiSettings.getInstance().update { newState }`（内部委托 `updateState` 递增修改计数），并在 `AiSettingsPersistenceTest` 补充 `stateModificationCount` 递增回归断言。
 - **修复 Add Provider 弹窗定位与关键选项 `contextHelp`**：
   - `ToolbarDecorator.setAddAction` 改用 `button.preferredPopupPoint`（回退至 `JBPopupFactory.getInstance().guessBestPopupLocation(providerList)`）并调用 `popup.show(targetPoint)`，修复在设置对话框顶部左上角弹出的问题。
-  - 在 `AiSettingsConfigurable` 中仅对核心功能与开关项（Features 启用与附加指令、Context 总开关及参数/概念解析开关、Behavior 审计开关；General 主开关已含提示）补充简洁 `contextHelp` 说明，避免在数值参数上堆砌冗长帮助。
+  - 在 `AiSettingsConfigurable` 中仅对核心功能与开关项（主开关、功能开关、上下文总开关、引用解析开关）补充简洁 `contextHelp` 说明，避免在数值参数上堆砌冗长帮助。
 - **后台进度 `Thinking...` 与分块索引提示**：
   - 在 `icu.windea.pls.ai.localisation.model` 新增 `LocalisationAiProgressStage`（`STARTING`、`THINKING`、`STREAMING`）与 `LocalisationAiProgressEvent(chunkIndex, totalChunks, stage)`。
   - `LocalisationAiManager.execute` / `streamInternal` 新增可选 `onProgress: suspend (LocalisationAiProgressEvent) -> Unit = {}` 回调，按分块与阶段切换（`STARTING` → 首个 `ThinkingDelta` 触发 `THINKING` → 首个 `TextDelta` 触发 `STREAMING`）做去重上报，避免逐 token 刷新拖慢 UI；同步接入全部 3 个 `actions/` 与 6 个 `intentions/` 的 `reportRawProgress`。

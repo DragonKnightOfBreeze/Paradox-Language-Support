@@ -297,7 +297,6 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                     prop = draft::extraInstructions.toMutableProperty(),
                 )
                 .comment(ChronicleAiBundle.message("settings.ai.features.extraInstructions.comment"), MAX_LINE_LENGTH_WORD_WRAP)
-            contextHelp(ChronicleAiBundle.message("settings.ai.features.extraInstructions.tip"))
         }
     }
 
@@ -462,7 +461,6 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
             checkBox(ChronicleAiBundle.message("settings.ai.behavior.enableAudit"))
                 .bindSelected(draft::enableAudit)
                 .comment(ChronicleAiBundle.message("settings.ai.behavior.enableAudit.comment"), MAX_LINE_LENGTH_WORD_WRAP)
-            contextHelp(ChronicleAiBundle.message("settings.ai.behavior.enableAudit.tip"))
         }
     }
 
