@@ -1,0 +1,4 @@
+- Concept commands (`['...']`):
+  - Format: `['{expression}']` or `['{expression}', {richText}]`
+  - Example: `['concept_id']`, `['concept_id', replacement text]`
+  - Keep `{expression}` unchanged; only translate or polish `{richText}` after the comma when present.

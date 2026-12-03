@@ -1,0 +1,4 @@
+- Commands (`[...]`):
+  - Format: `[{text}]`
+  - Example: `[Root.GetName]`
+  - Keep `[` and `]` and the entire command expression `{text}` completely unchanged.
