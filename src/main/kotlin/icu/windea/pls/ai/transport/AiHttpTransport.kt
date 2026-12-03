@@ -10,6 +10,7 @@ import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.core.util.net.ProxyService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -33,7 +34,6 @@ import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReference
-import kotlinx.coroutines.channels.awaitClose
 
 /**
  * 协议适配器构造完成的待发送 HTTP 请求描述。
@@ -115,9 +115,7 @@ class AiHttpTransport(
                     ),
                 )
                 return text
-            } catch (e: ProcessCanceledException) {
-                throw e
-            } catch (e: CancellationException) {
+            } catch (e: CancellationException) { // super class of `ProcessCanceledException`
                 throw e
             } catch (e: Throwable) {
                 val wrapped = wrapTransportError(e)
@@ -225,9 +223,7 @@ class AiHttpTransport(
                     ),
                 )
                 return@flow
-            } catch (e: ProcessCanceledException) {
-                throw e
-            } catch (e: CancellationException) {
+            } catch (e: CancellationException) { // super class of `ProcessCanceledException`
                 throw e
             } catch (e: Throwable) {
                 val wrapped = wrapTransportError(e)
@@ -294,11 +290,7 @@ class AiHttpTransport(
                 throw AiErrorParser.toHttpException(statusCode, text, retryAfterMs, extractSecretValues(request))
             }
             return statusCode to text
-        } catch (e: ProcessCanceledException) {
-            future.cancel(true)
-            bodyRef.getAndSet(null)?.closeQuietly()
-            throw e
-        } catch (e: CancellationException) {
+        } catch (e: CancellationException) { // super class of `ProcessCanceledException`
             future.cancel(true)
             bodyRef.getAndSet(null)?.closeQuietly()
             throw e
@@ -346,10 +338,7 @@ class AiHttpTransport(
                     }
                 }
                 close()
-            } catch (e: ProcessCanceledException) {
-                close(e)
-                throw e
-            } catch (e: CancellationException) {
+            } catch (e: CancellationException) { // super class of `ProcessCanceledException`
                 close(e)
                 throw e
             } catch (e: Throwable) {

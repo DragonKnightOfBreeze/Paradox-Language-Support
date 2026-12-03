@@ -1,7 +1,6 @@
 package icu.windea.pls.ai.audit
 
 import com.intellij.openapi.diagnostic.logger
-import com.intellij.openapi.progress.ProcessCanceledException
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -28,9 +27,7 @@ class CompositeAiAuditSink(
         for (sink in sinks) {
             try {
                 action(sink)
-            } catch (e: ProcessCanceledException) {
-                throw e
-            } catch (e: CancellationException) {
+            } catch (e: CancellationException) { // super class of `ProcessCanceledException`
                 throw e
             } catch (e: Throwable) {
                 logger.warn("Audit sink ${sink::class.java.simpleName} failed: ${e.message}", e)

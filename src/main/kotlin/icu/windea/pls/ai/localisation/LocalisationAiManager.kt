@@ -3,7 +3,6 @@ package icu.windea.pls.ai.localisation
 import com.intellij.openapi.application.smartReadAction
 import com.intellij.openapi.diagnostic.debug
 import com.intellij.openapi.diagnostic.logger
-import com.intellij.openapi.progress.ProcessCanceledException
 import icu.windea.pls.ai.ChronicleAiBundle
 import icu.windea.pls.ai.audit.AiAuditChunkRecord
 import icu.windea.pls.ai.audit.AiAuditContributorRecord
@@ -417,18 +416,7 @@ object LocalisationAiManager {
                     "processed=${summary.processedCount}/${summary.totalCount}, warnings=$totalWarnings, " +
                     "usage=[${formatUsage(summary.usage)}])",
             )
-        } catch (e: ProcessCanceledException) {
-            val summary = reporter.buildSummary(totalCount = request.contexts.size)
-            auditSession?.finish(
-                AiAuditSessionOutcome(
-                    status = AiAuditSessionStatus.FAILED,
-                    usage = summary.usage,
-                    warnings = summary.warnings,
-                    error = "Cancelled",
-                ),
-            )
-            throw e
-        } catch (e: CancellationException) {
+        } catch (e: CancellationException) { // super class of `ProcessCanceledException`
             val summary = reporter.buildSummary(totalCount = request.contexts.size)
             auditSession?.finish(
                 AiAuditSessionOutcome(

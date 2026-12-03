@@ -1,7 +1,6 @@
 package icu.windea.pls.ai.audit
 
 import com.intellij.openapi.diagnostic.logger
-import com.intellij.openapi.progress.ProcessCanceledException
 import icu.windea.pls.base.io.ChronicleDataPathService
 import icu.windea.pls.core.data.JsonOptions
 import icu.windea.pls.core.data.JsonService
@@ -193,9 +192,7 @@ class FileAiAuditSink(
     private inline fun runSafely(action: String, block: () -> Unit) {
         try {
             block()
-        } catch (e: ProcessCanceledException) {
-            throw e
-        } catch (e: CancellationException) {
+        } catch (e: CancellationException) { // super class of `ProcessCanceledException`
             throw e
         } catch (e: Throwable) {
             logger.warn("Failed to $action: ${e.message}", e)
