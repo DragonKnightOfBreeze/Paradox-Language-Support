@@ -32,7 +32,7 @@ class AiCopyLocalisationWithPolishingIntention : ManipulateLocalisationIntention
     override fun getFamilyName() = ChronicleAiBundle.message("intention.copyLocalisationWithPolishing")
 
     override fun isAvailable(project: Project, editor: Editor, file: PsiFile): Boolean {
-        return super.isAvailable(project, editor, file) && AiSettings.getInstance().isPolishingEnabled()
+        return super.isAvailable(project, editor, file) && AiSettings.getInstance().isLocalisationPolishingEnabled()
     }
 
     override fun createPopup(project: Project, editor: Editor, file: PsiFile, callback: (AiLocalisationPopupResult) -> Unit): JBPopup {

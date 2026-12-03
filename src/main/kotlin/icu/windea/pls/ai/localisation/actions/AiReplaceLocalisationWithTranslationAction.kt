@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 class AiReplaceLocalisationWithTranslationAction : ManipulateLocalisationActionBase.WithLocalePopupAndPopup<AiLocalisationPopupResult>(), DumbAware {
     override fun isAvailable(e: AnActionEvent, project: Project): Boolean {
-        return super.isAvailable(e, project) && AiSettings.getInstance().isTranslationEnabled()
+        return super.isAvailable(e, project) && AiSettings.getInstance().isLocalisationTranslationEnabled()
     }
 
     override fun createPopup(e: AnActionEvent, project: Project, callback: (AiLocalisationPopupResult) -> Unit): JBPopup {

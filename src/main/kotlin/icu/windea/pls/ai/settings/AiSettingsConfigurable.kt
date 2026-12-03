@@ -53,8 +53,8 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         var defaultModelId: String? = null
         var providers: MutableList<AiProviderSettings> = mutableListOf()
 
-        var enableTranslation: Boolean = true
-        var enablePolishing: Boolean = true
+        var enableLocalisationTranslation: Boolean = true
+        var enableLocalisationPolishing: Boolean = true
         var extraInstructions: String = ""
 
         var contextEnabled: Boolean = true
@@ -79,12 +79,12 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         var chunkMaxEntries: Int = 50
         var chunkMaxChars: Int = 6_000
         var chunkMaxEstimatedTokens: Int = 1_800
-        var validateRichTextDelimiters: Boolean = true
-        var failOnKeyMismatch: Boolean = true
-        var enableAudit: Boolean = false
         var connectTimeoutMs: Long = 15_000L
         var requestTimeoutMs: Long = 120_000L
         var maxRetries: Int = 3
+        var validateRichTextDelimiters: Boolean = true
+        var failOnKeyMismatch: Boolean = true
+        var enableAudit: Boolean = false
 
         fun loadFrom(state: AiSettings.State) {
             enabled = state.enabled
@@ -92,8 +92,8 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
             defaultModelId = state.defaultModelId
             providers = state.providers.toMutableList()
 
-            enableTranslation = state.features.enableLocalisationTranslation
-            enablePolishing = state.features.enableLocalisationPolishing
+            enableLocalisationTranslation = state.features.enableLocalisationTranslation
+            enableLocalisationPolishing = state.features.enableLocalisationPolishing
             extraInstructions = state.features.extraInstructions
 
             contextEnabled = state.context.enabled
@@ -118,12 +118,12 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
             chunkMaxEntries = state.behavior.chunkMaxEntries
             chunkMaxChars = state.behavior.chunkMaxChars
             chunkMaxEstimatedTokens = state.behavior.chunkMaxEstimatedTokens
-            validateRichTextDelimiters = state.behavior.validateRichTextDelimiters
-            failOnKeyMismatch = state.behavior.failOnKeyMismatch
-            enableAudit = state.behavior.enableAudit
             connectTimeoutMs = state.behavior.connectTimeoutMs
             requestTimeoutMs = state.behavior.requestTimeoutMs
             maxRetries = state.behavior.maxRetries
+            validateRichTextDelimiters = state.behavior.validateRichTextDelimiters
+            failOnKeyMismatch = state.behavior.failOnKeyMismatch
+            enableAudit = state.behavior.enableAudit
         }
 
         fun toState(): AiSettings.State {
@@ -134,8 +134,8 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                 defaultModelId = defaultModelId?.takeIf { it.isNotBlank() },
                 providers = providers.toList(),
                 features = AiFeatureSettings(
-                    enableLocalisationTranslation = enableTranslation,
-                    enableLocalisationPolishing = enablePolishing,
+                    enableLocalisationTranslation = enableLocalisationTranslation,
+                    enableLocalisationPolishing = enableLocalisationPolishing,
                     extraInstructions = extraInstructions,
                 ),
                 context = AiContextSettings(
@@ -162,12 +162,12 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                     chunkMaxEntries = chunkMaxEntries.coerceAtLeast(1),
                     chunkMaxChars = chunkMaxChars.coerceAtLeast(1),
                     chunkMaxEstimatedTokens = chunkMaxEstimatedTokens.coerceAtLeast(1),
-                    validateRichTextDelimiters = validateRichTextDelimiters,
-                    failOnKeyMismatch = failOnKeyMismatch,
-                    enableAudit = enableAudit,
                     connectTimeoutMs = connectTimeoutMs.coerceAtLeast(100L),
                     requestTimeoutMs = requestTimeoutMs.coerceAtLeast(500L),
                     maxRetries = maxRetries.coerceAtLeast(0),
+                    validateRichTextDelimiters = validateRichTextDelimiters,
+                    failOnKeyMismatch = failOnKeyMismatch,
+                    enableAudit = enableAudit,
                 ),
             )
         }
@@ -250,27 +250,33 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     }
 
     private fun Panel.configureGeneralGroup() {
+        // enabled
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.general.enable")).bindSelected(draft::enabled)
             contextHelp(ChronicleAiBundle.message("settings.ai.general.enable.tip"))
         }
+        // defaultProviderId
         row(ChronicleAiBundle.message("settings.ai.general.defaultProvider")) {
             cell(defaultProviderCombo).columns(COLUMNS_LARGE)
         }
+        // defaultModelId
         row(ChronicleAiBundle.message("settings.ai.general.defaultModel")) {
             cell(defaultModelCombo).columns(COLUMNS_LARGE)
         }
+        // notice
         row {
             comment(ChronicleAiBundle.message("settings.ai.general.notice"), MAX_LINE_LENGTH_WORD_WRAP)
         }
     }
 
     private fun Panel.configureFeaturesGroup() {
+        // enableTranslation
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.features.translation")).bindSelected(draft::enableTranslation)
+            checkBox(ChronicleAiBundle.message("settings.ai.features.translation")).bindSelected(draft::enableLocalisationTranslation)
         }
+        // enablePolishing
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.features.polishing")).bindSelected(draft::enablePolishing)
+            checkBox(ChronicleAiBundle.message("settings.ai.features.polishing")).bindSelected(draft::enableLocalisationPolishing)
         }
         row(ChronicleAiBundle.message("settings.ai.features.extraInstructions")) {
             cell(JBScrollPane(extraInstructionsArea)).align(AlignX.FILL)
@@ -383,17 +389,6 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         row(ChronicleAiBundle.message("settings.ai.behavior.chunkMaxTokens")) {
             intTextField(50..100_000, 50).bindIntText(draft::chunkMaxEstimatedTokens)
         }
-        row {
-            checkBox(ChronicleAiBundle.message("settings.ai.behavior.validateRichText")).bindSelected(draft::validateRichTextDelimiters)
-        }
-        row {
-            checkBox(ChronicleAiBundle.message("settings.ai.behavior.failOnKeyMismatch")).bindSelected(draft::failOnKeyMismatch)
-        }
-        row {
-            checkBox(ChronicleAiBundle.message("settings.ai.behavior.enableAudit"))
-                .bindSelected(draft::enableAudit)
-                .comment(ChronicleAiBundle.message("settings.ai.behavior.enableAudit.comment"))
-        }
         row(ChronicleAiBundle.message("settings.ai.behavior.connectTimeout")) {
             textField().columns(COLUMNS_SHORT)
                 .bindText(
@@ -410,6 +405,17 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         }
         row(ChronicleAiBundle.message("settings.ai.behavior.maxRetries")) {
             intTextField(0..10, 1).bindIntText(draft::maxRetries)
+        }
+        row {
+            checkBox(ChronicleAiBundle.message("settings.ai.behavior.validateRichText")).bindSelected(draft::validateRichTextDelimiters)
+        }
+        row {
+            checkBox(ChronicleAiBundle.message("settings.ai.behavior.failOnKeyMismatch")).bindSelected(draft::failOnKeyMismatch)
+        }
+        row {
+            checkBox(ChronicleAiBundle.message("settings.ai.behavior.enableAudit"))
+                .bindSelected(draft::enableAudit)
+                .comment(ChronicleAiBundle.message("settings.ai.behavior.enableAudit.comment"))
         }
     }
 

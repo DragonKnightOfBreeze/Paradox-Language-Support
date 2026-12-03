@@ -28,7 +28,7 @@ class AiReplaceLocalisationWithTranslationIntention : ManipulateLocalisationInte
     override fun getFamilyName() = ChronicleAiBundle.message("intention.replaceLocalisationWithTranslation")
 
     override fun isAvailable(project: Project, editor: Editor, file: PsiFile): Boolean {
-        return super.isAvailable(project, editor, file) && AiSettings.getInstance().isTranslationEnabled()
+        return super.isAvailable(project, editor, file) && AiSettings.getInstance().isLocalisationTranslationEnabled()
     }
 
     override fun createPopup(project: Project, editor: Editor, file: PsiFile, callback: (AiLocalisationPopupResult) -> Unit): JBPopup {

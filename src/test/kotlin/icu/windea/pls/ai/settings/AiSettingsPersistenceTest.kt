@@ -101,8 +101,8 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             deserializeAndLoadState(reloadedService, JDOMUtil.load(xmlText))
             Assert.assertEquals(original, reloadedService.state)
             Assert.assertTrue(reloadedService.isEnabled())
-            Assert.assertTrue(reloadedService.isTranslationEnabled())
-            Assert.assertFalse(reloadedService.isPolishingEnabled())
+            Assert.assertTrue(reloadedService.isLocalisationTranslationEnabled())
+            Assert.assertFalse(reloadedService.isLocalisationPolishingEnabled())
 
             val selection = reloadedService.state.resolveSelection()
             Assert.assertNotNull(selection)

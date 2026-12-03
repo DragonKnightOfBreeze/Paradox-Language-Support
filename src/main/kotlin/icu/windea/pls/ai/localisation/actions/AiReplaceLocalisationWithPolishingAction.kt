@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 class AiReplaceLocalisationWithPolishingAction : ManipulateLocalisationActionBase.WithPopup<AiLocalisationPopupResult>(), DumbAware {
     override fun isAvailable(e: AnActionEvent, project: Project): Boolean {
-        return super.isAvailable(e, project) && AiSettings.getInstance().isPolishingEnabled()
+        return super.isAvailable(e, project) && AiSettings.getInstance().isLocalisationPolishingEnabled()
     }
 
     override fun createPopup(e: AnActionEvent, project: Project, callback: (AiLocalisationPopupResult) -> Unit): JBPopup {

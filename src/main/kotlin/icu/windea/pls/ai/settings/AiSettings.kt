@@ -33,9 +33,9 @@ import kotlinx.serialization.json.JsonObject
 class AiSettings : SerializablePersistentStateComponent<AiSettings.State>(State()) {
     fun isEnabled(): Boolean = state.enabled
 
-    fun isTranslationEnabled(): Boolean = state.enabled && state.features.enableLocalisationTranslation
+    fun isLocalisationTranslationEnabled(): Boolean = state.enabled && state.features.enableLocalisationTranslation
 
-    fun isPolishingEnabled(): Boolean = state.enabled && state.features.enableLocalisationPolishing
+    fun isLocalisationPolishingEnabled(): Boolean = state.enabled && state.features.enableLocalisationPolishing
 
     /** 以不可变转换更新持久化状态。 */
     fun update(transform: (State) -> State): State = updateState(transform)
