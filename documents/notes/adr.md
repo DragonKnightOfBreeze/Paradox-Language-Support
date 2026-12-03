@@ -173,6 +173,10 @@
 
 - [特殊路径与链接](adr/special-paths-and-urls.md)
 
+#### AI 集成
+
+- [`icu.windea.pls.ai` 模块轻量化重构与自研客户端架构（v3.1.1）](adr/lightweight-ai-module-v3.1.1.md)
+
 ### 测试
 
 #### 通用
