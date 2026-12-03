@@ -1,11 +1,24 @@
 package icu.windea.pls.ai.settings
 
-import com.intellij.configurationStore.deserializeAndLoadState
-import com.intellij.configurationStore.serialize
+import com.intellij.configurationStore.saveSettings
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.PathManager
+import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.util.JDOMUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.testFramework.runInEdtAndWait
+import icu.windea.pls.ai.ChronicleAiBundle
+import icu.windea.pls.ai.providers.AiModality
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderPresets
+import icu.windea.pls.ai.providers.AiThinkingLevel
+import icu.windea.pls.base.settings.ChronicleConfigSettings
+import icu.windea.pls.model.constants.ChronicleConstants
+import kotlinx.coroutines.runBlocking
+import org.jdom.Element
+import java.nio.file.Files
+import java.nio.file.Path
+import javax.swing.JCheckBox
 import org.junit.Assert
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,6 +31,7 @@ import org.junit.runners.JUnit4
  */
 @RunWith(JUnit4::class)
 class AiSettingsPersistenceTest : BasePlatformTestCase() {
+    override fun runInDispatchThread(): Boolean = false
     @Test
     fun xmlPersistenceRoundTrip_preservesNestedFlatModelsAndDefaults() {
         val original = AiSettings.State(
@@ -86,19 +100,19 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             ),
         )
 
-        // 验证 IDEA 263 SerializablePersistentStateComponent + @Serializable (KotlinxSerializationBinding) 使用的 serialize / deserializeAndLoadState 往返
+        // 验证 PersistentStateComponentWithModificationTracker<Element> + JsonService（<state><![CDATA[...]]></state>）往返与兼容性
         val service = AiSettings.getInstance()
         val backup = service.state
         try {
             service.loadState(original)
-            val serializedElement = serialize(service.state)
-            Assert.assertNotNull(serializedElement)
-            val xmlText = JDOMUtil.writeElement(serializedElement!!)
+            val serializedElement = service.getState()
+            val xmlText = JDOMUtil.writeElement(serializedElement)
+            Assert.assertTrue(xmlText.contains("<state>"))
             Assert.assertTrue(xmlText.contains("deepseek"))
             Assert.assertTrue(xmlText.contains("CDATA"))
 
             val reloadedService = AiSettings()
-            deserializeAndLoadState(reloadedService, JDOMUtil.load(xmlText))
+            reloadedService.loadState(JDOMUtil.load(xmlText))
             Assert.assertEquals(original, reloadedService.state)
             Assert.assertTrue(reloadedService.isEnabled())
             Assert.assertTrue(reloadedService.isLocalisationTranslationEnabled())
@@ -109,10 +123,10 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             Assert.assertEquals("deepseek", selection!!.first.id)
             Assert.assertEquals("deepseek-chat", selection.second.id)
 
-            // 验证部分字段缺失与未知未来字段（ignoreUnknownKeys + 默认字段回退）时的兼容性
+            // 验证新版 <state><![CDATA[...]]></state> 与旧版直接 CDATA 均支持未知字段与默认字段回退
             val partialXml = JDOMUtil.load(
                 """
-                <component name="ChronicleAiSettings"><![CDATA[{
+                <component name="ChronicleAiSettings"><state><![CDATA[{
                   "enabled": true,
                   "defaultProviderId": "custom",
                   "unknownFutureField": "ignored",
@@ -123,11 +137,11 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
                       "baseUrl": "https://example.invalid/v1beta"
                     }
                   ]
-                }]]></component>
+                }]]></state></component>
                 """.trimIndent(),
             )
             val partialService = AiSettings()
-            deserializeAndLoadState(partialService, partialXml)
+            partialService.loadState(partialXml)
             val partialState = partialService.state
             Assert.assertTrue(partialState.enabled)
             Assert.assertEquals("custom", partialState.defaultProviderId)
@@ -142,9 +156,17 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             Assert.assertEquals(8, partialState.context.maxResolvedReferences)
             Assert.assertTrue(partialState.context.preferPreferredLocaleForReferences)
 
+            val legacyCdataXml = JDOMUtil.load(
+                """<component name="ChronicleAiSettings"><![CDATA[{"enabled":true,"defaultProviderId":"legacy"}]]></component>""",
+            )
+            val legacyService = AiSettings()
+            legacyService.loadState(legacyCdataXml)
+            Assert.assertTrue(legacyService.state.enabled)
+            Assert.assertEquals("legacy", legacyService.state.defaultProviderId)
+
             // 验证空元素（新配置或已删除存储节点）反序列化为默认 State
             val emptyService = AiSettings()
-            deserializeAndLoadState(emptyService, JDOMUtil.load("""<component name="ChronicleAiSettings" />"""))
+            emptyService.loadState(JDOMUtil.load("""<component name="ChronicleAiSettings" />"""))
             Assert.assertEquals(AiSettings.State(), emptyService.state)
 
             // 回归验证：update(...) 会递增 stateModificationCount 以触发平台持久化落盘，而 loadState(...) 不会
@@ -158,5 +180,105 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
         } finally {
             service.loadState(backup)
         }
+    }
+
+    @Test
+    fun stateStoreSave_configurableAndPreExistingXmlPersistAcrossRestart() {
+        val service = AiSettings.getInstance()
+        val backup = service.state
+        val configSettings = ChronicleConfigSettings.getInstance()
+        val backupOverrideBuiltIn = configSettings.state.overrideBuiltIn
+        val optionsDir = Path.of(PathManager.getOptionsPath())
+        val settingsFile = optionsDir.resolve(ChronicleConstants.pluginSettingsFileName)
+        val originalXmlExists = Files.exists(settingsFile)
+        val originalXmlContent = if (originalXmlExists) Files.readString(settingsFile) else null
+
+        val configuredState = AiSettings.State(
+            enabled = true,
+            defaultProviderId = "deepseek",
+            defaultModelId = "deepseek-flash",
+            providers = listOf(
+                AiProviderSettings.fromPreset(AiProviderPresets.DEEPSEEK).copy(
+                    models = listOf(
+                        AiModelSettings(
+                            id = "deepseek-flash",
+                            enabled = true,
+                            supportsThinking = true,
+                            supportedThinkingLevels = setOf(AiThinkingLevel.NONE, AiThinkingLevel.LOW, AiThinkingLevel.HIGH),
+                            thinkingLevel = AiThinkingLevel.NONE,
+                            inputModalities = setOf(AiModality.TEXT),
+                            outputModalities = setOf(AiModality.TEXT),
+                        ),
+                    ),
+                ),
+            ),
+            features = AiFeatureSettings(extraInstructions = "Keep glossary terms."),
+        )
+
+        try {
+            // 模拟同文件已存在 PlsConfigSettings 时通过 AiSettingsConfigurable 提交修改并用 forceSavingAllSettings=false 落盘
+            configSettings.state.overrideBuiltIn = true
+            runBlocking {
+                saveSettings(ApplicationManager.getApplication(), forceSavingAllSettings = true)
+            }
+            Assert.assertTrue(Files.exists(settingsFile))
+
+            runInEdtAndWait {
+                val configurable = AiSettingsConfigurable()
+                val panel = configurable.createComponent()
+                try {
+                    // 模拟在设置 UI 勾选启用 AI，并通过 update + createComponent/apply 全链路验证
+                    service.update { configuredState.copy(enabled = false) }
+                    configurable.reset()
+                    Assert.assertFalse(configurable.isModified)
+
+                    val enableCheckBox = findCheckBox(panel, ChronicleAiBundle.message("settings.ai.general.enable"))
+                    Assert.assertNotNull("Expected enable AI checkbox in configurable panel", enableCheckBox)
+                    enableCheckBox!!.isSelected = true
+                    Assert.assertTrue("Configurable must report modified after checkbox toggle", configurable.isModified)
+
+                    configurable.apply()
+                    Assert.assertFalse("Configurable must not remain modified after apply()", configurable.isModified)
+                } finally {
+                    configurable.disposeUIResources()
+                }
+            }
+
+            runBlocking {
+                saveSettings(ApplicationManager.getApplication(), forceSavingAllSettings = false)
+            }
+
+            val content = Files.readString(settingsFile)
+            Assert.assertTrue("Expected PlsConfigSettings in $settingsFile, actual:\n$content", content.contains("PlsConfigSettings"))
+            Assert.assertTrue("Expected ChronicleAiSettings in $settingsFile, actual:\n$content", content.contains("ChronicleAiSettings"))
+            Assert.assertTrue("Expected <state> element in $settingsFile, actual:\n$content", content.contains("<state>"))
+            Assert.assertTrue("Expected deepseek-flash in $settingsFile, actual:\n$content", content.contains("deepseek-flash"))
+
+            // 模拟重启：从磁盘 XML 重新加载新 AiSettings 实例
+            val root = JDOMUtil.load(content)
+            val componentEl = root.getChildren("component").firstOrNull { it.getAttributeValue("name") == "ChronicleAiSettings" }
+            Assert.assertNotNull("Missing <component name=\"ChronicleAiSettings\">", componentEl)
+            val reloaded = AiSettings()
+            (reloaded as PersistentStateComponent<Element>).loadState(componentEl!!)
+            Assert.assertEquals(configuredState, reloaded.state)
+        } finally {
+            configSettings.state.overrideBuiltIn = backupOverrideBuiltIn
+            service.loadState(backup)
+            if (originalXmlExists && originalXmlContent != null) {
+                Files.writeString(settingsFile, originalXmlContent)
+            } else {
+                Files.deleteIfExists(settingsFile)
+            }
+        }
+    }
+
+    private fun findCheckBox(component: java.awt.Component, text: String): JCheckBox? {
+        if (component is JCheckBox && component.text == text) return component
+        if (component is java.awt.Container) {
+            for (child in component.components) {
+                findCheckBox(child, text)?.let { return it }
+            }
+        }
+        return null
     }
 }
