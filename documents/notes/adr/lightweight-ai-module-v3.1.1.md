@@ -184,7 +184,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 ### Phase 2：`context/`、`prompts/`、`util/` 与结果解析加固
 
 - 估算与结果解析：`src/main/kotlin/icu/windea/pls/ai/model/AiTokenEstimator.kt`、`src/main/kotlin/icu/windea/pls/ai/model/results/LocalisationAiResult.kt`
-- 上下文注入层：`src/main/kotlin/icu/windea/pls/ai/context/AiContextOptions.kt`、`AiContextModels.kt`、`AiContextContributor.kt`、`LocalisationMetadataContextContributor.kt`、`LocalisationKeyNamespaceContextContributor.kt`、`LocalisationNeighborContextContributor.kt`、`LocalisationOtherLocaleContextContributor.kt`、`LocalisationRichTextSyntaxContextContributor.kt`、`SyntheticMemoryContextContributor.kt`、`AiContextManager.kt`
+- 上下文注入层：`src/main/kotlin/icu/windea/pls/ai/context/AiContextOptions.kt`、`AiContextModels.kt`、`AiContextContributor.kt`、`LocalisationMetadataContextContributor.kt`、`LocalisationKeyNamespaceContextContributor.kt`、`LocalisationNeighborContextContributor.kt`、`LocalisationOtherLocaleContextContributor.kt`、`LocalisationRichTextSyntaxContextContributor.kt`、`LocalisationMemoryContextContributor.kt`、`AiContextManager.kt`
 - 提示词组装与静态资源：`src/main/kotlin/icu/windea/pls/ai/prompts/AiPromptLoader.kt`、`AiPromptManager.kt`、`src/main/resources/prompts/localisation/*.md`、`src/main/resources/prompts/localisation/syntax/*.md`
 - 领域编排层：`src/main/kotlin/icu/windea/pls/ai/util/ParadoxLocalisationRichTextValidator.kt`、`ParadoxLocalisationAiModels.kt`、`ParadoxLocalisationAiManager.kt`
 - Phase 2 测试：`src/test/kotlin/icu/windea/pls/ai/context/AiContextManagerTest.kt`、`src/test/kotlin/icu/windea/pls/ai/prompts/AiPromptManagerTest.kt`、`src/test/kotlin/icu/windea/pls/ai/model/results/LocalisationAiResultTest.kt`、`src/test/kotlin/icu/windea/pls/ai/util/ParadoxLocalisationAiManagerTest.kt`

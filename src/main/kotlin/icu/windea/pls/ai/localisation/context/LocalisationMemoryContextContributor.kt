@@ -9,7 +9,7 @@ import icu.windea.pls.core.truncate
  * 替代旧版仅保留用户输入且存在 `memorySize=0` 边界异常的 `MessageWindowChatMemory`，
  * 帮助模型在跨批次处理时保持术语、人称与格式一致。
  */
-class SyntheticMemoryContextContributor : LocalisationAiContextContributorBase() {
+class LocalisationMemoryContextContributor : LocalisationAiContextContributorBase() {
     override val id: String = "localisation.synthetic_memory"
     override val defaultPriority: Int = 25
 
@@ -49,6 +49,6 @@ class SyntheticMemoryContextContributor : LocalisationAiContextContributorBase()
         private const val MAX_ANCHOR_TEXT_LENGTH = 180
 
         @JvmField
-        val DEFAULT: SyntheticMemoryContextContributor = SyntheticMemoryContextContributor()
+        val DEFAULT: LocalisationMemoryContextContributor = LocalisationMemoryContextContributor()
     }
 }

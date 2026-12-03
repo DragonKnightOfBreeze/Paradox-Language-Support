@@ -109,7 +109,7 @@ object LocalisationAiContextContributors {
         LocalisationMetadataContextContributor.DEFAULT,
         LocalisationRichTextSyntaxContextContributor.DEFAULT,
         LocalisationKeyNamespaceContextContributor.DEFAULT,
-        SyntheticMemoryContextContributor.DEFAULT,
+        LocalisationMemoryContextContributor.DEFAULT,
         LocalisationOtherLocaleContextContributor.DEFAULT,
         LocalisationParameterResolutionContextContributor.DEFAULT,
         LocalisationConceptResolutionContextContributor.DEFAULT,
