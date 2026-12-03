@@ -64,10 +64,9 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
         operationOverride: LocalisationAiOperation?,
         tagPrefix: String,
     ) {
-        val datasets = if (operationOverride == LocalisationAiOperation.POLISH) {
-            listOf(AiTestDatasets.STELLARIS_LOCALISATION, AiTestDatasets.HOI4_LOCALISATION, AiTestDatasets.VIC3_LOCALISATION)
-        } else {
-            AiTestDatasets.all
+        val datasets = when (operationOverride) {
+            LocalisationAiOperation.POLISH -> listOf(AiTestDatasets.STELLARIS_LOCALISATION, AiTestDatasets.HOI4_LOCALISATION, AiTestDatasets.VIC3_LOCALISATION)
+            else -> AiTestDatasets.all
         }
 
         for (dataset in datasets) {
@@ -76,7 +75,10 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
             val entries = loaded.sampleContexts()
             Assert.assertTrue("Dataset ${dataset.id} should have sample entries", entries.isNotEmpty())
             val operation = operationOverride ?: dataset.operation
-            val targetLocale = if (operation == LocalisationAiOperation.TRANSLATE) dataset.resolveTargetLocale() else null
+            val targetLocale = when (operation) {
+                LocalisationAiOperation.TRANSLATE -> dataset.resolveTargetLocale()
+                else -> null
+            }
 
             for (target in AiProviderMatrixTargets.all) {
                 entries.forEach { it.newText = it.text }
@@ -111,10 +113,9 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
                         maxRetries = 1,
                     )
 
-                    val auditSubDir = if (operation == LocalisationAiOperation.POLISH) {
-                        "offline/polish-${dataset.id}-${target.id}"
-                    } else {
-                        "offline/${dataset.id}-${target.id}"
+                    val auditSubDir = when (operation) {
+                        LocalisationAiOperation.POLISH -> "offline/polish-${dataset.id}-${target.id}"
+                        else -> "offline/translate-${dataset.id}-${target.id}"
                     }
                     val (auditOptions, auditSink) = AiTestMatrixSupport.createAuditContext(auditSubDir)
                     val summary = runBlocking {
@@ -155,10 +156,9 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
                         )
                     }
 
-                    val expectedDirPrefix = if (operation == LocalisationAiOperation.POLISH) {
-                        "localisation-polishing@"
-                    } else {
-                        "localisation-translation@"
+                    val expectedDirPrefix = when (operation) {
+                        LocalisationAiOperation.POLISH -> "localisation-polishing@"
+                        else -> "localisation-translation@"
                     }
                     val auditDir = auditOptions.outputDirectory
                     val sessionDir = Files.list(auditDir).use { stream ->

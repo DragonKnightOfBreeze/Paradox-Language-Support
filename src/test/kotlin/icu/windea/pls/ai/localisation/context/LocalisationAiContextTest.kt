@@ -1,6 +1,5 @@
 package icu.windea.pls.ai.localisation.context
 
-import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.psi.PsiManager
 import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.TestDataPath
@@ -33,7 +32,7 @@ import org.junit.runners.JUnit4
  * @see AiContextManager
  */
 @RunWith(JUnit4::class)
-@TestDataPath("\$CONTENT_ROOT/testData")
+@TestDataPath($$"$CONTENT_ROOT/testData")
 class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
     override fun getTestDataPath() = "src/test/testData"
 
@@ -351,10 +350,10 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
         markFileInfo(ParadoxGameType.Stellaris, "localisation/english/rich_stellaris_l_english.yml")
         val stellarisFile = myFixture.configureByText(
             "rich_stellaris_l_english.yml",
-            """
+            $$"""
             l_english:
              plain_only: "Plain text"
-             rich_mix: "§RWarning: ${'$'}PARAM|R${'$'} ['concept_id', replacement]§!"
+             rich_mix: "§RWarning: $PARAM|R$ ['concept_id', replacement]§!"
             """.trimIndent(),
         ) as ParadoxLocalisationFile
 
@@ -414,7 +413,7 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
             syntaxIds,
         )
         val stellarisSyntaxText = richResult.formatSections(LocalisationAiContextSections.SYNTAX_NOTES)
-        Assert.assertTrue(stellarisSyntaxText.contains("\$key|R\$"))
+        Assert.assertTrue(stellarisSyntaxText.contains($$"$key|R$"))
         Assert.assertFalse(stellarisSyntaxText.contains("£{id}£"))
         Assert.assertFalse(stellarisSyntaxText.contains("@{id}!"))
 
@@ -534,8 +533,8 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
 
         val depth2Text = depth2Result.formatSections(LocalisationAiContextSections.CONTEXT)
         Assert.assertTrue(depth2Text.contains("ai_param_target: \"Magistrate\""))
-        Assert.assertTrue(depth2Text.contains("ai_param_hop1: \"Relay (\$ai_param_hop2\$)\""))
-        Assert.assertTrue(depth2Text.contains("ai_param_hop2: \"Array (\$ai_param_hop3\$)\""))
+        Assert.assertTrue(depth2Text.contains($$"ai_param_hop1: \"Relay ($ai_param_hop2$)\""))
+        Assert.assertTrue(depth2Text.contains($$"ai_param_hop2: \"Array ($ai_param_hop3$)\""))
         Assert.assertFalse("Depth 3 should not expand when maxResolutionDepth=2:\n$depth2Text", depth2Text.contains("Third-Hop Beacon"))
         Assert.assertTrue(depth2Text.contains("@ai_archive_cap = 250"))
         Assert.assertTrue(depth2Text.contains("ai_cycle_a:"))

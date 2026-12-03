@@ -46,7 +46,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * @see LocalisationAiManager
  */
 @RunWith(JUnit4::class)
-@TestDataPath("\$CONTENT_ROOT/testData")
+@TestDataPath($$"$CONTENT_ROOT/testData")
 class LocalisationAiManagerTest : BasePlatformTestCase(), ChronicleTestScope {
     override fun getTestDataPath() = "src/test/testData"
 
@@ -251,9 +251,9 @@ class LocalisationAiManagerTest : BasePlatformTestCase(), ChronicleTestScope {
         markFileInfo(ParadoxGameType.Stellaris, "localisation/english/polish_l_english.yml")
         val file = myFixture.configureByText(
             "polish_l_english.yml",
-            """
+            $$"""
             l_english:
-             warn_entry: "§RAlert:§! ${'$'}VALUE${'$'}"
+             warn_entry: "§RAlert:§! $VALUE$"
             """.trimIndent(),
         ) as ParadoxLocalisationFile
 
@@ -265,7 +265,7 @@ class LocalisationAiManagerTest : BasePlatformTestCase(), ChronicleTestScope {
 
         val summary = withServer({ exchange ->
             // 模拟模型丢失结束标记 `§!`
-            respondOpenAiSse(exchange, """warn_entry: "§RAlert: ${'$'}VALUE${'$'}"""")
+            respondOpenAiSse(exchange, $$"""warn_entry: "§RAlert: $VALUE$"""")
         }) { baseUrl ->
             val request = LocalisationAiRequest(
                 operation = LocalisationAiOperation.POLISH,

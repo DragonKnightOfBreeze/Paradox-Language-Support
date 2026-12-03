@@ -1,17 +1,18 @@
 package icu.windea.pls.ai.audit
 
+import icu.windea.pls.base.io.ChronicleDataPathService
 import java.nio.file.Path
 
 /**
  * AI 审计落盘与输出选项。
  *
  * @property enabled 是否启用审计输出。
- * @property outputDirectory 可选自定义审计根目录；为 `null` 时使用 `ChronicleDataPathService.aiAuditPath`。
- * @property sessionDirectoryNameFormatter 会话子目录命名策略（默认 `{taskName}@{uuid}`，仅限代码与测试注入，不暴露至用户设置界面）。
+ * @property outputDirectory 审计根目录。默认使用 `~/.windea/chronicle/ai-audit`。
+ * @property sessionDirectoryNameFormatter 会话子目录命名策略。默认使用 `{taskName}@{uuid}`。
  */
 data class AiAuditOptions(
     val enabled: Boolean = false,
-    val outputDirectory: Path? = null,
+    val outputDirectory: Path = ChronicleDataPathService.getInstance().aiAuditPath,
     val sessionDirectoryNameFormatter: (taskName: String, sessionId: String) -> String = ::defaultSessionDirectoryName,
 ) {
     companion object {

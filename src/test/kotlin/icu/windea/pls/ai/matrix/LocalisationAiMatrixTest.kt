@@ -25,6 +25,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
+import java.nio.file.Files
 
 /**
  * 受 [ChronicleAssume.includeAi] 门控的「测试数据集 × 提供商/模型」真实端点验证矩阵。
@@ -226,17 +227,18 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
             requestTimeoutMs = 90_000L,
             maxRetries = 1,
         )
-        val operation = operationOverride ?: if (target.defaultOperation == LocalisationAiOperation.POLISH) {
-            LocalisationAiOperation.POLISH
-        } else {
-            dataset.operation
+        val operation = operationOverride ?: when (target.defaultOperation) {
+            LocalisationAiOperation.POLISH -> LocalisationAiOperation.POLISH
+            else -> dataset.operation
         }
-        val targetLocale = if (operation == LocalisationAiOperation.TRANSLATE) dataset.resolveTargetLocale() else null
+        val targetLocale = when (operation) {
+            LocalisationAiOperation.TRANSLATE -> dataset.resolveTargetLocale()
+            else -> null
+        }
 
-        val subDir = if (operation == LocalisationAiOperation.POLISH) {
-            "live/polish-${dataset.id}-${target.id}"
-        } else {
-            "live/${dataset.id}-${target.id}"
+        val subDir = when (operation) {
+            LocalisationAiOperation.POLISH -> "live/polish-${dataset.id}-${target.id}"
+            LocalisationAiOperation.TRANSLATE -> "live/translate-${dataset.id}-${target.id}"
         }
         val (auditOptions, auditSink) = AiTestMatrixSupport.createAuditContext(subDir)
         val (selectedModelId, summary) = runBlocking {
@@ -267,18 +269,17 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
             "[${target.id}] All processed entries must have non-blank newText (model=$selectedModelId)",
             entries.all { it.newText.isNotBlank() },
         )
-        val expectedDirPrefix = if (operation == LocalisationAiOperation.POLISH) {
-            "localisation-polishing@"
-        } else {
-            "localisation-translation@"
+        val expectedDirPrefix = when (operation) {
+            LocalisationAiOperation.POLISH -> "localisation-polishing@"
+            LocalisationAiOperation.TRANSLATE -> "localisation-translation@"
         }
-        val sessionDir = java.nio.file.Files.list(auditOptions.outputDirectory).use { stream ->
+        val sessionDir = Files.list(auditOptions.outputDirectory).use { stream ->
             stream.filter { it.fileName.toString().startsWith(expectedDirPrefix) }.findFirst().orElse(null)
         }
         Assert.assertNotNull("[${target.id}] Missing audit session dir $expectedDirPrefix", sessionDir)
         val chunk1 = sessionDir!!.resolve("chunks").resolve("001")
-        Assert.assertTrue(java.nio.file.Files.isRegularFile(chunk1.resolve("input.txt")))
-        Assert.assertTrue(java.nio.file.Files.isRegularFile(chunk1.resolve("output.txt")))
+        Assert.assertTrue(Files.isRegularFile(chunk1.resolve("input.txt")))
+        Assert.assertTrue(Files.isRegularFile(chunk1.resolve("output.txt")))
         println(
             "[AI LIVE MATRIX PASS] provider=${target.id}, dataset=${dataset.id}, op=$operation, " +
                 "model=$selectedModelId, processed=${summary.processedCount}, warnings=${summary.warnings.size}, " +
