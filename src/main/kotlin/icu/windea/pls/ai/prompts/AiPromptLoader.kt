@@ -71,7 +71,7 @@ class AiPromptLoader(
     }
 
     companion object {
-        private val PLACEHOLDER_REGEX = Regex("\\{\\{([a-zA-Z0-9_]+)\\}\\}")
+        private val PLACEHOLDER_REGEX = Regex("""\{\{([a-zA-Z0-9_]+)}}""")
 
         val DEFAULT: AiPromptLoader = AiPromptLoader()
     }

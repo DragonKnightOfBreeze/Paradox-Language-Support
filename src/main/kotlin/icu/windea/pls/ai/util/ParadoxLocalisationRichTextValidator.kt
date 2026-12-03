@@ -20,9 +20,9 @@ data class ParadoxLocalisationRichTextCheckResult(
  * 在不依赖额外 PSI 解析的前提下及时发出告警，辅助定位模型破坏格式的情况。
  */
 object ParadoxLocalisationRichTextValidator {
-    private val parameterRegex = Regex("(?<!\\\\)\\$([^$\\r\\n]+?)\\$")
-    private val iconRegex = Regex("£([^£\\r\\n]+?)£")
-    private val textIconRegex = Regex("(?<![$\\w])@([A-Za-z0-9_.\\-]+)!")
+    private val parameterRegex = Regex("""(?<!\\)\$([^$\r\n]+?)\$""")
+    private val iconRegex = Regex("""£([^£\r\n]+?)£""")
+    private val textIconRegex = Regex("""(?<![$\w])@([A-Za-z0-9_.\-]+)!""")
 
     /**
      * 校验 [resultText] 是否保留了 [sourceText] 中的关键富文本定界符结构。

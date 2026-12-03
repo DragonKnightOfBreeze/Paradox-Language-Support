@@ -7,7 +7,13 @@ package icu.windea.pls.ai.providers
  * 且语义版本号最新的对话模型，服务于快速推荐与自动化测试选型。
  */
 object AiModelSelector {
-    private val fastKeywords = setOf("flash", "mini", "nano", "haiku", "lite")
+    private val fastKeywords = setOf(
+        "flash",
+        "mini",
+        "nano",
+        "haiku",
+        "lite",
+    )
     private val nonChatKeywords = setOf(
         "embedding",
         "embed",
@@ -25,16 +31,29 @@ object AiModelSelector {
         "live",
         "robotics",
     )
-    private val reasoningKeywords = setOf("reasoner", "thinking", "r1", "o1", "o3", "o4")
-    private val unstableKeywords = setOf("preview", "exp", "experimental", "alpha", "beta")
+    private val reasoningKeywords = setOf(
+        "reasoner",
+        "thinking",
+        "r1",
+        "o1",
+        "o3",
+        "o4",
+    )
+    private val unstableKeywords = setOf(
+        "preview",
+        "exp",
+        "experimental",
+        "alpha",
+        "beta",
+    )
 
-    private val tokenSplitRegex = Regex("[-_:/\\s]+")
-    private val dottedVersionRegex = Regex("^v?(\\d{1,2}(?:\\.\\d{1,2})+)[a-z]?$")
-    private val singleVersionRegex = Regex("^v?(\\d{1,2})[a-z]?$")
-    private val sizeOrContextRegex = Regex("^\\d+(?:\\.\\d+)?[kmb]$")
-    private val dateStampRegex = Regex("^(20\\d{6})$")
-    private val isoYearRegex = Regex("^(20\\d{2})$")
-    private val twoDigitRegex = Regex("^\\d{2}$")
+    private val tokenSplitRegex = Regex("""[-_:/\s]+""")
+    private val dottedVersionRegex = Regex("""^v?(\d{1,2}(?:\.\d{1,2})+)[a-z]?$""")
+    private val singleVersionRegex = Regex("""^v?(\d{1,2})[a-z]?$""")
+    private val sizeOrContextRegex = Regex("""^\d+(?:\.\d+)?[kmb]$""")
+    private val dateStampRegex = Regex("""^(20\d{6})$""")
+    private val isoYearRegex = Regex("""^(20\d{2})$""")
+    private val twoDigitRegex = Regex("""^\d{2}$""")
 
     /** 从描述符列表中挑选最符合“快速且最新”的模型，列表为空时返回 `null`。 */
     fun selectFastModel(models: List<AiModelDescriptor>): AiModelDescriptor? {

@@ -13,7 +13,7 @@ data class LocalisationAiResult(
     companion object {
         @JvmField val EMPTY = LocalisationAiResult("", "")
 
-        private val LIST_PREFIX_REGEX = Regex("^(?:[-*+]|\\d+[.)])\\s+")
+        private val LIST_PREFIX_REGEX = Regex("""^(?:[-*+]|\d+[.)])\s+""")
 
         /**
          * 从单行模型输出中容错解析 [LocalisationAiResult]。

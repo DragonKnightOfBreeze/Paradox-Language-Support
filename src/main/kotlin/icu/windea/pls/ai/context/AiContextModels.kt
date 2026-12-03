@@ -82,9 +82,9 @@ data class AiContextRequest(
  * @property truncated 是否因字符或 Token 预算触发了截断或丢弃。
  */
 data class AiContextCollectionResult(
-    val items: List<AiContextItem>,
-    val totalChars: Int,
-    val estimatedTokens: Int,
+    val items: List<AiContextItem> = emptyList(),
+    val totalChars: Int = 0,
+    val estimatedTokens: Int = 0,
     val truncated: Boolean = false,
 ) {
     /** 返回属于指定 [sections] 的所有上下文片段。 */
@@ -110,11 +110,6 @@ data class AiContextCollectionResult(
         get() = formatSections(AiContextSection.SYNTAX_NOTES)
 
     companion object {
-        val EMPTY: AiContextCollectionResult = AiContextCollectionResult(
-            items = emptyList(),
-            totalChars = 0,
-            estimatedTokens = 0,
-            truncated = false,
-        )
+        @JvmField val EMPTY: AiContextCollectionResult = AiContextCollectionResult()
     }
 }
