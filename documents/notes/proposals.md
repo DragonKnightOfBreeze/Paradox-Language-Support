@@ -55,4 +55,4 @@
 
 ### AI 集成
 
-- [`icu.windea.pls.ai` 模块轻量化瘦身与架构重设计（Spike 1）](proposals/lightweight-ai-module.md)
+- [`icu.windea.pls.ai` 模块轻量化瘦身与架构重设计（Spike 1）](proposals/lightweight-ai-module.md) *（已实施，详见 [ADR](adr/lightweight-ai-module-v3.1.1.md)）*

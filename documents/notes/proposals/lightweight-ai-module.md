@@ -3,7 +3,7 @@
 > - 模块：AI 集成（`icu.windea.pls.ai`）
 > - 版本：v3.1.0+
 > - 日期：2026-11-30
-> - 状态：孵化中
+> - 状态：已实施（已晋升 ADR：[lightweight-ai-module-v3.1.1.md](../adr/lightweight-ai-module-v3.1.1.md)）
 > - 标签：`ai` / `lightweight` / `providers` / `architecture`
 > - 参考调研：[report-ai-module-3.1.0.md](../reports/report-ai-module-3.1.0.md)、[report-ai-reference-opencode-3.1.0.md](../reports/report-ai-reference-opencode-3.1.0.md)、[report-ai-reference-rikkahub-3.1.0.md](../reports/report-ai-reference-rikkahub-3.1.0.md)、[report-ai-reference-proxyai-3.1.0.md](../reports/report-ai-reference-proxyai-3.1.0.md)
 
@@ -81,7 +81,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 
 ### 4. `prompts` 模块瘦身、缓存友好与可自定义附加说明
 
-- **废除自定义模板引擎**：删除 455 行 `PromptTemplateEngine` / `PromptTemplateImpl`、指令注册表及 655 行引擎测试，并将 [prompt-template-engine.md](../../design/prompt-template-engine.md) 与用户参考文档（`docs/zh/ai.md`、`docs/en/ai.md`）明确纳入同步清理与更新范围。
+- **废除自定义模板引擎**：删除 455 行 `PromptTemplateEngine` / `PromptTemplateImpl`、指令注册表及 655 行引擎测试，并将 `documents/design/prompt-template-engine.md` 与用户参考文档（`docs/zh/ai.md`、`docs/en/ai.md`）明确纳入同步清理与更新范围。
 - **仅使用规范英文提示词**：移除 `src/main/resources/prompts/` 中重复的 4 份 `_zh.md` 文件，只保留规范精炼的英文 `.md` 片段资源（顺手修正旧版 `localisation-text-syntax.md` 中参数示例缺 `$` 与文本图标格式笔误）。
 - **简单加载与类型安全组装**：资源通过轻量的 `loadText` 加载（允许必要内存缓存），内部**不再解析任何 `@if`/`@include` 指令**，仅支持受控的 `{{var}}` 占位符替换；所有条件逻辑、段落拼装与由 `context/` 产出的片段注入均由 Kotlin 侧的 `AiPromptManager`（或 `...Prompts`）完成，并补充单测校验变量键与占位符严格一致。
 - **Prompt Caching 友好的前缀结构与 XML 分隔**：将**完全静态不变的角色定义、输出格式规范与禁止项置于 System Prompt 最前部**，确保跨游戏、跨文件、跨批次共享稳定前缀以兼容各家提示词缓存；将随任务或批次变化的内容（游戏类型、目标语言、上下文贡献、按需扫描的语法提示、附加说明、待处理条目）按稳定度由高到低依次置于后部或用户消息中，并使用清晰的 XML 标签（如 `<rules>`、`<extra_instructions>`、`<context>`、`<syntax_notes>`、`<entries>`）隔离指令边界与含特殊符号的本地化文本。

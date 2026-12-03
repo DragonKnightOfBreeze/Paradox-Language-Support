@@ -1,19 +1,41 @@
 # AI Integration
 
-As foundational infrastructure, beyond language support and general toolchains, this plugin also provides basic AI functionality (MVP state).
-These features primarily focus on translating and polishing localisation text, aiming to offer more intelligent assistance for text processing during mod development.
+As foundational infrastructure, beyond language support and general toolchains, this plugin also provides built-in AI features focused on localisation text processing (MVP scope), offering assistance for translating and polishing mod text.
 
 > [!note]
-> The plugin’s positioning is as infrastructure: language support and general toolchains. It does not, and is not planned to, provide more advanced or customized AI features.
+> The plugin’s positioning is as infrastructure: language support and general toolchains.
+> The AI module is intentionally scoped to Paradox localisation translation and polishing; it does not include, and is not planned to include, general agent loops, RAG pipelines, or inline code completion.
 
 ## Settings Page {#settings-page}
 
-<!-- @see icu.windea.pls.ai.settings.PlsAiSettingsConfigurable -->
-<!-- @see icu.windea.pls.ai.settings.PlsAiSettings -->
+<!-- @see icu.windea.pls.ai.settings.AiSettingsConfigurable -->
+<!-- @see icu.windea.pls.ai.settings.AiSettings -->
 
-In the IDE settings, navigate to `Languages & Frameworks > Paradox Chronicle > AI` to open the settings page for AI.
+In the IDE settings, navigate to `Languages & Frameworks > Paradox Chronicle > AI` to open the AI settings page.
 
-Here you can configure whether to enable AI integration, specific settings for relevant features (such as chunk size and memory size for localisation entries), and the AI service provider (supporting OpenAI-compatible interfaces, Anthropic-compatible interfaces, and local models like Ollama).
+The top section provides the **Enable AI integration** toggle, quick **Default provider / Default model** selectors, and a scope & troubleshooting note.
+The plugin **does not hardcode a default provider or model**; you need to add/enable a provider and select a default model before first use.
+Detailed sections below start collapsed by default:
+
+- **General**: Configures the master AI toggle and default `(Provider, Model)` selection.
+- **Features**: Controls toggles for **localisation translation** and **localisation polishing** (both enabled by default), plus persistent multi-line **Global extra instructions** appended to the system prompt.
+- **Context Injection**: All contributors are enabled by default with per-contributor switches and character/token budget limits (default budget: `4,000` characters / `1,200` estimated tokens):
+  - **Game type, mod name, and file path metadata**
+  - **Localisation key namespace and prefix/suffix clues**
+  - **Adjacent entries window in the same file** (default `3` before/after)
+  - **Existing reference text from other locales** (comma-separated reference locale IDs, defaulting to `l_english` and at most `5` entries)
+  - **On-demand rich text syntax notes** (scans PSI nodes actually present in the current batch and injects matching preservation rules only when needed)
+  - **Synthetic anchor memory** (injects a small number of `key: source -> result` anchors from the end of the previous batch, defaulting to `3` pairs)
+- **Providers**: Manages channels through a three-layer `Protocol -> Provider -> Model` contract.
+  - **Protocols (`AiProtocol`)**: OpenAI Compatible (`OPENAI`), Anthropic (`ANTHROPIC`), Google Gemini (`GOOGLE`), and Ollama (`OLLAMA`).
+  - **Built-in Presets**: Includes presets for `OpenAI`, `Anthropic`, `Google Gemini`, `DeepSeek`, `Kimi (Moonshot)`, `GLM (Zhipu)`, `Qwen (DashScope)`, `OpenRouter`, `AIHubMix`, and `Ollama`, while also supporting custom providers for any protocol.
+  - **Connection Testing & Model Management**: Supports non-blocking **Test Connection** and **Fetch Models** (with searchable filtering) when editing a provider, along with manual model ID fallback; allows configuring model enablement, temperature, max output tokens, reasoning/thinking support, custom HTTP headers, extra JSON body, and timeout/retry overrides.
+  - **Credentials & Environment Variables (`AiCredentialManager`)**: API keys are stored asynchronously in the IDE `PasswordSafe` keyed by stable provider ID (never in plain-text XML), with full support for environment variable lookup and precedence (such as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` / `GOOGLE_API_KEY`, `DEEPSEEK_API_KEY` / `DEEPSEEK_KEY`, etc.; you can customize candidate variable names and choose whether env vars override stored keys).
+- **Behavior Details**: Configures dual chunking thresholds (defaults: `50` entries, `6,000` estimated characters, `1,800` estimated tokens), rich text delimiter mismatch warnings, aborting a chunk when output keys mismatch, and default connect timeout (`15,000` ms), request timeout (`120,000` ms), and max retries (`3`).
+
+> [!important]
+> **Upgrading from earlier versions**: Starting in `v3.1.1`, AI settings switched cleanly to `ChronicleAiSettings` (`AiSettings`) without an automatic XML migrator for legacy `PlsAiSettings` / `ChronicleAiSettings` data.
+> After upgrading, please revisit `Languages & Frameworks > Paradox Chronicle > AI` to re-configure your provider, default model, and API key (or rely on environment variables).
 
 ![](../assets/settings/settings_ai.png)
 
@@ -21,27 +43,28 @@ Here you can configure whether to enable AI integration, specific settings for r
 
 Currently, the AI features provided by the plugin fall into two main categories: **Translate Localisation Text** and **Polish Localisation Text**.
 
-These features can be triggered in several ways, including:
+When AI integration is enabled, these entry points stay available and can be triggered in two ways:
 
-- **Intentions**: Place the cursor on a localisation text in the editor and use `Alt + Enter` (or click the light bulb icon that appears). This is suitable for quick processing of a single entry or a selected range of text.
-- **Actions**: Trigger via the Tools menu, editor context menu, project view context menu, etc. Supports batch processing at the file or directory level.
+- **Intentions**: Place the cursor on a localisation text in the editor and use `Alt + Enter` (or click the light bulb icon) to process a single entry or selected range.
+- **Actions**: Trigger via the Tools menu, editor context menu, or project view context menu for batch processing at the file or directory level.
 
 <!-- @see icu.windea.pls.ai.intentions.localisation -->
 <!-- @see icu.windea.pls.ai.actions.localisation -->
 
+When triggering translation or polishing, the popup supports **multi-line one-off extra instructions** (`Ctrl + Enter` to submit, `Esc` to cancel) and an optional `(Provider, Model)` override (leaving it unset falls back to the settings default).
+If no enabled `(Provider, Model)` is selected or a request fails, an IDE notification displays a sanitized summary along with quick actions such as **Open AI Settings** (and **Open Provider Console** / **Open Billing Page** when defined by the preset).
+
 ### Translate Localisation Text
 
-Utilises AI to translate localisation text. Compared to traditional machine translation, AI translation can better incorporate context (including game type, mod name, file path, etc.) and automatically preserve special syntax within the localisation text (such as variable references, icons, commands, color formatting, etc.).
+Translates localisation text using AI while incorporating contextual clues and on-demand rich text syntax rules for the current batch, preserving variable references, icons, commands, and color formatting.
 
 The following variants are supported:
 
 - **Copy Translation Result**: Copies the translated text to the clipboard without modifying the original file.
 - **Replace with Translation Result**: Directly replaces the original text with the translated text.
-- **Translate Based on a Specific Language**: If localisation files for other languages exist (e.g., you are writing Chinese localisation but refer to an English localisation file), the AI can reference the text in that language for more accurate translation.
+- **Translate Based on a Specific Language**: If localisation files for other languages exist (for example, writing Chinese localisation while referencing an English localisation file), the AI can use that text as a reference for more accurate translation.
 
-When performing translation, you can input additional requirements via a dialog (e.g., "maintain a humorous tone" or "translate 'Empire' as '帝国'").
-
-<!-- @see icu.windea.pls.ai.intentions.localisation.AiCopyLocalisationWithTransltionIntention -->
+<!-- @see icu.windea.pls.ai.intentions.localisation.AiCopyLocalisationWithTranslationIntention -->
 <!-- @see icu.windea.pls.ai.intentions.localisation.AiReplaceLocalisationWithTranslationIntention -->
 <!-- @see icu.windea.pls.ai.intentions.localisation.AiCopyLocalisationWithTranslationFromLocaleIntention -->
 <!-- @see icu.windea.pls.ai.intentions.localisation.AiReplaceLocalisationWithTranslationFromLocaleIntention -->
@@ -55,7 +78,7 @@ When performing translation, you can input additional requirements via a dialog 
 
 ### Polish Localisation Text
 
-Utilises AI to polish existing localisation text, making it more natural, contextually appropriate, or stylistically specific. Additional requirements can also be input.
+Polishes existing localisation text using AI to make it more natural, contextually appropriate, or aligned with a target style. Also supports multi-line extra instructions and per-run model switching.
 
 The following variants are supported:
 
@@ -73,16 +96,17 @@ The following variants are supported:
 
 ## Execution Flow and Behaviour Details
 
-When an AI feature is triggered, the plugin executes the following process:
+When an AI feature is triggered, the plugin executes the following steps:
 
-1. **Collect Context**: The plugin extracts the target localisation text, along with necessary contextual information (such as game type, mod name, file path, localisation key, and syntax features supported by the current file).
-2. **Build Prompt**: Based on the specific operation type and configuration, the plugin uses a built-in template engine (`PromptTemplateEngine`) to construct the system and user messages to be sent to the AI.
-3. **Chunking and Streaming Requests**:
-   - To avoid exceeding the model's context window, the plugin groups localisation entries according to the "Chunk Size" setting.
-   - The plugin maintains a "Memory Window" to allow the AI to reference previous context when processing subsequent chunks.
-   - For actions (batch processing), the plugin executes requests concurrently at the file level and streams responses at the level of individual localisation entries within each file.
-4. **Apply Results**: Upon receiving the complete response, the plugin verifies that the returned key matches. Then, depending on the operation type, it either copies the result to the clipboard or directly replaces the text in the editor.
+1. **Collect Context**: Runs enabled `AiContextContributor` components inside a non-blocking read action (`smartReadAction`) to gather metadata, key namespaces, adjacent entries, cross-locale references, on-demand syntax notes, and previous-batch anchor memory, releasing all read locks before network IO.
+2. **Build Prompt**: `AiPromptManager` loads static English Markdown prompt fragments and assembles layered messages; a fixed static prefix comes first in the system prompt for prompt caching, followed by task directives and global extra instructions, while dynamic context, on-demand syntax rules, and delimited entries reside in the user message.
+3. **Chunking, Streaming, and Anchor Memory**:
+   - Splits batches according to both entry count and estimated character/token thresholds to fit model limits.
+   - Extracts trailing valid pairs from each completed chunk as synthetic anchor memory for the next chunk.
+   - Executes batch actions concurrently at the file level and streams responses via the lightweight built-in HTTP/SSE client.
+4. **Validate and Apply Results**: Parses and verifies returned keys (with defensive stripping of common wrapper artifacts), optionally checks rich text delimiters, and then copies results to the clipboard or replaces text in the editor.
 
 > [!info]
-> - Batch processing tasks can be cancelled at any time via the background task panel.
-> - Upon task completion, the IDE will display a notification indicating the execution status (success or partial success) and provide entry points for Revert and Reapply operations.
+> - Batch processing tasks can be cancelled at any time from the background tasks panel.
+> - Upon completion, the IDE displays a notification summarizing the outcome (success, partial success, or error), offering Revert/Reapply actions for document edits and quick links to AI Settings, console, or billing pages on configuration/request errors.
+> - If you encounter timeouts or authentication failures, use **Test Connection** in AI Settings and verify your API key, base URL, and IDE HTTP proxy configuration.
