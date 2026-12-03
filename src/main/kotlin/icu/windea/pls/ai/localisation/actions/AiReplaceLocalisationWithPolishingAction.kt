@@ -45,8 +45,8 @@ class AiReplaceLocalisationWithPolishingAction : ManipulateLocalisationActionBas
 
         val (files, data) = context
         withBackgroundProgress(project, ChronicleAiBundle.message("action.replaceLocalisationWithPolishing.progress.title")) action@{
-            val total = files.size
             val allContexts = mutableListOf<ParadoxLocalisationManipulationContext>().synced()
+            val total = files.size
             val processedRef = AtomicInteger()
             val errorRef = AtomicReference<Throwable>()
             val warningsFlag = AtomicBoolean(false)
@@ -56,6 +56,7 @@ class AiReplaceLocalisationWithPolishingAction : ManipulateLocalisationActionBas
                 reportRawProgress { rawReporter ->
                     val stepText = ChronicleBundle.message("manipulation.localisation.polish.replace.progress.filesStep", total)
                     rawReporter.text(stepText)
+                    rawReporter.fraction(0.0)
 
                     files.forEachConcurrent { file ->
                         val elements = findElements(e, file)
@@ -75,25 +76,18 @@ class AiReplaceLocalisationWithPolishingAction : ManipulateLocalisationActionBas
                                 LocalisationAiManager.execute(
                                     request = request,
                                     onProgress = { progressEvent ->
-                                        rawReporter.text(
-                                            LocalisationAiUiSupport.formatProgressText(
-                                                progressEvent,
-                                                "$stepText (${processedRef.get()} / $total)",
-                                            ),
-                                        )
+                                        rawReporter.text(LocalisationAiUiSupport.formatProgressText(progressEvent, stepText))
                                     },
                                 ) { locContext, _ ->
                                     withErrorRef(errorRef) { replaceText(locContext, project) }.getOrNull()
                                 }
                             }.getOrNull()
-                            if (summary != null && (summary.processedCount != contextsToHandle.size || summary.warnings.isNotEmpty() || summary.delimiterWarnings.isNotEmpty())) {
-                                warningsFlag.set(true)
-                            }
+                            if (summary != null && summary.hasWarnings()) warningsFlag.set(true)
                         }
 
                         val processed = processedRef.incrementAndGet()
+                        rawReporter.details(file.name + " ($processed/$total)")
                         rawReporter.fraction(processed / total.toDouble())
-                        rawReporter.text("$stepText ($processed / $total)")
                     }
                 }
             }

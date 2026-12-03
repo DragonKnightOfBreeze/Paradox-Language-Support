@@ -196,6 +196,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - [x] 新增 `LocalisationAiProgressEvent`/`LocalisationAiProgressStage`，在 `LocalisationAiManager` 发射去重阶段事件并接入全部 3 个 action 与 6 个 intention 的后台进度显示。
 - [x] 上调 `LocalisationAiOptions` 默认分块阈值（`100` / `24_000` / `6_000`）并消除 `DraftModel` 重复默认值定义。
 - [x] 新增 `AiThinkingLevel`/`AiModality` 与模型元数据全链路流转、4 协议元数据解析与 `Ollama` `/api/show` 探测、保守思考参数下发及设置对话框思考等级编辑，并更新单测与离线/真实端点矩阵及 `buildPlugin` 验证。
+- [x] 优化进度指示，统一使用 `text` + `details` + `fraction`。
 
 ---
 

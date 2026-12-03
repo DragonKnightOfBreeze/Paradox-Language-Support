@@ -19,6 +19,8 @@ import icu.windea.pls.core.withErrorRef
 import icu.windea.pls.lang.intentions.localisation.ManipulateLocalisationIntentionBase
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationService
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -41,15 +43,16 @@ class AiReplaceLocalisationWithPolishingIntention : ManipulateLocalisationIntent
         withBackgroundProgress(project, ChronicleAiBundle.message("intention.replaceLocalisationWithPolishing.progress.title")) action@{
             val contexts = readAction { elements.map { ParadoxLocalisationManipulationContext.create(it) }.toList() }
             val contextsToHandle = contexts.filter { it.needProcess }
+            val total = contextsToHandle.size
+            val processedRef = AtomicInteger()
             val errorRef = AtomicReference<Throwable>()
-            var withWarnings = false
+            val warningsFlag = AtomicBoolean(false)
             val runtime = withErrorRef(errorRef) { LocalisationAiUiSupport.resolveRuntime(data) }.getOrNull()
 
             if (runtime != null && contextsToHandle.isNotEmpty()) {
-                val total = contextsToHandle.size
-                var current = 0
                 reportRawProgress { rawReporter ->
-                    rawReporter.text(ChronicleBundle.message("manipulation.localisation.polish.replace.progress.step"))
+                    val stepText = ChronicleBundle.message("manipulation.localisation.polish.replace.progress.step")
+                    rawReporter.text(stepText)
                     rawReporter.fraction(0.0)
 
                     val request = LocalisationAiUiSupport.buildRequest(
@@ -63,25 +66,23 @@ class AiReplaceLocalisationWithPolishingIntention : ManipulateLocalisationIntent
                         LocalisationAiManager.execute(
                             request = request,
                             onProgress = { progressEvent ->
-                                rawReporter.text(LocalisationAiUiSupport.formatProgressText(progressEvent))
+                                rawReporter.text(LocalisationAiUiSupport.formatProgressText(progressEvent, stepText))
                             },
                         ) { locContext, result ->
                             withErrorRef(errorRef) { replaceText(locContext, project) }.getOrNull()
-                            current++
-                            rawReporter.text(ChronicleBundle.message("manipulation.localisation.polish.replace.progress.itemStep", result.key))
-                            rawReporter.fraction(current / total.toDouble())
+                            val processed =  processedRef.incrementAndGet()
+                            rawReporter.details(result.key + " ($processed/$total)")
+                            rawReporter.fraction(processed / total.toDouble())
                         }
                     }.getOrNull()
-                    if (summary != null && (summary.processedCount != contextsToHandle.size || summary.warnings.isNotEmpty() || summary.delimiterWarnings.isNotEmpty())) {
-                        withWarnings = true
-                    }
+                    if (summary != null && summary.hasWarnings()) warningsFlag.set(true)
                 }
             }
 
             val notification = LocalisationAiUiSupport.createOutcomeNotification(
                 project = project,
                 error = errorRef.get(),
-                withWarnings = withWarnings,
+                withWarnings = warningsFlag.get(),
                 runtime = runtime,
             ) { isSuccess, isPartial ->
                 val status = when {

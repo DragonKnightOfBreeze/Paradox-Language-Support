@@ -34,14 +34,15 @@ class ReplaceLocalisationFromLocaleAction : ManipulateLocalisationActionBase.Wit
 
         val (files, selectedLocale) = context
         withBackgroundProgress(project, ChronicleBundle.message("action.replaceLocalisationFromLocale.progress.title", selectedLocale.text)) action@{
-            val total = files.size
             val allContexts = mutableListOf<ParadoxLocalisationManipulationContext>().synced()
+            val total = files.size
             val processedRef = AtomicInteger()
             val errorRef = AtomicReference<Throwable>()
 
             reportRawProgress { rawReporter ->
                 val stepText = ChronicleBundle.message("manipulation.localisation.search.replace.progress.filesStep", total)
                 rawReporter.text(stepText)
+                rawReporter.fraction(0.0)
 
                 files.forEachConcurrent { file ->
                     val elements = findElements(e, file)
@@ -61,8 +62,8 @@ class ReplaceLocalisationFromLocaleAction : ManipulateLocalisationActionBase.Wit
                     }
 
                     val processed = processedRef.incrementAndGet()
+                    rawReporter.details(file.name + " ($processed/$total)")
                     rawReporter.fraction(processed / total.toDouble())
-                    rawReporter.text("$stepText ($processed / $total)")
                 }
             }
 

@@ -13,4 +13,8 @@ data class LocalisationAiSummary(
     val usage: AiUsage? = null,
     val warnings: List<String> = emptyList(),
     val delimiterWarnings: List<LocalisationRichTextCheckResult> = emptyList(),
-)
+) {
+    fun hasWarnings(): Boolean {
+        return processedCount != totalCount || warnings.isNotEmpty() || delimiterWarnings.isNotEmpty()
+    }
+}

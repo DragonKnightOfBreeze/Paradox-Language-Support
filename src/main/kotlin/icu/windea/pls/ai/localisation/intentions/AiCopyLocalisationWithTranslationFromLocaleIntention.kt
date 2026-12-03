@@ -24,6 +24,8 @@ import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationService
 import icu.windea.pls.lang.selectLocale
 import java.awt.datatransfer.StringSelection
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -48,8 +50,10 @@ class AiCopyLocalisationWithTranslationFromLocaleIntention : ManipulateLocalisat
         withBackgroundProgress(project, ChronicleAiBundle.message("intention.copyLocalisationWithTranslationFromLocale.progress.title", selectedLocale.text)) action@{
             val contexts = readAction { elements.map { ParadoxLocalisationManipulationContext.create(it) }.toList() }
             val contextsToHandle = contexts.filter { it.needProcess }
+            val total = contextsToHandle.size
+            val processedRef = AtomicInteger()
             val errorRef = AtomicReference<Throwable>()
-            var withWarnings = false
+            val warningsFlag = AtomicBoolean(false)
             val runtime = withErrorRef(errorRef) { LocalisationAiUiSupport.resolveRuntime(data) }.getOrNull()
 
             run {
@@ -58,10 +62,9 @@ class AiCopyLocalisationWithTranslationFromLocaleIntention : ManipulateLocalisat
                     withErrorRef(errorRef) { searchText(locContext, project, selectedLocale) }.getOrNull()
                 }
                 val targetLocale = readAction { selectLocale(file) } ?: return@run
-                val total = contextsToHandle.size
-                var current = 0
                 reportRawProgress { rawReporter ->
-                    rawReporter.text(ChronicleBundle.message("manipulation.localisation.translate.progress.step"))
+                    val stepText = ChronicleBundle.message("manipulation.localisation.translate.progress.step")
+                    rawReporter.text(stepText)
                     rawReporter.fraction(0.0)
 
                     val request = LocalisationAiUiSupport.buildRequest(
@@ -76,17 +79,15 @@ class AiCopyLocalisationWithTranslationFromLocaleIntention : ManipulateLocalisat
                         LocalisationAiManager.execute(
                             request = request,
                             onProgress = { progressEvent ->
-                                rawReporter.text(LocalisationAiUiSupport.formatProgressText(progressEvent))
+                                rawReporter.text(LocalisationAiUiSupport.formatProgressText(progressEvent, stepText))
                             },
                         ) { _, result ->
-                            current++
-                            rawReporter.text(ChronicleBundle.message("manipulation.localisation.translate.progress.itemStep", result.key))
-                            rawReporter.fraction(current / total.toDouble())
+                            val processed =  processedRef.incrementAndGet()
+                            rawReporter.details(result.key + " ($processed/$total)")
+                            rawReporter.fraction(processed / total.toDouble())
                         }
                     }.getOrNull()
-                    if (summary != null && (summary.processedCount != contextsToHandle.size || summary.warnings.isNotEmpty() || summary.delimiterWarnings.isNotEmpty())) {
-                        withWarnings = true
-                    }
+                    if (summary != null && summary.hasWarnings()) warningsFlag.set(true)
                 }
             }
 
@@ -97,7 +98,7 @@ class AiCopyLocalisationWithTranslationFromLocaleIntention : ManipulateLocalisat
             val notification = LocalisationAiUiSupport.createOutcomeNotification(
                 project = project,
                 error = errorRef.get(),
-                withWarnings = withWarnings,
+                withWarnings = warningsFlag.get(),
                 runtime = runtime,
             ) { isSuccess, isPartial ->
                 val status = when {
