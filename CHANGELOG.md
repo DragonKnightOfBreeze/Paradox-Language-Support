@@ -5,9 +5,13 @@
 - [ ] 优化合并索引的构建逻辑，减少耗时 / Optimize the building logic of the merged index to reduce time consumption
 - [ ] 分析与优化构建索引时的性能和内存占用 / Analyze and optimize performance and memory during indexing
 - [ ] 分析与优化完成项目分析后的性能和内存占用 / Analyze and optimize performance and memory after finishing project analysis
-- [ ] 完善测试用例 / Improve test cases
+
+## 3.1.1
+
 - [x] 修复自 IDEA 2026.1 起无法从快速文档等 `BrowserUtil` 入口通过 `steam://` 自定义协议链接正确打开 Steam 客户端的问题，并同步优化 `SpecialUrlService` 的调度与上下文传递 / Fix the issue since IDEA 2026.1 where `steam://` custom protocol links from quick documentation and other `BrowserUtil` entries failed to open the Steam client, and refine coroutine dispatching and context propagation in `SpecialUrlService`
-- [x] 重构 AI 模块并移除 `LangChain4J` 依赖，改为基于 JDK `HttpClient` 与 Kotlin 协程的轻量客户端，重构三层 `Protocol -> Provider -> Model` 提供商体系、可控上下文注入与静态英文提示词组装，并将 AI 设置干净切换至 `ChronicleAiSettings` / Refactor the AI module and remove `LangChain4J` dependencies in favor of a lightweight JDK `HttpClient` + Kotlin coroutines client, three-layer `Protocol -> Provider -> Model` providers, controllable context injection, static English prompt assembly, and a clean settings switch to `ChronicleAiSettings`
+- [x] 重构 AI 模块并移除 `LangChain4J` 依赖，改为基于 JDK `HttpClient` 与 Kotlin 协程的轻量客户端，使用三层 `Protocol -> Provider -> Model` 提供商体系、可控上下文注入与静态英文提示词组装，优化架构并瘦身插件包 / Refactor the AI module and remove `LangChain4J` dependencies in favor of a lightweight client based on JDK `HttpClient` and Kotlin coroutines, using a three-layer `Protocol -> Provider -> Model` provider system, controllable context injection, and static English prompt assembly, to optimize the architecture and slim down the plugin package
+- [ ] 改进测试数据 / Improve test data 
+- [ ] 补充测试用例 / Add test cases
 
 ## 3.1.0 - 2026-12-01
 
