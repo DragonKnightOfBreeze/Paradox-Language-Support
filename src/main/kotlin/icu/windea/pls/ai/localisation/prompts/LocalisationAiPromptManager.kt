@@ -1,7 +1,6 @@
 package icu.windea.pls.ai.localisation.prompts
 
 import icu.windea.pls.ai.context.AiContextCollectionResult
-import icu.windea.pls.ai.localisation.LocalisationAiLocaleSupport
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
 import icu.windea.pls.ai.prompts.AiPromptLoader
 import icu.windea.pls.ai.prompts.AiPromptMessages
@@ -128,10 +127,10 @@ object LocalisationAiPromptManager {
             put("game_type_title", gameType.title)
             put("game_type_id", gameType.id)
             if (sourceLocale != null) {
-                put("source_locale", LocalisationAiLocaleSupport.formatLocale(sourceLocale))
+                put("source_locale", sourceLocale.idWithText)
             }
             if (targetLocale != null) {
-                put("target_locale", LocalisationAiLocaleSupport.formatLocale(targetLocale))
+                put("target_locale", targetLocale.idWithText)
             }
         }
         return loader.renderTemplate(effectiveTemplate, variables, sourceName = path)

@@ -1,7 +1,6 @@
 package icu.windea.pls.ai.localisation.context
 
 import icu.windea.pls.ai.context.AiContextItem
-import icu.windea.pls.ai.localisation.LocalisationAiLocaleSupport
 import icu.windea.pls.core.castOrNull
 import icu.windea.pls.lang.fileInfo
 import icu.windea.pls.lang.selectFile
@@ -32,8 +31,8 @@ class LocalisationMetadataContextContributor : LocalisationAiContextContributorB
             appendLine("- Game: ${gameType.title} (${gameType.id})")
             if (modName != null) appendLine("- Mod: $modName")
             if (filePath.isNotBlank()) appendLine("- File path: $filePath")
-            if (sourceLocale != null) appendLine("- Source locale: ${LocalisationAiLocaleSupport.formatLocale(sourceLocale)}")
-            if (request.targetLocale != null) appendLine("- Target locale: ${LocalisationAiLocaleSupport.formatLocale(request.targetLocale)}")
+            if (sourceLocale != null) appendLine("- Source locale: ${sourceLocale.idWithText}")
+            if (request.targetLocale != null) appendLine("- Target locale: ${request.targetLocale.idWithText}")
         }.trimEnd()
 
         return listOf(

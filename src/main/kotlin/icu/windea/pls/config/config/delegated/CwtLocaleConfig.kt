@@ -57,7 +57,7 @@ interface CwtLocaleConfig : CwtDelegatedConfig<CwtProperty, CwtPropertyConfig>, 
 
     val text: String
     val shortId: String get() = name.removePrefix("l_")
-    val idWithText: String get() = if (text.isEmpty()) name else "$name ($text)"
+    val idWithText: String get() = if (text.isBlank()) name else "$name ($text)"
 
     override val configType: CwtConfigType get() = CwtConfigTypes.Locale
 

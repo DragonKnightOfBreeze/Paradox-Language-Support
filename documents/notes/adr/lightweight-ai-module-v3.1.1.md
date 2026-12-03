@@ -244,7 +244,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 
 ### Phase 7：防目标语泄露、Locale 对齐、`input.txt` 审计与中转站选型
 
-- 审计与格式化：`src/main/kotlin/icu/windea/pls/ai/audit/AiAuditModels.kt`、`AiAuditSession.kt`、`FileAiAuditSink.kt`、`src/main/kotlin/icu/windea/pls/ai/localisation/LocalisationAiLocaleSupport.kt`、`LocalisationAiManager.kt`、`prompts/LocalisationAiPromptManager.kt`、`src/main/resources/prompts/localisation/{translate-task.md,polish-task.md}`、`context/LocalisationMetadataContextContributor.kt`
+- 审计与格式化：`src/main/kotlin/icu/windea/pls/ai/audit/AiAuditModels.kt`、`AiAuditSession.kt`、`FileAiAuditSink.kt`、`LocalisationAiManager.kt`、`prompts/LocalisationAiPromptManager.kt`、`src/main/resources/prompts/localisation/{translate-task.md,polish-task.md}`、`context/LocalisationMetadataContextContributor.kt`
 - 防目标语泄露与自引用复核：`src/main/kotlin/icu/windea/pls/ai/localisation/context/LocalisationOtherLocaleContextContributor.kt`、`LocalisationParameterResolutionContextContributor.kt`
 - 中转站标识与选型策略：`src/main/kotlin/icu/windea/pls/ai/providers/AiProviderPresets.kt`、`AiProviderOptions.kt`、`AiModelSelector.kt`、`src/main/kotlin/icu/windea/pls/ai/settings/AiSettings.kt`、`AiSettingsDialogs.kt`、`AiSettingsOperations.kt`
 - 覆盖测试：`src/test/kotlin/icu/windea/pls/ai/audit/AiAuditTest.kt`、`localisation/prompts/LocalisationAiPromptManagerTest.kt`、`localisation/context/LocalisationAiContextTest.kt`、`providers/AiProviderRequestsAndModelsTest.kt`、`matrix/{AiTestMatrixSupport.kt,LocalisationAiDatasetContextTest.kt,LocalisationAiOfflineMatrixTest.kt,LocalisationAiMatrixTest.kt}`
