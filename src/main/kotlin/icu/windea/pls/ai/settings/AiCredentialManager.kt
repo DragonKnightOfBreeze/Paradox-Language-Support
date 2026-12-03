@@ -55,11 +55,13 @@ object AiCredentialManager {
     }
 
     /** 检查指定 [providerId] 是否已在 `PasswordSafe` 中保存非空 API Key。 */
+    @Suppress("unused")
     suspend fun hasApiKey(providerId: String): Boolean {
         return getApiKey(providerId) != null
     }
 
     /** 在 [Dispatchers.IO] 上异步删除指定 [providerId] 的 API Key。 */
+    @Suppress("unused")
     suspend fun removeApiKey(providerId: String) {
         setApiKey(providerId, null)
     }
@@ -90,11 +92,7 @@ object AiCredentialManager {
         val envKey = resolveEnvApiKey(provider.apiKeyEnvNames, environment)
         if (provider.preferEnvApiKey && envKey != null) return envKey
         val storedKey = getApiKey(provider.id)
-        return if (provider.preferEnvApiKey) {
-            envKey ?: storedKey
-        } else {
-            storedKey ?: envKey
-        }
+        return if (provider.preferEnvApiKey) storedKey else storedKey ?: envKey
     }
 
     /**
@@ -112,11 +110,7 @@ object AiCredentialManager {
         if (provider.preferEnvApiKey && envKey != null) return envKey
         if (explicitDraft != null) return explicitDraft
         val storedKey = getApiKey(provider.id)
-        return if (provider.preferEnvApiKey) {
-            envKey ?: storedKey
-        } else {
-            storedKey ?: envKey
-        }
+        return if (provider.preferEnvApiKey) storedKey else storedKey ?: envKey
     }
 
     /**

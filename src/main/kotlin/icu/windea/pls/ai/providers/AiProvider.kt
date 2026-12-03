@@ -145,7 +145,7 @@ internal object AiProviderSupport {
     ): String {
         var merged = buildJsonObject(builderAction)
         for (extra in listOf(providerExtra, modelExtra, requestExtra)) {
-            if (extra != null && extra.isNotEmpty()) {
+            if (!extra.isNullOrEmpty()) {
                 merged = mergeJsonObjects(merged, extra)
             }
         }

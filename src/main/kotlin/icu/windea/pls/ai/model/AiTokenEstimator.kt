@@ -33,6 +33,7 @@ class AiTokenEstimator {
     }
 
     /** 估算多段文本的总 Token 数量。 */
+    @Suppress("unused")
     fun estimateTokens(texts: Iterable<String>): Int {
         var total = 0
         for (text in texts) {

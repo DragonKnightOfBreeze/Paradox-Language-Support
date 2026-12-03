@@ -115,6 +115,7 @@ object AiErrorParser {
     }
 
     /** 按优先级从任意 [JsonElement] 中递归提取最具可读性的错误描述。 */
+    @Suppress("unused")
     fun extractDetail(element: JsonElement): String {
         return extractMessage(element) ?: element.toString()
     }

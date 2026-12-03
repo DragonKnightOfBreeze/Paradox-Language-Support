@@ -2,13 +2,13 @@ package icu.windea.pls.ai.transport
 
 import com.intellij.openapi.diagnostic.debug
 import com.intellij.openapi.diagnostic.logger
-import com.intellij.openapi.progress.ProcessCanceledException
 import icu.windea.pls.ai.model.AiError
 import icu.windea.pls.ai.model.AiException
 import icu.windea.pls.ai.model.AiHttpException
 import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.core.util.net.ProxyService
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
@@ -19,6 +19,7 @@ import kotlinx.coroutines.future.await
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStream
 import java.net.Proxy
@@ -34,6 +35,7 @@ import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 协议适配器构造完成的待发送 HTTP 请求描述。
@@ -154,7 +156,7 @@ class AiHttpTransport(
                 logger.debug {
                     "[AI HTTP] Retrying ${request.method} $redactedUrl attempt=$attempt/$totalAttempts status=${statusCode ?: -1} backoff=${backoffMs}ms error=${wrapped.message}"
                 }
-                delay(backoffMs!!)
+                delay(backoffMs!!.milliseconds)
             }
         }
     }
@@ -264,7 +266,7 @@ class AiHttpTransport(
                     "[AI HTTP] Retrying stream ${request.method} $redactedUrl attempt=$attempt/$totalAttempts " +
                         "status=${statusCode ?: -1} backoff=${backoffMs}ms error=${wrapped.message}"
                 }
-                delay(backoffMs!!)
+                delay(backoffMs!!.milliseconds)
             }
         }
     }
@@ -356,8 +358,9 @@ class AiHttpTransport(
         }
     }
 
-    private suspend fun kotlinx.coroutines.CoroutineScope.readSseStream(
-        reader: java.io.BufferedReader,
+    @Suppress("BlockingMethodInNonBlockingContext")
+    private suspend fun CoroutineScope.readSseStream(
+        reader: BufferedReader,
         decoder: AiStreamDecoder,
         emitChunk: suspend (AiStreamChunk) -> Unit,
     ) {
@@ -380,8 +383,9 @@ class AiHttpTransport(
         }
     }
 
-    private suspend fun kotlinx.coroutines.CoroutineScope.readNdjsonStream(
-        reader: java.io.BufferedReader,
+    @Suppress("BlockingMethodInNonBlockingContext")
+    private suspend fun CoroutineScope.readNdjsonStream(
+        reader: BufferedReader,
         decoder: AiStreamDecoder,
         emitChunk: suspend (AiStreamChunk) -> Unit,
     ) {
@@ -446,9 +450,9 @@ class AiHttpTransport(
     }
 
     private fun wrapTransportError(e: Throwable): Throwable {
-        if (e is AiException || e is CancellationException || e is ProcessCanceledException) return e
+        if (e is AiException || e is CancellationException) return e
         val isTimeout = e is HttpTimeoutException || e is SocketTimeoutException
-        if (e is IOException || isTimeout) {
+        if (isTimeout || e is IOException) {
             val rawMessage = e.message?.takeIf { it.isNotBlank() } ?: if (isTimeout) "Request timed out" else "Network I/O error"
             val message = AiErrorParser.redactSecrets(rawMessage)
             return AiException(AiError.Transport(message = message, isTimeout = isTimeout, cause = e), e)

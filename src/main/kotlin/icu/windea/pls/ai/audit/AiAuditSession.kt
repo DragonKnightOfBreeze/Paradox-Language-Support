@@ -44,15 +44,11 @@ class AiAuditSession(
         for (stat in record.contributorRecords) {
             contributorIds += stat.id
             val existing = aggregatedContributorStats[stat.id]
-            aggregatedContributorStats[stat.id] = if (existing == null) {
-                stat
-            } else {
-                existing.copy(
-                    itemCount = existing.itemCount + stat.itemCount,
-                    charCount = existing.charCount + stat.charCount,
-                    acceptedCount = existing.acceptedCount + stat.acceptedCount,
-                )
-            }
+            aggregatedContributorStats[stat.id] = existing?.copy(
+                itemCount = existing.itemCount + stat.itemCount,
+                charCount = existing.charCount + stat.charCount,
+                acceptedCount = existing.acceptedCount + stat.acceptedCount,
+            ) ?: stat
         }
 
         val sanitizedAttemptLogs = record.attemptLogs.map { attempt ->

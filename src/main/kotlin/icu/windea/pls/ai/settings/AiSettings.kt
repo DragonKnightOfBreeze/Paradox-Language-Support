@@ -81,6 +81,7 @@ class AiSettings : SerializablePersistentStateComponent<AiSettings.State>(State(
         }
 
         /** 返回全部已启用且至少包含一个已启用模型的提供商列表。 */
+        @Suppress("unused")
         fun enabledProvidersWithModels(): List<AiProviderSettings> {
             return providers.filter { it.enabled && it.models.any { m -> m.enabled } }
         }

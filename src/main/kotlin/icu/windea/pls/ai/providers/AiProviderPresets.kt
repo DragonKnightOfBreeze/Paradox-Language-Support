@@ -169,6 +169,7 @@ object AiProviderPresets {
         return all.firstOrNull { it.id.equals(id, ignoreCase = true) }
     }
 
+    @Suppress("unused")
     fun forProtocol(protocol: AiProtocol): List<AiProviderPreset> {
         return all.filter { it.protocol == protocol }
     }

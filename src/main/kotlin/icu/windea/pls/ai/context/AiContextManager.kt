@@ -86,7 +86,7 @@ object AiContextManager {
 
         // 2. 排序：优先按优先级升序，其次按分区顺序与 ID 稳定排序
         val prioritized = deduplicated.values.sortedWith(
-            compareBy<Pair<String, AiContextItem>>({ it.second.priority }, { it.second.section.order }, { it.second.id }),
+            compareBy({ it.second.priority }, { it.second.section.order }, { it.second.id }),
         )
 
         // 3. 按总字符数与粗略 Token 预算裁剪
@@ -130,7 +130,7 @@ object AiContextManager {
 
         // 4. 输出顺序按 section 排序权重分组后再按 priority 排列，确保提示词结构稳定
         val ordered = accepted.map { it.second }.sortedWith(
-            compareBy<AiContextItem>({ it.section.order }, { it.priority }, { it.id }),
+            compareBy({ it.section.order }, { it.priority }, { it.id }),
         )
 
         logger.debug {

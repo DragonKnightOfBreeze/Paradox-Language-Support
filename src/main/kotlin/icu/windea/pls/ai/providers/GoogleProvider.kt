@@ -97,7 +97,7 @@ class GoogleProvider(
                     if (message.role == AiRole.SYSTEM) continue
                     val role = when (message.role) {
                         AiRole.ASSISTANT -> "model"
-                        AiRole.USER, AiRole.SYSTEM -> "user"
+                        AiRole.USER -> "user"
                     }
                     addJsonObject {
                         put("role", role)

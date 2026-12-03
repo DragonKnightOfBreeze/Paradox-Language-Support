@@ -539,6 +539,7 @@ class AiModelDialog(initialModel: AiModelSettings) : DialogWrapper(null) {
 /**
  * 远端模型列表搜索筛选与批量勾选添加对话框。
  */
+@Suppress("CanBeParameter")
 class AiFetchModelsDialog(
     private val allModels: List<AiModelDescriptor>,
     private val alreadyConfiguredIds: Set<String>,
