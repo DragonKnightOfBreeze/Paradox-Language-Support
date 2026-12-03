@@ -94,7 +94,7 @@ class OpenAiProvider(
         )
         val temperature = request.temperature ?: modelOptions.temperature
         val maxTokens = request.maxTokens ?: modelOptions.maxTokens
-        val reasoningEffort = AiModelCapabilities.resolveOpenAiReasoningEffort(providerOptions, modelOptions)
+        val thinkingParams = AiModelCapabilities.resolveOpenAiThinking(providerOptions, modelOptions)
         val body = buildMergedJsonBody(providerOptions.extraBody, modelOptions.extraBody, request.extraBody) {
             put("model", modelOptions.id)
             putJsonArray("messages") {
@@ -115,7 +115,8 @@ class OpenAiProvider(
             put("stream_options", buildJsonObject { put("include_usage", true) })
             if (temperature != null) put("temperature", temperature)
             if (maxTokens != null) put("max_tokens", maxTokens)
-            if (reasoningEffort != null) put("reasoning_effort", reasoningEffort)
+            thinkingParams.thinking?.let { put("thinking", it) }
+            thinkingParams.reasoningEffort?.let { put("reasoning_effort", it) }
         }
         return AiPreparedRequest(
             uri = buildEndpointUri(providerOptions.baseUrl, "chat/completions"),

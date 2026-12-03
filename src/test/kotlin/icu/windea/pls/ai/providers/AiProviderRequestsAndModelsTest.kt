@@ -310,17 +310,24 @@ class AiProviderRequestsAndModelsTest {
                     "input_modalities": ["text", "image", "audio"],
                     "output_modalities": ["text"]
                   }
+                },
+                {
+                  "id": "deepseek-v4.1-flash",
+                  "name": "DeepSeek V4.1 Flash",
+                  "supported_parameters": ["temperature", "max_tokens"]
                 }
               ]
             }
         """.trimIndent()
         val openAiModels = OpenAiProvider.DEFAULT.parseListModelsResponse(openRouterJson)
-        Assert.assertEquals(2, openAiModels.size)
+        Assert.assertEquals(3, openAiModels.size)
         Assert.assertEquals(200_000, openAiModels[0].contextLength)
         Assert.assertTrue(openAiModels[0].supportsThinking)
         Assert.assertEquals(1_000_000, openAiModels[1].contextLength)
         Assert.assertTrue(openAiModels[1].supportsThinking)
         Assert.assertEquals(setOf(AiModality.TEXT, AiModality.IMAGE, AiModality.AUDIO), openAiModels[1].inputModalities)
+        Assert.assertTrue(openAiModels[2].supportsThinking)
+        Assert.assertEquals(setOf(AiThinkingLevel.NONE, AiThinkingLevel.LOW, AiThinkingLevel.HIGH), openAiModels[2].supportedThinkingLevels)
 
         val googleJson = """
             {
@@ -447,12 +454,42 @@ class AiProviderRequestsAndModelsTest {
         Assert.assertEquals("low", oaiGpt5["reasoning_effort"]?.jsonPrimitive?.contentOrNull)
 
         val deepSeekProvider = AiProviderPresets.DEEPSEEK.toOptions(apiKey = "sk-ds")
-        val dsReasoner = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(deepSeekProvider, AiModelOptions(id = "deepseek-reasoner"), chatReq).body!!)
-        Assert.assertFalse(dsReasoner.containsKey("reasoning_effort"))
+        val dsReasonerAuto = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(deepSeekProvider, AiModelOptions(id = "deepseek-reasoner"), chatReq).body!!)
+        Assert.assertEquals("enabled", dsReasonerAuto["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertEquals("low", dsReasonerAuto["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
+
+        val dsReasonerNone = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(deepSeekProvider, AiModelOptions(id = "deepseek-reasoner", thinkingLevel = AiThinkingLevel.NONE), chatReq).body!!)
+        Assert.assertEquals("enabled", dsReasonerNone["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertEquals("low", dsReasonerNone["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
+
+        val dsReasonerHigh = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(deepSeekProvider, AiModelOptions(id = "deepseek-reasoner", thinkingLevel = AiThinkingLevel.HIGH), chatReq).body!!)
+        Assert.assertEquals("enabled", dsReasonerHigh["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertEquals("high", dsReasonerHigh["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
+
+        val dsFlashAuto = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(deepSeekProvider, AiModelOptions(id = "deepseek-flash"), chatReq).body!!)
+        Assert.assertEquals("disabled", dsFlashAuto["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertFalse(dsFlashAuto.containsKey("reasoning_effort"))
+
+        val dsFlashLow = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(deepSeekProvider, AiModelOptions(id = "deepseek-flash", thinkingLevel = AiThinkingLevel.LOW), chatReq).body!!)
+        Assert.assertEquals("enabled", dsFlashLow["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertEquals("low", dsFlashLow["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
+
+        val dsFlashHigh = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(deepSeekProvider, AiModelOptions(id = "deepseek-flash", thinkingLevel = AiThinkingLevel.HIGH), chatReq).body!!)
+        Assert.assertEquals("enabled", dsFlashHigh["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertEquals("high", dsFlashHigh["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
 
         val aihubmixProvider = AiProviderPresets.AIHUBMIX.toOptions(apiKey = "sk-hub")
-        val hubDeepSeek = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(aihubmixProvider, AiModelOptions(id = "deepseek-v4.1-flash"), chatReq).body!!)
-        Assert.assertFalse(hubDeepSeek.containsKey("reasoning_effort"))
+        val hubDeepSeekAuto = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(aihubmixProvider, AiModelOptions(id = "deepseek-v4.1-flash"), chatReq).body!!)
+        Assert.assertEquals("disabled", hubDeepSeekAuto["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertFalse(hubDeepSeekAuto.containsKey("reasoning_effort"))
+
+        val hubDeepSeekNone = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(aihubmixProvider, AiModelOptions(id = "deepseek-v4.1-flash", thinkingLevel = AiThinkingLevel.NONE), chatReq).body!!)
+        Assert.assertEquals("disabled", hubDeepSeekNone["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertFalse(hubDeepSeekNone.containsKey("reasoning_effort"))
+
+        val hubDeepSeekHigh = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(aihubmixProvider, AiModelOptions(id = "deepseek-v4.1-flash", thinkingLevel = AiThinkingLevel.HIGH), chatReq).body!!)
+        Assert.assertEquals("enabled", hubDeepSeekHigh["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+        Assert.assertEquals("high", hubDeepSeekHigh["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
 
         val unknownRelay = AiProviderOptions(id = "relay", protocol = AiProtocol.OPENAI, baseUrl = "https://example.invalid/v1", apiKey = "sk-x")
         val relayAuto = JsonService.read<JsonObject>(OpenAiProvider.DEFAULT.buildChatRequest(unknownRelay, AiModelOptions(id = "o3-mini"), chatReq).body!!)

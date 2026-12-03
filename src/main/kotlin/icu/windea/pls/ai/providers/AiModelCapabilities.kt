@@ -15,6 +15,11 @@ import java.net.URI
  * - 默认 [AiThinkingLevel.AUTO] 下，优先关闭思考或降至模型版本实际允许的最低思考等级，避免无谓推理延迟与 HTTP 400 错误。
  */
 internal object AiModelCapabilities {
+    internal data class OpenAiThinkingParams(
+        val reasoningEffort: String? = null,
+        val thinking: JsonObject? = null,
+    )
+
     internal data class AnthropicThinkingParams(
         val thinking: JsonObject? = null,
         val outputConfig: JsonObject? = null,
@@ -53,8 +58,9 @@ internal object AiModelCapabilities {
 
         val supportsThinking = when {
             explicitLevelsCleaned.any { it != AiThinkingLevel.NONE } -> true
+            inferred.supportsThinking -> true
             explicitSupportsThinking != null -> explicitSupportsThinking
-            else -> inferred.supportsThinking
+            else -> false
         }
 
         val supportedLevels = when {
@@ -135,10 +141,10 @@ internal object AiModelCapabilities {
         }
     }
 
-    fun resolveOpenAiReasoningEffort(
+    fun resolveOpenAiThinking(
         providerOptions: AiProviderOptions,
         modelOptions: AiModelOptions,
-    ): String? {
+    ): OpenAiThinkingParams {
         val host = extractHost(providerOptions.baseUrl)
         val isOfficialOpenAi = host == "openai.com" || host.endsWith(".openai.com")
         val isOpenRouter = host == "openrouter.ai" || host.endsWith(".openrouter.ai")
@@ -151,10 +157,42 @@ internal object AiModelCapabilities {
             .filterTo(linkedSetOf()) { it != AiThinkingLevel.AUTO }
             .ifEmpty { inferred.levels }
 
+        if (isDeepSeekFamily) {
+            if (!effectiveSupportsThinking) return OpenAiThinkingParams()
+            val supported = effectiveSupported.ifEmpty { setOf(AiThinkingLevel.LOW, AiThinkingLevel.HIGH) }
+            val effectiveLevel = if (modelOptions.thinkingLevel == AiThinkingLevel.AUTO) {
+                lowestNonAutoLevel(supported, allowNone = true)
+            } else {
+                clampThinkingLevel(modelOptions.thinkingLevel, supported)
+            }
+            if (isOpenRouter) {
+                val effort = when (effectiveLevel) {
+                    AiThinkingLevel.NONE -> "none"
+                    AiThinkingLevel.MINIMAL, AiThinkingLevel.LOW -> "low"
+                    else -> "high"
+                }
+                return OpenAiThinkingParams(reasoningEffort = effort)
+            }
+            return when (effectiveLevel) {
+                AiThinkingLevel.NONE -> OpenAiThinkingParams(
+                    thinking = buildJsonObject { put("type", "disabled") },
+                )
+                AiThinkingLevel.MINIMAL, AiThinkingLevel.LOW -> OpenAiThinkingParams(
+                    reasoningEffort = "low",
+                    thinking = buildJsonObject { put("type", "enabled") },
+                )
+                AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH -> OpenAiThinkingParams(
+                    reasoningEffort = "high",
+                    thinking = buildJsonObject { put("type", "enabled") },
+                )
+                AiThinkingLevel.AUTO -> OpenAiThinkingParams()
+            }
+        }
+
         if (modelOptions.thinkingLevel == AiThinkingLevel.AUTO) {
-            // 仅对明确接受 OpenAI `reasoning_effort` 的渠道与模型下发保守最低等级，绝不对 DeepSeek 或未知中转/兼容端点猜测注入
-            if (!(isOfficialOpenAi || isOpenRouter)) return null
-            if (isDeepSeekFamily || !effectiveSupportsThinking) return null
+            // 仅对明确接受 OpenAI `reasoning_effort` 的渠道与模型下发保守最低等级，绝不对未知兼容端点猜测注入
+            if (!(isOfficialOpenAi || isOpenRouter)) return OpenAiThinkingParams()
+            if (!effectiveSupportsThinking) return OpenAiThinkingParams()
             val chosen = if (AiThinkingLevel.NONE in effectiveSupported) {
                 AiThinkingLevel.NONE
             } else if (AiThinkingLevel.MEDIUM in effectiveSupported && AiThinkingLevel.LOW !in effectiveSupported) {
@@ -162,17 +200,16 @@ internal object AiModelCapabilities {
             } else {
                 AiThinkingLevel.LOW
             }
-            return chosen.name.lowercase()
+            return OpenAiThinkingParams(reasoningEffort = chosen.name.lowercase())
         }
 
-        if (isDeepSeekFamily && !isOpenRouter) return null
-        if (!effectiveSupportsThinking) return null
+        if (!effectiveSupportsThinking) return OpenAiThinkingParams()
 
         val chosen = clampThinkingLevel(
             modelOptions.thinkingLevel,
             effectiveSupported.ifEmpty { setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH) },
         )
-        return chosen.name.lowercase()
+        return OpenAiThinkingParams(reasoningEffort = chosen.name.lowercase())
     }
 
     fun resolveAnthropicThinking(modelOptions: AiModelOptions, maxTokens: Int): AnthropicThinkingParams {
@@ -344,7 +381,7 @@ internal object AiModelCapabilities {
                 levels = setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH),
             )
         }
-        if (normalizedId.startsWith("deepseek-r1") || normalizedId.startsWith("qwq")) {
+        if (protocol == AiProtocol.OLLAMA && (normalizedId.startsWith("deepseek-r1") || normalizedId.startsWith("qwq"))) {
             return FamilyInference(
                 supportsThinking = true,
                 levels = setOf(AiThinkingLevel.NONE, AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH),
@@ -356,11 +393,31 @@ internal object AiModelCapabilities {
                 levels = setOf(AiThinkingLevel.NONE, AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH),
             )
         }
-        if (normalizedId.startsWith("deepseek") && (normalizedId.contains("reasoner") || normalizedId.contains("thinking"))) {
-            return FamilyInference(
-                supportsThinking = true,
-                levels = setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH),
-            )
+        if (normalizedId.startsWith("deepseek")) {
+            // 纯推理模型（如 deepseek-reasoner / deepseek-r1）：支持 LOW..HIGH（不可关闭）
+            if (normalizedId == "deepseek-reasoner" ||
+                normalizedId.startsWith("deepseek-reasoner-") ||
+                normalizedId.startsWith("deepseek-r1") ||
+                normalizedId.contains("thinking")
+            ) {
+                return FamilyInference(
+                    supportsThinking = true,
+                    levels = setOf(AiThinkingLevel.LOW, AiThinkingLevel.HIGH),
+                )
+            }
+            // 新代混合思考模型（如 deepseek-flash / deepseek-chat / deepseek-v3* / deepseek-v4*）：支持 NONE / LOW / HIGH，AUTO 默认取 NONE
+            if (normalizedId == "deepseek-flash" ||
+                normalizedId.startsWith("deepseek-flash-") ||
+                normalizedId == "deepseek-chat" ||
+                normalizedId.startsWith("deepseek-chat-") ||
+                normalizedId.startsWith("deepseek-v3") ||
+                normalizedId.startsWith("deepseek-v4")
+            ) {
+                return FamilyInference(
+                    supportsThinking = true,
+                    levels = setOf(AiThinkingLevel.NONE, AiThinkingLevel.LOW, AiThinkingLevel.HIGH),
+                )
+            }
         }
 
         return FamilyInference()
