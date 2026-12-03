@@ -102,11 +102,9 @@ object ParadoxLocalisationAiManager {
     fun manipulate(
         request: ParadoxLocalisationAiRequest,
         transport: AiHttpTransport = AiHttpTransport.DEFAULT,
-        contextManager: AiContextManager = AiContextManager,
-        promptManager: AiPromptManager = AiPromptManager,
     ): Flow<LocalisationAiResult> {
         return flow {
-            streamInternal(request, transport, contextManager, promptManager, null) { _, result ->
+            streamInternal(request, transport, null) { _, result ->
                 emit(result)
             }
         }
@@ -118,20 +116,16 @@ object ParadoxLocalisationAiManager {
     suspend fun execute(
         request: ParadoxLocalisationAiRequest,
         transport: AiHttpTransport = AiHttpTransport.DEFAULT,
-        contextManager: AiContextManager = AiContextManager,
-        promptManager: AiPromptManager = AiPromptManager,
         onEntry: suspend (ParadoxLocalisationManipulationContext, LocalisationAiResult) -> Unit = { _, _ -> },
     ): ParadoxLocalisationAiSummary {
         val reporter = ExecutionReporter()
-        streamInternal(request, transport, contextManager, promptManager, reporter, onEntry)
+        streamInternal(request, transport, reporter, onEntry)
         return reporter.buildSummary(totalCount = request.contexts.size)
     }
 
     private suspend fun streamInternal(
         request: ParadoxLocalisationAiRequest,
         transport: AiHttpTransport,
-        contextManager: AiContextManager,
-        promptManager: AiPromptManager,
         reporter: ExecutionReporter?,
         onEntry: suspend (ParadoxLocalisationManipulationContext, LocalisationAiResult) -> Unit,
     ) {
@@ -153,10 +147,10 @@ object ParadoxLocalisationAiManager {
         for ((chunkIdx, chunk) in chunks.withIndex()) {
             val chunkNumber = chunkIdx + 1
             // 1. 仅在 smartReadAction 内读取 PSI 与上下文；返回后立即释放读锁，绝不跨网络 IO 持锁
-            val (gameType, contextResult) = collectChunkContext(request, chunk, memoryAnchors, contextManager)
+            val (gameType, contextResult) = collectChunkContext(request, chunk, memoryAnchors)
 
             // 2. 在读锁外拼装提示词并转换为协议中立请求
-            val promptMessages = promptManager.buildLocalisationPromptsFromContexts(
+            val promptMessages = AiPromptManager.buildLocalisationPromptsFromContexts(
                 operation = request.operation,
                 contexts = chunk,
                 targetLocale = request.targetLocale,
@@ -280,7 +274,6 @@ object ParadoxLocalisationAiManager {
         request: ParadoxLocalisationAiRequest,
         chunk: List<ParadoxLocalisationManipulationContext>,
         memoryAnchors: List<AiContextMemoryAnchor>,
-        contextManager: AiContextManager,
     ): Pair<ParadoxGameType, AiContextCollectionResult> {
         val anchorSnapshot = memoryAnchors.toList()
         return smartReadAction(request.project) {
@@ -295,7 +288,7 @@ object ParadoxLocalisationAiManager {
                     memoryAnchors = anchorSnapshot,
                     options = request.aiOptions.contextOptions,
                 )
-                contextManager.collectInReadAction(contextRequest)
+                AiContextManager.collectInReadAction(contextRequest)
             } else {
                 AiContextCollectionResult.EMPTY
             }
