@@ -149,8 +149,9 @@ dependencies {
     // javassist - https://github.com/jboss-javassist/javassist
     implementation("org.javassist:javassist:3.33.0-GA")
 
-    // kotlinx-serialization - https://github.com/Kotlin/kotlinx.serialization
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+    // kotlinx-serialization - provided by IntelliJ Platform (1.11.0) at runtime; avoid bundling duplicate JARs into plugin lib/
+    // https://github.com/Kotlin/kotlinx.serialization
+    compileOnly("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
 
     // Persistence
 

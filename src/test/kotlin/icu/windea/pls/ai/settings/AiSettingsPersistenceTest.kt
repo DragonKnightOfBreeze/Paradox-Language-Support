@@ -1,9 +1,10 @@
 package icu.windea.pls.ai.settings
 
+import com.intellij.configurationStore.deserializeAndLoadState
 import com.intellij.configurationStore.saveSettings
+import com.intellij.configurationStore.serialize
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.PathManager
-import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.util.JDOMUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.runInEdtAndWait
@@ -15,7 +16,6 @@ import icu.windea.pls.ai.providers.AiThinkingLevel
 import icu.windea.pls.base.settings.ChronicleConfigSettings
 import icu.windea.pls.model.constants.ChronicleConstants
 import kotlinx.coroutines.runBlocking
-import org.jdom.Element
 import java.nio.file.Files
 import java.nio.file.Path
 import javax.swing.JCheckBox
@@ -100,19 +100,18 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             ),
         )
 
-        // 验证 PersistentStateComponentWithModificationTracker<Element> + JsonService（<state><![CDATA[...]]></state>）往返与兼容性
+        // 验证原生 SerializablePersistentStateComponent<State> + KotlinxSerializationBinding XML 往返与兼容性
         val service = AiSettings.getInstance()
         val backup = service.state
         try {
             service.loadState(original)
-            val serializedElement = service.getState()
+            val serializedElement = serialize(service.state)!!
             val xmlText = JDOMUtil.writeElement(serializedElement)
-            Assert.assertTrue(xmlText.contains("<state>"))
             Assert.assertTrue(xmlText.contains("deepseek"))
             Assert.assertTrue(xmlText.contains("CDATA"))
 
             val reloadedService = AiSettings()
-            reloadedService.loadState(JDOMUtil.load(xmlText))
+            deserializeAndLoadState(reloadedService, JDOMUtil.load(xmlText))
             Assert.assertEquals(original, reloadedService.state)
             Assert.assertTrue(reloadedService.isEnabled())
             Assert.assertTrue(reloadedService.isLocalisationTranslationEnabled())
@@ -123,10 +122,10 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             Assert.assertEquals("deepseek", selection!!.first.id)
             Assert.assertEquals("deepseek-chat", selection.second.id)
 
-            // 验证新版 <state><![CDATA[...]]></state> 与旧版直接 CDATA 均支持未知字段与默认字段回退
+            // 验证 KotlinxSerializationBinding 部分字段反序列化与未知字段忽略（encodeDefaults=false + ignoreUnknownKeys=true）
             val partialXml = JDOMUtil.load(
                 """
-                <component name="ChronicleAiSettings"><state><![CDATA[{
+                <component name="ChronicleAiSettings"><![CDATA[{
                   "enabled": true,
                   "defaultProviderId": "custom",
                   "unknownFutureField": "ignored",
@@ -137,11 +136,11 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
                       "baseUrl": "https://example.invalid/v1beta"
                     }
                   ]
-                }]]></state></component>
+                }]]></component>
                 """.trimIndent(),
             )
             val partialService = AiSettings()
-            partialService.loadState(partialXml)
+            deserializeAndLoadState(partialService, partialXml)
             val partialState = partialService.state
             Assert.assertTrue(partialState.enabled)
             Assert.assertEquals("custom", partialState.defaultProviderId)
@@ -156,17 +155,9 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             Assert.assertEquals(8, partialState.context.maxResolvedReferences)
             Assert.assertTrue(partialState.context.preferPreferredLocaleForReferences)
 
-            val legacyCdataXml = JDOMUtil.load(
-                """<component name="ChronicleAiSettings"><![CDATA[{"enabled":true,"defaultProviderId":"legacy"}]]></component>""",
-            )
-            val legacyService = AiSettings()
-            legacyService.loadState(legacyCdataXml)
-            Assert.assertTrue(legacyService.state.enabled)
-            Assert.assertEquals("legacy", legacyService.state.defaultProviderId)
-
             // 验证空元素（新配置或已删除存储节点）反序列化为默认 State
             val emptyService = AiSettings()
-            emptyService.loadState(JDOMUtil.load("""<component name="ChronicleAiSettings" />"""))
+            deserializeAndLoadState(emptyService, JDOMUtil.load("""<component name="ChronicleAiSettings" />"""))
             Assert.assertEquals(AiSettings.State(), emptyService.state)
 
             // 回归验证：update(...) 会递增 stateModificationCount 以触发平台持久化落盘，而 loadState(...) 不会
@@ -251,15 +242,14 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             val content = Files.readString(settingsFile)
             Assert.assertTrue("Expected PlsConfigSettings in $settingsFile, actual:\n$content", content.contains("PlsConfigSettings"))
             Assert.assertTrue("Expected ChronicleAiSettings in $settingsFile, actual:\n$content", content.contains("ChronicleAiSettings"))
-            Assert.assertTrue("Expected <state> element in $settingsFile, actual:\n$content", content.contains("<state>"))
             Assert.assertTrue("Expected deepseek-flash in $settingsFile, actual:\n$content", content.contains("deepseek-flash"))
 
-            // 模拟重启：从磁盘 XML 重新加载新 AiSettings 实例
+            // 模拟重启：经由 KotlinxSerializationBinding / deserializeAndLoadState 从磁盘 XML 重新加载新 AiSettings 实例
             val root = JDOMUtil.load(content)
             val componentEl = root.getChildren("component").firstOrNull { it.getAttributeValue("name") == "ChronicleAiSettings" }
             Assert.assertNotNull("Missing <component name=\"ChronicleAiSettings\">", componentEl)
             val reloaded = AiSettings()
-            (reloaded as PersistentStateComponent<Element>).loadState(componentEl!!)
+            deserializeAndLoadState(reloaded, componentEl!!)
             Assert.assertEquals(configuredState, reloaded.state)
         } finally {
             configSettings.state.overrideBuiltIn = backupOverrideBuiltIn

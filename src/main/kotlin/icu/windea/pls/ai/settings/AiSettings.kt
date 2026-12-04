@@ -1,11 +1,10 @@
 package icu.windea.pls.ai.settings
 
-import com.intellij.openapi.components.PersistentStateComponentWithModificationTracker
+import com.intellij.openapi.components.SerializablePersistentStateComponent
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.service
-import com.intellij.openapi.diagnostic.logger
 import icu.windea.pls.ai.audit.AiAuditOptions
 import icu.windea.pls.ai.context.AiContextOptions
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
@@ -19,82 +18,32 @@ import icu.windea.pls.ai.providers.AiProviderPreset
 import icu.windea.pls.ai.providers.AiProviderPresets
 import icu.windea.pls.ai.providers.AiThinkingLevel
 import icu.windea.pls.ai.transport.AiHttpTransport
-import icu.windea.pls.core.data.JsonOptions
 import icu.windea.pls.core.data.JsonService
 import icu.windea.pls.model.constants.ChronicleConstants
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import org.jdom.CDATA
-import org.jdom.Element
-import java.util.concurrent.atomic.AtomicLong
-import java.util.concurrent.atomic.AtomicReference
 
 /**
  * AI 模块持久化设置（垂直自包含于 `icu.windea.pls.ai.settings`）。
  *
- * 采用 [PersistentStateComponentWithModificationTracker]`<Element>` + 内部 [JsonService]（`<state><![CDATA[...]]></state>`）
- * 结合扁平 `@Serializable` 不可变状态模型：
+ * 采用平台原生的 [SerializablePersistentStateComponent] 与扁平 `@Serializable` 不可变状态模型：
  * - 不直接保存明文 API Key 或挂载同步凭据属性委托，API Key 由 [AiCredentialManager] 按稳定提供商 ID 异步读写；
- * - 避开跨插件类加载器下 `KotlinxSerializationBinding` / `XmlSerializer` 的绑定不确定性，确保与同文件 `BaseState` 组件共同稳定落盘；
+ * - 编译期对齐平台内置 `kotlinx-serialization`（1.11.0）且不在插件 `lib/` 重复打包，避免 `PluginClassLoader` 自优先冲突导致平台绑定降级；
  * - 通过纯方法将持久化状态投影为运行时不可变的 `Options`（[AiProviderOptions]、[AiModelOptions]、[LocalisationAiContextOptions]、[LocalisationAiOptions]）。
  */
 @Service
 @State(name = "ChronicleAiSettings", storages = [Storage(ChronicleConstants.pluginSettingsFileName)])
-class AiSettings : PersistentStateComponentWithModificationTracker<Element> {
-    private val _state = AtomicReference(State())
-    private val _modificationCount = AtomicLong(0L)
-
-    /** 当前内存中的 AI 配置快照。 */
-    val state: State
-        get() = _state.get()
-
+class AiSettings : SerializablePersistentStateComponent<AiSettings.State>(State()) {
     fun isEnabled(): Boolean = state.enabled
 
     fun isLocalisationTranslationEnabled(): Boolean = state.enabled && state.features.enableLocalisationTranslation
 
     fun isLocalisationPolishingEnabled(): Boolean = state.enabled && state.features.enableLocalisationPolishing
 
-    override fun getStateModificationCount(): Long = _modificationCount.get()
-
-    override fun getState(): Element {
-        val root = Element("component")
-        val current = _state.get()
-        if (current != State()) {
-            val jsonText = JsonService.write(current, persistenceJsonOptions)
-            root.addContent(Element("state").addContent(CDATA(jsonText)))
-        }
-        return root
-    }
-
-    override fun loadState(state: Element) {
-        val jsonText = state.getChildTextTrim("state")?.takeIf { it.isNotEmpty() } ?: state.textTrim
-        if (jsonText.isEmpty()) {
-            _state.set(State())
-            return
-        }
-        val decoded = runCatching {
-            JsonService.read<State>(jsonText, persistenceJsonOptions)
-        }.onFailure { error ->
-            logger.warn("Failed to deserialize ChronicleAiSettings state from XML; falling back to defaults.", error)
-        }.getOrDefault(State())
-        _state.set(decoded)
-    }
-
-    override fun noStateLoaded() {
-        _state.set(State())
-    }
-
-    /** 仅更新内存状态，用于测试还原或内部重放，不主动递增修改计数。 */
-    fun loadState(state: State) {
-        _state.set(state)
-    }
-
-    /** 以不可变转换更新持久化状态，并递增修改计数以通知平台存储写盘。 */
+    /** 以不可变转换更新持久化状态，并自动递增修改计数以通知平台存储写盘。 */
     fun update(transform: (State) -> State): State {
-        val updated = _state.updateAndGet { prev -> transform(prev) }
-        _modificationCount.incrementAndGet()
-        return updated
+        return updateState(transform)
     }
 
     /**
@@ -150,14 +99,6 @@ class AiSettings : PersistentStateComponentWithModificationTracker<Element> {
     }
 
     companion object {
-        private val logger = logger<AiSettings>()
-        private val persistenceJsonOptions = JsonOptions(
-            prettyPrint = true,
-            encodeDefaults = false,
-            explicitNulls = false,
-            ignoreUnknownKeys = true,
-        )
-
         @JvmStatic
         fun getInstance(): AiSettings = service()
 
