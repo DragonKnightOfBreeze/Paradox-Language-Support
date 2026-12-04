@@ -8,6 +8,7 @@
 ## 设置页面 {#settings-page}
 
 <!-- @see icu.windea.pls.ai.settings.AiSettingsConfigurable -->
+<!-- @see icu.windea.pls.ai.settings.AiSettingsService -->
 <!-- @see icu.windea.pls.ai.settings.AiSettings -->
 
 在 IDE 的设置页面中，点击 `语言与框架 > Paradox Chronicle > AI`，可以打开 AI 的设置页面。
@@ -35,7 +36,7 @@
 - **行为细节（Behavior Details）**：配置分块双阈值（默认单块最多 `100` 条、估算 `24,000` 字符、`6,000` Token）、富文本定界符不一致告警、输出键名不一致时中止当前分块、默认关闭的 **保存 AI 会话审计日志到磁盘** 开关，以及默认连接超时（`15,000` ms）、请求超时（`120,000` ms）与最大重试次数（`3`）。
 
 > [!important]
-> **从旧版本升级说明**：自 `v3.1.1` 起，AI 模块完成了轻量重构，设置持久化已切换为 `ChronicleAiSettings`（`AiSettings`），采用干净切换而不保留旧版 `PlsAiSettings` / `ChronicleAiSettings` 旧格式自动迁移器。
+> **从旧版本升级说明**：自 `v3.1.1` 起，AI 模块完成了轻量重构，设置持久化已切换为 `ChronicleAiSettings`（`AiSettingsService` / `AiSettings`），采用干净切换而不保留旧版 `PlsAiSettings` / `ChronicleAiSettings` 旧格式自动迁移器。
 > 升级后如此前配置过 AI，请前往 `语言与框架 > Paradox Chronicle > AI` 重新添加/启用提供商与模型，并重新填入 API 密钥（或配置对应环境变量）。
 
 ![](../assets/settings/settings_ai.png)

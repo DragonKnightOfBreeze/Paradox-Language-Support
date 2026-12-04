@@ -8,6 +8,7 @@ As foundational infrastructure, beyond language support and general toolchains, 
 ## Settings Page {#settings-page}
 
 <!-- @see icu.windea.pls.ai.settings.AiSettingsConfigurable -->
+<!-- @see icu.windea.pls.ai.settings.AiSettingsService -->
 <!-- @see icu.windea.pls.ai.settings.AiSettings -->
 
 In the IDE settings, navigate to `Languages & Frameworks > Paradox Chronicle > AI` to open the AI settings page.
@@ -35,7 +36,7 @@ Detailed sections below start collapsed by default:
 - **Behavior Details**: Configures dual chunking thresholds (defaults: `100` entries, `24,000` estimated characters, `6,000` estimated tokens), rich text delimiter mismatch warnings, aborting a chunk when output keys mismatch, the **Write AI session audit files to disk** toggle (disabled by default), and default connect timeout (`15,000` ms), request timeout (`120,000` ms), and max retries (`3`).
 
 > [!important]
-> **Upgrading from earlier versions**: Starting in `v3.1.1`, AI settings switched cleanly to `ChronicleAiSettings` (`AiSettings`) without an automatic XML migrator for legacy `PlsAiSettings` / `ChronicleAiSettings` data.
+> **Upgrading from earlier versions**: Starting in `v3.1.1`, AI settings switched cleanly to `ChronicleAiSettings` (`AiSettingsService` / `AiSettings`) without an automatic XML migrator for legacy `PlsAiSettings` / `ChronicleAiSettings` data.
 > After upgrading, please revisit `Languages & Frameworks > Paradox Chronicle > AI` to re-configure your provider, default model, and API key (or rely on environment variables).
 
 ![](../assets/settings/settings_ai.png)

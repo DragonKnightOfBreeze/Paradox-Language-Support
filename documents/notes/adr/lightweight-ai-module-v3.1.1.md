@@ -2,8 +2,8 @@
 
 > - 模块：AI 集成（`icu.windea.pls.ai`）
 > - 版本：`v3.1.1`
-> - 日期：`2026-12-03`
-> - 状态：阶段性告一段落（Phase 1~8 已收尾，正在推进 Phase 9 后续修订 2，待继续验收与后续修订）
+> - 日期：`2026-12-03` ~ `2026-12-04`
+> - 状态：暂且告一段落（Phase 1~12 已落地，未来仍会在 `v3.1.1` 中持续评估与进一步改进）
 > - 标签：`ai` / `lightweight` / `transport` / `providers` / `settings` / `architecture`
 > - 关联提案：[lightweight-ai-module.md](../proposals/lightweight-ai-module.md)、[plugin-settings-refactor-and-redesign.md](../proposals/plugin-settings-refactor-and-redesign.md)、[options-vs-settings.md](../proposals/options-vs-settings.md)
 > - 参考调研：[report-ai-module-3.1.0.md](../reports/report-ai-module-3.1.0.md)、[report-ai-reference-rikkahub-3.1.0.md](../reports/report-ai-reference-rikkahub-3.1.0.md)、[report-ai-reference-proxyai-3.1.0.md](../reports/report-ai-reference-proxyai-3.1.0.md)、[report-ai-reference-opencode-3.1.0.md](../reports/report-ai-reference-opencode-3.1.0.md)
@@ -171,8 +171,56 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 将 `AiProviderSupport` 中的 `JsonObject` 类型安全取值与递归深合并逻辑下沉为 `src/main/kotlin/icu/windea/pls/core/data/JsonExtensions.kt`（采用 `getStringOrNull`、`getIntOrNull`、`getBooleanOrNull`、`getObjectOrNull`、`getArrayOrNull`、`getStringListOrNull` 与 `deepMerge`，契合 `core` 包扩展命名风格并避免窄短命名与未来标准成员冲突）。
   - 在 `JsonService` 新增安全空值入口 `readObjectOrNull(text: String?, options: JsonOptions = JsonOptions.DEFAULT)`，统一接管原 `AiSettings.parseExtraBodyOrNull` 与 `AiProviderSupport.decodeJsonObjectOrNull` 并消除重复解析逻辑；`AiProviderSupport` 仅保留 AI 协议相关的端点拼接、请求头合并、请求体拼装与系统提示词汇总逻辑。
 - **收敛 `AiSettings` 写状态 API 并去除持久化测试 `@ApiStatus.Internal` 调用**：
-  - **写状态接口权衡**：`SerializablePersistentStateComponent.updateState` 为 `protected`；与仅含少量平铺字段的 `ParadoxDeclarativeHintsSettings` 不同，`AiSettings.State` 为带多处领域投影的嵌套不可变 `@Serializable` 结构（由设置面板整体应用保存，及在快速弹窗切换默认渠道/模型），开放泛化 `update(transform)` 等于对外透传 `updateState` 且不利于约束变更边界。本轮将其收敛为明确语义方法 `save(newState: State)` 与 `updateDefaultSelection(providerId: String?, modelId: String?)`。
-  - 在 `AiSettingsPersistenceTest` 中移除 `@ApiStatus.Internal` 的 `com.intellij.configurationStore.deserializeAndLoadState`（以及检查其他内部 serialization API），改用平台公开 API `ComponentSerializationUtil.loadComponentState` 结合 `XmlSerializer.serialize` / `saveSettings` 验证 XML 往返，保持持久化测试无内部 API 依赖告警。
+  - **写状态接口权衡**：`SerializablePersistentStateComponent.updateState` 为 `protected`；与仅含少量平铺字段的 `ParadoxDeclarativeHintsSettings` 不同，`AiSettings`（原 `AiSettings.State`）为带多处领域投影的嵌套不可变 `@Serializable` 结构（由设置面板整体应用保存，及在快速弹窗切换默认渠道/模型），开放泛化 `update(transform)` 等于对外透传 `updateState` 且不利于约束变更边界。本轮将其收敛为明确语义方法 `save(newState)` 与 `updateDefaultSelection(providerId, modelId)`。
+  - 在 `AiSettingsPersistenceTest` 中移除 `@ApiStatus.Internal` 的 `com.intellij.configurationStore.deserializeAndLoadState`（以及检查其他内部 serialization API），改用 `com.intellij.configurationStore.deserialize` 结合 `loadState` / `serialize` / `saveSettings` 验证 XML 往返，保持持久化测试无内部 API 依赖告警。
+
+### 15. Phase 12（后续架构收敛与组件隔离，`9132a20954` ~ `0a70aa480a`）
+
+维护者在 Phase 11 之后继续完成了包结构单数化、组件实现隔离、注册表与支撑工具拆解，以及设置服务与设置数据模型的彻底分离：
+
+- **通用模型拆分与支撑工具外提**：
+  - 从既有模型/流契约文件中独立拆出单主类型文件：`AiRole`（自 `AiMessage.kt`）、`AiFinishReason`（自 `AiStreamChunk.kt`）、`AiStreamFraming`（自 `AiStreamDecoder.kt`）、`LocalisationAiProgressStage`（自 `LocalisationAiProgressEvent.kt`）以及 `LocalisationAiPromptModels`（汇总 `LocalisationAiOperation` 与 `LocalisationPromptEntry`）；同时将 `AiPromptLoader` 重命名为 `AiPromptManager`。
+  - 从 `AiProvider` 与 `AiModelDialect` 抽出辅助工具与中间模型：`AiProviderSupport`、`AiModelDialectModels` 与 `AiModelDialectSupport`。
+- **组件实现目录隔离与注册表收敛**：
+  - 将各领域组件的具体实现移入独立实现子包：协议适配器迁入 `ai.provider.providers/`、内置预设迁入 `ai.provider.presets/`、模型方言迁入 `ai.provider.dialects/`、SSE/NDJSON 流解码器从提供商文件剥离并迁入 `ai.transport.decoders/`、本地化上下文贡献者迁入 `ai.localisation.context.contributors/`。
+  - 新增并统一 `*Registry` 组合与分派入口：`AiProviderRegistry`（取代 `AiProviders`）、`AiProviderPresetRegistry`（从预设定义集中分离）、`LocalisationAiContextContributorRegistry`（替代原 `LocalisationAiContextContributors`，接口基类收敛为 `LocalisationAiContextContributor`）。
+- **子包单数化收敛**：
+  - `ai.providers` → `ai.provider`、`ai.prompts` → `ai.prompt`、`ai.localisation.prompts` → `ai.localisation.prompt`，与既有 `ai.audit`/`ai.context`/`ai.model`/`ai.settings`/`ai.transport` 的单数命名风格保持一致。
+- **`AiSettings` 与 `AiSettingsService` 彻底分离**：
+  - 将 IDE 持久化服务类拆分为独立的 `AiSettingsService`（`SerializablePersistentStateComponent<AiSettings>`，`@Service` / `@State(name = "ChronicleAiSettings")`），保留纯 `@Serializable` 不可变状态模型命名为 `AiSettings`（DTO），彻底消解服务组件与持久化状态结构同名嵌套的耦合；同步微调 `LocalisationAiUiSupport.createPopup` 默认尺寸常量（`600×300`）。
+
+### 16. 当前现状包结构与关键组件总览
+
+```text
+icu.windea.pls.ai/
+├── ChronicleAiBundle.kt
+├── model/                              ← 协议中立模型（AiChatRequest, AiMessage, AiRole, AiStreamChunk, AiFinishReason, AiUsage, AiResult, AiError, AiException, AiTokenEstimator）
+├── context/                            ← 通用上下文契约与编排（AiContextContributor, AiContextManager, AiContextModels, AiContextOptions）
+├── prompt/                             ← 通用提示词加载与消息结构（AiPromptManager, AiPromptMessages）
+├── audit/                              ← 按需脱敏审计基础设施（AiAuditManager, AiAuditSession, AiAuditOptions, AiAuditModels, AiAuditSink 及 File/Console/Composite 实现）
+├── transport/                          ← HTTP/代理/重试/流分帧与解码器契约
+│   ├── AiHttpTransport.kt / AiHttpTelemetry.kt / AiErrorParser.kt / AiStreamDecoder.kt / AiStreamFraming.kt / SseEvent.kt
+│   └── decoders/                       ← OpenAiStreamDecoder, AnthropicStreamDecoder, GoogleStreamDecoder, OllamaStreamDecoder
+├── provider/                           ← 三层架构契约、方言契约、支撑工具与注册表
+│   ├── AiProtocol.kt / AiProvider.kt / AiProviderRegistry.kt / AiProviderSupport.kt / AiProviderOptions.kt
+│   ├── AiProviderPreset.kt / AiProviderPresetRegistry.kt
+│   ├── AiModelDialect.kt / AiModelDialectModels.kt / AiModelDialectSupport.kt / AiModelDescriptor.kt / AiModelOptions.kt / AiModelSelector.kt / AiModelSelectionOptions.kt / AiThinkingLevel.kt / AiModality.kt
+│   ├── providers/                      ← OpenAiProvider, AnthropicProvider, GoogleProvider, OllamaProvider
+│   ├── presets/                        ← AiProviderPresets
+│   └── dialects/                       ← OpenAiModelDialect, DeepSeekModelDialect, ClaudeModelDialect, GeminiModelDialect, QwenModelDialect
+├── settings/                           ← 路线 A 垂直自包含设置与凭据层
+│   ├── AiSettings.kt                   ← 纯 @Serializable 持久化状态模型（含 AiProviderSettings, AiModelSettings, AiFeatureSettings, AiContextSettings, AiBehaviorSettings）
+│   ├── AiSettingsService.kt            ← SerializablePersistentStateComponent<AiSettings>（@Service / @State("ChronicleAiSettings")）
+│   ├── AiCredentialManager.kt / AiSettingsOperations.kt / AiSettingsConfigurable.kt / AiSettingsDialogs.kt
+└── localisation/                       ← 本地化领域垂直自包含包
+    ├── LocalisationAiManager.kt / LocalisationAiUiSupport.kt
+    ├── actions/                        ← 3 个批量动作
+    ├── intentions/                     ← 6 个单条/选区意向
+    ├── context/                        ← LocalisationAiContextContributor, LocalisationAiContextContributorRegistry, Models, ResolutionSupport + contributors/（8 个贡献者实现）
+    ├── model/                          ← LocalisationAiRequest, LocalisationAiOptions, LocalisationAiResult, LocalisationAiSummary, LocalisationAiProgressEvent, LocalisationAiProgressStage
+    ├── prompt/                         ← LocalisationAiPromptManager, LocalisationAiPromptModels
+    └── validation/                     ← LocalisationRichTextValidator
+```
 
 ---
 
@@ -266,6 +314,13 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - [x] 为 `AiProviderPreset` 新增可选 `docsUrl` 并在 `AiProviderPresets` 补全官方链接，为 `AiProtocol`、`AiProvider`、4 个协议实现与 `AiModelDialect`/5 个方言类补充带官方 API/思考参数文档链接的 KDoc。
 - [x] 将 `AiSettings.update` 收敛为语义方法 `save` 与 `updateDefaultSelection`，移除 `AiSettingsPersistenceTest` 对 `@ApiStatus.Internal` `deserializeAndLoadState` 的调用，完成全量回归与真实端点矩阵、`buildPlugin` 检验并同步文档后分批提交。
 
+### Phase 12：包结构单数化收敛、实现目录隔离与设置服务拆分
+
+- [x] 独立拆出 `AiRole`、`AiFinishReason`、`AiStreamFraming`、`LocalisationAiProgressStage`、`LocalisationAiPromptModels`、`AiProviderSupport`、`AiModelDialectModels`、`AiModelDialectSupport`，并将 `AiPromptLoader` 重命名为 `AiPromptManager`。
+- [x] 将协议适配器、内置预设、模型方言、流解码器与本地化上下文贡献者实现分别隔离至 `provider/providers/`、`provider/presets/`、`provider/dialects/`、`transport/decoders/` 与 `localisation/context/contributors/`，并落地 `AiProviderRegistry`、`AiProviderPresetRegistry` 与 `LocalisationAiContextContributorRegistry`。
+- [x] 将 `ai.providers`、`ai.prompts`、`ai.localisation.prompts` 收敛为单数包名 `ai.provider`、`ai.prompt`、`ai.localisation.prompt`。
+- [x] 将 `AiSettingsService`（持久化服务）与 `AiSettings`（纯 `@Serializable` 状态模型）彻底分离，并调整 `LocalisationAiUiSupport.createPopup` 默认尺寸常量后通过全部单测与 `runIde` 调试。
+
 ---
 
 ## 关键代码位置
@@ -346,6 +401,13 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - 设置与本地化 UI 状态收敛：`src/main/kotlin/icu/windea/pls/ai/settings/{AiSettings.kt,AiSettingsConfigurable.kt,AiSettingsDialogs.kt}`、`src/main/kotlin/icu/windea/pls/ai/localisation/LocalisationAiUiSupport.kt`
 - 夹具与测试覆盖：`src/test/testData/ai/hoi4_localisation/localisation/*/old_world_l_*.yml`、`src/test/kotlin/icu/windea/pls/core/data/JsonServiceTest.kt`、`src/test/kotlin/icu/windea/pls/ai/matrix/{AiTestMatrixSupport.kt,LocalisationAiDatasetContextTest.kt}`、`src/test/kotlin/icu/windea/pls/ai/localisation/context/LocalisationAiContextTest.kt`、`src/test/kotlin/icu/windea/pls/ai/settings/AiSettingsPersistenceTest.kt`
 
+### Phase 12：架构收敛与设置服务分离（当前目录结构）
+
+- 通用与传输：`src/main/kotlin/icu/windea/pls/ai/model/{AiRole.kt,AiFinishReason.kt}`、`src/main/kotlin/icu/windea/pls/ai/prompt/{AiPromptManager.kt,AiPromptMessages.kt}`、`src/main/kotlin/icu/windea/pls/ai/transport/{AiStreamFraming.kt,decoders/*.kt}`
+- 提供商契约、注册表与实现：`src/main/kotlin/icu/windea/pls/ai/provider/{AiProviderRegistry.kt,AiProviderPresetRegistry.kt,AiProviderSupport.kt,AiModelDialectModels.kt,AiModelDialectSupport.kt}`、`src/main/kotlin/icu/windea/pls/ai/provider/{providers/*.kt,presets/AiProviderPresets.kt,dialects/*.kt}`
+- 设置模型与服务分离：`src/main/kotlin/icu/windea/pls/ai/settings/{AiSettings.kt,AiSettingsService.kt,AiSettingsConfigurable.kt,AiSettingsDialogs.kt,AiSettingsOperations.kt,AiCredentialManager.kt}`
+- 本地化垂直分包：`src/main/kotlin/icu/windea/pls/ai/localisation/{LocalisationAiManager.kt,LocalisationAiUiSupport.kt,actions/*.kt,intentions/*.kt,validation/*.kt}`、`context/{LocalisationAiContextContributor.kt,LocalisationAiContextContributorRegistry.kt,contributors/*.kt}`、`model/LocalisationAiProgressStage.kt`、`prompt/{LocalisationAiPromptManager.kt,LocalisationAiPromptModels.kt}`
+
 ### 阶段实测验证记录
 
 - Phase 1（`2026-12-03`）：`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*"` 构建通过。共执行 61 个测试，其中 54 个通过（含 19 个 Phase 1 新增离线测试与 35 个既有的 `PromptTemplateEngineTest`）、7 个受 `ChronicleAssume.includeAi()` 门控的既有测试按预期跳过、0 个失败。
@@ -400,6 +462,9 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 全量离线回归套件（`./gradlew test --tests "icu.windea.pls.core.data.*" --tests "icu.windea.pls.ai.*" --tests "icu.windea.pls.lang.actions.*" --tests "icu.windea.pls.lang.intentions.*" --tests "icu.windea.pls.lang.manipulation.*" --tests "icu.windea.pls.lang.codeInsight.hints.*" --no-daemon --console=plain`）通过：共 `308` 个测试，其中 `286` 个实跑全部通过（含 `JsonServiceTest`、`AiSettingsPersistenceTest`、`LocalisationAiContextTest` 与 `LocalisationAiDatasetContextTest` 等）、`22` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败、`0` 个错误。
   - 真实端点全量矩阵验证（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest" --no-daemon --console=plain`）通过：`22` 个用例中 `15` 个实跑全部通过、`7` 个因未配置外部密钥跳过、`0` 个失败、`0` 个错误；核查 `build/test-results/ai-audit/live/*/session.json`，`aihubmix` (`deepseek-v4.1-flash`)、`deepseek` (`deepseek-flash`)、`google` (`gemini-3.8-flash`) 与 `ollama` (`gemma4:e4b`) 均 `SUCCEEDED` 且 `reasoningTokens` 均为 `0`。
   - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过（扫描 `399` configurables），输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `28,441,955` 字节（约 `27.12 MB`，包含 `14` 个 JAR），`lib/` 下 `kotlinx-serialization-*.jar` 数量仍为 `0`。
+- Phase 12（`2026-12-04`）：
+  - 维护者完成 `9132a20954` ~ `0a70aa480a` 共 6 笔架构收敛与代码清理提交，独立拆出 `AiSettingsService`、`AiProviderRegistry`、`AiProviderPresetRegistry`、`LocalisationAiContextContributorRegistry`、`AiProviderSupport`、`AiModelDialectSupport`、`AiPromptManager` 等组件与支撑文件，并将具体实现隔离至 `provider/{providers,presets,dialects}`、`transport/decoders` 与 `localisation/context/contributors`；已完成维护者本地测试与 `runIde` 调试验证。
+  - 文档同步后离线回归套件（`./gradlew test --tests "icu.windea.pls.core.data.*" --tests "icu.windea.pls.ai.*" --tests "icu.windea.pls.lang.actions.*" --tests "icu.windea.pls.lang.intentions.*" --tests "icu.windea.pls.lang.manipulation.*" --no-daemon --console=plain`）通过：共 `284` 个测试，其中 `262` 个实跑全部通过、`22` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败、`0` 个错误，编译零内部 API 告警。
 
 ---
 
@@ -412,7 +477,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 3. **错误提示脱敏巡检与 `HttpClient` 闲置回收**：持续审计 `idea.log` 与通知文案防止凭据或敏感头泄露，并评估是否需要在配置切换或插件卸载时显式释放闲置 JDK `HttpClient` 实例。
 4. **流式/非流式超时边界与 `JsonService` 非美化配置**：跟踪模型拉取、连接测试的短超时与首个有效响应短路取消稳定性，并在恰当时候评估是否在 `JsonService.resolveFormat` 中仅于 `prettyPrint == true` 时设置 `prettyPrintIndent`。
 5. **`ParadoxGameType.getDefault()` 的平台耦合与扩展端点复验**：保持纯组装/单测接口以 `ParadoxGameType.Core` 作为默认参数（避免无 `Application` 单测 NPE），并在配置了有效密钥及本地/远端 Ollama 服务的环境下按需复验 `LocalisationAiMatrixTest` 中跳过或受限于环境的服务商用例。
-6. **存量通用多类型单文件后续按需拆分**：`AiSettings.kt`、`AiErrors.kt` 等既有通用文件中的多类型集合不在 Phase 5 回改，待后续迭代按需逐步拆分为更细粒度的单主类型文件。
+6. **存量通用多类型单文件后续按需评估**：`AiSettingsService`、`AiRole`、`AiFinishReason`、`AiStreamFraming`、`LocalisationAiProgressStage` 与 `LocalisationAiPromptModels` 等已于 Phase 12 完成独立拆分；其余聚簇 DTO/错误定义（如 `AiSettings.kt` 与 `AiErrors.kt`）保持按关联关系成组维护，后续按需演进。
 7. **反向关联定义上下文扩展（未实施）**：基于 `ParadoxLocalisationService.resolveRelatedDefinitions` 与 `relatedLocalisationPatterns` 从本地化键名反向查找所属事件或定义的上下文化策略，Phase 6 暂不实现，留待后续结合成本与噪点评估按需引入。
 8. **基于 `contextLength` 的自适应上下文压缩策略（未来演进）**：当前仅在模型元数据层提取并持久化 `contextLength`，暂未根据模型上下文窗口动态裁剪或压缩 `<context>` 内容，留待后续迭代按需引入。
 9. **多模态输入/输出格式支持（未来演进）**：当前已预留 `AiModality` 与 `inputModalities`/`outputModalities` 元数据字段且默认仅使用 `TEXT`，非文本多模态请求载荷与流事件留待后续扩展。
@@ -443,3 +508,4 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - `2026-12-04`：完成 Phase 10（后续修订 3）全部重构、单测与回归测试、真实端点矩阵及 `buildPlugin` 包检验，并同步更新 `CHANGELOG.md`、`roadmap/v3.1.1.md` 与本 ADR，Phase 10 阶段性告一段落（待继续验收与后续修订）。
 - `2026-12-04`：补充 Phase 11（后续修订 4）设计决策、权衡边界与任务清单（明确保持 `ParadoxLocalisation.Text.flex` 与生产 `Injected` 核心底座不强改并记入后续事项），进入 Phase 11 实施。
 - `2026-12-04`：完成 Phase 11（后续修订 4）全部重构、夹具清理、文档注释补全、离线与真实端点全量验证及 `buildPlugin` 检验，并同步更新 `roadmap/v3.1.1.md` 与本 ADR，Phase 11 阶段性告一段落（待继续验收与后续修订）。
+- `2026-12-04`：补充 Phase 12（`9132a20954` ~ `0a70aa480a`）包结构单数化、实现目录隔离、`*Registry` 收敛与 `AiSettings`/`AiSettingsService` 分离记录，更新现状包结构与关键组件清单，本阶段暂且告一段落（未来仍会在 `v3.1.1` 中继续推进后续评估与改进）。
