@@ -16,6 +16,11 @@ import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
 import icu.windea.pls.lang.util.ParadoxLocaleManager
 import icu.windea.pls.localisation.psi.ParadoxLocalisationFile
 import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.model.ParadoxGameTypeInfo
+import icu.windea.pls.model.ParadoxModSource
+import icu.windea.pls.model.ParadoxRootInfo
+import icu.windea.pls.model.analysis.ParadoxRootMetadata
+import icu.windea.pls.model.analysis.ParadoxRootMetadataInfo
 import icu.windea.pls.test.ChronicleTestScope
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -24,6 +29,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
+import java.nio.file.Path
 
 /**
  * 本地化领域 [LocalisationAiContextContributors] 与 [AiContextManager] 协作集成测试。
@@ -750,5 +756,66 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
         val contextText = result.formatSections(LocalisationAiContextSections.CONTEXT)
         Assert.assertTrue("Missing Concept('...') definition:\n$contextText", contextText.contains("concept_stormwind_charter: \"Stormwind Royal Charter\""))
         Assert.assertTrue("Missing nested |q parameter:\n$contextText", contextText.contains("azeroth_sunwell_edict: \"Silvermoon Transit Accord\""))
+    }
+
+    @Test
+    fun collect_metadataIncludesModNameWhenRootInfoIsMod() {
+        initConfigGroups(project, ParadoxGameType.Stellaris)
+        val targetFile = myFixture.configureByText(
+            "mod_meta_l_simp_chinese.yml",
+            """
+            l_simp_chinese:
+             mod_meta_entry:0 "模组元数据测试。"
+            """.trimIndent(),
+        ) as ParadoxLocalisationFile
+        val rootVf = targetFile.virtualFile.parent
+        val modMetadata = object : ParadoxRootMetadata.Mod {
+            override val name: String = "Chronicle In-Memory Mod"
+            override val version: String? = "1.0"
+            override val rootPath: Path = Path.of("in-memory-mod")
+            override val infoPath: Path? = null
+            override val info: ParadoxRootMetadataInfo? = null
+            override val infoPresentablePath: String? = null
+            override val gameTypeInfo: ParadoxGameTypeInfo = ParadoxGameTypeInfo(ParadoxGameType.Stellaris) { ParadoxGameType.Stellaris.title }
+            override val supportedVersion: String? = null
+            override val picture: String? = null
+            override val tags: Set<String> = emptySet()
+            override val remoteId: String? = null
+            override val source: ParadoxModSource = ParadoxModSource.Local
+        }
+        val modRootInfo = ParadoxRootInfo.Mod(rootVf, modMetadata)
+        targetFile.virtualFile.injectFileInfo(modRootInfo, "localisation/simp_chinese/mod_meta_l_simp_chinese.yml")
+
+        val contexts = runSmartReadAction {
+            ParadoxLocalisationFileManipulationService.localisations(targetFile)
+                .map { ParadoxLocalisationManipulationContext.create(it) }
+                .toList()
+        }
+
+        val result = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = targetFile,
+                    allContexts = contexts,
+                    batchContexts = contexts,
+                    targetLocale = CwtLocaleConfig.resolveFallback(),
+                    options = LocalisationAiContextOptions(
+                        includeKeyNamespaceHints = false,
+                        includeNeighborEntries = false,
+                        includeOtherLocaleReferences = false,
+                        includeRichTextSyntaxNotes = false,
+                        includeSyntheticMemory = false,
+                        includeParameterResolutions = false,
+                        includeConceptResolutions = false,
+                    ),
+                ),
+                contributors = listOf(LocalisationMetadataContextContributor.DEFAULT),
+            )
+        }
+
+        val metadataText = result.formatSections(LocalisationAiContextSections.METADATA)
+        Assert.assertTrue("Missing Mod metadata:\n$metadataText", metadataText.contains("- Mod: Chronicle In-Memory Mod"))
+        Assert.assertTrue("Missing Game metadata:\n$metadataText", metadataText.contains("- Game: Stellaris (stellaris)"))
     }
 }

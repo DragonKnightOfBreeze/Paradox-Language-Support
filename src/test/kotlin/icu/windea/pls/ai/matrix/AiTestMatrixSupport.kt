@@ -24,19 +24,14 @@ import icu.windea.pls.ai.settings.AiCredentialManager
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
 import icu.windea.pls.core.runSmartReadAction
-import icu.windea.pls.core.toVirtualFile
-import icu.windea.pls.lang.analysis.ParadoxAnalysisService
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationFileManipulationService
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
 import icu.windea.pls.lang.util.ParadoxLocaleManager
 import icu.windea.pls.localisation.psi.ParadoxLocalisationFile
 import icu.windea.pls.model.ParadoxGameType
-import icu.windea.pls.model.ParadoxGameTypeInfo
 import icu.windea.pls.model.ParadoxRootInfo
-import icu.windea.pls.model.analysis.ParadoxRootMetadata
 import icu.windea.pls.test.ChronicleTestScope
 import java.net.InetSocketAddress
-import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.Executors
 
@@ -61,7 +56,6 @@ data class LocalisationAiTestDataset(
     val rootRelPath: String,
     val configRelPath: String?,
     val gameType: ParadoxGameType,
-    val expectedModName: String?,
     val supportFiles: List<DatasetFileSpec>,
     val targetFile: DatasetFileSpec,
     val operation: LocalisationAiOperation,
@@ -103,7 +97,6 @@ object AiTestDatasets {
         rootRelPath = "ai/stellaris_localisation",
         configRelPath = "ai/stellaris_localisation/.config",
         gameType = ParadoxGameType.Stellaris,
-        expectedModName = "Chronicle AI Stellaris Fixture",
         supportFiles = listOf(
             DatasetFileSpec(
                 sourceRelPath = "ai/stellaris_localisation/common/scripted_variables/ai_test_variables.txt",
@@ -171,7 +164,6 @@ object AiTestDatasets {
         rootRelPath = "ai/hoi4_localisation",
         configRelPath = "ai/hoi4_localisation/.config",
         gameType = ParadoxGameType.Hoi4,
-        expectedModName = "Old World Chronicle Fixture",
         supportFiles = listOf(
             DatasetFileSpec(
                 sourceRelPath = "ai/hoi4_localisation/common/national_focus/altdorf_focuses.txt",
@@ -204,7 +196,6 @@ object AiTestDatasets {
         rootRelPath = "ai/vic3_localisation",
         configRelPath = "ai/vic3_localisation/.config",
         gameType = ParadoxGameType.Vic3,
-        expectedModName = "Eastern Kingdoms Chronicle",
         supportFiles = listOf(
             DatasetFileSpec(
                 sourceRelPath = "ai/vic3_localisation/common/game_concepts/azeroth_concepts.txt",
@@ -235,7 +226,6 @@ object AiTestDatasets {
         rootRelPath = "ai",
         configRelPath = null,
         gameType = ParadoxGameType.Stellaris,
-        expectedModName = null,
         supportFiles = emptyList(),
         targetFile = DatasetFileSpec(
             sourceRelPath = "ai/wilderness_l_simp_chinese_stellaris.test.yml",
@@ -439,17 +429,7 @@ object AiTestMatrixSupport {
             }
             initConfigGroups(fixture.project, dataset.gameType)
 
-            val diskDescriptor = rootPath.resolve("descriptor.mod")
-            val diskMetadata = rootPath.resolve(".metadata/metadata.json")
-            val projectRootVf = when {
-                Files.isRegularFile(diskDescriptor) -> fixture.copyFileToProject("${dataset.rootRelPath}/descriptor.mod", "descriptor.mod").parent
-                Files.isRegularFile(diskMetadata) -> fixture.copyFileToProject("${dataset.rootRelPath}/.metadata/metadata.json", ".metadata/metadata.json").parent.parent
-                else -> null
-            }
-            val rootInfo = resolveDatasetRootInfo(rootPath, projectRootVf, this, dataset.gameType)
-            if (projectRootVf != null) {
-                icu.windea.pls.lang.analysis.ParadoxAnalysisInjectionManager.injectRootInfo(projectRootVf, rootInfo)
-            }
+            val rootInfo = createRootInfo(dataset.gameType)
 
             for (support in dataset.supportFiles) {
                 copyAndInject(fixture, this, rootInfo, support)
@@ -476,32 +456,6 @@ object AiTestMatrixSupport {
                 allContexts = allContexts,
             )
         }
-    }
-
-    private fun resolveDatasetRootInfo(
-        rootPath: Path,
-        projectRootVf: VirtualFile?,
-        scope: ChronicleTestScope,
-        gameType: ParadoxGameType,
-    ): ParadoxRootInfo {
-        if (projectRootVf != null && (Files.isRegularFile(rootPath.resolve("descriptor.mod")) || Files.isRegularFile(rootPath.resolve(".metadata/metadata.json")))) {
-            val diskRootVf = rootPath.toVirtualFile(refreshIfNeed = true)
-            if (diskRootVf != null) {
-                val resolved = ParadoxAnalysisService.resolveRootInfo(diskRootVf)
-                if (resolved is ParadoxRootInfo.Mod) {
-                    val baseMetadata = resolved.metadata
-                    val metadata = if (baseMetadata.gameTypeInfo?.gameType == gameType) {
-                        baseMetadata
-                    } else {
-                        object : ParadoxRootMetadata.Mod by baseMetadata {
-                            override val gameTypeInfo: ParadoxGameTypeInfo = ParadoxGameTypeInfo(gameType) { gameType.title }
-                        }
-                    }
-                    return ParadoxRootInfo.Mod(projectRootVf, metadata)
-                }
-            }
-        }
-        return scope.createRootInfo(gameType)
     }
 
     private fun copyAndInject(

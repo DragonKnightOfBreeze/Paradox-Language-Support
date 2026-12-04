@@ -5,7 +5,7 @@ l_simp_chinese:
  emp_sigmar_cathedral:0 "阿尔道夫要塞大教堂"
  emp_sigmar_cathedral_desc:0 "阿尔道夫的钟楼激励守军抵御混沌进犯。"
  old_world.1.t:0 "来自努恩的急报"
- old_world.1.d:0 "努恩蒸汽铸造厂依据£command_power$emp_imperial_decree_term$向[From.GetNameDef]交付了$COUNT|G$门野战重炮。"
+ old_world.1.d:0 "努恩蒸汽铸造厂依据£command_power£$emp_imperial_decree_term$向[From.GetNameDef]交付了$COUNT|G$门野战重炮。"
  old_world.1.a:0 "颁布火炮特许令。"
  old_world.2.t:0 "旧世界各地升起战旗"
  old_world.2.d:0 "从阿尔道夫到基斯里夫的传令官策马奔驰，各边境行省纷纷加固山口防线。"

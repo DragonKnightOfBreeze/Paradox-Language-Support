@@ -15,6 +15,7 @@ import icu.windea.pls.core.runSmartReadAction
 import icu.windea.pls.lang.definitionInfo
 import icu.windea.pls.lang.search.ParadoxDefinitionSearch
 import icu.windea.pls.lang.search.util.withSearchScope
+import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.model.ParadoxRootInfo
 import icu.windea.pls.test.ChronicleTestScope
 import kotlinx.coroutines.runBlocking
@@ -45,9 +46,9 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
     fun stellarisDataset_extractsModMetadataDefinitionsCrossLocaleAndAllRichTextSyntax() {
         val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.STELLARIS_LOCALISATION)
 
-        // 1. 验证 descriptor.mod 与 .config/stellaris/ai_test_types.cwt 已生效
-        Assert.assertTrue(loaded.rootInfo is ParadoxRootInfo.Mod)
-        Assert.assertEquals("Chronicle AI Stellaris Fixture", (loaded.rootInfo as ParadoxRootInfo.Mod).name)
+        // 1. 验证 Injected 根信息与 .config/stellaris/ai_test_types.cwt 已生效
+        Assert.assertTrue(loaded.rootInfo is ParadoxRootInfo.Injected)
+        Assert.assertEquals(ParadoxGameType.Stellaris, loaded.rootInfo.gameType)
 
         runSmartReadAction {
             val selector = ParadoxDefinitionSearch.selector(project, loaded.targetFile)
@@ -108,7 +109,7 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
             LocalisationAiContextSections.MEMORY,
         )
         Assert.assertTrue(contextText.contains("Stellaris (stellaris)"))
-        Assert.assertTrue(contextText.contains("- Mod: Chronicle AI Stellaris Fixture"))
+        Assert.assertFalse(contextText.contains("- Mod:"))
         Assert.assertTrue(contextText.contains("localisation/simp_chinese/ai_fixture_l_simp_chinese.yml"))
         Assert.assertTrue(contextText.contains("trait_*"))
         Assert.assertTrue(contextText.contains("edict_*"))
@@ -153,8 +154,8 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
     fun hoi4Dataset_extractsFocusEventDefinitionsParametersAndRichText() {
         val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.HOI4_LOCALISATION)
 
-        Assert.assertTrue(loaded.rootInfo is ParadoxRootInfo.Mod)
-        Assert.assertEquals("Old World Chronicle Fixture", (loaded.rootInfo as ParadoxRootInfo.Mod).name)
+        Assert.assertTrue(loaded.rootInfo is ParadoxRootInfo.Injected)
+        Assert.assertEquals(ParadoxGameType.Hoi4, loaded.rootInfo.gameType)
 
         runSmartReadAction {
             val selector = ParadoxDefinitionSearch.selector(project, loaded.targetFile)
@@ -192,7 +193,7 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
 
         val contextText = contextResult.formatSections(LocalisationAiContextSections.METADATA, LocalisationAiContextSections.CONTEXT)
         Assert.assertTrue(contextText.contains("Hearts of Iron IV (hoi4)"))
-        Assert.assertTrue(contextText.contains("Old World Chronicle Fixture"))
+        Assert.assertFalse(contextText.contains("- Mod:"))
         Assert.assertTrue("Missing resolved HOI4 parameter:\n$contextText", contextText.contains("emp_imperial_decree_term: \"Reikland Martial Writ\""))
         Assert.assertFalse(
             "Target locale [l_english] must not leak into other-locale references:\n$contextText",
@@ -212,8 +213,8 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
     fun vic3Dataset_extractsMetadataConceptsTextFormatsAndParameters() {
         val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.VIC3_LOCALISATION)
 
-        Assert.assertTrue(loaded.rootInfo is ParadoxRootInfo.Mod)
-        Assert.assertEquals("Eastern Kingdoms Chronicle", (loaded.rootInfo as ParadoxRootInfo.Mod).name)
+        Assert.assertTrue(loaded.rootInfo is ParadoxRootInfo.Injected)
+        Assert.assertEquals(ParadoxGameType.Vic3, loaded.rootInfo.gameType)
 
         runSmartReadAction {
             val selector = ParadoxDefinitionSearch.selector(project, loaded.targetFile)
@@ -245,7 +246,7 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
 
         val contextText = contextResult.formatSections(LocalisationAiContextSections.METADATA, LocalisationAiContextSections.CONTEXT)
         Assert.assertTrue(contextText.contains("Victoria 3 (vic3)"))
-        Assert.assertTrue(contextText.contains("Eastern Kingdoms Chronicle"))
+        Assert.assertFalse(contextText.contains("- Mod:"))
         Assert.assertTrue(contextText.contains("localization/simp_chinese/azeroth_l_simp_chinese.yml"))
         Assert.assertTrue("Missing resolved Vic3 parameter:\n$contextText", contextText.contains("azeroth_sunwell_edict: \"Silvermoon Transit Accord\""))
         Assert.assertTrue("Missing resolved Vic3 concept:\n$contextText", contextText.contains("concept_stormwind_charter: \"Stormwind Royal Charter\""))
