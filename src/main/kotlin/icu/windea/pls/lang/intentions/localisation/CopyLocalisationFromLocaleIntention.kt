@@ -30,6 +30,7 @@ class CopyLocalisationFromLocaleIntention : ManipulateLocalisationIntentionBase.
             stepText = ChronicleBundle.message("manipulation.localisation.search.progress.step"),
             block = { _, contextsToHandle, progress, errorRef ->
                 runCatchingCancellable {
+                    @Suppress("UnstableApiUsage")
                     contextsToHandle.forEachConcurrent { locContext ->
                         withErrorRef(errorRef) { handleText(locContext, project, selectedLocale) }.getOrThrow()
                         progress.reportEntryProcessed(locContext.key)

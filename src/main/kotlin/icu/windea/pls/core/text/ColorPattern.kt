@@ -13,6 +13,7 @@ import java.awt.Color
  * 包含相关的元数据，同时也作为对颜色处理逻辑的策略。
  *
  * @param T 颜色参数的类型。
+ *
  * @see ColorPatterns
  */
 interface ColorPattern<T> {

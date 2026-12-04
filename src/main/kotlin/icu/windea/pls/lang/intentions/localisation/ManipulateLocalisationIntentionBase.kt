@@ -8,7 +8,7 @@ import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopup
 import com.intellij.openapi.ui.popup.JBPopupFactory
-import com.intellij.openapi.util.NlsContexts.ProgressTitle
+import com.intellij.openapi.util.NlsContexts.*
 import com.intellij.platform.ide.progress.withBackgroundProgress
 import com.intellij.platform.util.progress.RawProgressReporter
 import com.intellij.platform.util.progress.reportRawProgress
@@ -37,6 +37,7 @@ import java.util.concurrent.atomic.AtomicReference
  * - 光标在语言环境 PSI（[ParadoxLocalisationLocale]）中：此时处理此语言环境下的所有本地化。
  * - 光标选择范围涉及到本地化属性 PSI（[ParadoxLocalisationProperty]）：此时处理涉及到的所有本地化。
  */
+@Suppress("UnstableApiUsage")
 abstract class ManipulateLocalisationIntentionBase<C> : IntentionAction {
     override fun getText() = familyName
 
@@ -91,7 +92,6 @@ abstract class ManipulateLocalisationIntentionBase<C> : IntentionAction {
         }
     }
 
-    @Suppress("UnstableApiUsage")
     protected suspend fun runEntriesWithProgress(
         project: Project,
         elements: WalkingSequence<ParadoxLocalisationProperty>,
@@ -214,6 +214,6 @@ abstract class ManipulateLocalisationIntentionBase<C> : IntentionAction {
     object Messages {
         fun success() = ChronicleIntentionBundle.message("intention.manipulateLocalisation.status.0")
         fun failed() = ChronicleIntentionBundle.message("intention.manipulateLocalisation.status.1")
-        fun partialSuccess() = ChronicleIntentionBundle.message("intention.manipulateLocalisation.status.2")
+        // fun partialSuccess() = ChronicleIntentionBundle.message("intention.manipulateLocalisation.status.2")
     }
 }

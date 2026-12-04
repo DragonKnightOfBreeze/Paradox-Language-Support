@@ -12,7 +12,7 @@ import icu.windea.pls.ai.localisation.model.LocalisationAiProgressStage
 import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
 import icu.windea.pls.ai.localisation.model.LocalisationAiSummary
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
-import icu.windea.pls.ai.localisation.validation.LocalisationRichTextCheckResult
+import icu.windea.pls.ai.localisation.validation.LocalisationRichTextValidationResult
 import icu.windea.pls.ai.providers.AiModelOptions
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderOptions
@@ -467,7 +467,7 @@ class LocalisationAiManagerTest : BasePlatformTestCase(), ChronicleTestScope {
                 totalCount = 3,
                 processedCount = 3,
                 chunkCount = 1,
-                delimiterWarnings = listOf(LocalisationRichTextCheckResult("k1", listOf("mismatch"))),
+                delimiterWarnings = listOf(LocalisationRichTextValidationResult("k1", listOf("mismatch"))),
             ).hasWarnings(),
         )
     }

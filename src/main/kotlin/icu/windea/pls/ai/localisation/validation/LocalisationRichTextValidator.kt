@@ -1,17 +1,7 @@
 package icu.windea.pls.ai.localisation.validation
 
-/**
- * 本地化富文本定界符一致性的轻量校验结果。
- *
- * @property key 对应的本地化键名。
- * @property issues 检测到的定界符或占位符差异说明列表；为空表示校验通过。
- */
-data class LocalisationRichTextCheckResult(
-    val key: String,
-    val issues: List<String>,
-) {
-    val hasIssues: Boolean get() = issues.isNotEmpty()
-}
+// TODO 3.1.1+ 需要考虑更加严谨和严格的实现方式，需要考虑兼容本就不合法的输入，需要 i18n
+// TODO 3.1.1+ 可以考虑提升为 guardrail 子包的其中一种组件 validator 的实现
 
 /**
  * 轻量级本地化富文本定界符一致性校验器。
@@ -23,9 +13,9 @@ class LocalisationRichTextValidator {
     /**
      * 校验 [resultText] 是否保留了 [sourceText] 中的关键富文本定界符结构。
      */
-    fun validate(key: String, sourceText: String, resultText: String): LocalisationRichTextCheckResult {
+    fun validate(key: String, sourceText: String, resultText: String): LocalisationRichTextValidationResult {
         if (sourceText == resultText) {
-            return LocalisationRichTextCheckResult(key, emptyList())
+            return LocalisationRichTextValidationResult(key, emptyList())
         }
         val issues = mutableListOf<String>()
 
@@ -59,7 +49,7 @@ class LocalisationRichTextValidator {
             issues = issues,
         )
 
-        return LocalisationRichTextCheckResult(key, issues)
+        return LocalisationRichTextValidationResult(key, issues)
     }
 
     private fun checkColorMarkers(sourceText: String, resultText: String, issues: MutableList<String>) {
@@ -100,6 +90,7 @@ class LocalisationRichTextValidator {
         }
     }
 
+    @Suppress("SameParameterValue")
     private fun checkCount(label: String, sourceCount: Int, resultCount: Int, issues: MutableList<String>) {
         if (sourceCount != resultCount) {
             issues += "$label count changed ($sourceCount -> $resultCount)"
@@ -134,4 +125,17 @@ class LocalisationRichTextValidator {
         @JvmField
         val DEFAULT: LocalisationRichTextValidator = LocalisationRichTextValidator()
     }
+}
+
+/**
+ * 本地化富文本定界符一致性的轻量校验结果。
+ *
+ * @property key 对应的本地化键名。
+ * @property issues 检测到的定界符或占位符差异说明列表；为空表示校验通过。
+ */
+data class LocalisationRichTextValidationResult(
+    val key: String,
+    val issues: List<String>,
+) {
+    val hasIssues: Boolean get() = issues.isNotEmpty()
 }

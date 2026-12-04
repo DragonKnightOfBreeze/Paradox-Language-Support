@@ -24,9 +24,9 @@ import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
 import icu.windea.pls.ai.localisation.model.LocalisationAiResult
 import icu.windea.pls.ai.localisation.model.LocalisationAiSummary
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
+import icu.windea.pls.ai.localisation.prompts.LocalisationAiPromptEntry
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiPromptManager
-import icu.windea.pls.ai.localisation.prompts.LocalisationPromptEntry
-import icu.windea.pls.ai.localisation.validation.LocalisationRichTextCheckResult
+import icu.windea.pls.ai.localisation.validation.LocalisationRichTextValidationResult
 import icu.windea.pls.ai.localisation.validation.LocalisationRichTextValidator
 import icu.windea.pls.ai.model.AiError
 import icu.windea.pls.ai.model.AiException
@@ -217,7 +217,7 @@ object LocalisationAiManager {
                 val contextResult = prepared.contextResult
 
                 // 2. 在流式修改 newText 前捕获原始分块条目文本，并在读锁外拼装提示词
-                val entries = chunk.map { LocalisationPromptEntry(it.key, it.newText) }
+                val entries = chunk.map { LocalisationAiPromptEntry(it.key, it.newText) }
                 val chunkInputText = LocalisationAiPromptManager.formatEntries(entries)
                 val promptMessages = LocalisationAiPromptManager.buildLocalisationPrompts(
                     operation = operation,
@@ -537,7 +537,7 @@ object LocalisationAiManager {
         private var reasoningTokens: Int = 0
         private var hasUsage: Boolean = false
         private val warnings = mutableListOf<String>()
-        private val delimiterWarnings = mutableListOf<LocalisationRichTextCheckResult>()
+        private val delimiterWarnings = mutableListOf<LocalisationRichTextValidationResult>()
 
         fun addUsage(usage: AiUsage) {
             hasUsage = true
@@ -552,7 +552,7 @@ object LocalisationAiManager {
             warnings += warning
         }
 
-        fun addDelimiterWarning(warning: LocalisationRichTextCheckResult) {
+        fun addDelimiterWarning(warning: LocalisationRichTextValidationResult) {
             delimiterWarnings += warning
         }
 

@@ -1,14 +1,16 @@
 package icu.windea.pls.ai.providers
 
 import kotlinx.serialization.Serializable
+import icu.windea.pls.ai.providers.dialects.AiModelDialect
 
 /**
  * 支持的底层 AI 传输协议枚举。
  *
  * 协议仅决定请求体组装、鉴权头格式、模型列表拉取接口与流式响应解码规则，不与具体厂商绑定；
- * 厂商或渠道的细粒度思考参数方言由 [icu.windea.pls.ai.providers.dialects.AiModelDialect] 与预设选项配合处理。
+ * 厂商或渠道的细粒度思考参数方言由 [AiModelDialect] 与预设选项配合处理。
  *
  * @property displayName 在设置与选择界面中展示的协议名称。
+ *
  * @see AiProvider
  * @see AiProviders
  */

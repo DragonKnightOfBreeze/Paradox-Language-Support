@@ -9,6 +9,7 @@ import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
 import icu.windea.pls.ai.model.AiError
 import icu.windea.pls.ai.model.AiHttpException
+import icu.windea.pls.ai.model.AiRole
 import icu.windea.pls.ai.providers.AiModelOptions
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviders
@@ -258,7 +259,7 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
                                         providerOptions = providerOptions.copy(baseUrl = forbiddenBaseUrl),
                                         modelOptions = AiModelOptions(id = target.fallbackProbeModelId),
                                         request = icu.windea.pls.ai.model.AiChatRequest(
-                                            messages = listOf(icu.windea.pls.ai.model.AiMessage(icu.windea.pls.ai.model.AiRole.USER, "hi")),
+                                            messages = listOf(icu.windea.pls.ai.model.AiMessage(AiRole.USER, "hi")),
                                         ),
                                         transport = fastTransport,
                                     ).toList()

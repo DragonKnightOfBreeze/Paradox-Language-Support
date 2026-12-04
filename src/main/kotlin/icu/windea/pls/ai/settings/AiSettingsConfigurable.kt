@@ -38,7 +38,7 @@ import javax.swing.JButton
 import javax.swing.JList
 
 /**
- * AI 模块独立设置页（垂直自包含于 `icu.windea.pls.ai.settings`）。
+ * AI 模块独立设置页。
  *
  * 顶部保留总开关、默认 `(Provider, Model)` 快捷选择与 MVP 范围/排障说明，
  * 下方采用默认折叠的分组承载功能开关、上下文注入、提供商管理与行为细节配置。

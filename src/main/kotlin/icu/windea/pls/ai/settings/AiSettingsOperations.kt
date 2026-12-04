@@ -50,7 +50,7 @@ object AiSettingsOperations {
         provider: AiProviderSettings,
         draftApiKey: String? = null,
         transport: AiHttpTransport = AiHttpTransport.DEFAULT,
-        providers: Map<AiProtocol, AiProvider> = AiProviders.defaultProviders,
+        providers: Map<AiProtocol, AiProvider> = AiProviders.DEFAULT,
     ): List<AiModelDescriptor> {
         validateBaseUrl(provider.baseUrl)
         val resolvedKey = AiCredentialManager.resolveDraftApiKey(provider, draftApiKey)
@@ -84,7 +84,7 @@ object AiSettingsOperations {
         draftApiKey: String? = null,
         modelId: String? = null,
         transport: AiHttpTransport = AiHttpTransport.DEFAULT,
-        providers: Map<AiProtocol, AiProvider> = AiProviders.defaultProviders,
+        providers: Map<AiProtocol, AiProvider> = AiProviders.DEFAULT,
         modelSelector: AiModelSelector = AiModelSelector.DEFAULT,
     ): AiConnectionTestResult {
         if (provider.baseUrl.isBlank()) {

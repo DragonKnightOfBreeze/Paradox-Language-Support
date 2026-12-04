@@ -3,14 +3,6 @@ package icu.windea.pls.ai.transport
 import icu.windea.pls.ai.model.AiStreamChunk
 
 /**
- * 流式响应分帧格式。
- */
-enum class AiStreamFraming {
-    SSE,
-    NDJSON,
-}
-
-/**
  * 协议级有状态流式帧解码器。
  *
  * 每次流式调用创建一个独立实例，将分帧后的数据负载解码为统一的 [AiStreamChunk] 列表。

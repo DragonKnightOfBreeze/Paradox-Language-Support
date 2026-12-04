@@ -16,7 +16,7 @@ import icu.windea.pls.model.ParadoxLocalisationType
 /**
  * 本地化引用解析类上下文贡献者共享的语言优先级解析与文本预览辅助工具。
  */
-internal object LocalisationAiContextResolutionSupport {
+object LocalisationAiContextResolutionSupport {
     private const val MAX_PREVIEW_LENGTH: Int = 220
 
     /**

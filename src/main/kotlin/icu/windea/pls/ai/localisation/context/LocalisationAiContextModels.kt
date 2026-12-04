@@ -3,7 +3,6 @@ package icu.windea.pls.ai.localisation.context
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFile
 import icu.windea.pls.ai.context.AiContextContributor
-import icu.windea.pls.ai.context.AiContextItem
 import icu.windea.pls.ai.context.AiContextOptions
 import icu.windea.pls.ai.context.AiContextRequest
 import icu.windea.pls.ai.context.AiContextSection
@@ -79,40 +78,3 @@ data class LocalisationAiContextRequest(
     override val options: LocalisationAiContextOptions = LocalisationAiContextOptions.DEFAULT,
 ) : AiContextRequest
 
-/**
- * 本地化领域上下文贡献者公共契约。
- *
- * 在通用 [AiContextContributor] 之上完成 [LocalisationAiContextOptions] 与 [LocalisationAiContextRequest] 类型收敛，
- * 避免各贡献者实现类重复编写类型判断。
- */
-abstract class LocalisationAiContextContributorBase : AiContextContributor {
-    override fun isEnabled(options: AiContextOptions): Boolean {
-        val locOptions = options as? LocalisationAiContextOptions ?: return false
-        return isEnabled(locOptions)
-    }
-
-    override fun contribute(request: AiContextRequest): List<AiContextItem> {
-        val locRequest = request as? LocalisationAiContextRequest ?: return emptyList()
-        return contribute(locRequest)
-    }
-
-    protected abstract fun isEnabled(options: LocalisationAiContextOptions): Boolean
-
-    protected abstract fun contribute(request: LocalisationAiContextRequest): List<AiContextItem>
-}
-
-/**
- * 本地化上下文贡献者默认组件组合。
- */
-object LocalisationAiContextContributors {
-    val DEFAULT: List<AiContextContributor> = listOf(
-        LocalisationMetadataContextContributor.DEFAULT,
-        LocalisationRichTextSyntaxContextContributor.DEFAULT,
-        LocalisationKeyNamespaceContextContributor.DEFAULT,
-        LocalisationMemoryContextContributor.DEFAULT,
-        LocalisationOtherLocaleContextContributor.DEFAULT,
-        LocalisationParameterResolutionContextContributor.DEFAULT,
-        LocalisationConceptResolutionContextContributor.DEFAULT,
-        LocalisationNeighborContextContributor.DEFAULT,
-    )
-}

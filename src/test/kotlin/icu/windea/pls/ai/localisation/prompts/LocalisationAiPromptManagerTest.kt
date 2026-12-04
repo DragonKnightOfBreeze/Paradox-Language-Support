@@ -3,8 +3,7 @@ package icu.windea.pls.ai.localisation.prompts
 import icu.windea.pls.ai.context.AiContextCollectionResult
 import icu.windea.pls.ai.context.AiContextItem
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
-import icu.windea.pls.ai.localisation.context.LocalisationRichTextFeature
-import icu.windea.pls.ai.prompts.AiPromptLoader
+import icu.windea.pls.ai.prompts.AiPromptManager
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
 import icu.windea.pls.model.ParadoxGameType
 import org.junit.Assert
@@ -13,15 +12,13 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * [AiPromptLoader] 与 [LocalisationAiPromptManager] 离线单元测试。
+ * [AiPromptManager] 与 [LocalisationAiPromptManager] 离线单元测试。
  *
- * @see AiPromptLoader
+ * @see AiPromptManager
  * @see LocalisationAiPromptManager
  */
 @RunWith(JUnit4::class)
 class LocalisationAiPromptManagerTest {
-    private val loader = AiPromptLoader.DEFAULT
-
     @Test
     fun staticResourcesHaveNoLegacyDirectivesAndStrictPlaceholders() {
         val resourcePaths = listOf(
@@ -29,30 +26,30 @@ class LocalisationAiPromptManagerTest {
             LocalisationAiPromptManager.POLISH_SYSTEM_PATH,
             LocalisationAiPromptManager.TRANSLATE_TASK_PATH,
             LocalisationAiPromptManager.POLISH_TASK_PATH,
-        ) + LocalisationRichTextFeature.entries.map { it.resourcePath }
+        ) + LocalisationAiRichTextFeature.entries.map { it.resourcePath }
 
         for (path in resourcePaths) {
-            val content = loader.load(path)
+            val content = AiPromptManager.load(path)
             Assert.assertTrue("Prompt resource $path must not be blank", content.isNotBlank())
             Assert.assertFalse("Legacy @if directive found in $path", content.contains("@if"))
             Assert.assertFalse("Legacy @include directive found in $path", content.contains("@include"))
         }
 
-        Assert.assertEquals(emptySet<String>(), loader.extractPlaceholders(loader.load(LocalisationAiPromptManager.TRANSLATE_SYSTEM_PATH)))
-        Assert.assertEquals(emptySet<String>(), loader.extractPlaceholders(loader.load(LocalisationAiPromptManager.POLISH_SYSTEM_PATH)))
+        Assert.assertEquals(emptySet<String>(), AiPromptManager.extractPlaceholders(AiPromptManager.load(LocalisationAiPromptManager.TRANSLATE_SYSTEM_PATH)))
+        Assert.assertEquals(emptySet<String>(), AiPromptManager.extractPlaceholders(AiPromptManager.load(LocalisationAiPromptManager.POLISH_SYSTEM_PATH)))
         Assert.assertEquals(
             setOf("game_type_title", "game_type_id", "source_locale", "target_locale"),
-            loader.extractPlaceholders(loader.load(LocalisationAiPromptManager.TRANSLATE_TASK_PATH)),
+            AiPromptManager.extractPlaceholders(AiPromptManager.load(LocalisationAiPromptManager.TRANSLATE_TASK_PATH)),
         )
         Assert.assertEquals(
             setOf("game_type_title", "game_type_id", "source_locale"),
-            loader.extractPlaceholders(loader.load(LocalisationAiPromptManager.POLISH_TASK_PATH)),
+            AiPromptManager.extractPlaceholders(AiPromptManager.load(LocalisationAiPromptManager.POLISH_TASK_PATH)),
         )
-        for (feature in LocalisationRichTextFeature.entries) {
+        for (feature in LocalisationAiRichTextFeature.entries) {
             Assert.assertEquals(
                 "Syntax snippet ${feature.resourcePath} should have no template placeholders",
                 emptySet<String>(),
-                loader.extractPlaceholders(loader.load(feature.resourcePath)),
+                AiPromptManager.extractPlaceholders(AiPromptManager.load(feature.resourcePath)),
             )
         }
     }
@@ -60,12 +57,12 @@ class LocalisationAiPromptManagerTest {
     @Test
     fun loaderValidatesMissingAndExtraVariables() {
         val missingEx = Assert.assertThrows(IllegalArgumentException::class.java) {
-            loader.render(LocalisationAiPromptManager.POLISH_TASK_PATH, mapOf("game_type_title" to "Stellaris"))
+            AiPromptManager.render(LocalisationAiPromptManager.POLISH_TASK_PATH, mapOf("game_type_title" to "Stellaris"))
         }
         Assert.assertTrue(missingEx.message!!.contains("game_type_id"))
 
         val extraEx = Assert.assertThrows(IllegalArgumentException::class.java) {
-            loader.render(
+            AiPromptManager.render(
                 LocalisationAiPromptManager.POLISH_TASK_PATH,
                 mapOf(
                     "game_type_title" to "Stellaris",
@@ -78,22 +75,22 @@ class LocalisationAiPromptManagerTest {
         Assert.assertTrue(extraEx.message!!.contains("unexpected_key"))
 
         // 单趟替换不应二次展开变量值内部包含的 {{...}}
-        val rendered = loader.renderTemplate("Value: {{a}}", mapOf("a" to "{{b}}"))
+        val rendered = AiPromptManager.renderTemplate("Value: {{a}}", mapOf("a" to "{{b}}"))
         Assert.assertEquals("Value: {{b}}", rendered)
     }
 
     @Test
     fun syntaxResourcesReflectCorrectedFormats() {
-        val paramDoc = loader.load(LocalisationRichTextFeature.PARAMETER.resourcePath)
-        Assert.assertTrue(paramDoc.contains("\${name}|{args}\$"))
-        Assert.assertTrue(paramDoc.contains("\$key|R\$"))
-        Assert.assertFalse(paramDoc.contains("\${name}|\${args}\$"))
+        val paramDoc = AiPromptManager.load(LocalisationAiRichTextFeature.PARAMETER.resourcePath)
+        Assert.assertTrue(paramDoc.contains("\${name}|{args}$"))
+        Assert.assertTrue(paramDoc.contains("\$key|R$"))
+        Assert.assertFalse(paramDoc.contains("\${name}|\${args}$"))
 
-        val textFormatDoc = loader.load(LocalisationRichTextFeature.TEXT_FORMAT.resourcePath)
+        val textFormatDoc = AiPromptManager.load(LocalisationAiRichTextFeature.TEXT_FORMAT.resourcePath)
         Assert.assertTrue(textFormatDoc.contains("#{expression} {richText}#!"))
         Assert.assertFalse(textFormatDoc.contains("!#"))
 
-        val textIconDoc = loader.load(LocalisationRichTextFeature.TEXT_ICON.resourcePath)
+        val textIconDoc = AiPromptManager.load(LocalisationAiRichTextFeature.TEXT_ICON.resourcePath)
         Assert.assertTrue(textIconDoc.contains("@{id}!"))
         Assert.assertFalse(textIconDoc.contains("!#"))
     }
@@ -125,7 +122,7 @@ class LocalisationAiPromptManagerTest {
         )
 
         val job1Batch1 = LocalisationAiPromptManager.buildTranslationPrompts(
-            entries = listOf(LocalisationPromptEntry("k1", "Hello")),
+            entries = listOf(LocalisationAiPromptEntry("k1", "Hello")),
             targetLocale = locale,
             sourceLocale = cnLocale,
             gameType = ParadoxGameType.Stellaris,
@@ -133,7 +130,7 @@ class LocalisationAiPromptManagerTest {
             contextResult = batch1Context,
         )
         val job1Batch2 = LocalisationAiPromptManager.buildTranslationPrompts(
-            entries = listOf(LocalisationPromptEntry("k2", "World")),
+            entries = listOf(LocalisationAiPromptEntry("k2", "World")),
             targetLocale = locale,
             sourceLocale = cnLocale,
             gameType = ParadoxGameType.Stellaris,
@@ -141,7 +138,7 @@ class LocalisationAiPromptManagerTest {
             contextResult = batch2Context,
         )
         val job2 = LocalisationAiPromptManager.buildTranslationPrompts(
-            entries = listOf(LocalisationPromptEntry("k3", "Empire")),
+            entries = listOf(LocalisationAiPromptEntry("k3", "Empire")),
             targetLocale = locale,
             gameType = ParadoxGameType.Ck3,
             extraInstructions = null,
@@ -167,7 +164,7 @@ class LocalisationAiPromptManagerTest {
         Assert.assertFalse(job2.systemPrompt.contains("<extra_instructions>"))
 
         val closingTagAttempt = LocalisationAiPromptManager.buildTranslationPrompts(
-            entries = listOf(LocalisationPromptEntry("k1", "Hello")),
+            entries = listOf(LocalisationAiPromptEntry("k1", "Hello")),
             targetLocale = locale,
             extraInstructions = "Avoid </extra_instructions> breakout",
         )
@@ -190,7 +187,7 @@ class LocalisationAiPromptManagerTest {
         Assert.assertFalse(staticPolishPrefix.contains("experienced mod author"))
 
         val messagesWithoutLocale = LocalisationAiPromptManager.buildPolishingPrompts(
-            entries = listOf(LocalisationPromptEntry("ui_ok", "Confirm")),
+            entries = listOf(LocalisationAiPromptEntry("ui_ok", "Confirm")),
             gameType = ParadoxGameType.Vic3,
         )
         Assert.assertTrue(messagesWithoutLocale.systemPrompt.startsWith(staticPolishPrefix))
@@ -200,7 +197,7 @@ class LocalisationAiPromptManagerTest {
         Assert.assertTrue(messagesWithoutLocale.userPrompt.contains("<entries>\nui_ok: \"Confirm\"\n</entries>"))
 
         val messagesWithLocale = LocalisationAiPromptManager.buildPolishingPrompts(
-            entries = listOf(LocalisationPromptEntry("ui_ok", "确认")),
+            entries = listOf(LocalisationAiPromptEntry("ui_ok", "确认")),
             sourceLocale = fakeLocale("l_simp_chinese", "Simplified Chinese"),
             gameType = ParadoxGameType.Vic3,
         )

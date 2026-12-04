@@ -10,7 +10,7 @@ import icu.windea.pls.ai.transport.AiHttpTransport
 object AiProviders {
     private val logger = logger<AiProviders>()
 
-    val defaultProviders: Map<AiProtocol, AiProvider> = mapOf(
+    val DEFAULT: Map<AiProtocol, AiProvider> = mapOf(
         AiProtocol.OPENAI to OpenAiProvider.DEFAULT,
         AiProtocol.ANTHROPIC to AnthropicProvider.DEFAULT,
         AiProtocol.GOOGLE to GoogleProvider.DEFAULT,
@@ -20,9 +20,9 @@ object AiProviders {
     /** 根据底层 [protocol] 获取对应的无状态 [AiProvider] 实例，支持传入自定义 [providers] 映射覆盖。 */
     fun get(
         protocol: AiProtocol,
-        providers: Map<AiProtocol, AiProvider> = defaultProviders,
+        providers: Map<AiProtocol, AiProvider> = DEFAULT,
     ): AiProvider {
-        val provider = providers[protocol] ?: defaultProviders.getValue(protocol)
+        val provider = providers[protocol] ?: DEFAULT.getValue(protocol)
         logger.debug { "[AI PROVIDERS] Dispatched protocol=${protocol.name} -> ${provider::class.java.simpleName}" }
         return provider
     }
@@ -31,7 +31,7 @@ object AiProviders {
     fun get(
         protocol: AiProtocol,
         transport: AiHttpTransport,
-        providers: Map<AiProtocol, AiProvider> = defaultProviders,
+        providers: Map<AiProtocol, AiProvider> = DEFAULT,
     ): AiProvider {
         val base = get(protocol, providers)
         if (transport === base.defaultTransport) return base

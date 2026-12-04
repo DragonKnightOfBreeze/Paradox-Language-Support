@@ -1,6 +1,5 @@
 package icu.windea.pls.ai.prompts
 
-import icu.windea.pls.ChronicleFacade
 import icu.windea.pls.core.loadText
 import icu.windea.pls.core.util.cache.CacheBuilder
 
@@ -10,12 +9,9 @@ import icu.windea.pls.core.util.cache.CacheBuilder
  * 基于仓库既有的 [loadText] 加载类路径下的纯英文静态片段并加以缓存，
  * 不解析任何控制流或包含指令，并在渲染时严格校验缺失与多余变量。
  */
-class AiPromptLoader(
-    private val locationClass: Class<*> = ChronicleFacade::class.java,
-) {
-    private val cache = CacheBuilder("expireAfterAccess=1h").build<String, String> { path ->
-        loadText(path, locationClass)
-    }
+object AiPromptManager {
+    private val cache = CacheBuilder("expireAfterAccess=1h").build<String, String> { path -> loadText(path) }
+    private val placeholderRegex = Regex("""\{\{([a-zA-Z0-9_]+)}}""")
 
     /** 加载并缓存指定类路径下的提示词片段原文。 */
     fun load(path: String): String {
@@ -26,7 +22,7 @@ class AiPromptLoader(
     /** 提取模板文本中声明的全部 `{{var}}` 占位符名称（保持首次出现顺序）。 */
     fun extractPlaceholders(template: String): Set<String> {
         val keys = linkedSetOf<String>()
-        for (match in PLACEHOLDER_REGEX.findAll(template)) {
+        for (match in placeholderRegex.findAll(template)) {
             keys += match.groupValues[1]
         }
         return keys
@@ -59,7 +55,7 @@ class AiPromptLoader(
             )
         }
         if (placeholders.isEmpty()) return template.trimEnd()
-        return PLACEHOLDER_REGEX.replace(template) { match ->
+        return placeholderRegex.replace(template) { match ->
             variables.getValue(match.groupValues[1])
         }.trimEnd()
     }
@@ -68,11 +64,5 @@ class AiPromptLoader(
         val clean = path.replace('\\', '/').trimStart('/')
         require(clean.isNotEmpty()) { "Prompt path must not be blank" }
         return "/$clean"
-    }
-
-    companion object {
-        private val PLACEHOLDER_REGEX = Regex("""\{\{([a-zA-Z0-9_]+)}}""")
-
-        val DEFAULT: AiPromptLoader = AiPromptLoader()
     }
 }

@@ -26,6 +26,7 @@ class ReplaceLocalisationFromLocaleIntention : ManipulateLocalisationIntentionBa
             stepText = ChronicleBundle.message("manipulation.localisation.search.replace.progress.step"),
             block = { _, contextsToHandle, progress, errorRef ->
                 runCatchingCancellable {
+                    @Suppress("UnstableApiUsage")
                     contextsToHandle.forEachConcurrent { locContext ->
                         withErrorRef(errorRef) { handleText(locContext, project, selectedLocale) }.getOrThrow()
                         withErrorRef(errorRef) { replaceText(locContext, project) }.getOrNull()

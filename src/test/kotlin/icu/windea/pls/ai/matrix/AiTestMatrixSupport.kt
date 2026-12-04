@@ -11,8 +11,8 @@ import icu.windea.pls.ai.audit.AiAuditSink
 import icu.windea.pls.ai.audit.CompositeAiAuditSink
 import icu.windea.pls.ai.audit.ConsoleAiAuditSink
 import icu.windea.pls.ai.audit.FileAiAuditSink
-import icu.windea.pls.ai.localisation.context.LocalisationRichTextFeature
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
+import icu.windea.pls.ai.localisation.prompts.LocalisationAiRichTextFeature
 import icu.windea.pls.ai.providers.AiModelDescriptor
 import icu.windea.pls.ai.providers.AiModelSelector
 import icu.windea.pls.ai.providers.AiProtocol
@@ -61,7 +61,7 @@ data class LocalisationAiTestDataset(
     val operation: LocalisationAiOperation,
     val targetLocaleId: String?,
     val sampleLimit: Int,
-    val expectedRichTextFeatures: Set<LocalisationRichTextFeature>,
+    val expectedRichTextFeatures: Set<LocalisationAiRichTextFeature>,
 ) {
     fun resolveTargetLocale(): CwtLocaleConfig? {
         val localeId = targetLocaleId ?: return null
@@ -151,11 +151,11 @@ object AiTestDatasets {
         targetLocaleId = ParadoxLocaleManager.ID_FALLBACK,
         sampleLimit = 4,
         expectedRichTextFeatures = setOf(
-            LocalisationRichTextFeature.COLORFUL_TEXT,
-            LocalisationRichTextFeature.PARAMETER,
-            LocalisationRichTextFeature.COMMAND,
-            LocalisationRichTextFeature.ICON,
-            LocalisationRichTextFeature.CONCEPT_COMMAND,
+            LocalisationAiRichTextFeature.COLORFUL_TEXT,
+            LocalisationAiRichTextFeature.PARAMETER,
+            LocalisationAiRichTextFeature.COMMAND,
+            LocalisationAiRichTextFeature.ICON,
+            LocalisationAiRichTextFeature.CONCEPT_COMMAND,
         ),
     )
 
@@ -186,8 +186,8 @@ object AiTestDatasets {
         targetLocaleId = ParadoxLocaleManager.ID_FALLBACK,
         sampleLimit = 4,
         expectedRichTextFeatures = setOf(
-            LocalisationRichTextFeature.PARAMETER,
-            LocalisationRichTextFeature.COMMAND,
+            LocalisationAiRichTextFeature.PARAMETER,
+            LocalisationAiRichTextFeature.COMMAND,
         ),
     )
 
@@ -214,10 +214,10 @@ object AiTestDatasets {
         targetLocaleId = ParadoxLocaleManager.ID_FALLBACK,
         sampleLimit = 4,
         expectedRichTextFeatures = setOf(
-            LocalisationRichTextFeature.PARAMETER,
-            LocalisationRichTextFeature.COMMAND,
-            LocalisationRichTextFeature.TEXT_FORMAT,
-            LocalisationRichTextFeature.TEXT_ICON,
+            LocalisationAiRichTextFeature.PARAMETER,
+            LocalisationAiRichTextFeature.COMMAND,
+            LocalisationAiRichTextFeature.TEXT_FORMAT,
+            LocalisationAiRichTextFeature.TEXT_ICON,
         ),
     )
 
@@ -235,9 +235,9 @@ object AiTestDatasets {
         targetLocaleId = ParadoxLocaleManager.ID_FALLBACK,
         sampleLimit = 4,
         expectedRichTextFeatures = setOf(
-            LocalisationRichTextFeature.COLORFUL_TEXT,
-            LocalisationRichTextFeature.ICON,
-            LocalisationRichTextFeature.CONCEPT_COMMAND,
+            LocalisationAiRichTextFeature.COLORFUL_TEXT,
+            LocalisationAiRichTextFeature.ICON,
+            LocalisationAiRichTextFeature.CONCEPT_COMMAND,
         ),
     )
 
@@ -567,7 +567,8 @@ object AiTestMatrixSupport {
             }
             AiProtocol.GOOGLE -> {
                 val payload = buildString {
-                    append("data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"").append(escaped).append("\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":12,\"candidatesTokenCount\":6,\"totalTokenCount\":18}}\n\n")
+                    append("data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"").append(escaped)
+                        .append("\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":12,\"candidatesTokenCount\":6,\"totalTokenCount\":18}}\n\n")
                 }.toByteArray(Charsets.UTF_8)
                 exchange.responseHeaders.add("Content-Type", "text/event-stream; charset=utf-8")
                 exchange.sendResponseHeaders(200, payload.size.toLong())

@@ -23,7 +23,7 @@ import icu.windea.pls.model.constants.ChronicleConstants
 import kotlinx.serialization.Serializable
 
 /**
- * AI 模块持久化设置（垂直自包含于 `icu.windea.pls.ai.settings`）。
+ * AI 模块持久化设置。
  *
  * 采用平台原生的 [SerializablePersistentStateComponent] 与扁平 `@Serializable` 不可变状态模型：
  * - 不直接保存明文 API Key 或挂载同步凭据属性委托，API Key 由 [AiCredentialManager] 按稳定提供商 ID 异步读写；

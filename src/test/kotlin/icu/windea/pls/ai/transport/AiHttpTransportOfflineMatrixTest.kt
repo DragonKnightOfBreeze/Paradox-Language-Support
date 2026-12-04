@@ -135,7 +135,7 @@ class AiHttpTransportOfflineMatrixTest {
                 attempts.incrementAndGet()
                 respondJson(exchange, status, """{"error":{"message":"Invalid API key","code":"invalid_api_key"}}""")
             }) { baseUrl ->
-                val prepared = AiPreparedRequest(uri = URI.create("$baseUrl/chat/completions"), method = "POST", body = "{}")
+                val prepared = AiHttpRequest(uri = URI.create("$baseUrl/chat/completions"), method = "POST", body = "{}")
                 val ex = runCatching {
                     runBlocking {
                         AiProviders.get(AiProtocol.OPENAI).streamChat(
@@ -172,7 +172,7 @@ class AiHttpTransportOfflineMatrixTest {
                 attempts.incrementAndGet()
                 respondJson(exchange, status, body)
             }) { baseUrl ->
-                val req = AiPreparedRequest(uri = URI.create("$baseUrl/test"), method = "GET")
+                val req = AiHttpRequest(uri = URI.create("$baseUrl/test"), method = "GET")
                 val ex = runCatching { runBlocking { fastTransport.executeText(req) } }.exceptionOrNull()
                 Assert.assertTrue(ex is AiHttpException)
                 val httpEx = ex as AiHttpException
@@ -210,7 +210,7 @@ class AiHttpTransportOfflineMatrixTest {
             exhaustedAttempts.incrementAndGet()
             respondJson(exchange, 500, """{"error":{"message":"Internal error"}}""")
         }) { baseUrl ->
-            val req = AiPreparedRequest(uri = URI.create("$baseUrl/models"), method = "GET")
+            val req = AiHttpRequest(uri = URI.create("$baseUrl/models"), method = "GET")
             val ex = runCatching { runBlocking { fastTransport.executeText(req, maxRetries = 3) } }.exceptionOrNull()
             Assert.assertTrue(ex is AiHttpException)
             val httpEx = ex as AiHttpException

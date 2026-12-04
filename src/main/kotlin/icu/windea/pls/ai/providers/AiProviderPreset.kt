@@ -15,6 +15,7 @@ package icu.windea.pls.ai.providers
  * @property consoleUrl 可选 API Key / 控制台管理页面地址。
  * @property billingUrl 可选计费 / 充值页面地址。
  * @property docsUrl 可选官方开发者与 API 文档地址。
+ *
  * @see AiProviderPresets
  */
 data class AiProviderPreset(

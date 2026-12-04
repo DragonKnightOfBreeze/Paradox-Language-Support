@@ -17,8 +17,8 @@ import icu.windea.pls.ai.providers.dialects.GeminiModelDialect
 import icu.windea.pls.ai.providers.dialects.OpenAiModelDialect
 import icu.windea.pls.ai.providers.dialects.QwenModelDialect
 import icu.windea.pls.ai.transport.AiErrorParser
+import icu.windea.pls.ai.transport.AiHttpRequest
 import icu.windea.pls.ai.transport.AiHttpTransport
-import icu.windea.pls.ai.transport.AiPreparedRequest
 import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
 import icu.windea.pls.core.data.JsonService
@@ -78,12 +78,12 @@ class OpenAiProvider(
         )
     }
 
-    override fun buildListModelsRequest(providerOptions: AiProviderOptions): AiPreparedRequest {
+    override fun buildListModelsRequest(providerOptions: AiProviderOptions): AiHttpRequest {
         val defaults = buildMap {
             put("Accept", "application/json")
             providerOptions.resolveApiKey()?.let { put("Authorization", "Bearer $it") }
         }
-        return AiPreparedRequest(
+        return AiHttpRequest(
             uri = buildEndpointUri(providerOptions.baseUrl, "models"),
             method = "GET",
             headers = mergeHeaders(defaults, providerOptions.customHeaders),
@@ -122,7 +122,7 @@ class OpenAiProvider(
         providerOptions: AiProviderOptions,
         modelOptions: AiModelOptions,
         request: AiChatRequest,
-    ): AiPreparedRequest {
+    ): AiHttpRequest {
         val defaults = buildMap {
             put("Content-Type", "application/json")
             put("Accept", "text/event-stream")
@@ -160,7 +160,7 @@ class OpenAiProvider(
             thinkingParams.thinking?.let { put("thinking", it) }
             thinkingParams.reasoningEffort?.let { put("reasoning_effort", it) }
         }
-        return AiPreparedRequest(
+        return AiHttpRequest(
             uri = buildEndpointUri(providerOptions.baseUrl, "chat/completions"),
             method = "POST",
             headers = headers,

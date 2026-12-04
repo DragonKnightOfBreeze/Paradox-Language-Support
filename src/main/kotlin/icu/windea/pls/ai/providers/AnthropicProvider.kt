@@ -13,8 +13,8 @@ import icu.windea.pls.ai.providers.dialects.AiModelDialect
 import icu.windea.pls.ai.providers.dialects.AiModelDialectSupport
 import icu.windea.pls.ai.providers.dialects.ClaudeModelDialect
 import icu.windea.pls.ai.transport.AiErrorParser
+import icu.windea.pls.ai.transport.AiHttpRequest
 import icu.windea.pls.ai.transport.AiHttpTransport
-import icu.windea.pls.ai.transport.AiPreparedRequest
 import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
 import icu.windea.pls.core.data.JsonService
@@ -73,13 +73,13 @@ class AnthropicProvider(
         )
     }
 
-    override fun buildListModelsRequest(providerOptions: AiProviderOptions): AiPreparedRequest {
+    override fun buildListModelsRequest(providerOptions: AiProviderOptions): AiHttpRequest {
         val defaults = buildMap {
             put("Accept", "application/json")
             put("anthropic-version", ANTHROPIC_VERSION)
             providerOptions.resolveApiKey()?.let { put("x-api-key", it) }
         }
-        return AiPreparedRequest(
+        return AiHttpRequest(
             uri = buildEndpointUri(providerOptions.baseUrl, "models"),
             method = "GET",
             headers = mergeHeaders(defaults, providerOptions.customHeaders),
@@ -112,7 +112,7 @@ class AnthropicProvider(
         providerOptions: AiProviderOptions,
         modelOptions: AiModelOptions,
         request: AiChatRequest,
-    ): AiPreparedRequest {
+    ): AiHttpRequest {
         val defaults = buildMap {
             put("Content-Type", "application/json")
             put("Accept", "text/event-stream")
@@ -147,7 +147,7 @@ class AnthropicProvider(
             thinkingParams.thinking?.let { put("thinking", it) }
             thinkingParams.outputConfig?.let { put("output_config", it) }
         }
-        return AiPreparedRequest(
+        return AiHttpRequest(
             uri = buildEndpointUri(providerOptions.baseUrl, "messages"),
             method = "POST",
             headers = headers,

@@ -1,6 +1,6 @@
 package icu.windea.pls.ai.localisation.model
 
-import icu.windea.pls.ai.localisation.validation.LocalisationRichTextCheckResult
+import icu.windea.pls.ai.localisation.validation.LocalisationRichTextValidationResult
 import icu.windea.pls.ai.model.AiUsage
 
 /**
@@ -12,7 +12,7 @@ data class LocalisationAiSummary(
     val chunkCount: Int,
     val usage: AiUsage? = null,
     val warnings: List<String> = emptyList(),
-    val delimiterWarnings: List<LocalisationRichTextCheckResult> = emptyList(),
+    val delimiterWarnings: List<LocalisationRichTextValidationResult> = emptyList(),
 ) {
     fun hasWarnings(): Boolean {
         return processedCount != totalCount || warnings.isNotEmpty() || delimiterWarnings.isNotEmpty()

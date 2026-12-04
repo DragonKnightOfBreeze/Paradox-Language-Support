@@ -45,7 +45,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * @property headers HTTP 请求头映射。
  * @property body 可选请求体字符串（JSON 文本）。
  */
-data class AiPreparedRequest(
+data class AiHttpRequest(
     val uri: URI,
     val method: String = "POST",
     val headers: Map<String, String> = emptyMap(),
@@ -70,7 +70,7 @@ class AiHttpTransport(
 
     /** 执行一次性文本请求（例如拉取 `/models` 或 `/api/tags`），返回响应体字符串。 */
     suspend fun executeText(
-        request: AiPreparedRequest,
+        request: AiHttpRequest,
         connectTimeoutMs: Long = DEFAULT_CONNECT_TIMEOUT_MS,
         requestTimeoutMs: Long = DEFAULT_REQUEST_TIMEOUT_MS,
         maxRetries: Int = defaultMaxRetries,
@@ -163,7 +163,7 @@ class AiHttpTransport(
 
     /** 执行流式请求，按 [framing] 分帧并经由 [decoderFactory] 解码为统一 [AiStreamChunk] 流。 */
     fun stream(
-        request: AiPreparedRequest,
+        request: AiHttpRequest,
         framing: AiStreamFraming,
         decoderFactory: () -> AiStreamDecoder,
         connectTimeoutMs: Long = DEFAULT_CONNECT_TIMEOUT_MS,
@@ -272,7 +272,7 @@ class AiHttpTransport(
     }
 
     private suspend fun executeTextOnce(
-        request: AiPreparedRequest,
+        request: AiHttpRequest,
         connectTimeoutMs: Long,
         requestTimeoutMs: Long,
     ): Pair<Int, String> {
@@ -302,7 +302,7 @@ class AiHttpTransport(
     }
 
     private fun streamOnce(
-        request: AiPreparedRequest,
+        request: AiHttpRequest,
         framing: AiStreamFraming,
         decoder: AiStreamDecoder,
         connectTimeoutMs: Long,
@@ -416,7 +416,7 @@ class AiHttpTransport(
         }
     }
 
-    private fun buildHttpRequest(request: AiPreparedRequest, requestTimeoutMs: Long): HttpRequest {
+    private fun buildHttpRequest(request: AiHttpRequest, requestTimeoutMs: Long): HttpRequest {
         val builder = HttpRequest.newBuilder(request.uri)
             .timeout(Duration.ofMillis(requestTimeoutMs.coerceAtLeast(1L)))
         for ((name, value) in request.headers) {
@@ -460,7 +460,7 @@ class AiHttpTransport(
         return e
     }
 
-    private fun extractSecretValues(request: AiPreparedRequest): List<String> {
+    private fun extractSecretValues(request: AiHttpRequest): List<String> {
         if (request.headers.isEmpty()) return emptyList()
         return buildList {
             for ((name, value) in request.headers) {

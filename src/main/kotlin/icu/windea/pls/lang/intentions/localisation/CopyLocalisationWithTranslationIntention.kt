@@ -38,6 +38,7 @@ class CopyLocalisationWithTranslationIntention : ManipulateLocalisationIntention
             stepText = ChronicleBundle.message("manipulation.localisation.translate.progress.step"),
             block = { _, contextsToHandle, progress, errorRef ->
                 runCatchingCancellable {
+                    @Suppress("UnstableApiUsage")
                     contextsToHandle.forEachConcurrent { locContext ->
                         withErrorRef(errorRef) { handleText(locContext, selectedLocale) }.getOrThrow()
                         progress.reportEntryProcessed(locContext.key)

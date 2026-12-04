@@ -58,7 +58,7 @@ data class LocalisationAiPopupResult(
 /**
  * 已解析并脱敏的运行期调用上下文。
  */
-data class ResolvedLocalisationAiRuntime(
+data class LocalisationAiResolvedRuntime(
     val providerOptions: AiProviderOptions,
     val modelOptions: AiModelOptions,
     val aiOptions: LocalisationAiOptions,
@@ -199,7 +199,7 @@ object LocalisationAiUiSupport {
     /**
      * 基于当前 [AiSettings] 与弹窗选择解析运行期参数，按需异步读取 `PasswordSafe` 凭据。
      */
-    suspend fun resolveRuntime(popupResult: LocalisationAiPopupResult?): ResolvedLocalisationAiRuntime {
+    suspend fun resolveRuntime(popupResult: LocalisationAiPopupResult?): LocalisationAiResolvedRuntime {
         val state = AiSettings.getInstance().state
         val selection = state.resolveSelection(
             providerId = popupResult?.providerId ?: state.defaultProviderId,
@@ -225,7 +225,7 @@ object LocalisationAiUiSupport {
         }
 
         val mergedExtra = mergeExtraInstructions(state.features.extraInstructions, popupResult?.extraInstructions)
-        return ResolvedLocalisationAiRuntime(
+        return LocalisationAiResolvedRuntime(
             providerOptions = provider.toOptions(apiKey, state.behavior),
             modelOptions = model.toOptions(),
             aiOptions = state.toLocalisationAiOptions(),
@@ -243,7 +243,7 @@ object LocalisationAiUiSupport {
         project: Project,
         file: PsiFile,
         contexts: List<ParadoxLocalisationManipulationContext>,
-        runtime: ResolvedLocalisationAiRuntime,
+        runtime: LocalisationAiResolvedRuntime,
         targetLocale: CwtLocaleConfig? = null,
     ): LocalisationAiRequest {
         return LocalisationAiRequest(
@@ -267,7 +267,7 @@ object LocalisationAiUiSupport {
         project: Project,
         error: Throwable?,
         withWarnings: Boolean,
-        runtime: ResolvedLocalisationAiRuntime?,
+        runtime: LocalisationAiResolvedRuntime?,
         contextsToModify: List<ParadoxLocalisationManipulationContext> = emptyList(),
         messageProvider: (isSuccess: Boolean, isPartial: Boolean) -> String,
     ): Notification {
@@ -288,7 +288,7 @@ object LocalisationAiUiSupport {
         notification: Notification,
         project: Project,
         error: Throwable?,
-        runtime: ResolvedLocalisationAiRuntime?,
+        runtime: LocalisationAiResolvedRuntime?,
     ): Notification {
         if (error == null) return notification
         val preset = runtime?.providerPreset ?: (error as? MissingAiConfigurationException)?.providerPreset
@@ -325,7 +325,7 @@ object LocalisationAiUiSupport {
     /**
      * 格式化脱敏后的错误通知细节。
      */
-    fun getSanitizedErrorMessage(error: Throwable?, runtime: ResolvedLocalisationAiRuntime? = null): String? {
+    fun getSanitizedErrorMessage(error: Throwable?, runtime: LocalisationAiResolvedRuntime? = null): String? {
         if (error == null) return null
         return AiSettingsOperations.sanitizeErrorMessage(error, listOf(runtime?.resolvedApiKey))
     }

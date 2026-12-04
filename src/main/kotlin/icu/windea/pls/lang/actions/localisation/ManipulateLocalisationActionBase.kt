@@ -9,7 +9,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageDialogBuilder
 import com.intellij.openapi.ui.popup.JBPopup
 import com.intellij.openapi.ui.popup.JBPopupFactory
-import com.intellij.openapi.util.NlsContexts.ProgressTitle
+import com.intellij.openapi.util.NlsContexts.*
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.isFile
 import com.intellij.platform.ide.progress.withBackgroundProgress
@@ -43,6 +43,7 @@ import java.util.concurrent.atomic.AtomicReference
  * - 应当支持在多个级别批量处理。
  * - 应当在开始处理之前弹出对话框，以确认是否真的要处理。
  */
+@Suppress("UnstableApiUsage")
 abstract class ManipulateLocalisationActionBase<C> : AnAction() {
     override fun getActionUpdateThread() = ActionUpdateThread.BGT
 
@@ -137,7 +138,6 @@ abstract class ManipulateLocalisationActionBase<C> : AnAction() {
         }
     }
 
-    @Suppress("UnstableApiUsage")
     protected suspend fun runBatchWithProgress(
         e: AnActionEvent,
         project: Project,
@@ -284,6 +284,6 @@ abstract class ManipulateLocalisationActionBase<C> : AnAction() {
     object Messages {
         fun success(processed: Int) = ChronicleBundle.message("action.manipulateLocalisation.status.0", processed)
         fun failed(processed: Int) = ChronicleBundle.message("action.manipulateLocalisation.status.1", processed)
-        fun partialSuccess(processed: Int) = ChronicleBundle.message("action.manipulateLocalisation.status.2", processed)
+        // fun partialSuccess(processed: Int) = ChronicleBundle.message("action.manipulateLocalisation.status.2", processed)
     }
 }

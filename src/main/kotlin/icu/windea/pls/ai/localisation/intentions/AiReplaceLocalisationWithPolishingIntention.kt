@@ -9,8 +9,8 @@ import icu.windea.pls.ChronicleBundle
 import icu.windea.pls.ai.ChronicleAiBundle
 import icu.windea.pls.ai.localisation.LocalisationAiManager
 import icu.windea.pls.ai.localisation.LocalisationAiPopupResult
+import icu.windea.pls.ai.localisation.LocalisationAiResolvedRuntime
 import icu.windea.pls.ai.localisation.LocalisationAiUiSupport
-import icu.windea.pls.ai.localisation.ResolvedLocalisationAiRuntime
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
 import icu.windea.pls.ai.settings.AiSettings
 import icu.windea.pls.core.withErrorRef
@@ -36,7 +36,7 @@ class AiReplaceLocalisationWithPolishingIntention : ManipulateLocalisationIntent
 
     override suspend fun doHandle(project: Project, file: PsiFile, context: Context<LocalisationAiPopupResult>) {
         val (elements, data) = context
-        val runtimeRef = AtomicReference<ResolvedLocalisationAiRuntime>()
+        val runtimeRef = AtomicReference<LocalisationAiResolvedRuntime>()
         val warningsFlag = AtomicBoolean(false)
 
         runEntriesWithProgress(
