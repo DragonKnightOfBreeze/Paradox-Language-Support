@@ -1,6 +1,6 @@
 package icu.windea.pls.ai.settings
 
-import com.intellij.configurationStore.deserializeAndLoadState
+import com.intellij.configurationStore.deserialize
 import com.intellij.configurationStore.saveSettings
 import com.intellij.configurationStore.serialize
 import com.intellij.openapi.application.ApplicationManager
@@ -111,7 +111,7 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             Assert.assertTrue(xmlText.contains("CDATA"))
 
             val reloadedService = AiSettings()
-            deserializeAndLoadState(reloadedService, JDOMUtil.load(xmlText))
+            reloadedService.loadState(deserialize<AiSettings.State>(JDOMUtil.load(xmlText)))
             Assert.assertEquals(original, reloadedService.state)
             Assert.assertTrue(reloadedService.isEnabled())
             Assert.assertTrue(reloadedService.isLocalisationTranslationEnabled())
@@ -140,7 +140,7 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
                 """.trimIndent(),
             )
             val partialService = AiSettings()
-            deserializeAndLoadState(partialService, partialXml)
+            partialService.loadState(deserialize<AiSettings.State>(partialXml))
             val partialState = partialService.state
             Assert.assertTrue(partialState.enabled)
             Assert.assertEquals("custom", partialState.defaultProviderId)
@@ -157,16 +157,25 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
 
             // 验证空元素（新配置或已删除存储节点）反序列化为默认 State
             val emptyService = AiSettings()
-            deserializeAndLoadState(emptyService, JDOMUtil.load("""<component name="ChronicleAiSettings" />"""))
+            emptyService.loadState(deserialize<AiSettings.State>(JDOMUtil.load("""<component name="ChronicleAiSettings" />""")))
             Assert.assertEquals(AiSettings.State(), emptyService.state)
 
-            // 回归验证：update(...) 会递增 stateModificationCount 以触发平台持久化落盘，而 loadState(...) 不会
+            // 回归验证：save(...) 与 updateDefaultSelection(...) 会递增 stateModificationCount 以触发平台持久化落盘，而 loadState(...) 不会
             val beforeModCount = service.stateModificationCount
-            service.update { original }
+            service.save(original)
+            val afterSaveModCount = service.stateModificationCount
             Assert.assertTrue(
-                "AiSettings.update must increment stateModificationCount so IDE persists settings across restarts",
-                service.stateModificationCount > beforeModCount,
+                "AiSettings.save must increment stateModificationCount so IDE persists settings across restarts",
+                afterSaveModCount > beforeModCount,
             )
+            service.updateDefaultSelection(providerId = "custom", modelId = "custom-model")
+            Assert.assertTrue(
+                "AiSettings.updateDefaultSelection must increment stateModificationCount",
+                service.stateModificationCount > afterSaveModCount,
+            )
+            Assert.assertEquals("custom", service.state.defaultProviderId)
+            Assert.assertEquals("custom-model", service.state.defaultModelId)
+            service.save(original)
             Assert.assertEquals(original, service.state)
         } finally {
             service.loadState(backup)
@@ -218,8 +227,8 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
                 val configurable = AiSettingsConfigurable()
                 val panel = configurable.createComponent()
                 try {
-                    // 模拟在设置 UI 勾选启用 AI，并通过 update + createComponent/apply 全链路验证
-                    service.update { configuredState.copy(enabled = false) }
+                    // 模拟在设置 UI 勾选启用 AI，并通过 save + createComponent/apply 全链路验证
+                    service.save(configuredState.copy(enabled = false))
                     configurable.reset()
                     Assert.assertFalse(configurable.isModified)
 
@@ -244,12 +253,12 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             Assert.assertTrue("Expected ChronicleAiSettings in $settingsFile, actual:\n$content", content.contains("ChronicleAiSettings"))
             Assert.assertTrue("Expected deepseek-flash in $settingsFile, actual:\n$content", content.contains("deepseek-flash"))
 
-            // 模拟重启：经由 KotlinxSerializationBinding / deserializeAndLoadState 从磁盘 XML 重新加载新 AiSettings 实例
+            // 模拟重启：经由 KotlinxSerializationBinding / deserialize + loadState 从磁盘 XML 重新加载新 AiSettings 实例
             val root = JDOMUtil.load(content)
             val componentEl = root.getChildren("component").firstOrNull { it.getAttributeValue("name") == "ChronicleAiSettings" }
             Assert.assertNotNull("Missing <component name=\"ChronicleAiSettings\">", componentEl)
             val reloaded = AiSettings()
-            deserializeAndLoadState(reloaded, componentEl!!)
+            reloaded.loadState(deserialize<AiSettings.State>(componentEl!!))
             Assert.assertEquals(configuredState, reloaded.state)
         } finally {
             configSettings.state.overrideBuiltIn = backupOverrideBuiltIn

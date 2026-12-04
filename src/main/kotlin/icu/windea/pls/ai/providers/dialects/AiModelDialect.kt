@@ -26,6 +26,15 @@ data class AiOpenAiThinkingRequestParams(
 
 /**
  * 轻量模型厂商方言契约，用于封装跨兼容渠道复用的模型能力推断与思考参数格式方言。
+ *
+ * 各具体方言按厂商文档定义模型 ID 前缀识别、`AiThinkingLevel` 能力集合及 OpenAI 兼容通道的专属请求参数映射：
+ * - [OpenAiModelDialect]
+ * - [DeepSeekModelDialect]
+ * - [ClaudeModelDialect]
+ * - [GeminiModelDialect]
+ * - [QwenModelDialect]
+ *
+ * @see icu.windea.pls.ai.providers.AiProvider
  */
 interface AiModelDialect {
     /** 判断当前方言是否适用于归一化后的模型 ID [normalizedModelId] 与可选端点主机 [providerHost]。 */

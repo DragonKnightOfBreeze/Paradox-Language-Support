@@ -4,6 +4,10 @@ import icu.windea.pls.ai.providers.AiThinkingLevel
 
 /**
  * OpenAI 原生推理与开放权重模型方言（`o1`/`o3`/`o4`、`gpt-5+` 非 `chat` 变体及 `gpt-oss`）。
+ *
+ * 在 OpenAI Chat Completions 接口下统一映射为顶层 `reasoning_effort` 字段（`minimal`/`low`/`medium`/`high`）。
+ *
+ * 参考文档：[OpenAI Reasoning Models](https://platform.openai.com/docs/guides/reasoning)。
  */
 class OpenAiModelDialect : AiModelDialect {
     override fun matches(normalizedModelId: String, providerHost: String?): Boolean {

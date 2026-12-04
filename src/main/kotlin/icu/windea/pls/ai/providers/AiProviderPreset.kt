@@ -3,6 +3,8 @@ package icu.windea.pls.ai.providers
 /**
  * 内置 AI 服务提供商预设描述。
  *
+ * 为配置面板「从预设添加渠道」及默认 API Key 环境变量探测提供声明式模板，不与具体运行期状态绑定。
+ *
  * @property id 预设唯一标识符。
  * @property name 展示名称。
  * @property protocol 所使用的底层协议。
@@ -12,6 +14,8 @@ package icu.windea.pls.ai.providers
  * @property isAggregator 是否为多模型聚合中转服务商。
  * @property consoleUrl 可选 API Key / 控制台管理页面地址。
  * @property billingUrl 可选计费 / 充值页面地址。
+ * @property docsUrl 可选官方开发者与 API 文档地址。
+ * @see AiProviderPresets
  */
 data class AiProviderPreset(
     val id: String,
@@ -23,6 +27,7 @@ data class AiProviderPreset(
     val isAggregator: Boolean = false,
     val consoleUrl: String? = null,
     val billingUrl: String? = null,
+    val docsUrl: String? = null,
 ) {
     /** 基于当前预设创建运行期 [AiProviderOptions]。 */
     fun toOptions(

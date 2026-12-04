@@ -406,7 +406,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
             defaultModelId = state.defaultModelId?.takeIf { it.isNotBlank() },
         )
         state = appliedState
-        AiSettings.getInstance().update { appliedState }
+        AiSettings.getInstance().save(appliedState)
         val keysToSave = pendingApiKeys.toMap()
         pendingApiKeys.clear()
         if (keysToSave.isNotEmpty()) {

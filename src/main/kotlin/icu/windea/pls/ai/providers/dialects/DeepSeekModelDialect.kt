@@ -8,6 +8,13 @@ import kotlinx.serialization.json.put
 
 /**
  * DeepSeek 模型方言（区分纯推理模型 `deepseek-reasoner`/`deepseek-r1` 与新代混合思考模型 `deepseek-flash`/`chat`/`v3`/`v4`）。
+ *
+ * DeepSeek 官方端点的混合思考模型默认启用思考，关闭需显式传入 `thinking: { type: "disabled" }`；
+ * OpenRouter 等兼容聚合渠道则统一使用顶层 `reasoning_effort`（含 `none`/`low`/`high`）。
+ *
+ * 参考文档：
+ * - [DeepSeek API Docs](https://api-docs.deepseek.com/)
+ * - [OpenRouter Reasoning Docs](https://openrouter.ai/docs/features/reasoning)
  */
 class DeepSeekModelDialect : AiModelDialect {
     override fun matches(normalizedModelId: String, providerHost: String?): Boolean {

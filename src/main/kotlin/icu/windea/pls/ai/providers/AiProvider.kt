@@ -12,22 +12,22 @@ import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
 import icu.windea.pls.core.data.JsonOptions
 import icu.windea.pls.core.data.JsonService
+import icu.windea.pls.core.data.deepMerge
 import kotlinx.coroutines.flow.Flow
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.intOrNull
 import java.net.URI
 
 /**
  * 无状态 AI 协议适配器契约。
  *
- * 实现类自身不保存配置或可变状态，所有认证、端点、参数与请求上下文均由调用方按次传入。
+ * 实现类自身不保存配置或可变状态，所有认证、端点、参数与请求上下文均由调用方按次传入；
+ * 同一协议家族内共享端点规则、请求头构造、响应解析与流解码器工厂，并通过可注入方言处理特定模型的微调差异。
+ *
+ * @see AiProtocol
+ * @see AiProviders
+ * @see AiModelDialect
  */
 interface AiProvider {
     val protocol: AiProtocol
@@ -163,34 +163,10 @@ internal object AiProviderSupport {
         var merged = buildJsonObject(builderAction)
         for (extra in listOf(providerExtra, modelExtra, requestExtra)) {
             if (!extra.isNullOrEmpty()) {
-                merged = mergeJsonObjects(merged, extra)
+                merged = merged.deepMerge(extra)
             }
         }
         return JsonService.write(merged, compactJsonOptions)
-    }
-
-    private fun mergeJsonObjects(base: JsonObject, overlay: JsonObject): JsonObject {
-        return buildJsonObject {
-            for ((k, v) in base) {
-                val over = overlay[k]
-                if (over == null) {
-                    put(k, v)
-                } else if (v is JsonObject && over is JsonObject) {
-                    put(k, mergeJsonObjects(v, over))
-                } else {
-                    put(k, over)
-                }
-            }
-            for ((k, v) in overlay) {
-                if (k !in base) put(k, v)
-            }
-        }
-    }
-
-    fun decodeJsonObjectOrNull(text: String): JsonObject? {
-        val trimmed = text.trim()
-        if (trimmed.isEmpty()) return null
-        return runCatching { JsonService.read<JsonElement>(trimmed) as? JsonObject }.getOrNull()
     }
 
     fun collectSystemPrompt(request: AiChatRequest): String? {
@@ -203,32 +179,5 @@ internal object AiProviderSupport {
             }
         }
         return if (parts.isEmpty()) null else parts.joinToString("\n\n")
-    }
-
-    fun JsonObject.stringOrNull(key: String): String? {
-        return (this[key] as? JsonPrimitive)?.contentOrNull
-    }
-
-    fun JsonObject.intOrNull(key: String): Int? {
-        return (this[key] as? JsonPrimitive)?.intOrNull
-    }
-
-    fun JsonObject.booleanOrNull(key: String): Boolean? {
-        return (this[key] as? JsonPrimitive)?.booleanOrNull
-    }
-
-    fun JsonObject.objectOrNull(key: String): JsonObject? {
-        return this[key] as? JsonObject
-    }
-
-    fun JsonObject.arrayOrNull(key: String): JsonArray? {
-        return this[key] as? JsonArray
-    }
-
-    fun JsonObject.stringListOrNull(key: String): List<String>? {
-        val array = arrayOrNull(key) ?: return null
-        return array.mapNotNull { elem ->
-            (elem as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
-        }
     }
 }

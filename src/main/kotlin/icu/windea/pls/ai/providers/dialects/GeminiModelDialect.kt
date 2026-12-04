@@ -4,6 +4,11 @@ import icu.windea.pls.ai.providers.AiThinkingLevel
 
 /**
  * Google Gemini 模型方言（涵盖 Gemini 2.5 预算模式及 Gemini 3+/4+ 等级模式）。
+ *
+ * Gemini 2.5 通过 `thinkingConfig.thinkingBudget` 控制（非 Pro 变体允许 `0` 关闭）；
+ * Gemini 3+/4+ 通过 `thinkingConfig.thinkingLevel` 控制（其中 3.7+/4.x 及 Pro 变体最低为 `low`）。
+ *
+ * 参考文档：[Google Gemini Thinking Guide](https://ai.google.dev/gemini-api/docs/thinking)。
  */
 class GeminiModelDialect : AiModelDialect {
     private val generationRegex = Regex("""gemini-(3|4)(?:\.(\d+))?(?:[-_.a-z0-9]*)""")

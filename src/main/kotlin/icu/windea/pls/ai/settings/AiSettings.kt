@@ -21,8 +21,6 @@ import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.core.data.JsonService
 import icu.windea.pls.model.constants.ChronicleConstants
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 
 /**
  * AI 模块持久化设置（垂直自包含于 `icu.windea.pls.ai.settings`）。
@@ -41,9 +39,24 @@ class AiSettings : SerializablePersistentStateComponent<AiSettings.State>(State(
 
     fun isLocalisationPolishingEnabled(): Boolean = state.enabled && state.features.enableLocalisationPolishing
 
-    /** 以不可变转换更新持久化状态，并自动递增修改计数以通知平台存储写盘。 */
-    fun update(transform: (State) -> State): State {
-        return updateState(transform)
+    /** 保存整体持久化状态并自动递增修改计数，用于设置面板应用提交。 */
+    fun save(newState: State): State {
+        return updateState { newState }
+    }
+
+    /** 语义更新默认服务提供商与模型选择并自动递增修改计数。 */
+    fun updateDefaultSelection(
+        providerId: String? = state.defaultProviderId,
+        modelId: String? = state.defaultModelId,
+    ): State {
+        val normalizedProviderId = providerId?.trim()?.takeIf { it.isNotEmpty() }
+        val normalizedModelId = modelId?.trim()?.takeIf { it.isNotEmpty() }
+        return updateState {
+            it.copy(
+                defaultProviderId = normalizedProviderId,
+                defaultModelId = normalizedModelId,
+            )
+        }
     }
 
     /**
@@ -101,11 +114,6 @@ class AiSettings : SerializablePersistentStateComponent<AiSettings.State>(State(
     companion object {
         @JvmStatic
         fun getInstance(): AiSettings = service()
-
-        internal fun parseExtraBodyOrNull(rawJson: String?): JsonObject? {
-            val trimmed = rawJson?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-            return runCatching { JsonService.read<JsonElement>(trimmed) as? JsonObject }.getOrNull()
-        }
     }
 }
 
@@ -168,7 +176,7 @@ data class AiProviderSettings(
             apiKeyEnvNames = apiKeyEnvNames,
             isAggregator = effectiveIsAggregator(),
             customHeaders = customHeaders,
-            extraBody = AiSettings.parseExtraBodyOrNull(extraBodyJson),
+            extraBody = JsonService.readObjectOrNull(extraBodyJson),
             connectTimeoutMs = (connectTimeoutMs ?: behavior.connectTimeoutMs).coerceAtLeast(100L),
             requestTimeoutMs = (requestTimeoutMs ?: behavior.requestTimeoutMs).coerceAtLeast(500L),
             maxRetries = (maxRetries ?: behavior.maxRetries).coerceAtLeast(0),
@@ -243,7 +251,7 @@ data class AiModelSettings(
             inputModalities = inputModalities.ifEmpty { AiModelDescriptor.DEFAULT_MODALITIES },
             outputModalities = outputModalities.ifEmpty { AiModelDescriptor.DEFAULT_MODALITIES },
             customHeaders = customHeaders,
-            extraBody = AiSettings.parseExtraBodyOrNull(extraBodyJson),
+            extraBody = JsonService.readObjectOrNull(extraBodyJson),
         )
     }
 

@@ -32,6 +32,7 @@ import icu.windea.pls.ai.providers.AiProviderPreset
 import icu.windea.pls.ai.providers.AiProviderPresets
 import icu.windea.pls.ai.providers.AiProviders
 import icu.windea.pls.ai.providers.AiThinkingLevel
+import icu.windea.pls.core.data.JsonService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -256,7 +257,7 @@ class AiProviderDialog(
             return ValidationInfo(ChronicleAiBundle.message("settings.ai.provider.dialog.validation.baseUrlInvalid"), baseUrlField)
         }
         val extraBody = extraBodyArea.text.trim()
-        if (extraBody.isNotEmpty() && AiSettings.parseExtraBodyOrNull(extraBody) == null) {
+        if (extraBody.isNotEmpty() && JsonService.readObjectOrNull(extraBody) == null) {
             return ValidationInfo(ChronicleAiBundle.message("settings.ai.provider.dialog.validation.extraBodyInvalid"), extraBodyArea)
         }
         return null
@@ -522,7 +523,7 @@ class AiModelDialog(private val initialModel: AiModelSettings) : DialogWrapper(n
             return ValidationInfo("Model ID must not be empty", idField)
         }
         val extraBody = extraBodyArea.text.trim()
-        if (extraBody.isNotEmpty() && AiSettings.parseExtraBodyOrNull(extraBody) == null) {
+        if (extraBody.isNotEmpty() && JsonService.readObjectOrNull(extraBody) == null) {
             return ValidationInfo(ChronicleAiBundle.message("settings.ai.provider.dialog.validation.extraBodyInvalid"), extraBodyArea)
         }
         return null

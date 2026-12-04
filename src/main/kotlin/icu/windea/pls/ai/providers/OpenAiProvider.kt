@@ -5,15 +5,9 @@ import icu.windea.pls.ai.model.AiFinishReason
 import icu.windea.pls.ai.model.AiRole
 import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.ai.model.AiUsage
-import icu.windea.pls.ai.providers.AiProviderSupport.arrayOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.buildEndpointUri
 import icu.windea.pls.ai.providers.AiProviderSupport.buildMergedJsonBody
-import icu.windea.pls.ai.providers.AiProviderSupport.decodeJsonObjectOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.intOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
-import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.stringListOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
 import icu.windea.pls.ai.providers.dialects.AiModelDialect
 import icu.windea.pls.ai.providers.dialects.AiModelDialectSupport
 import icu.windea.pls.ai.providers.dialects.AiOpenAiThinkingRequestParams
@@ -27,6 +21,12 @@ import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.ai.transport.AiPreparedRequest
 import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
+import icu.windea.pls.core.data.JsonService
+import icu.windea.pls.core.data.getArrayOrNull
+import icu.windea.pls.core.data.getIntOrNull
+import icu.windea.pls.core.data.getObjectOrNull
+import icu.windea.pls.core.data.getStringListOrNull
+import icu.windea.pls.core.data.getStringOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -35,6 +35,15 @@ import kotlinx.serialization.json.putJsonArray
 
 /**
  * OpenAI Chat Completions 兼容协议的无状态实现。
+ *
+ * 覆盖 `GET /models` 模型发现、`POST /chat/completions` 流式 SSE 对话、鉴权头组装与多厂商方言思考参数映射
+ * （如 OpenAI `reasoning_effort`、DeepSeek 混合/纯推理 `thinking`、OpenRouter `reasoning` 等）。
+ *
+ * 参考文档：
+ * - [OpenAI Chat Completions API](https://platform.openai.com/docs/api-reference/chat)
+ * - [OpenAI Reasoning Models](https://platform.openai.com/docs/guides/reasoning)
+ * - [DeepSeek API Docs](https://api-docs.deepseek.com/)
+ * - [OpenRouter Reasoning Docs](https://openrouter.ai/docs/features/reasoning)
  */
 class OpenAiProvider(
     override val defaultTransport: AiHttpTransport = AiHttpTransport.DEFAULT,
@@ -82,22 +91,22 @@ class OpenAiProvider(
     }
 
     override fun parseListModelsResponse(body: String): List<AiModelDescriptor> {
-        val root = decodeJsonObjectOrNull(body) ?: return emptyList()
-        val data = root.arrayOrNull("data") ?: return emptyList()
+        val root = JsonService.readObjectOrNull(body) ?: return emptyList()
+        val data = root.getArrayOrNull("data") ?: return emptyList()
         return data.mapNotNull { elem ->
             val obj = elem as? JsonObject ?: return@mapNotNull null
-            val id = obj.stringOrNull("id")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            val displayName = obj.stringOrNull("name")?.takeIf { it.isNotBlank() } ?: id
-            val contextLength = obj.intOrNull("context_length")
-                ?: obj.intOrNull("max_context_length")
-                ?: obj.objectOrNull("top_provider")?.intOrNull("context_length")
-            val supportedParams = obj.stringListOrNull("supported_parameters")?.map { it.lowercase() }
+            val id = obj.getStringOrNull("id")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val displayName = obj.getStringOrNull("name")?.takeIf { it.isNotBlank() } ?: id
+            val contextLength = obj.getIntOrNull("context_length")
+                ?: obj.getIntOrNull("max_context_length")
+                ?: obj.getObjectOrNull("top_provider")?.getIntOrNull("context_length")
+            val supportedParams = obj.getStringListOrNull("supported_parameters")?.map { it.lowercase() }
             val explicitSupportsThinking = supportedParams?.any {
                 it == "reasoning" || it == "reasoning_effort" || it == "include_reasoning"
             }
-            val archObj = obj.objectOrNull("architecture")
-            val rawInputMods = archObj?.stringListOrNull("input_modalities") ?: obj.stringListOrNull("input_modalities")
-            val rawOutputMods = archObj?.stringListOrNull("output_modalities") ?: obj.stringListOrNull("output_modalities")
+            val archObj = obj.getObjectOrNull("architecture")
+            val rawInputMods = archObj?.getStringListOrNull("input_modalities") ?: obj.getStringListOrNull("input_modalities")
+            val rawOutputMods = archObj?.getStringListOrNull("output_modalities") ?: obj.getStringListOrNull("output_modalities")
             inferModelDescriptor(
                 id = id,
                 displayName = displayName,
@@ -233,37 +242,37 @@ internal class OpenAiStreamDecoder : AiStreamDecoder {
             return completeIfNeeded(defaultReason = AiFinishReason.STOP)
         }
 
-        val root = decodeJsonObjectOrNull(trimmed) ?: return emptyList()
+        val root = JsonService.readObjectOrNull(trimmed) ?: return emptyList()
         root["error"]?.let { errorElement ->
             completed = true
             return listOf(AiStreamChunk.Error(AiErrorParser.parseStreamError(errorElement)))
         }
 
         val chunks = mutableListOf<AiStreamChunk>()
-        val choices = root.arrayOrNull("choices")
+        val choices = root.getArrayOrNull("choices")
         val firstChoice = choices?.firstOrNull() as? JsonObject
         if (firstChoice != null) {
-            val delta = firstChoice.objectOrNull("delta") ?: firstChoice.objectOrNull("message")
+            val delta = firstChoice.getObjectOrNull("delta") ?: firstChoice.getObjectOrNull("message")
             if (delta != null) {
-                val thinking = delta.stringOrNull("reasoning_content")
-                    ?: delta.stringOrNull("reasoning")
-                    ?: delta.stringOrNull("reasoning_text")
+                val thinking = delta.getStringOrNull("reasoning_content")
+                    ?: delta.getStringOrNull("reasoning")
+                    ?: delta.getStringOrNull("reasoning_text")
                 if (!thinking.isNullOrEmpty()) {
                     hasContent = true
                     chunks += AiStreamChunk.ThinkingDelta(thinking)
                 }
-                val content = delta.stringOrNull("content")
+                val content = delta.getStringOrNull("content")
                 if (!content.isNullOrEmpty()) {
                     hasContent = true
                     chunks += AiStreamChunk.TextDelta(content)
                 }
             }
-            firstChoice.stringOrNull("finish_reason")?.let { rawReason ->
+            firstChoice.getStringOrNull("finish_reason")?.let { rawReason ->
                 pendingFinishReason = mapFinishReason(rawReason)
             }
         }
 
-        root.objectOrNull("usage")?.let { usageObj ->
+        root.getObjectOrNull("usage")?.let { usageObj ->
             val usage = parseUsage(usageObj)
             lastUsage = usage
             chunks += AiStreamChunk.Usage(usage)
@@ -289,11 +298,11 @@ internal class OpenAiStreamDecoder : AiStreamDecoder {
     }
 
     private fun parseUsage(obj: JsonObject): AiUsage {
-        val input = obj.intOrNull("prompt_tokens") ?: obj.intOrNull("input_tokens") ?: 0
-        val output = obj.intOrNull("completion_tokens") ?: obj.intOrNull("output_tokens") ?: 0
-        val total = obj.intOrNull("total_tokens") ?: (input + output)
-        val cached = obj.objectOrNull("prompt_tokens_details")?.intOrNull("cached_tokens") ?: 0
-        val reasoning = obj.objectOrNull("completion_tokens_details")?.intOrNull("reasoning_tokens") ?: 0
+        val input = obj.getIntOrNull("prompt_tokens") ?: obj.getIntOrNull("input_tokens") ?: 0
+        val output = obj.getIntOrNull("completion_tokens") ?: obj.getIntOrNull("output_tokens") ?: 0
+        val total = obj.getIntOrNull("total_tokens") ?: (input + output)
+        val cached = obj.getObjectOrNull("prompt_tokens_details")?.getIntOrNull("cached_tokens") ?: 0
+        val reasoning = obj.getObjectOrNull("completion_tokens_details")?.getIntOrNull("reasoning_tokens") ?: 0
         return AiUsage(
             inputTokens = input,
             outputTokens = output,

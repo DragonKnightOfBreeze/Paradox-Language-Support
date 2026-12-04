@@ -4,6 +4,11 @@ import icu.windea.pls.ai.providers.AiThinkingLevel
 
 /**
  * Qwen 思考模型方言（`qwen3*` 非 instruct/embedding 变体与 `qwq*`）。
+ *
+ * DashScope OpenAI 兼容接口支持通过 `enable_thinking`（及可选 `thinking_budget`）控制思考开关，
+ * 并与 Ollama 原生 `think` 参数共同配合各端点的思考调节。
+ *
+ * 参考文档：[Alibaba Cloud Model Studio Docs](https://www.alibabacloud.com/help/en/model-studio/)。
  */
 class QwenModelDialect : AiModelDialect {
     override fun matches(normalizedModelId: String, providerHost: String?): Boolean {

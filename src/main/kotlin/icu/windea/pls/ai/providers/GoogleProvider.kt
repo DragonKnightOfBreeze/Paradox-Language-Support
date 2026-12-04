@@ -5,16 +5,10 @@ import icu.windea.pls.ai.model.AiFinishReason
 import icu.windea.pls.ai.model.AiRole
 import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.ai.model.AiUsage
-import icu.windea.pls.ai.providers.AiProviderSupport.arrayOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.booleanOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.buildEndpointUri
 import icu.windea.pls.ai.providers.AiProviderSupport.buildMergedJsonBody
 import icu.windea.pls.ai.providers.AiProviderSupport.collectSystemPrompt
-import icu.windea.pls.ai.providers.AiProviderSupport.decodeJsonObjectOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.intOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
-import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
 import icu.windea.pls.ai.providers.dialects.AiModelDialect
 import icu.windea.pls.ai.providers.dialects.AiModelDialectSupport
 import icu.windea.pls.ai.providers.dialects.GeminiModelDialect
@@ -23,6 +17,12 @@ import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.ai.transport.AiPreparedRequest
 import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
+import icu.windea.pls.core.data.JsonService
+import icu.windea.pls.core.data.getArrayOrNull
+import icu.windea.pls.core.data.getBooleanOrNull
+import icu.windea.pls.core.data.getIntOrNull
+import icu.windea.pls.core.data.getObjectOrNull
+import icu.windea.pls.core.data.getStringOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -30,7 +30,14 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
 /**
- * Google Gemini 原生协议的无状态实现。
+ * Google Gemini 原生接口协议的无状态实现。
+ *
+ * 使用 `x-goog-api-key` 请求头鉴权，覆盖 `GET /models` 模型发现与 `POST /models/{id}:streamGenerateContent?alt=sse` 流式生成，
+ * 并按 Gemini 2.5 思考预算（`thinkingBudget`）与 Gemini 3+/4+ 思考等级（`thinkingLevel`）分别组装 `generationConfig.thinkingConfig`。
+ *
+ * 参考文档：
+ * - [Gemini GenerateContent API](https://ai.google.dev/api/generate-content)
+ * - [Gemini Thinking Guide](https://ai.google.dev/gemini-api/docs/thinking)
  */
 class GoogleProvider(
     override val defaultTransport: AiHttpTransport = AiHttpTransport.DEFAULT,
@@ -78,18 +85,18 @@ class GoogleProvider(
     }
 
     override fun parseListModelsResponse(body: String): List<AiModelDescriptor> {
-        val root = decodeJsonObjectOrNull(body) ?: return emptyList()
-        val models = root.arrayOrNull("models") ?: return emptyList()
+        val root = JsonService.readObjectOrNull(body) ?: return emptyList()
+        val models = root.getArrayOrNull("models") ?: return emptyList()
         return models.mapNotNull { elem ->
             val obj = elem as? JsonObject ?: return@mapNotNull null
-            val rawName = obj.stringOrNull("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val rawName = obj.getStringOrNull("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val id = rawName.removePrefix("models/")
-            val displayName = obj.stringOrNull("displayName")?.takeIf { it.isNotBlank() } ?: id
+            val displayName = obj.getStringOrNull("displayName")?.takeIf { it.isNotBlank() } ?: id
             inferModelDescriptor(
                 id = id,
                 displayName = displayName,
-                explicitSupportsThinking = obj.booleanOrNull("thinking"),
-                explicitContextLength = obj.intOrNull("inputTokenLimit"),
+                explicitSupportsThinking = obj.getBooleanOrNull("thinking"),
+                explicitContextLength = obj.getIntOrNull("inputTokenLimit"),
             )
         }
     }
@@ -234,40 +241,40 @@ internal class GoogleStreamDecoder : AiStreamDecoder {
         val trimmed = data.trim()
         if (trimmed.isEmpty()) return emptyList()
 
-        val root = decodeJsonObjectOrNull(trimmed) ?: return emptyList()
+        val root = JsonService.readObjectOrNull(trimmed) ?: return emptyList()
         root["error"]?.let { errorElement ->
             completed = true
             return listOf(AiStreamChunk.Error(AiErrorParser.parseStreamError(errorElement)))
         }
 
         val chunks = mutableListOf<AiStreamChunk>()
-        val firstCandidate = root.arrayOrNull("candidates")?.firstOrNull() as? JsonObject
+        val firstCandidate = root.getArrayOrNull("candidates")?.firstOrNull() as? JsonObject
         if (firstCandidate != null) {
-            val parts = firstCandidate.objectOrNull("content")?.arrayOrNull("parts")
+            val parts = firstCandidate.getObjectOrNull("content")?.getArrayOrNull("parts")
             if (parts != null) {
                 for (partElement in parts) {
                     val part = partElement as? JsonObject ?: continue
-                    val text = part.stringOrNull("text")
+                    val text = part.getStringOrNull("text")
                     if (text.isNullOrEmpty()) continue
                     hasContent = true
-                    if (part.booleanOrNull("thought") == true) {
+                    if (part.getBooleanOrNull("thought") == true) {
                         chunks += AiStreamChunk.ThinkingDelta(text)
                     } else {
                         chunks += AiStreamChunk.TextDelta(text)
                     }
                 }
             }
-            firstCandidate.stringOrNull("finishReason")?.let { reason ->
+            firstCandidate.getStringOrNull("finishReason")?.let { reason ->
                 pendingFinishReason = mapFinishReason(reason)
             }
         }
 
-        root.objectOrNull("usageMetadata")?.let { usageObj ->
-            val input = usageObj.intOrNull("promptTokenCount") ?: 0
-            val output = usageObj.intOrNull("candidatesTokenCount") ?: 0
-            val total = usageObj.intOrNull("totalTokenCount") ?: (input + output)
-            val cached = usageObj.intOrNull("cachedContentTokenCount") ?: 0
-            val reasoning = usageObj.intOrNull("thoughtsTokenCount") ?: 0
+        root.getObjectOrNull("usageMetadata")?.let { usageObj ->
+            val input = usageObj.getIntOrNull("promptTokenCount") ?: 0
+            val output = usageObj.getIntOrNull("candidatesTokenCount") ?: 0
+            val total = usageObj.getIntOrNull("totalTokenCount") ?: (input + output)
+            val cached = usageObj.getIntOrNull("cachedContentTokenCount") ?: 0
+            val reasoning = usageObj.getIntOrNull("thoughtsTokenCount") ?: 0
             val usage = AiUsage(
                 inputTokens = input,
                 outputTokens = output,

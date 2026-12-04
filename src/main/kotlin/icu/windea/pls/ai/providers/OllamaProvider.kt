@@ -5,16 +5,9 @@ import icu.windea.pls.ai.model.AiFinishReason
 import icu.windea.pls.ai.model.AiRole
 import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.ai.model.AiUsage
-import icu.windea.pls.ai.providers.AiProviderSupport.arrayOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.booleanOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.buildEndpointUri
 import icu.windea.pls.ai.providers.AiProviderSupport.buildMergedJsonBody
-import icu.windea.pls.ai.providers.AiProviderSupport.decodeJsonObjectOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.intOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
-import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.stringListOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
 import icu.windea.pls.ai.providers.dialects.AiModelDialect
 import icu.windea.pls.ai.providers.dialects.AiModelDialectSupport
 import icu.windea.pls.ai.providers.dialects.DeepSeekModelDialect
@@ -26,6 +19,13 @@ import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.ai.transport.AiPreparedRequest
 import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
+import icu.windea.pls.core.data.JsonService
+import icu.windea.pls.core.data.getArrayOrNull
+import icu.windea.pls.core.data.getBooleanOrNull
+import icu.windea.pls.core.data.getIntOrNull
+import icu.windea.pls.core.data.getObjectOrNull
+import icu.windea.pls.core.data.getStringListOrNull
+import icu.windea.pls.core.data.getStringOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -38,6 +38,13 @@ import kotlinx.serialization.json.putJsonArray
 
 /**
  * Ollama 本地原生接口协议的无状态实现。
+ *
+ * 默认无需 API Key，覆盖 `GET /api/tags` 模型列表、`POST /api/show` 能力与上下文窗口探测
+ * 及 `POST /api/chat` NDJSON 流式对话，并根据模型是否声明 `thinking` 能力与思考等级下发布尔或字符串形态的 `think` 字段。
+ *
+ * 参考文档：
+ * - [Ollama API Docs](https://ollama.com/docs)
+ * - [Ollama Thinking Capability](https://ollama.com/docs/capabilities/thinking)
  */
 class OllamaProvider(
     override val defaultTransport: AiHttpTransport = AiHttpTransport.DEFAULT,
@@ -87,20 +94,20 @@ class OllamaProvider(
     }
 
     override fun parseListModelsResponse(body: String): List<AiModelDescriptor> {
-        val root = decodeJsonObjectOrNull(body) ?: return emptyList()
-        val models = root.arrayOrNull("models") ?: return emptyList()
+        val root = JsonService.readObjectOrNull(body) ?: return emptyList()
+        val models = root.getArrayOrNull("models") ?: return emptyList()
         return models.mapNotNull { elem ->
             val obj = elem as? JsonObject ?: return@mapNotNull null
-            val id = (obj.stringOrNull("name") ?: obj.stringOrNull("model"))?.takeIf { it.isNotBlank() }
+            val id = (obj.getStringOrNull("name") ?: obj.getStringOrNull("model"))?.takeIf { it.isNotBlank() }
                 ?: return@mapNotNull null
-            val caps = obj.stringListOrNull("capabilities")?.map { it.lowercase() }
+            val caps = obj.getStringListOrNull("capabilities")?.map { it.lowercase() }
             val explicitThinking = caps?.let { "thinking" in it }
             val modalities = caps?.let { AiModelDialectSupport.normalizeModalities(it) }.orEmpty()
             inferModelDescriptor(
                 id = id,
                 displayName = id,
                 explicitSupportsThinking = explicitThinking,
-                explicitContextLength = obj.intOrNull("context_length"),
+                explicitContextLength = obj.getIntOrNull("context_length"),
                 explicitInputModalities = modalities,
             )
         }
@@ -149,18 +156,18 @@ class OllamaProvider(
         } catch (_: Throwable) {
             return null
         }
-        val root = decodeJsonObjectOrNull(raw) ?: return null
+        val root = JsonService.readObjectOrNull(raw) ?: return null
         return parseShowMetadata(descriptor, root)
     }
 
     private fun parseShowMetadata(descriptor: AiModelDescriptor, root: JsonObject): AiModelDescriptor {
-        val caps = root.stringListOrNull("capabilities")?.map { it.lowercase() }
+        val caps = root.getStringListOrNull("capabilities")?.map { it.lowercase() }
         val explicitThinking = caps?.let { "thinking" in it }
         val inputModalities = caps?.let { AiModelDialectSupport.normalizeModalities(it) } ?: descriptor.inputModalities
-        val contextLength = root.objectOrNull("model_info")?.entries?.firstNotNullOfOrNull { (key, value) ->
+        val contextLength = root.getObjectOrNull("model_info")?.entries?.firstNotNullOfOrNull { (key, value) ->
             if (key.endsWith(".context_length")) (value as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 } else null
         } ?: descriptor.contextLength
-        val thinkingLevels = root.objectOrNull("thinking")?.stringListOrNull("values")
+        val thinkingLevels = root.getObjectOrNull("thinking")?.getStringListOrNull("values")
             ?.mapNotNullTo(linkedSetOf()) { rawLevel ->
                 when (rawLevel.lowercase()) {
                     "low" -> AiThinkingLevel.LOW
@@ -287,29 +294,29 @@ internal class OllamaStreamDecoder : AiStreamDecoder {
         val trimmed = data.trim()
         if (trimmed.isEmpty()) return emptyList()
 
-        val root = decodeJsonObjectOrNull(trimmed) ?: return emptyList()
+        val root = JsonService.readObjectOrNull(trimmed) ?: return emptyList()
         root["error"]?.let { errorElement ->
             completed = true
             return listOf(AiStreamChunk.Error(AiErrorParser.parseStreamError(errorElement)))
         }
 
         val chunks = mutableListOf<AiStreamChunk>()
-        root.objectOrNull("message")?.let { messageObj ->
-            val thinking = messageObj.stringOrNull("thinking")
+        root.getObjectOrNull("message")?.let { messageObj ->
+            val thinking = messageObj.getStringOrNull("thinking")
             if (!thinking.isNullOrEmpty()) {
                 hasContent = true
                 chunks += AiStreamChunk.ThinkingDelta(thinking)
             }
-            val content = messageObj.stringOrNull("content")
+            val content = messageObj.getStringOrNull("content")
             if (!content.isNullOrEmpty()) {
                 hasContent = true
                 chunks += AiStreamChunk.TextDelta(content)
             }
         }
 
-        if (root.booleanOrNull("done") == true && !completed) {
-            val input = root.intOrNull("prompt_eval_count")
-            val output = root.intOrNull("eval_count")
+        if (root.getBooleanOrNull("done") == true && !completed) {
+            val input = root.getIntOrNull("prompt_eval_count")
+            val output = root.getIntOrNull("eval_count")
             if (input != null || output != null) {
                 val usage = AiUsage(
                     inputTokens = input ?: 0,
@@ -319,7 +326,7 @@ internal class OllamaStreamDecoder : AiStreamDecoder {
                 lastUsage = usage
                 chunks += AiStreamChunk.Usage(usage)
             }
-            val reason = mapDoneReason(root.stringOrNull("done_reason"))
+            val reason = mapDoneReason(root.getStringOrNull("done_reason"))
             completed = true
             chunks += AiStreamChunk.Finish(reason = reason, usage = lastUsage)
         }

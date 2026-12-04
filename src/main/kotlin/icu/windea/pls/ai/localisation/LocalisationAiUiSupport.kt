@@ -116,11 +116,11 @@ object LocalisationAiUiSupport {
             refreshModelCombo(selectedProvider?.models?.firstOrNull { it.enabled }?.id)
             val newProviderId = selectedProvider?.id
             val newModelId = (modelCombo.selectedItem as? AiModelSettings)?.id
-            aiSettings.update { it.copy(defaultProviderId = newProviderId, defaultModelId = newModelId) }
+            aiSettings.updateDefaultSelection(providerId = newProviderId, modelId = newModelId)
         }
         modelCombo.addActionListener {
             val newModelId = (modelCombo.selectedItem as? AiModelSettings)?.id
-            aiSettings.update { it.copy(defaultModelId = newModelId) }
+            aiSettings.updateDefaultSelection(modelId = newModelId)
         }
 
         lateinit var popup: JBPopup

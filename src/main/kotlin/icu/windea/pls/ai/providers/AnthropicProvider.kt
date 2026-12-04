@@ -5,16 +5,10 @@ import icu.windea.pls.ai.model.AiFinishReason
 import icu.windea.pls.ai.model.AiRole
 import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.ai.model.AiUsage
-import icu.windea.pls.ai.providers.AiProviderSupport.arrayOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.booleanOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.buildEndpointUri
 import icu.windea.pls.ai.providers.AiProviderSupport.buildMergedJsonBody
 import icu.windea.pls.ai.providers.AiProviderSupport.collectSystemPrompt
-import icu.windea.pls.ai.providers.AiProviderSupport.decodeJsonObjectOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.intOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
-import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
-import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
 import icu.windea.pls.ai.providers.dialects.AiModelDialect
 import icu.windea.pls.ai.providers.dialects.AiModelDialectSupport
 import icu.windea.pls.ai.providers.dialects.ClaudeModelDialect
@@ -23,6 +17,12 @@ import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.ai.transport.AiPreparedRequest
 import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
+import icu.windea.pls.core.data.JsonService
+import icu.windea.pls.core.data.getArrayOrNull
+import icu.windea.pls.core.data.getBooleanOrNull
+import icu.windea.pls.core.data.getIntOrNull
+import icu.windea.pls.core.data.getObjectOrNull
+import icu.windea.pls.core.data.getStringOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -31,6 +31,14 @@ import kotlinx.serialization.json.putJsonArray
 
 /**
  * Anthropic Messages 协议的无状态实现。
+ *
+ * 使用 `x-api-key` 与 `anthropic-version` 请求头，覆盖 `GET /models` 模型发现与 `POST /messages` SSE 流式对话，
+ * 并按 Claude 3.7/4.x 预算思考（`thinking: { type: "enabled" | "disabled", budget_tokens }`）与
+ * Claude 4.6+ 自适应思考（`thinking: { type: "adaptive" }` + `output_config.effort`）分别下发思考参数。
+ *
+ * 参考文档：
+ * - [Anthropic Messages API](https://docs.anthropic.com/en/api/messages)
+ * - [Anthropic Extended Thinking](https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking)
  */
 class AnthropicProvider(
     override val defaultTransport: AiHttpTransport = AiHttpTransport.DEFAULT,
@@ -79,18 +87,18 @@ class AnthropicProvider(
     }
 
     override fun parseListModelsResponse(body: String): List<AiModelDescriptor> {
-        val root = decodeJsonObjectOrNull(body) ?: return emptyList()
-        val data = root.arrayOrNull("data") ?: return emptyList()
+        val root = JsonService.readObjectOrNull(body) ?: return emptyList()
+        val data = root.getArrayOrNull("data") ?: return emptyList()
         return data.mapNotNull { elem ->
             val obj = elem as? JsonObject ?: return@mapNotNull null
-            val id = obj.stringOrNull("id")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-            val displayName = obj.stringOrNull("display_name")?.takeIf { it.isNotBlank() } ?: id
-            val contextLength = obj.intOrNull("max_input_tokens")
-                ?: obj.intOrNull("context_length")
-                ?: obj.intOrNull("max_tokens")
-            val explicitThinking = obj.objectOrNull("capabilities")
-                ?.objectOrNull("thinking")
-                ?.booleanOrNull("supported")
+            val id = obj.getStringOrNull("id")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val displayName = obj.getStringOrNull("display_name")?.takeIf { it.isNotBlank() } ?: id
+            val contextLength = obj.getIntOrNull("max_input_tokens")
+                ?: obj.getIntOrNull("context_length")
+                ?: obj.getIntOrNull("max_tokens")
+            val explicitThinking = obj.getObjectOrNull("capabilities")
+                ?.getObjectOrNull("thinking")
+                ?.getBooleanOrNull("supported")
             inferModelDescriptor(
                 id = id,
                 displayName = displayName,
@@ -241,8 +249,8 @@ internal class AnthropicStreamDecoder : AiStreamDecoder {
         val trimmed = data.trim()
         if (trimmed.isEmpty()) return emptyList()
 
-        val root = decodeJsonObjectOrNull(trimmed) ?: return emptyList()
-        val type = eventType ?: root.stringOrNull("type")
+        val root = JsonService.readObjectOrNull(trimmed) ?: return emptyList()
+        val type = eventType ?: root.getStringOrNull("type")
         if (type == "error" || root.containsKey("error")) {
             completed = true
             return listOf(AiStreamChunk.Error(AiErrorParser.parseStreamError(root)))
@@ -264,25 +272,25 @@ internal class AnthropicStreamDecoder : AiStreamDecoder {
     }
 
     private fun handleMessageStart(root: JsonObject): List<AiStreamChunk> {
-        val usageObj = root.objectOrNull("message")?.objectOrNull("usage") ?: return emptyList()
-        inputTokens = usageObj.intOrNull("input_tokens") ?: inputTokens
-        cachedInputTokens = usageObj.intOrNull("cache_read_input_tokens") ?: cachedInputTokens
-        outputTokens = usageObj.intOrNull("output_tokens") ?: outputTokens
+        val usageObj = root.getObjectOrNull("message")?.getObjectOrNull("usage") ?: return emptyList()
+        inputTokens = usageObj.getIntOrNull("input_tokens") ?: inputTokens
+        cachedInputTokens = usageObj.getIntOrNull("cache_read_input_tokens") ?: cachedInputTokens
+        outputTokens = usageObj.getIntOrNull("output_tokens") ?: outputTokens
         return emptyList()
     }
 
     private fun handleContentDelta(root: JsonObject): List<AiStreamChunk> {
-        val delta = root.objectOrNull("delta") ?: return emptyList()
-        return when (delta.stringOrNull("type")) {
+        val delta = root.getObjectOrNull("delta") ?: return emptyList()
+        return when (delta.getStringOrNull("type")) {
             "text_delta" -> {
-                val text = delta.stringOrNull("text")
+                val text = delta.getStringOrNull("text")
                 if (text.isNullOrEmpty()) emptyList() else {
                     hasContent = true
                     listOf(AiStreamChunk.TextDelta(text))
                 }
             }
             "thinking_delta" -> {
-                val thinking = delta.stringOrNull("thinking")
+                val thinking = delta.getStringOrNull("thinking")
                 if (thinking.isNullOrEmpty()) emptyList() else {
                     hasContent = true
                     listOf(AiStreamChunk.ThinkingDelta(thinking))
@@ -294,13 +302,13 @@ internal class AnthropicStreamDecoder : AiStreamDecoder {
 
     private fun handleMessageDelta(root: JsonObject): List<AiStreamChunk> {
         val chunks = mutableListOf<AiStreamChunk>()
-        root.objectOrNull("delta")?.stringOrNull("stop_reason")?.let { stopReason ->
+        root.getObjectOrNull("delta")?.getStringOrNull("stop_reason")?.let { stopReason ->
             pendingFinishReason = mapStopReason(stopReason)
         }
-        root.objectOrNull("usage")?.let { usageObj ->
-            val inTokens = usageObj.intOrNull("input_tokens") ?: inputTokens
-            val outTokens = usageObj.intOrNull("output_tokens") ?: outputTokens
-            val cached = usageObj.intOrNull("cache_read_input_tokens") ?: cachedInputTokens
+        root.getObjectOrNull("usage")?.let { usageObj ->
+            val inTokens = usageObj.getIntOrNull("input_tokens") ?: inputTokens
+            val outTokens = usageObj.getIntOrNull("output_tokens") ?: outputTokens
+            val cached = usageObj.getIntOrNull("cache_read_input_tokens") ?: cachedInputTokens
             inputTokens = inTokens
             outputTokens = outTokens
             cachedInputTokens = cached
