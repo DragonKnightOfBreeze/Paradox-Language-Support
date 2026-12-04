@@ -23,9 +23,9 @@ import icu.windea.pls.ai.localisation.model.LocalisationAiProgressStage
 import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
 import icu.windea.pls.ai.localisation.model.LocalisationAiResult
 import icu.windea.pls.ai.localisation.model.LocalisationAiSummary
-import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
-import icu.windea.pls.ai.localisation.prompts.LocalisationAiPromptEntry
-import icu.windea.pls.ai.localisation.prompts.LocalisationAiPromptManager
+import icu.windea.pls.ai.localisation.prompt.LocalisationAiOperation
+import icu.windea.pls.ai.localisation.prompt.LocalisationAiPromptEntry
+import icu.windea.pls.ai.localisation.prompt.LocalisationAiPromptManager
 import icu.windea.pls.ai.localisation.validation.LocalisationRichTextValidationResult
 import icu.windea.pls.ai.localisation.validation.LocalisationRichTextValidator
 import icu.windea.pls.ai.model.AiError
@@ -35,9 +35,9 @@ import icu.windea.pls.ai.model.AiHttpException
 import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.ai.model.AiTokenEstimator
 import icu.windea.pls.ai.model.AiUsage
-import icu.windea.pls.ai.providers.AiProvider
-import icu.windea.pls.ai.providers.AiProviderPresetRegistry
-import icu.windea.pls.ai.providers.AiProviderRegistry
+import icu.windea.pls.ai.provider.AiProvider
+import icu.windea.pls.ai.provider.AiProviderPresetRegistry
+import icu.windea.pls.ai.provider.AiProviderRegistry
 import icu.windea.pls.ai.settings.AiCredentialManager
 import icu.windea.pls.ai.transport.AiErrorParser
 import icu.windea.pls.ai.transport.AiHttpCallTelemetry

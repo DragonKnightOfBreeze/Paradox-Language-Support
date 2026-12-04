@@ -7,12 +7,12 @@ import icu.windea.pls.ai.localisation.LocalisationAiManager
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
 import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
 import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
-import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
+import icu.windea.pls.ai.localisation.prompt.LocalisationAiOperation
 import icu.windea.pls.ai.model.AiFinishReason
 import icu.windea.pls.ai.model.AiUsage
-import icu.windea.pls.ai.providers.AiModelOptions
-import icu.windea.pls.ai.providers.AiProtocol
-import icu.windea.pls.ai.providers.AiProviderOptions
+import icu.windea.pls.ai.provider.AiModelOptions
+import icu.windea.pls.ai.provider.AiProtocol
+import icu.windea.pls.ai.provider.AiProviderOptions
 import icu.windea.pls.ai.transport.AiHttpAttemptTelemetry
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig

@@ -4,11 +4,11 @@ import com.sun.net.httpserver.HttpServer
 import icu.windea.pls.ai.audit.AiAuditOptions
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
 import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
-import icu.windea.pls.ai.providers.AiModality
-import icu.windea.pls.ai.providers.AiModelDescriptor
-import icu.windea.pls.ai.providers.AiProtocol
-import icu.windea.pls.ai.providers.AiThinkingLevel
-import icu.windea.pls.ai.providers.presets.AiProviderPresets
+import icu.windea.pls.ai.provider.AiModality
+import icu.windea.pls.ai.provider.AiModelDescriptor
+import icu.windea.pls.ai.provider.AiProtocol
+import icu.windea.pls.ai.provider.AiThinkingLevel
+import icu.windea.pls.ai.provider.presets.AiProviderPresets
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.core.data.JsonOptions
 import icu.windea.pls.core.data.JsonService

@@ -9,8 +9,8 @@ import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributor
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
-import icu.windea.pls.ai.localisation.prompts.LocalisationAiRichTextFeature
-import icu.windea.pls.ai.prompts.AiPromptManager
+import icu.windea.pls.ai.localisation.prompt.LocalisationAiRichTextFeature
+import icu.windea.pls.ai.prompt.AiPromptManager
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
 import icu.windea.pls.localisation.psi.ParadoxLocalisationColorfulText
 import icu.windea.pls.localisation.psi.ParadoxLocalisationCommand

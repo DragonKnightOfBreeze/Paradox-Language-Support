@@ -11,7 +11,7 @@ import icu.windea.pls.ai.localisation.LocalisationAiManager
 import icu.windea.pls.ai.localisation.LocalisationAiPopupResult
 import icu.windea.pls.ai.localisation.LocalisationAiResolvedRuntime
 import icu.windea.pls.ai.localisation.LocalisationAiUiSupport
-import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
+import icu.windea.pls.ai.localisation.prompt.LocalisationAiOperation
 import icu.windea.pls.ai.settings.AiSettings
 import icu.windea.pls.core.withErrorRef
 import icu.windea.pls.lang.intentions.localisation.ManipulateLocalisationIntentionBase

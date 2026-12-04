@@ -9,10 +9,10 @@ import icu.windea.pls.ai.model.AiHttpException
 import icu.windea.pls.ai.model.AiMessage
 import icu.windea.pls.ai.model.AiRole
 import icu.windea.pls.ai.model.AiStreamChunk
-import icu.windea.pls.ai.providers.AiModelOptions
-import icu.windea.pls.ai.providers.AiProtocol
-import icu.windea.pls.ai.providers.AiProviderOptions
-import icu.windea.pls.ai.providers.AiProviderRegistry
+import icu.windea.pls.ai.provider.AiModelOptions
+import icu.windea.pls.ai.provider.AiProtocol
+import icu.windea.pls.ai.provider.AiProviderOptions
+import icu.windea.pls.ai.provider.AiProviderRegistry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.toList

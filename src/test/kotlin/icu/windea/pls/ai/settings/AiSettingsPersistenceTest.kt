@@ -9,10 +9,10 @@ import com.intellij.openapi.util.JDOMUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.runInEdtAndWait
 import icu.windea.pls.ai.ChronicleAiBundle
-import icu.windea.pls.ai.providers.AiModality
-import icu.windea.pls.ai.providers.AiProtocol
-import icu.windea.pls.ai.providers.AiThinkingLevel
-import icu.windea.pls.ai.providers.presets.AiProviderPresets
+import icu.windea.pls.ai.provider.AiModality
+import icu.windea.pls.ai.provider.AiProtocol
+import icu.windea.pls.ai.provider.AiThinkingLevel
+import icu.windea.pls.ai.provider.presets.AiProviderPresets
 import icu.windea.pls.base.settings.ChronicleConfigSettings
 import icu.windea.pls.model.constants.ChronicleConstants
 import kotlinx.coroutines.runBlocking

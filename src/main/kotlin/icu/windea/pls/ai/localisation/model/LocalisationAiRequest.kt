@@ -2,9 +2,9 @@ package icu.windea.pls.ai.localisation.model
 
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFile
-import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
-import icu.windea.pls.ai.providers.AiModelOptions
-import icu.windea.pls.ai.providers.AiProviderOptions
+import icu.windea.pls.ai.localisation.prompt.LocalisationAiOperation
+import icu.windea.pls.ai.provider.AiModelOptions
+import icu.windea.pls.ai.provider.AiProviderOptions
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
 import java.util.concurrent.atomic.AtomicInteger

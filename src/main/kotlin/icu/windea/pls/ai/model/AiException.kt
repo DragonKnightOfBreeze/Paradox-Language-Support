@@ -1,6 +1,6 @@
 package icu.windea.pls.ai.model
 
-import icu.windea.pls.ai.providers.AiProviderPreset
+import icu.windea.pls.ai.provider.AiProviderPreset
 
 /**
  * 携带结构化 [AiError] 分类信息的 AI 异常基类。

@@ -11,11 +11,11 @@ import icu.windea.pls.ai.localisation.model.LocalisationAiProgressEvent
 import icu.windea.pls.ai.localisation.model.LocalisationAiProgressStage
 import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
 import icu.windea.pls.ai.localisation.model.LocalisationAiSummary
-import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
+import icu.windea.pls.ai.localisation.prompt.LocalisationAiOperation
 import icu.windea.pls.ai.localisation.validation.LocalisationRichTextValidationResult
-import icu.windea.pls.ai.providers.AiModelOptions
-import icu.windea.pls.ai.providers.AiProtocol
-import icu.windea.pls.ai.providers.AiProviderOptions
+import icu.windea.pls.ai.provider.AiModelOptions
+import icu.windea.pls.ai.provider.AiProtocol
+import icu.windea.pls.ai.provider.AiProviderOptions
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
 import icu.windea.pls.core.data.JsonService

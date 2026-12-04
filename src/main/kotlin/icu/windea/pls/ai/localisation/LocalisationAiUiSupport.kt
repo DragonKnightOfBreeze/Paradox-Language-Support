@@ -19,12 +19,12 @@ import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
 import icu.windea.pls.ai.localisation.model.LocalisationAiProgressEvent
 import icu.windea.pls.ai.localisation.model.LocalisationAiProgressStage
 import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
-import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
+import icu.windea.pls.ai.localisation.prompt.LocalisationAiOperation
 import icu.windea.pls.ai.model.MissingAiConfigurationException
-import icu.windea.pls.ai.providers.AiModelOptions
-import icu.windea.pls.ai.providers.AiProviderOptions
-import icu.windea.pls.ai.providers.AiProviderPreset
-import icu.windea.pls.ai.providers.AiProviderRegistry
+import icu.windea.pls.ai.provider.AiModelOptions
+import icu.windea.pls.ai.provider.AiProviderOptions
+import icu.windea.pls.ai.provider.AiProviderPreset
+import icu.windea.pls.ai.provider.AiProviderRegistry
 import icu.windea.pls.ai.settings.AiCredentialManager
 import icu.windea.pls.ai.settings.AiModelSettings
 import icu.windea.pls.ai.settings.AiProviderSettings

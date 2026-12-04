@@ -4,8 +4,8 @@ import icu.windea.pls.ai.model.AiError
 import icu.windea.pls.ai.model.AiFinishReason
 import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.ai.model.AiUsage
-import icu.windea.pls.ai.providers.AiProtocol
-import icu.windea.pls.ai.providers.AiProviderRegistry
+import icu.windea.pls.ai.provider.AiProtocol
+import icu.windea.pls.ai.provider.AiProviderRegistry
 import icu.windea.pls.core.data.JsonService
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

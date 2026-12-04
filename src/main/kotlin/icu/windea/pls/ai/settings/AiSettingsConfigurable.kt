@@ -23,8 +23,8 @@ import com.intellij.ui.dsl.builder.*
 import com.intellij.ui.dsl.listCellRenderer.*
 import icu.windea.pls.ChronicleFacade
 import icu.windea.pls.ai.ChronicleAiBundle
-import icu.windea.pls.ai.providers.AiProviderPreset
-import icu.windea.pls.ai.providers.AiProviderPresetRegistry
+import icu.windea.pls.ai.provider.AiProviderPreset
+import icu.windea.pls.ai.provider.AiProviderPresetRegistry
 import icu.windea.pls.base.help.ChronicleHelpTopics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
