@@ -1,19 +1,10 @@
 package icu.windea.pls.lang.actions.localisation
 
-import com.intellij.notification.Notification
-import com.intellij.notification.NotificationType
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.application.readAction
-import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
-import com.intellij.platform.ide.progress.withBackgroundProgress
-import com.intellij.platform.util.coroutines.forEachConcurrent
-import com.intellij.platform.util.progress.reportRawProgress
 import icu.windea.pls.ChronicleBundle
-import icu.windea.pls.base.notification.ChronicleNotificationGroups
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
-import icu.windea.pls.core.collections.synced
 import icu.windea.pls.core.runCatchingCancellable
 import icu.windea.pls.core.withErrorRef
 import icu.windea.pls.integrations.translation.TranslationToolService
@@ -25,8 +16,6 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicReference
 
 class ReplaceLocalisationWithTranslationAction : ManipulateLocalisationActionBase.WithLocalePopup(), DumbAware {
     override fun isAvailable(e: AnActionEvent, project: Project): Boolean {
@@ -34,50 +23,42 @@ class ReplaceLocalisationWithTranslationAction : ManipulateLocalisationActionBas
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    @Suppress("UnstableApiUsage")
     override suspend fun doHandleAll(e: AnActionEvent, project: Project, context: Context) {
-        // 进度条 - 显示的进度文本不会变化，按已处理的文件来显示当前进度
-        // 并发性 - 文件级别+本地化级别
-
         val (files, selectedLocale) = context
-        withBackgroundProgress(project, ChronicleBundle.message("action.replaceLocalisationWithTranslation.progress.title", selectedLocale.text)) action@{
-            val allContexts = mutableListOf<ParadoxLocalisationManipulationContext>().synced()
-            val total = files.size
-            val processedRef = AtomicInteger()
-            val errorRef = AtomicReference<Throwable>()
-
-            reportRawProgress { rawReporter ->
-                val stepText = ChronicleBundle.message("manipulation.localisation.translate.replace.progress.filesStep", total)
-                rawReporter.text(stepText)
-
-                files.forEachConcurrent { file ->
-                    val elements = findElements(e, file)
-                    val contexts = readAction { elements.map { ParadoxLocalisationManipulationContext.create(it) }.toList() }
-                    val contextsToHandle = contexts.filter { context -> context.needProcess }
-                    allContexts.addAll(contextsToHandle)
-
-                    runCatchingCancellable r@{
-                        if (contextsToHandle.isEmpty()) return@r
-                        contextsToHandle.asFlow().flatMapMerge { context ->
-                            flow {
-                                withErrorRef(errorRef) { handleText(context, selectedLocale) }.getOrThrow()
-                                withErrorRef(errorRef) { replaceText(context, project) }.getOrNull()
-                                emit(context)
-                            }
-                        }.collect()
-                    }
-
-                    val processed = processedRef.incrementAndGet()
-                    rawReporter.details(file.name + " ($processed/$total)")
-                    rawReporter.fraction(processed / total.toDouble())
-                }
-            }
-
-            createNotification(selectedLocale, processedRef.get(), errorRef.get())
-                .addAction(ParadoxLocalisationManipulationService.createRevertAction(allContexts))
-                .addAction(ParadoxLocalisationManipulationService.createReapplyAction(allContexts))
-                .notify(project)
+        val total = files.size
+        val stepText = if (total > 1) {
+            ChronicleBundle.message("manipulation.localisation.translate.replace.progress.filesStep", total)
+        } else {
+            ChronicleBundle.message("manipulation.localisation.translate.replace.progress.step")
         }
+        runBatchWithProgress(
+            e = e,
+            project = project,
+            files = files,
+            progressTitle = ChronicleBundle.message("action.replaceLocalisationWithTranslation.progress.title", selectedLocale.text),
+            stepText = stepText,
+            block = { _, contextsToHandle, progress, errorRef ->
+                runCatchingCancellable {
+                    contextsToHandle.asFlow().flatMapMerge { locContext ->
+                        flow {
+                            withErrorRef(errorRef) { handleText(locContext, selectedLocale) }.getOrThrow()
+                            withErrorRef(errorRef) { replaceText(locContext, project) }.getOrNull()
+                            progress.reportEntryProcessed(locContext.key)
+                            emit(locContext)
+                        }
+                    }.collect()
+                }
+            },
+            onFinished = { processed, error, allContexts ->
+                ParadoxLocalisationManipulationService.createStatusNotification(
+                    error = error,
+                    contextsToModify = allContexts,
+                ) { isSuccess, _ ->
+                    val status = if (isSuccess) Messages.success(processed) else Messages.failed(processed)
+                    ChronicleBundle.message("action.replaceLocalisationWithTranslation.notification", selectedLocale.text, status)
+                }
+            },
+        )
     }
 
     private suspend fun handleText(context: ParadoxLocalisationManipulationContext, selectedLocale: CwtLocaleConfig) {
@@ -86,19 +67,7 @@ class ReplaceLocalisationWithTranslationAction : ManipulateLocalisationActionBas
     }
 
     private suspend fun replaceText(context: ParadoxLocalisationManipulationContext, project: Project) {
-        val commandName = ChronicleBundle.message("manipulation.localisation.command.ai.translate.replace")
+        val commandName = ChronicleBundle.message("manipulation.localisation.command.translate.replace")
         ParadoxLocalisationManipulationService.replaceText(context, project, commandName)
-    }
-
-    private fun createNotification(selectedLocale: CwtLocaleConfig, processed: Int, error: Throwable?): Notification {
-        if (error == null) {
-            val content = ChronicleBundle.message("action.replaceLocalisationWithTranslation.notification", selectedLocale.text, Messages.success(processed))
-            return ChronicleNotificationGroups.manipulation().createNotification(content, NotificationType.INFORMATION)
-        }
-
-        thisLogger().warn(error)
-        val errorDetails = error.message?.let { ChronicleBundle.message("manipulation.localisation.error", it) }.orEmpty()
-        val content = ChronicleBundle.message("action.replaceLocalisationWithTranslation.notification", selectedLocale.text, Messages.failed(processed)) + errorDetails
-        return ChronicleNotificationGroups.manipulation().createNotification(content, NotificationType.WARNING)
     }
 }

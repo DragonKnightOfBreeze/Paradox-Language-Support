@@ -22,6 +22,7 @@ import icu.windea.pls.core.data.JsonService
 import icu.windea.pls.core.runSmartReadAction
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationFileManipulationService
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
+import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationService
 import icu.windea.pls.localisation.psi.ParadoxLocalisationFile
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
@@ -441,10 +442,19 @@ class LocalisationAiManagerTest : BasePlatformTestCase(), ChronicleTestScope {
             LocalisationAiUiSupport.formatProgressText(LocalisationAiProgressEvent(2, 3, LocalisationAiProgressStage.THINKING), "Step"),
         )
 
-        Assert.assertEquals("loc.yml", LocalisationAiUiSupport.formatProgressDetails("loc.yml", 1, 1))
-        Assert.assertEquals("loc.yml (2/3)", LocalisationAiUiSupport.formatProgressDetails("loc.yml", 2, 3))
-        Assert.assertEquals("loc.yml: k1", LocalisationAiUiSupport.formatEntryProgressDetails("loc.yml", "k1", 1, 1))
-        Assert.assertEquals("loc.yml: k1 (2/4)", LocalisationAiUiSupport.formatEntryProgressDetails("loc.yml", "k1", 2, 4))
+        Assert.assertEquals("loc.yml", ParadoxLocalisationManipulationService.formatProgressDetails("loc.yml", 1, 1))
+        Assert.assertEquals("loc.yml (2/3)", ParadoxLocalisationManipulationService.formatProgressDetails("loc.yml", 2, 3))
+        Assert.assertEquals("loc.yml: k1", ParadoxLocalisationManipulationService.formatEntryProgressDetails("loc.yml", "k1", 1, 1))
+        Assert.assertEquals("loc.yml: k1 (2/4)", ParadoxLocalisationManipulationService.formatEntryProgressDetails("loc.yml", "k1", 2, 4))
+
+        Assert.assertEquals(
+            ChronicleAiBundle.message("action.aiManipulateLocalisation.status.0", 3),
+            LocalisationAiUiSupport.Messages.actionSuccess(3),
+        )
+        Assert.assertEquals(
+            ChronicleAiBundle.message("intention.aiManipulateLocalisation.status.2"),
+            LocalisationAiUiSupport.Messages.intentionPartialSuccess(),
+        )
     }
 
     @Test

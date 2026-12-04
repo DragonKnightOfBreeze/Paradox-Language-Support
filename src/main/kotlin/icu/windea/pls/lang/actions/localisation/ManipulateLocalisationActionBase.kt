@@ -1,29 +1,41 @@
 package icu.windea.pls.lang.actions.localisation
 
+import com.intellij.notification.Notification
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.application.readAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.MessageDialogBuilder
 import com.intellij.openapi.ui.popup.JBPopup
 import com.intellij.openapi.ui.popup.JBPopupFactory
+import com.intellij.openapi.util.NlsContexts.ProgressTitle
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.isFile
+import com.intellij.platform.ide.progress.withBackgroundProgress
+import com.intellij.platform.util.coroutines.forEachConcurrent
+import com.intellij.platform.util.progress.RawProgressReporter
+import com.intellij.platform.util.progress.reportRawProgress
 import com.intellij.psi.PsiFile
 import icu.windea.pls.ChronicleBundle
 import icu.windea.pls.ChronicleFacade
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
+import icu.windea.pls.core.collections.synced
 import icu.windea.pls.core.editor
 import icu.windea.pls.core.sequences.WalkingSequence
 import icu.windea.pls.core.toPsiFile
 import icu.windea.pls.core.vfs.VirtualFileService
 import icu.windea.pls.lang.fileInfo
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationFileManipulationService
+import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
+import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationService
 import icu.windea.pls.lang.ui.ParadoxLocaleListPopup
 import icu.windea.pls.lang.util.ParadoxLocaleManager
 import icu.windea.pls.localisation.ParadoxLocalisationFileType
 import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * 用于处理本地化的一类动作。
@@ -96,6 +108,98 @@ abstract class ManipulateLocalisationActionBase<C> : AnAction() {
     }
 
     protected abstract suspend fun doHandleAll(e: AnActionEvent, project: Project, context: C)
+
+    protected class FileProgressHandle(
+        private val rawReporter: RawProgressReporter,
+        private val stepText: String,
+        private val fileName: String,
+        private val totalFiles: Int,
+        private val entryTotal: Int,
+    ) {
+        private val entryProcessedRef = AtomicInteger()
+
+        fun reportStart(firstKey: String) {
+            if (totalFiles == 1) {
+                rawReporter.details(ParadoxLocalisationManipulationService.formatEntryProgressDetails(fileName, firstKey, 0, entryTotal))
+            }
+        }
+
+        fun reportStage(stageText: String) {
+            rawReporter.text(ParadoxLocalisationManipulationService.formatProgressText(stageText, stepText))
+        }
+
+        fun reportEntryProcessed(key: String) {
+            if (totalFiles == 1) {
+                val entryProcessed = entryProcessedRef.incrementAndGet()
+                rawReporter.details(ParadoxLocalisationManipulationService.formatEntryProgressDetails(fileName, key, entryProcessed, entryTotal))
+                if (entryTotal > 0) rawReporter.fraction(entryProcessed / entryTotal.toDouble())
+            }
+        }
+    }
+
+    @Suppress("UnstableApiUsage")
+    protected suspend fun runBatchWithProgress(
+        e: AnActionEvent,
+        project: Project,
+        files: List<PsiFile>,
+        progressTitle: @ProgressTitle String,
+        stepText: String,
+        prepare: suspend (errorRef: AtomicReference<Throwable>) -> Boolean = { true },
+        block: suspend (
+            file: PsiFile,
+            contexts: List<ParadoxLocalisationManipulationContext>,
+            progress: FileProgressHandle,
+            errorRef: AtomicReference<Throwable>,
+        ) -> Unit,
+        onFinished: (
+            processedFiles: Int,
+            error: Throwable?,
+            allContexts: List<ParadoxLocalisationManipulationContext>,
+        ) -> Notification,
+    ) {
+        withBackgroundProgress(project, progressTitle) {
+            val allContexts = mutableListOf<ParadoxLocalisationManipulationContext>().synced()
+            val total = files.size
+            val startedRef = AtomicInteger()
+            val processedRef = AtomicInteger()
+            val errorRef = AtomicReference<Throwable>()
+
+            if (prepare(errorRef)) {
+                reportRawProgress { rawReporter ->
+                    rawReporter.text(stepText)
+                    rawReporter.fraction(0.0)
+
+                    files.forEachConcurrent { file ->
+                        val started = startedRef.incrementAndGet()
+                        rawReporter.details(ParadoxLocalisationManipulationService.formatProgressDetails(file.name, started, total))
+
+                        val elements = findElements(e, file)
+                        val contexts = readAction { elements.map { ParadoxLocalisationManipulationContext.create(it) }.toList() }
+                        val contextsToHandle = contexts.filter { it.needProcess }
+                        allContexts.addAll(contextsToHandle)
+
+                        val handle = FileProgressHandle(
+                            rawReporter = rawReporter,
+                            stepText = stepText,
+                            fileName = file.name,
+                            totalFiles = total,
+                            entryTotal = contextsToHandle.size,
+                        )
+                        if (contextsToHandle.isNotEmpty()) {
+                            handle.reportStart(contextsToHandle.first().key)
+                            block(file, contextsToHandle, handle, errorRef)
+                        }
+
+                        val processed = processedRef.incrementAndGet()
+                        rawReporter.details(ParadoxLocalisationManipulationService.formatProgressDetails(file.name, processed, total))
+                        if (total > 0) rawReporter.fraction(processed / total.toDouble())
+                    }
+                }
+            }
+
+            onFinished(processedRef.get(), errorRef.get(), allContexts).notify(project)
+        }
+    }
 
     abstract class Default : ManipulateLocalisationActionBase<Default.Context>() {
         final override fun doInvokeAll(e: AnActionEvent, project: Project, files: List<PsiFile>) {

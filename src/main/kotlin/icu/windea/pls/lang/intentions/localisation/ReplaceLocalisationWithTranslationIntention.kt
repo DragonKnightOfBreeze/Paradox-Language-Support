@@ -1,18 +1,11 @@
 package icu.windea.pls.lang.intentions.localisation
 
-import com.intellij.notification.Notification
-import com.intellij.notification.NotificationType
-import com.intellij.openapi.application.readAction
-import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
-import com.intellij.platform.ide.progress.withBackgroundProgress
 import com.intellij.platform.util.coroutines.forEachConcurrent
-import com.intellij.platform.util.progress.reportProgressScope
 import com.intellij.psi.PsiFile
 import icu.windea.pls.ChronicleBundle
-import icu.windea.pls.base.notification.ChronicleNotificationGroups
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
 import icu.windea.pls.core.runCatchingCancellable
 import icu.windea.pls.core.withErrorRef
@@ -21,7 +14,6 @@ import icu.windea.pls.lang.intentions.ChronicleIntentionBundle
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationService
 import icu.windea.pls.lang.selectLocale
-import java.util.concurrent.atomic.AtomicReference
 
 /**
  * 替换为翻译后的本地化（光标位置对应的本地化，或者光标选取范围涉及到的所有本地化）。
@@ -33,31 +25,32 @@ class ReplaceLocalisationWithTranslationIntention : ManipulateLocalisationIntent
         return super.isAvailable(project, editor, file) && TranslationToolService.getInstance().findTool() != null
     }
 
-    @Suppress("UnstableApiUsage")
     override suspend fun doHandle(project: Project, file: PsiFile, context: Context) {
         val (elements, selectedLocale) = context
-        withBackgroundProgress(project, ChronicleIntentionBundle.message("intention.replaceLocalisationWithTranslation.progress.title", selectedLocale.text)) action@{
-            val contexts = readAction { elements.map { ParadoxLocalisationManipulationContext.create(it) }.toList() }
-            val contextsToHandle = contexts.filter { context -> context.needProcess }
-            val errorRef = AtomicReference<Throwable>()
-
-            runCatchingCancellable r@{
-                if (contextsToHandle.isEmpty()) return@r
-                reportProgressScope(contextsToHandle.size) { reporter ->
-                    contextsToHandle.forEachConcurrent f@{ context ->
-                        reporter.itemStep(ChronicleBundle.message("manipulation.localisation.translate.replace.progress.itemStep", context.key)) {
-                            withErrorRef(errorRef) { handleText(context, selectedLocale) }.getOrThrow()
-                            withErrorRef(errorRef) { replaceText(context, project) }.getOrNull()
-                        }
+        runEntriesWithProgress(
+            project = project,
+            elements = elements,
+            progressTitle = ChronicleIntentionBundle.message("intention.replaceLocalisationWithTranslation.progress.title", selectedLocale.text),
+            stepText = ChronicleBundle.message("manipulation.localisation.translate.replace.progress.step"),
+            block = { _, contextsToHandle, progress, errorRef ->
+                runCatchingCancellable {
+                    contextsToHandle.forEachConcurrent { locContext ->
+                        withErrorRef(errorRef) { handleText(locContext, selectedLocale) }.getOrThrow()
+                        withErrorRef(errorRef) { replaceText(locContext, project) }.getOrNull()
+                        progress.reportEntryProcessed(locContext.key)
                     }
                 }
-            }
-
-            createNotification(selectedLocale, errorRef.get())
-                .addAction(ParadoxLocalisationManipulationService.createRevertAction(contexts))
-                .addAction(ParadoxLocalisationManipulationService.createReapplyAction(contexts))
-                .notify(project)
-        }
+            },
+            onFinished = { contexts, _, error ->
+                ParadoxLocalisationManipulationService.createStatusNotification(
+                    error = error,
+                    contextsToModify = contexts,
+                ) { isSuccess, _ ->
+                    val status = if (isSuccess) Messages.success() else Messages.failed()
+                    ChronicleIntentionBundle.message("intention.replaceLocalisationWithTranslation.notification", selectedLocale.text, status)
+                }
+            },
+        )
     }
 
     private suspend fun handleText(context: ParadoxLocalisationManipulationContext, selectedLocale: CwtLocaleConfig) {
@@ -68,17 +61,5 @@ class ReplaceLocalisationWithTranslationIntention : ManipulateLocalisationIntent
     private suspend fun replaceText(context: ParadoxLocalisationManipulationContext, project: Project) {
         val commandName = ChronicleBundle.message("manipulation.localisation.command.translate.replace")
         ParadoxLocalisationManipulationService.replaceText(context, project, commandName)
-    }
-
-    private fun createNotification(selectedLocale: CwtLocaleConfig, error: Throwable?): Notification {
-        if (error == null) {
-            val content = ChronicleIntentionBundle.message("intention.replaceLocalisationWithTranslation.notification", selectedLocale.text, Messages.success())
-            return ChronicleNotificationGroups.manipulation().createNotification(content, NotificationType.INFORMATION)
-        }
-
-        thisLogger().warn(error)
-        val errorDetails = error.message?.let { ChronicleBundle.message("manipulation.localisation.error", it) }.orEmpty()
-        val content = ChronicleIntentionBundle.message("intention.replaceLocalisationWithTranslation.notification", selectedLocale.text, Messages.failed()) + errorDetails
-        return ChronicleNotificationGroups.manipulation().createNotification(content, NotificationType.WARNING)
     }
 }

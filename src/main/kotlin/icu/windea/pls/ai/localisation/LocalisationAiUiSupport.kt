@@ -3,8 +3,6 @@ package icu.windea.pls.ai.localisation
 import com.intellij.ide.BrowserUtil
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationAction
-import com.intellij.notification.NotificationType
-import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.popup.JBPopup
@@ -24,21 +22,21 @@ import icu.windea.pls.ai.localisation.model.LocalisationAiRequest
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiOperation
 import icu.windea.pls.ai.model.MissingAiConfigurationException
 import icu.windea.pls.ai.providers.AiModelOptions
-import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderOptions
 import icu.windea.pls.ai.providers.AiProviderPreset
+import icu.windea.pls.ai.providers.AiProviders
 import icu.windea.pls.ai.settings.AiCredentialManager
 import icu.windea.pls.ai.settings.AiModelSettings
 import icu.windea.pls.ai.settings.AiProviderSettings
 import icu.windea.pls.ai.settings.AiSettings
 import icu.windea.pls.ai.settings.AiSettingsConfigurable
 import icu.windea.pls.ai.settings.AiSettingsOperations
-import icu.windea.pls.base.notification.ChronicleNotificationGroups
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
 import icu.windea.pls.core.options.OptionsService
 import icu.windea.pls.core.ui.smaller
 import icu.windea.pls.core.ui.smallerFont
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
+import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationService
 import java.awt.Dimension
 import java.awt.event.ActionEvent
 import java.awt.event.InputEvent
@@ -218,7 +216,8 @@ object LocalisationAiUiSupport {
         val (provider, model) = selection
         val preset = provider.findPreset()
         val apiKey = AiCredentialManager.resolveEffectiveApiKey(provider)
-        if (preset?.requiresApiKey != false && provider.protocol != AiProtocol.OLLAMA && apiKey.isNullOrBlank()) {
+        val requiresApiKey = preset?.requiresApiKey ?: AiProviders.get(provider.protocol).requiresApiKeyByDefault
+        if (requiresApiKey && apiKey.isNullOrBlank()) {
             throw MissingAiConfigurationException(
                 message = "API key is missing for provider '${provider.name.ifBlank { provider.id }}'",
                 providerPreset = preset,
@@ -269,19 +268,16 @@ object LocalisationAiUiSupport {
         error: Throwable?,
         withWarnings: Boolean,
         runtime: ResolvedLocalisationAiRuntime?,
+        contextsToModify: List<ParadoxLocalisationManipulationContext> = emptyList(),
         messageProvider: (isSuccess: Boolean, isPartial: Boolean) -> String,
     ): Notification {
-        if (error == null) {
-            val type = if (!withWarnings) NotificationType.INFORMATION else NotificationType.WARNING
-            val content = messageProvider(!withWarnings, withWarnings)
-            return ChronicleNotificationGroups.manipulation().createNotification(content, type)
-        }
-
-        val errorMessage = getSanitizedErrorMessage(error, runtime)
-        thisLogger().warn(errorMessage ?: error.message, error)
-        val errorDetails = errorMessage?.let { ChronicleBundle.message("manipulation.localisation.error", it) }.orEmpty()
-        val content = messageProvider(false, false) + errorDetails
-        val notification = ChronicleNotificationGroups.manipulation().createNotification(content, NotificationType.WARNING)
+        val notification = ParadoxLocalisationManipulationService.createStatusNotification(
+            error = error,
+            withWarnings = withWarnings,
+            contextsToModify = contextsToModify,
+            errorMessageProvider = { getSanitizedErrorMessage(it, runtime) },
+            messageProvider = messageProvider,
+        )
         return attachFailureActions(notification, project, error, runtime)
     }
 
@@ -352,20 +348,15 @@ object LocalisationAiUiSupport {
                 LocalisationAiProgressStage.STREAMING -> ChronicleAiBundle.message("ai.progress.localisation.streaming")
             }
         }
-        return if (prefix.isNullOrBlank()) stageText else "$prefix — $stageText"
+        return ParadoxLocalisationManipulationService.formatProgressText(stageText, prefix)
     }
 
-    /**
-     * 格式化单层进度详情文本；当总数大于 1 时附加 `(index/total)`。
-     */
-    fun formatProgressDetails(name: String, index: Int, total: Int): String {
-        return if (total > 1) "$name ($index/$total)" else name
-    }
-
-    /**
-     * 格式化单文件模式下的条目进度详情文本；当条目总数大于 1 时附加 `(index/total)`。
-     */
-    fun formatEntryProgressDetails(fileName: String, key: String, index: Int, total: Int): String {
-        return if (total > 1) "$fileName: $key ($index/$total)" else "$fileName: $key"
+    object Messages {
+        fun actionSuccess(processed: Int) = ChronicleAiBundle.message("action.aiManipulateLocalisation.status.0", processed)
+        fun actionFailed(processed: Int) = ChronicleAiBundle.message("action.aiManipulateLocalisation.status.1", processed)
+        fun actionPartialSuccess(processed: Int) = ChronicleAiBundle.message("action.aiManipulateLocalisation.status.2", processed)
+        fun intentionSuccess() = ChronicleAiBundle.message("intention.aiManipulateLocalisation.status.0")
+        fun intentionFailed() = ChronicleAiBundle.message("intention.aiManipulateLocalisation.status.1")
+        fun intentionPartialSuccess() = ChronicleAiBundle.message("intention.aiManipulateLocalisation.status.2")
     }
 }
