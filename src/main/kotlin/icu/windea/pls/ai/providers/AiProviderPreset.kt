@@ -16,7 +16,7 @@ package icu.windea.pls.ai.providers
  * @property billingUrl 可选计费 / 充值页面地址。
  * @property docsUrl 可选官方开发者与 API 文档地址。
  *
- * @see AiProviderPresets
+ * @see AiProviderPresetRegistry
  */
 data class AiProviderPreset(
     val id: String,

@@ -1,7 +1,6 @@
 package icu.windea.pls.ai.providers
 
 import kotlinx.serialization.Serializable
-import icu.windea.pls.ai.providers.dialects.AiModelDialect
 
 /**
  * 支持的底层 AI 传输协议枚举。
@@ -12,7 +11,7 @@ import icu.windea.pls.ai.providers.dialects.AiModelDialect
  * @property displayName 在设置与选择界面中展示的协议名称。
  *
  * @see AiProvider
- * @see AiProviders
+ * @see AiProviderRegistry
  */
 @Serializable
 enum class AiProtocol(

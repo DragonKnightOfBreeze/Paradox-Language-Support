@@ -24,7 +24,7 @@ import icu.windea.pls.ai.model.MissingAiConfigurationException
 import icu.windea.pls.ai.providers.AiModelOptions
 import icu.windea.pls.ai.providers.AiProviderOptions
 import icu.windea.pls.ai.providers.AiProviderPreset
-import icu.windea.pls.ai.providers.AiProviders
+import icu.windea.pls.ai.providers.AiProviderRegistry
 import icu.windea.pls.ai.settings.AiCredentialManager
 import icu.windea.pls.ai.settings.AiModelSettings
 import icu.windea.pls.ai.settings.AiProviderSettings
@@ -216,7 +216,7 @@ object LocalisationAiUiSupport {
         val (provider, model) = selection
         val preset = provider.findPreset()
         val apiKey = AiCredentialManager.resolveEffectiveApiKey(provider)
-        val requiresApiKey = preset?.requiresApiKey ?: AiProviders.get(provider.protocol).requiresApiKeyByDefault
+        val requiresApiKey = preset?.requiresApiKey ?: AiProviderRegistry.get(provider.protocol).requiresApiKeyByDefault
         if (requiresApiKey && apiKey.isNullOrBlank()) {
             throw MissingAiConfigurationException(
                 message = "API key is missing for provider '${provider.name.ifBlank { provider.id }}'",

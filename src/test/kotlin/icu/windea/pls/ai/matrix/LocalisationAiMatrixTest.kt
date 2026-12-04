@@ -12,7 +12,7 @@ import icu.windea.pls.ai.model.AiHttpException
 import icu.windea.pls.ai.model.AiMessage
 import icu.windea.pls.ai.model.AiRole
 import icu.windea.pls.ai.providers.AiModelOptions
-import icu.windea.pls.ai.providers.AiProviders
+import icu.windea.pls.ai.providers.AiProviderRegistry
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.test.ChronicleAssume
 import icu.windea.pls.test.ChronicleTestScope
@@ -296,7 +296,7 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
             requestTimeoutMs = 30_000L,
             maxRetries = 0,
         )
-        val provider = AiProviders.get(target.protocol)
+        val provider = AiProviderRegistry.get(target.protocol)
 
         val failure = runCatching {
             runBlocking {

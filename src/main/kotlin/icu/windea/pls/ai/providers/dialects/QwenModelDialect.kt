@@ -1,5 +1,7 @@
 package icu.windea.pls.ai.providers.dialects
 
+import icu.windea.pls.ai.providers.AiModelDialect
+import icu.windea.pls.ai.providers.AiModelThinkingCapability
 import icu.windea.pls.ai.providers.AiThinkingLevel
 
 /**

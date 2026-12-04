@@ -12,7 +12,7 @@ import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.ai.providers.AiModelOptions
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderOptions
-import icu.windea.pls.ai.providers.AiProviders
+import icu.windea.pls.ai.providers.AiProviderRegistry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.toList
@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger
  *
  * @see AiHttpTransport
  * @see AiErrorParser
- * @see AiProviders
+ * @see AiProviderRegistry
  */
 @RunWith(JUnit4::class)
 class AiHttpTransportOfflineMatrixTest {
@@ -90,7 +90,7 @@ class AiHttpTransportOfflineMatrixTest {
                 }
             }
         }) { baseUrl ->
-            val provider = AiProviders.get(protocol)
+            val provider = AiProviderRegistry.get(protocol)
             val providerOptions = AiProviderOptions(
                 id = "matrix-${protocol.name.lowercase()}",
                 protocol = protocol,
@@ -138,7 +138,7 @@ class AiHttpTransportOfflineMatrixTest {
                 val prepared = AiHttpRequest(uri = URI.create("$baseUrl/chat/completions"), method = "POST", body = "{}")
                 val ex = runCatching {
                     runBlocking {
-                        AiProviders.get(AiProtocol.OPENAI).streamChat(
+                        AiProviderRegistry.get(AiProtocol.OPENAI).streamChat(
                             providerOptions = AiProviderOptions(id = "test", protocol = AiProtocol.OPENAI, baseUrl = baseUrl, apiKey = "bad"),
                             modelOptions = AiModelOptions(id = "gpt-4o-mini"),
                             request = AiChatRequest(messages = listOf(AiMessage(AiRole.USER, "hi"))),
@@ -197,7 +197,7 @@ class AiHttpTransportOfflineMatrixTest {
                 else -> respondJson(exchange, 200, """{"data":[{"id":"gpt-4.1-mini"}]}""")
             }
         }) { baseUrl ->
-            val provider = AiProviders.get(AiProtocol.OPENAI)
+            val provider = AiProviderRegistry.get(AiProtocol.OPENAI)
             val options = AiProviderOptions(id = "retry", protocol = AiProtocol.OPENAI, baseUrl = baseUrl, apiKey = "sk-ok")
             val models = runBlocking { provider.listModels(options, fastTransport) }
             Assert.assertEquals(3, attempts.get())
@@ -252,7 +252,7 @@ class AiHttpTransportOfflineMatrixTest {
                 serverClosedStream.countDown()
             }
         }) { baseUrl ->
-            val provider = AiProviders.get(AiProtocol.OPENAI)
+            val provider = AiProviderRegistry.get(AiProtocol.OPENAI)
             val providerOptions = AiProviderOptions(id = "cancel", protocol = AiProtocol.OPENAI, baseUrl = baseUrl, apiKey = "sk-c")
             val modelOptions = AiModelOptions(id = "gpt-4o-mini")
             val request = AiChatRequest(messages = listOf(AiMessage(AiRole.USER, "stream")))

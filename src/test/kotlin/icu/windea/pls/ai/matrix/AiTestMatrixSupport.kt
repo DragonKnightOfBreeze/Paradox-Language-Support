@@ -18,8 +18,8 @@ import icu.windea.pls.ai.providers.AiModelSelector
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderOptions
 import icu.windea.pls.ai.providers.AiProviderPreset
-import icu.windea.pls.ai.providers.AiProviderPresets
-import icu.windea.pls.ai.providers.AiProviders
+import icu.windea.pls.ai.providers.AiProviderRegistry
+import icu.windea.pls.ai.providers.presets.AiProviderPresets
 import icu.windea.pls.ai.settings.AiCredentialManager
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
@@ -490,7 +490,7 @@ object AiTestMatrixSupport {
         environment: Map<String, String> = System.getenv(),
     ): String {
         target.resolveExplicitModel(environment)?.let { return it }
-        val models = AiProviders.get(target.protocol).listModels(providerOptions, transport)
+        val models = AiProviderRegistry.get(target.protocol).listModels(providerOptions, transport)
         return AiModelSelector.DEFAULT.selectFastModel(models, isAggregator = providerOptions.isAggregator)?.id
             ?: models.firstOrNull()?.id
             ?: error("Provider '${target.id}' returned an empty model list and no model override env var was set.")

@@ -1,9 +1,14 @@
-package icu.windea.pls.ai.localisation.context
+package icu.windea.pls.ai.localisation.context.contributors
 
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiRecursiveElementVisitor
 import icu.windea.pls.ai.context.AiContextItem
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributor
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextResolutionSupport
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
 import icu.windea.pls.lang.psi.resolveScriptedVariable
 import icu.windea.pls.lang.selectLocale
@@ -15,7 +20,7 @@ import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
  * 解析当前批次条目中引用的本地化参数（`$PARAM$`、`$PARAM|G$`）与封装变量（`$@sv$`），
  * 并在有界防环控制下支持多跳级联展开。
  */
-class LocalisationParameterResolutionContextContributor : LocalisationAiContextContributorBase() {
+class LocalisationParameterResolutionContextContributor : LocalisationAiContextContributor() {
     override val id: String = "localisation.parameter_resolutions"
     override val defaultPriority: Int = 34
 

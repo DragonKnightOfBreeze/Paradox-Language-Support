@@ -11,18 +11,18 @@ import com.intellij.testFramework.runInEdtAndWait
 import icu.windea.pls.ai.ChronicleAiBundle
 import icu.windea.pls.ai.providers.AiModality
 import icu.windea.pls.ai.providers.AiProtocol
-import icu.windea.pls.ai.providers.AiProviderPresets
 import icu.windea.pls.ai.providers.AiThinkingLevel
+import icu.windea.pls.ai.providers.presets.AiProviderPresets
 import icu.windea.pls.base.settings.ChronicleConfigSettings
 import icu.windea.pls.model.constants.ChronicleConstants
 import kotlinx.coroutines.runBlocking
-import java.nio.file.Files
-import java.nio.file.Path
-import javax.swing.JCheckBox
 import org.junit.Assert
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
+import java.nio.file.Files
+import java.nio.file.Path
+import javax.swing.JCheckBox
 
 /**
  * 平台容器下 [AiSettings] 与 [AiSettings.State] 的 XML 持久化往返集成测试。

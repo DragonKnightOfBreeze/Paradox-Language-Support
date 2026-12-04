@@ -1,6 +1,10 @@
 package icu.windea.pls.ai.providers.dialects
 
+import icu.windea.pls.ai.providers.AiModelDialect
+import icu.windea.pls.ai.providers.AiModelDialectSupport
 import icu.windea.pls.ai.providers.AiModelOptions
+import icu.windea.pls.ai.providers.AiModelThinkingCapability
+import icu.windea.pls.ai.providers.AiOpenAiThinkingRequestParams
 import icu.windea.pls.ai.providers.AiProviderOptions
 import icu.windea.pls.ai.providers.AiThinkingLevel
 import kotlinx.serialization.json.buildJsonObject

@@ -1,11 +1,6 @@
-package icu.windea.pls.ai.providers.dialects
+package icu.windea.pls.ai.providers
 
-import icu.windea.pls.ai.providers.AiModality
-import icu.windea.pls.ai.providers.AiModelDescriptor
-import icu.windea.pls.ai.providers.AiModelOptions
-import icu.windea.pls.ai.providers.AiThinkingLevel
 import java.net.URI
-import kotlin.collections.plusAssign
 import kotlin.math.abs
 
 /**

@@ -1,6 +1,10 @@
-package icu.windea.pls.ai.localisation.context
+package icu.windea.pls.ai.localisation.context.contributors
 
 import icu.windea.pls.ai.context.AiContextItem
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributor
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
 import icu.windea.pls.core.truncate
 
 /**
@@ -9,7 +13,7 @@ import icu.windea.pls.core.truncate
  * 替代旧版仅保留用户输入且存在 `memorySize=0` 边界异常的 `MessageWindowChatMemory`，
  * 帮助模型在跨批次处理时保持术语、人称与格式一致。
  */
-class LocalisationMemoryContextContributor : LocalisationAiContextContributorBase() {
+class LocalisationMemoryContextContributor : LocalisationAiContextContributor() {
     override val id: String = "localisation.synthetic_memory"
     override val defaultPriority: Int = 25
 

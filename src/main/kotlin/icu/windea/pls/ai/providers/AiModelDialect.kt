@@ -1,26 +1,4 @@
-package icu.windea.pls.ai.providers.dialects
-
-import icu.windea.pls.ai.providers.AiModelOptions
-import icu.windea.pls.ai.providers.AiProvider
-import icu.windea.pls.ai.providers.AiProviderOptions
-import icu.windea.pls.ai.providers.AiThinkingLevel
-import kotlinx.serialization.json.JsonObject
-
-/**
- * 特定模型家族/厂商的思考能力推断结果。
- */
-data class AiModelThinkingCapability(
-    val supportsThinking: Boolean = false,
-    val supportedLevels: Set<AiThinkingLevel> = emptySet(),
-)
-
-/**
- * OpenAI 兼容协议下的模型方言思考参数载体。
- */
-data class AiOpenAiThinkingRequestParams(
-    val reasoningEffort: String? = null,
-    val thinking: JsonObject? = null,
-)
+package icu.windea.pls.ai.providers
 
 /**
  * 轻量模型厂商方言契约，用于封装跨兼容渠道复用的模型能力推断与思考参数格式方言。

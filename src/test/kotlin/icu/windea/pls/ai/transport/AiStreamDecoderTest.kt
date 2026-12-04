@@ -5,7 +5,7 @@ import icu.windea.pls.ai.model.AiFinishReason
 import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.ai.model.AiUsage
 import icu.windea.pls.ai.providers.AiProtocol
-import icu.windea.pls.ai.providers.AiProviders
+import icu.windea.pls.ai.providers.AiProviderRegistry
 import icu.windea.pls.core.data.JsonService
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -137,7 +137,7 @@ class AiStreamDecoderTest {
 
     @Test
     fun replayOllamaNdjsonTrace() {
-        val decoder = AiProviders.get(AiProtocol.OLLAMA).createStreamDecoder()
+        val decoder = AiProviderRegistry.get(AiProtocol.OLLAMA).createStreamDecoder()
         val lines = readResourceLines("/ai/stream_traces/ollama_chat.jsonl")
         val chunks = mutableListOf<AiStreamChunk>()
         for (line in lines) {
@@ -162,19 +162,19 @@ class AiStreamDecoderTest {
 
     @Test
     fun decoders_mapInStreamErrorPayloads() {
-        val openAiChunks = AiProviders.get(AiProtocol.OPENAI).createStreamDecoder()
+        val openAiChunks = AiProviderRegistry.get(AiProtocol.OPENAI).createStreamDecoder()
             .decode("""{"error":{"message":"Rate limit reached","code":"rate_limit_exceeded"}}""")
         Assert.assertTrue((openAiChunks.single() as AiStreamChunk.Error).error is AiError.RateLimit)
 
-        val anthropicChunks = AiProviders.get(AiProtocol.ANTHROPIC).createStreamDecoder()
+        val anthropicChunks = AiProviderRegistry.get(AiProtocol.ANTHROPIC).createStreamDecoder()
             .decode("""{"type":"error","error":{"type":"authentication_error","message":"Invalid API key"}}""", "error")
         Assert.assertTrue((anthropicChunks.single() as AiStreamChunk.Error).error is AiError.Authentication)
 
-        val googleChunks = AiProviders.get(AiProtocol.GOOGLE).createStreamDecoder()
+        val googleChunks = AiProviderRegistry.get(AiProtocol.GOOGLE).createStreamDecoder()
             .decode("""{"error":{"code":429,"message":"Resource exhausted rate limit"}}""")
         Assert.assertTrue((googleChunks.single() as AiStreamChunk.Error).error is AiError.RateLimit)
 
-        val ollamaChunks = AiProviders.get(AiProtocol.OLLAMA).createStreamDecoder()
+        val ollamaChunks = AiProviderRegistry.get(AiProtocol.OLLAMA).createStreamDecoder()
             .decode("""{"error":"model 'missing' not found"}""")
         Assert.assertTrue((ollamaChunks.single() as AiStreamChunk.Error).error is AiError.Unknown)
     }
@@ -182,7 +182,7 @@ class AiStreamDecoderTest {
     // endregion
 
     private fun replaySseTrace(protocol: AiProtocol, resourcePath: String): List<AiStreamChunk> {
-        val decoder = AiProviders.get(protocol).createStreamDecoder()
+        val decoder = AiProviderRegistry.get(protocol).createStreamDecoder()
         val chunks = mutableListOf<AiStreamChunk>()
         for (line in readResourceLines(resourcePath)) {
             val obj = JsonService.read<JsonObject>(line)

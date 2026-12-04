@@ -10,8 +10,10 @@ import icu.windea.pls.ai.context.AiContextRequest
  *
  * 在通用 [AiContextContributor] 之上完成 [LocalisationAiContextOptions] 与 [LocalisationAiContextRequest] 类型收敛，
  * 避免各贡献者实现类重复编写类型判断。
+ *
+ * @see LocalisationAiContextContributorRegistry
  */
-abstract class LocalisationAiContextContributorBase : AiContextContributor {
+abstract class LocalisationAiContextContributor : AiContextContributor {
     override fun isEnabled(options: AiContextOptions): Boolean {
         val locOptions = options as? LocalisationAiContextOptions ?: return false
         return isEnabled(locOptions)

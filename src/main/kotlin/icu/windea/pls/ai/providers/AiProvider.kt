@@ -4,7 +4,6 @@ import com.intellij.openapi.diagnostic.debug
 import com.intellij.openapi.diagnostic.logger
 import icu.windea.pls.ai.model.AiChatRequest
 import icu.windea.pls.ai.model.AiStreamChunk
-import icu.windea.pls.ai.providers.dialects.AiModelDialect
 import icu.windea.pls.ai.transport.AiHttpCallTelemetry
 import icu.windea.pls.ai.transport.AiHttpRequest
 import icu.windea.pls.ai.transport.AiHttpTransport
@@ -18,8 +17,8 @@ import kotlinx.coroutines.flow.Flow
  * 实现类自身不保存配置或可变状态，所有认证、端点、参数与请求上下文均由调用方按次传入；
  * 同一协议家族内共享端点规则、请求头构造、响应解析与流解码器工厂，并通过可注入方言处理特定模型的微调差异。
  *
+ * @see AiProviderRegistry
  * @see AiProtocol
- * @see AiProviders
  * @see AiModelDialect
  */
 interface AiProvider {

@@ -1,6 +1,10 @@
-package icu.windea.pls.ai.localisation.context
+package icu.windea.pls.ai.localisation.context.contributors
 
 import icu.windea.pls.ai.context.AiContextItem
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributor
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
 import icu.windea.pls.core.castOrNull
 import icu.windea.pls.lang.fileInfo
 import icu.windea.pls.lang.selectFile
@@ -12,7 +16,7 @@ import icu.windea.pls.model.ParadoxRootInfo
 /**
  * 注入游戏类型、模组名称、文件路径与源/目标语言环境等基础元信息。
  */
-class LocalisationMetadataContextContributor : LocalisationAiContextContributorBase() {
+class LocalisationMetadataContextContributor : LocalisationAiContextContributor() {
     override val id: String = "localisation.metadata"
     override val defaultPriority: Int = 10
 

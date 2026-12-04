@@ -13,7 +13,7 @@ import icu.windea.pls.ai.providers.AiModelDescriptor
 import icu.windea.pls.ai.providers.AiModelSelector
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProvider
-import icu.windea.pls.ai.providers.AiProviders
+import icu.windea.pls.ai.providers.AiProviderRegistry
 import icu.windea.pls.ai.transport.AiHttpTransport
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.takeWhile
@@ -50,7 +50,7 @@ object AiSettingsOperations {
         provider: AiProviderSettings,
         draftApiKey: String? = null,
         transport: AiHttpTransport = AiHttpTransport.DEFAULT,
-        providers: Map<AiProtocol, AiProvider> = AiProviders.DEFAULT,
+        providers: Map<AiProtocol, AiProvider> = AiProviderRegistry.entries,
     ): List<AiModelDescriptor> {
         validateBaseUrl(provider.baseUrl)
         val resolvedKey = AiCredentialManager.resolveDraftApiKey(provider, draftApiKey)
@@ -60,7 +60,7 @@ object AiSettingsOperations {
             maxRetries = 0,
         )
         return try {
-            val models = AiProviders.get(provider.protocol, providers).listModels(providerOptions, transport)
+            val models = AiProviderRegistry.get(provider.protocol, providers).listModels(providerOptions, transport)
             logger.debug { "[AI SETTINGS] Fetched ${models.size} model(s) for provider=${provider.id}, protocol=${provider.protocol.name}" }
             models
         } catch (e: CancellationException) {
@@ -84,7 +84,7 @@ object AiSettingsOperations {
         draftApiKey: String? = null,
         modelId: String? = null,
         transport: AiHttpTransport = AiHttpTransport.DEFAULT,
-        providers: Map<AiProtocol, AiProvider> = AiProviders.DEFAULT,
+        providers: Map<AiProtocol, AiProvider> = AiProviderRegistry.entries,
         modelSelector: AiModelSelector = AiModelSelector.DEFAULT,
     ): AiConnectionTestResult {
         if (provider.baseUrl.isBlank()) {
@@ -92,7 +92,7 @@ object AiSettingsOperations {
         }
         val resolvedKey = AiCredentialManager.resolveDraftApiKey(provider, draftApiKey)
         val preset = provider.findPreset()
-        val adapter = AiProviders.get(provider.protocol, providers)
+        val adapter = AiProviderRegistry.get(provider.protocol, providers)
         val requiresApiKey = preset?.requiresApiKey ?: adapter.requiresApiKeyByDefault
         if (requiresApiKey && resolvedKey.isNullOrBlank()) {
             return AiConnectionTestResult(success = false, message = "API key is required")

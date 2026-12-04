@@ -12,7 +12,7 @@ import icu.windea.pls.ai.model.AiHttpException
 import icu.windea.pls.ai.model.AiRole
 import icu.windea.pls.ai.providers.AiModelOptions
 import icu.windea.pls.ai.providers.AiProtocol
-import icu.windea.pls.ai.providers.AiProviders
+import icu.windea.pls.ai.providers.AiProviderRegistry
 import icu.windea.pls.ai.settings.AiCredentialManager
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.test.ChronicleTestScope
@@ -110,7 +110,7 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
                         }
                     }
                 }) { baseUrl ->
-                    val provider = AiProviders.get(target.protocol)
+                    val provider = AiProviderRegistry.get(target.protocol)
                     val providerOptions = target.toProviderOptions(
                         apiKey = "sk-offline-${target.id}",
                         baseUrl = baseUrl,
@@ -255,7 +255,7 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
                         }) { forbiddenBaseUrl ->
                             val forbiddenFailure = runCatching {
                                 runBlocking {
-                                    AiProviders.get(target.protocol).streamChat(
+                                    AiProviderRegistry.get(target.protocol).streamChat(
                                         providerOptions = providerOptions.copy(baseUrl = forbiddenBaseUrl),
                                         modelOptions = AiModelOptions(id = target.fallbackProbeModelId),
                                         request = icu.windea.pls.ai.model.AiChatRequest(

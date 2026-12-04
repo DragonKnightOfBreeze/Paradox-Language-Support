@@ -1,11 +1,15 @@
-package icu.windea.pls.ai.localisation.context
+package icu.windea.pls.ai.localisation.context.contributors
 
 import icu.windea.pls.ai.context.AiContextItem
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributor
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
 
 /**
  * 基于当前批次本地化键名提取命名空间前缀与常见后缀语义线索。
  */
-class LocalisationKeyNamespaceContextContributor : LocalisationAiContextContributorBase() {
+class LocalisationKeyNamespaceContextContributor : LocalisationAiContextContributor() {
     override val id: String = "localisation.key_namespace"
     override val defaultPriority: Int = 20
 

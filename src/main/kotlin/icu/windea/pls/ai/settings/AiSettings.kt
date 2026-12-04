@@ -15,7 +15,7 @@ import icu.windea.pls.ai.providers.AiModelOptions
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderOptions
 import icu.windea.pls.ai.providers.AiProviderPreset
-import icu.windea.pls.ai.providers.AiProviderPresets
+import icu.windea.pls.ai.providers.AiProviderPresetRegistry
 import icu.windea.pls.ai.providers.AiThinkingLevel
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.core.data.JsonService
@@ -156,7 +156,7 @@ data class AiProviderSettings(
 ) {
     /** 查找匹配的内置预设元数据（用于获取控制台与计费链接等）。 */
     fun findPreset(): AiProviderPreset? {
-        return presetId?.let { AiProviderPresets.findById(it) } ?: AiProviderPresets.findById(id)
+        return presetId?.let { AiProviderPresetRegistry.findById(it) } ?: AiProviderPresetRegistry.findById(id)
     }
 
     /** 判定当前提供商是否应视为多模型聚合中转渠道。 */

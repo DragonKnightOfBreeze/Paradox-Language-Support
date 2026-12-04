@@ -24,7 +24,7 @@ import com.intellij.ui.dsl.listCellRenderer.*
 import icu.windea.pls.ChronicleFacade
 import icu.windea.pls.ai.ChronicleAiBundle
 import icu.windea.pls.ai.providers.AiProviderPreset
-import icu.windea.pls.ai.providers.AiProviderPresets
+import icu.windea.pls.ai.providers.AiProviderPresetRegistry
 import icu.windea.pls.base.help.ChronicleHelpTopics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -433,7 +433,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     }
 
     private fun showAddProviderPopup(targetPoint: RelativePoint) {
-        val items: List<AiProviderPreset?> = listOf(null) + AiProviderPresets.all
+        val items: List<AiProviderPreset?> = listOf(null) + AiProviderPresetRegistry.entries
         val step = object : BaseListPopupStep<AiProviderPreset?>(
             ChronicleAiBundle.message("settings.ai.providers.addPreset"),
             items,

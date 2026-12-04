@@ -5,6 +5,11 @@ import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.ai.context.AiContextManager
+import icu.windea.pls.ai.localisation.context.contributors.LocalisationConceptResolutionContextContributor
+import icu.windea.pls.ai.localisation.context.contributors.LocalisationMetadataContextContributor
+import icu.windea.pls.ai.localisation.context.contributors.LocalisationOtherLocaleContextContributor
+import icu.windea.pls.ai.localisation.context.contributors.LocalisationParameterResolutionContextContributor
+import icu.windea.pls.ai.localisation.context.contributors.LocalisationRichTextSyntaxContextContributor
 import icu.windea.pls.ai.matrix.AiTestDatasets
 import icu.windea.pls.ai.matrix.AiTestMatrixSupport
 import icu.windea.pls.base.settings.ChronicleSettings
@@ -32,9 +37,9 @@ import org.junit.runners.JUnit4
 import java.nio.file.Path
 
 /**
- * 本地化领域 [LocalisationAiContextContributors] 与 [AiContextManager] 协作集成测试。
+ * 本地化领域 [LocalisationAiContextContributorRegistry] 与 [AiContextManager] 协作集成测试。
  *
- * @see LocalisationAiContextContributors
+ * @see LocalisationAiContextContributorRegistry
  * @see AiContextManager
  */
 @RunWith(JUnit4::class)
@@ -95,7 +100,7 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
                     memoryAnchors = anchors,
                     options = options,
                 ),
-                contributors = LocalisationAiContextContributors.DEFAULT,
+                contributors = LocalisationAiContextContributorRegistry.entries,
             )
         }
 
@@ -749,7 +754,7 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
                         includeConceptResolutions = true,
                     ),
                 ),
-                contributors = LocalisationAiContextContributors.DEFAULT,
+                contributors = LocalisationAiContextContributorRegistry.entries,
             )
         }
 

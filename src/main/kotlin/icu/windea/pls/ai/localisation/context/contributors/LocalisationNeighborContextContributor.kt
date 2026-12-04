@@ -1,6 +1,10 @@
-package icu.windea.pls.ai.localisation.context
+package icu.windea.pls.ai.localisation.context.contributors
 
 import icu.windea.pls.ai.context.AiContextItem
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributor
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
 import icu.windea.pls.core.truncate
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationFileManipulationService
 import icu.windea.pls.localisation.psi.ParadoxLocalisationFile
@@ -8,7 +12,7 @@ import icu.windea.pls.localisation.psi.ParadoxLocalisationFile
 /**
  * 注入同文件中位于当前批次前后的邻近本地化条目窗口，以辅助术语与语气保持连贯。
  */
-class LocalisationNeighborContextContributor : LocalisationAiContextContributorBase() {
+class LocalisationNeighborContextContributor : LocalisationAiContextContributor() {
     override val id: String = "localisation.neighbor_entries"
     override val defaultPriority: Int = 40
 

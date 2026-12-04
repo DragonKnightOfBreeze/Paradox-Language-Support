@@ -29,8 +29,8 @@ import icu.windea.pls.ai.providers.AiModelDescriptor
 import icu.windea.pls.ai.providers.AiModelSelector
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderPreset
-import icu.windea.pls.ai.providers.AiProviderPresets
-import icu.windea.pls.ai.providers.AiProviders
+import icu.windea.pls.ai.providers.AiProviderPresetRegistry
+import icu.windea.pls.ai.providers.AiProviderRegistry
 import icu.windea.pls.ai.providers.AiThinkingLevel
 import icu.windea.pls.core.data.JsonService
 import kotlinx.coroutines.Dispatchers
@@ -146,8 +146,8 @@ class AiProviderDialog(
         val panel = panel {
             if (isNew) {
                 row(ChronicleAiBundle.message("settings.ai.provider.dialog.preset")) {
-                    val items: List<AiProviderPreset?> = listOf(null) + AiProviderPresets.all
-                    val initialPreset = currentPresetId?.let { AiProviderPresets.findById(it) }
+                    val items: List<AiProviderPreset?> = listOf(null) + AiProviderPresetRegistry.entries
+                    val initialPreset = currentPresetId?.let { AiProviderPresetRegistry.findById(it) }
                     comboBox(
                         items,
                         textListCellRenderer { preset ->
@@ -385,7 +385,7 @@ class AiProviderDialog(
         if (id.isNullOrEmpty()) return
         if (modelListModel.items.none { it.id == id }) {
             val protocol = (protocolCombo.selectedItem as? AiProtocol) ?: AiProtocol.OPENAI
-            val inferred = AiProviders.get(protocol).inferModelDescriptor(id = id)
+            val inferred = AiProviderRegistry.get(protocol).inferModelDescriptor(id = id)
             modelListModel.add(AiModelSettings.fromDescriptor(inferred, enabled = true))
         }
     }

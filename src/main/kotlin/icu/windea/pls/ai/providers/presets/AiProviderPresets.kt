@@ -1,4 +1,7 @@
-package icu.windea.pls.ai.providers
+package icu.windea.pls.ai.providers.presets
+
+import icu.windea.pls.ai.providers.AiProtocol
+import icu.windea.pls.ai.providers.AiProviderPreset
 
 /**
  * 集中声明的内置 AI 提供商预设目录。
@@ -7,7 +10,6 @@ package icu.windea.pls.ai.providers
  * 每个预设附带协议类型、默认端点、API Key 环境变量候选名，以及控制台/计费/官方文档链接。
  *
  * @see AiProviderPreset
- * @see AiProtocol
  */
 object AiProviderPresets {
     /** OpenAI 官方渠道预设（[API 文档](https://platform.openai.com/docs/api-reference/chat)）。 */
@@ -130,26 +132,4 @@ object AiProviderPresets {
         requiresApiKey = false,
         docsUrl = "https://ollama.com/docs",
     )
-
-    val all: List<AiProviderPreset> = listOf(
-        OPENAI,
-        ANTHROPIC,
-        GOOGLE,
-        DEEPSEEK,
-        KIMI,
-        GLM,
-        QWEN,
-        OPENROUTER,
-        AIHUBMIX,
-        OLLAMA,
-    )
-
-    fun findById(id: String): AiProviderPreset? {
-        return all.firstOrNull { it.id.equals(id, ignoreCase = true) }
-    }
-
-    @Suppress("unused")
-    fun forProtocol(protocol: AiProtocol): List<AiProviderPreset> {
-        return all.filter { it.protocol == protocol }
-    }
 }

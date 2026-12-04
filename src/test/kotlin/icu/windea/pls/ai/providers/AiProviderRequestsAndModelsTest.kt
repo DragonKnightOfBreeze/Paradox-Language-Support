@@ -4,6 +4,11 @@ import com.sun.net.httpserver.HttpServer
 import icu.windea.pls.ai.model.AiChatRequest
 import icu.windea.pls.ai.model.AiMessage
 import icu.windea.pls.ai.model.AiRole
+import icu.windea.pls.ai.providers.presets.AiProviderPresets
+import icu.windea.pls.ai.providers.providers.AnthropicProvider
+import icu.windea.pls.ai.providers.providers.GoogleProvider
+import icu.windea.pls.ai.providers.providers.OllamaProvider
+import icu.windea.pls.ai.providers.providers.OpenAiProvider
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.core.data.JsonService
 import kotlinx.coroutines.runBlocking
@@ -27,8 +32,8 @@ import java.util.concurrent.Executors
 /**
  * 验证四套协议请求构造、模型列表解析、预设与 [AiModelSelector] 启发式选择逻辑。
  *
- * @see AiProviders
- * @see AiProviderPresets
+ * @see AiProviderRegistry
+ * @see AiProviderPresetRegistry
  * @see AiModelSelector
  */
 @RunWith(JUnit4::class)
@@ -37,7 +42,7 @@ class AiProviderRequestsAndModelsTest {
 
     @Test
     fun presets_coverMajorProtocolsAndMetadata() {
-        val ids = AiProviderPresets.all.map { it.id }.toSet()
+        val ids = AiProviderPresetRegistry.entries.map { it.id }.toSet()
         Assert.assertTrue("openai" in ids)
         Assert.assertTrue("anthropic" in ids)
         Assert.assertTrue("google" in ids)
@@ -82,7 +87,7 @@ class AiProviderRequestsAndModelsTest {
 
     @Test
     fun openAi_buildChatRequestAndParseModels() {
-        val provider = AiProviders.get(AiProtocol.OPENAI)
+        val provider = AiProviderRegistry.get(AiProtocol.OPENAI)
         val providerOptions = AiProviderOptions(
             id = "openai-custom",
             protocol = AiProtocol.OPENAI,
@@ -131,7 +136,7 @@ class AiProviderRequestsAndModelsTest {
 
     @Test
     fun anthropic_buildChatRequestAndParseModels() {
-        val provider = AiProviders.get(AiProtocol.ANTHROPIC)
+        val provider = AiProviderRegistry.get(AiProtocol.ANTHROPIC)
         val providerOptions = AiProviderPresets.ANTHROPIC.toOptions(
             baseUrl = "https://anthropic.invalid/v1",
             apiKey = "ant-key",
@@ -164,7 +169,7 @@ class AiProviderRequestsAndModelsTest {
 
     @Test
     fun google_buildChatRequestAndParseModels() {
-        val provider = AiProviders.get(AiProtocol.GOOGLE)
+        val provider = AiProviderRegistry.get(AiProtocol.GOOGLE)
         val providerOptions = AiProviderPresets.GOOGLE.toOptions(
             baseUrl = "https://generativelanguage.invalid/v1beta",
             apiKey = "gem-key",
@@ -201,7 +206,7 @@ class AiProviderRequestsAndModelsTest {
 
     @Test
     fun ollama_buildChatRequestAndParseModels() {
-        val provider = AiProviders.get(AiProtocol.OLLAMA)
+        val provider = AiProviderRegistry.get(AiProtocol.OLLAMA)
         val providerOptions = AiProviderOptions(
             id = "ollama",
             protocol = AiProtocol.OLLAMA,
@@ -277,14 +282,14 @@ class AiProviderRequestsAndModelsTest {
 
     @Test
     fun providers_supportNonSingletonConstructorInjection() {
-        val customTransport = icu.windea.pls.ai.transport.AiHttpTransport(defaultMaxRetries = 0)
+        val customTransport = AiHttpTransport(defaultMaxRetries = 0)
         val openAi = OpenAiProvider(customTransport)
         Assert.assertSame(customTransport, openAi.defaultTransport)
 
-        val resolved = AiProviders.get(AiProtocol.GOOGLE, customTransport)
+        val resolved = AiProviderRegistry.get(AiProtocol.GOOGLE, customTransport)
         Assert.assertTrue(resolved is GoogleProvider)
         Assert.assertSame(customTransport, resolved.defaultTransport)
-        Assert.assertNotSame(AiProviders.get(AiProtocol.GOOGLE), resolved)
+        Assert.assertNotSame(AiProviderRegistry.get(AiProtocol.GOOGLE), resolved)
     }
 
     @Test
@@ -529,11 +534,11 @@ class AiProviderRequestsAndModelsTest {
     fun providerRegistry_dispatchesCustomTransportAndDefaultApiKeyRequirement() {
         val customTransport = AiHttpTransport(defaultMaxRetries = 0)
         for (protocol in AiProtocol.entries) {
-            val defaultProvider = AiProviders.get(protocol)
-            val customProvider = AiProviders.get(protocol, customTransport)
+            val defaultProvider = AiProviderRegistry.get(protocol)
+            val customProvider = AiProviderRegistry.get(protocol, customTransport)
             Assert.assertEquals(protocol, customProvider.protocol)
             Assert.assertSame(customTransport, customProvider.defaultTransport)
-            Assert.assertSame(defaultProvider, AiProviders.get(protocol, AiHttpTransport.DEFAULT))
+            Assert.assertSame(defaultProvider, AiProviderRegistry.get(protocol, AiHttpTransport.DEFAULT))
             Assert.assertEquals(protocol != AiProtocol.OLLAMA, defaultProvider.requiresApiKeyByDefault)
         }
     }
@@ -557,15 +562,15 @@ class AiProviderRequestsAndModelsTest {
 
     @Test
     fun dialects_inferExpectedCapabilitiesViaProviders() {
-        val dsFlash = AiProviders.get(AiProtocol.OPENAI).inferModelDescriptor("deepseek-flash")
+        val dsFlash = AiProviderRegistry.get(AiProtocol.OPENAI).inferModelDescriptor("deepseek-flash")
         Assert.assertTrue(dsFlash.supportsThinking)
         Assert.assertEquals(setOf(AiThinkingLevel.NONE, AiThinkingLevel.LOW, AiThinkingLevel.HIGH), dsFlash.supportedThinkingLevels)
 
-        val claudeSonnet = AiProviders.get(AiProtocol.ANTHROPIC).inferModelDescriptor("claude-sonnet-4-6")
+        val claudeSonnet = AiProviderRegistry.get(AiProtocol.ANTHROPIC).inferModelDescriptor("claude-sonnet-4-6")
         Assert.assertTrue(claudeSonnet.supportsThinking)
         Assert.assertEquals(setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH), claudeSonnet.supportedThinkingLevels)
 
-        val gemini = AiProviders.get(AiProtocol.GOOGLE).inferModelDescriptor("gemini-3.8-flash")
+        val gemini = AiProviderRegistry.get(AiProtocol.GOOGLE).inferModelDescriptor("gemini-3.8-flash")
         Assert.assertTrue(gemini.supportsThinking)
         Assert.assertEquals(setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH), gemini.supportedThinkingLevels)
     }

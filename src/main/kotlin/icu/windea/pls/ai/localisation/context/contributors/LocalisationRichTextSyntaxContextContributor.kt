@@ -1,10 +1,14 @@
-package icu.windea.pls.ai.localisation.context
+package icu.windea.pls.ai.localisation.context.contributors
 
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiRecursiveElementVisitor
 import com.intellij.psi.util.elementType
 import icu.windea.pls.ai.context.AiContextItem
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributor
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
 import icu.windea.pls.ai.localisation.prompts.LocalisationAiRichTextFeature
 import icu.windea.pls.ai.prompts.AiPromptManager
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
@@ -24,7 +28,7 @@ import java.util.*
  *
  * 仅对批次内真实出现过的结构注入说明；若批次全部为纯文本，则不产生任何语法提示。
  */
-class LocalisationRichTextSyntaxContextContributor : LocalisationAiContextContributorBase() {
+class LocalisationRichTextSyntaxContextContributor : LocalisationAiContextContributor() {
     override val id: String = "localisation.rich_text_syntax"
     override val defaultPriority: Int = 15
 

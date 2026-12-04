@@ -5,7 +5,7 @@ import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.ai.context.AiContextManager
 import icu.windea.pls.ai.localisation.LocalisationAiManager
-import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributors
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributorRegistry
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
@@ -99,7 +99,7 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
                         maxEstimatedTokens = 3_600,
                     ),
                 ),
-                contributors = LocalisationAiContextContributors.DEFAULT,
+                contributors = LocalisationAiContextContributorRegistry.entries,
             )
         }
 
@@ -187,7 +187,7 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
                         maxEstimatedTokens = 2_400,
                     ),
                 ),
-                contributors = LocalisationAiContextContributors.DEFAULT,
+                contributors = LocalisationAiContextContributorRegistry.entries,
             )
         }
 
@@ -240,7 +240,7 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
                         maxEstimatedTokens = 2_400,
                     ),
                 ),
-                contributors = LocalisationAiContextContributors.DEFAULT,
+                contributors = LocalisationAiContextContributorRegistry.entries,
             )
         }
 

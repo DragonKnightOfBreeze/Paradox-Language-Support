@@ -14,7 +14,7 @@ import icu.windea.pls.ai.audit.AiAuditSink
 import icu.windea.pls.ai.context.AiContextCollectionResult
 import icu.windea.pls.ai.context.AiContextContributor
 import icu.windea.pls.ai.context.AiContextManager
-import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributors
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributorRegistry
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
 import icu.windea.pls.ai.localisation.context.LocalisationAiMemoryAnchor
 import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
@@ -36,8 +36,8 @@ import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.ai.model.AiTokenEstimator
 import icu.windea.pls.ai.model.AiUsage
 import icu.windea.pls.ai.providers.AiProvider
-import icu.windea.pls.ai.providers.AiProviderPresets
-import icu.windea.pls.ai.providers.AiProviders
+import icu.windea.pls.ai.providers.AiProviderPresetRegistry
+import icu.windea.pls.ai.providers.AiProviderRegistry
 import icu.windea.pls.ai.settings.AiCredentialManager
 import icu.windea.pls.ai.transport.AiErrorParser
 import icu.windea.pls.ai.transport.AiHttpCallTelemetry
@@ -131,7 +131,7 @@ object LocalisationAiManager {
     fun manipulate(
         request: LocalisationAiRequest,
         transport: AiHttpTransport = AiHttpTransport.DEFAULT,
-        contributors: List<AiContextContributor> = LocalisationAiContextContributors.DEFAULT,
+        contributors: List<AiContextContributor> = LocalisationAiContextContributorRegistry.entries,
         richTextValidator: LocalisationRichTextValidator = LocalisationRichTextValidator.DEFAULT,
         tokenEstimator: AiTokenEstimator = AiTokenEstimator.DEFAULT,
         auditSink: AiAuditSink? = null,
@@ -151,7 +151,7 @@ object LocalisationAiManager {
     suspend fun execute(
         request: LocalisationAiRequest,
         transport: AiHttpTransport = AiHttpTransport.DEFAULT,
-        contributors: List<AiContextContributor> = LocalisationAiContextContributors.DEFAULT,
+        contributors: List<AiContextContributor> = LocalisationAiContextContributorRegistry.entries,
         richTextValidator: LocalisationRichTextValidator = LocalisationRichTextValidator.DEFAULT,
         tokenEstimator: AiTokenEstimator = AiTokenEstimator.DEFAULT,
         auditSink: AiAuditSink? = null,
@@ -178,7 +178,7 @@ object LocalisationAiManager {
 
         val chunks = chunkContexts(request.contexts, request.aiOptions, tokenEstimator)
         reporter.chunkCount = chunks.size
-        val provider: AiProvider = AiProviders.get(request.providerOptions.protocol, transport)
+        val provider: AiProvider = AiProviderRegistry.get(request.providerOptions.protocol, transport)
         val memoryAnchors = mutableListOf<LocalisationAiMemoryAnchor>()
         val maxAnchors = request.aiOptions.contextOptions.maxMemoryAnchors.coerceAtLeast(0)
 
@@ -191,7 +191,7 @@ object LocalisationAiManager {
             startInfo = AiAuditSessionStartInfo(
                 taskName = taskName,
                 providerId = request.providerOptions.id,
-                presetId = request.presetId ?: AiProviderPresets.findById(request.providerOptions.id)?.id,
+                presetId = request.presetId ?: AiProviderPresetRegistry.findById(request.providerOptions.id)?.id,
                 protocol = request.providerOptions.protocol.name,
                 modelId = request.modelOptions.id,
                 endpoint = redactedEndpoint,

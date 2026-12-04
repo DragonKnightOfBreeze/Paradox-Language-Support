@@ -1,10 +1,15 @@
-package icu.windea.pls.ai.localisation.context
+package icu.windea.pls.ai.localisation.context.contributors
 
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiRecursiveElementVisitor
 import icu.windea.pls.ChronicleFacade
 import icu.windea.pls.ai.context.AiContextItem
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextContributor
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextResolutionSupport
+import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
 import icu.windea.pls.config.CwtDataTypes
 import icu.windea.pls.config.config.delegated.CwtLinkConfig
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
@@ -18,11 +23,7 @@ import icu.windea.pls.lang.isParameterized
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
 import icu.windea.pls.lang.psi.properties
 import icu.windea.pls.lang.resolve.complexExpression.ParadoxCommandExpression
-import icu.windea.pls.lang.resolve.complexExpression.nodes.ParadoxDynamicCommandFieldNode
-import icu.windea.pls.lang.resolve.complexExpression.nodes.ParadoxDynamicCommandScopeNode
-import icu.windea.pls.lang.resolve.complexExpression.nodes.ParadoxLinkValueNode
-import icu.windea.pls.lang.resolve.complexExpression.nodes.ParadoxMarkerNode
-import icu.windea.pls.lang.resolve.complexExpression.nodes.ParadoxStringLiteralNode
+import icu.windea.pls.lang.resolve.complexExpression.nodes.*
 import icu.windea.pls.lang.search.ParadoxDefinitionSearch
 import icu.windea.pls.lang.search.util.contextSensitive
 import icu.windea.pls.lang.select.selectScope
@@ -41,7 +42,7 @@ import icu.windea.pls.script.psi.propertyValue
  * 解析当前批次本地化条目中引用的游戏概念（`game_concept`），兼容 Stellaris `['concept']` 与通用 `[Concept(...)]` 命令双路径，
  * 提取概念关联本地化及 `tooltip_override` 作为术语参考上下文。
  */
-class LocalisationConceptResolutionContextContributor : LocalisationAiContextContributorBase() {
+class LocalisationConceptResolutionContextContributor : LocalisationAiContextContributor() {
     override val id: String = "localisation.concept_resolutions"
     override val defaultPriority: Int = 36
 
