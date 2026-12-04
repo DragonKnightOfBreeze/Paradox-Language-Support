@@ -23,12 +23,8 @@ import com.intellij.ui.dsl.builder.*
 import com.intellij.ui.dsl.listCellRenderer.*
 import icu.windea.pls.ChronicleFacade
 import icu.windea.pls.ai.ChronicleAiBundle
-import icu.windea.pls.ai.context.AiContextOptions
-import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
-import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
 import icu.windea.pls.ai.providers.AiProviderPreset
 import icu.windea.pls.ai.providers.AiProviderPresets
-import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.base.help.ChronicleHelpTopics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -52,134 +48,24 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
 
     override fun getHelpTopic(): String = ChronicleHelpTopics.aiSettings
 
-    private class DraftModel {
-        var enabled: Boolean = false
-        var defaultProviderId: String? = null
-        var defaultModelId: String? = null
-        var providers: MutableList<AiProviderSettings> = mutableListOf()
+    private var state: AiSettings.State = AiSettings.getInstance().state
+    private val pendingApiKeys = linkedMapOf<String, String?>()
 
-        var enableLocalisationTranslation: Boolean = true
-        var enableLocalisationPolishing: Boolean = true
-        var extraInstructions: String = ""
-
-        var contextEnabled: Boolean = true
-        var includeMetadata: Boolean = true
-        var includeKeyNamespaceHints: Boolean = true
-        var includeNeighborEntries: Boolean = true
-        var neighborWindowSize: Int = LocalisationAiContextOptions.DEFAULT_NEIGHBOR_WINDOW_SIZE
-        var includeOtherLocaleReferences: Boolean = true
-        var referenceLocalesText: String = LocalisationAiContextOptions.DEFAULT_REFERENCE_LOCALES.joinToString(", ")
-        var maxReferenceEntries: Int = LocalisationAiContextOptions.DEFAULT_MAX_REFERENCE_ENTRIES
-        var includeRichTextSyntaxNotes: Boolean = true
-        var includeSyntheticMemory: Boolean = true
-        var maxMemoryAnchors: Int = LocalisationAiContextOptions.DEFAULT_MAX_MEMORY_ANCHORS
-        var includeParameterResolutions: Boolean = true
-        var includeConceptResolutions: Boolean = true
-        var maxResolutionDepth: Int = LocalisationAiContextOptions.DEFAULT_MAX_RESOLUTION_DEPTH
-        var maxResolvedReferences: Int = LocalisationAiContextOptions.DEFAULT_MAX_RESOLVED_REFERENCES
-        var preferPreferredLocaleForReferences: Boolean = true
-        var maxContextChars: Int = AiContextOptions.DEFAULT_MAX_CONTEXT_CHARS
-        var maxEstimatedTokens: Int = AiContextOptions.DEFAULT_MAX_ESTIMATED_TOKENS
-
-        var chunkMaxEntries: Int = LocalisationAiOptions.DEFAULT_CHUNK_MAX_ENTRIES
-        var chunkMaxChars: Int = LocalisationAiOptions.DEFAULT_CHUNK_MAX_CHARS
-        var chunkMaxEstimatedTokens: Int = LocalisationAiOptions.DEFAULT_CHUNK_MAX_ESTIMATED_TOKENS
-        var connectTimeoutMs: Long = AiHttpTransport.DEFAULT_CONNECT_TIMEOUT_MS
-        var requestTimeoutMs: Long = AiHttpTransport.DEFAULT_REQUEST_TIMEOUT_MS
-        var maxRetries: Int = AiHttpTransport.DEFAULT_MAX_RETRIES
-        var validateRichTextDelimiters: Boolean = true
-        var failOnKeyMismatch: Boolean = true
-        var enableAudit: Boolean = false
-
-        fun loadFrom(state: AiSettings.State) {
-            enabled = state.enabled
-            defaultProviderId = state.defaultProviderId
-            defaultModelId = state.defaultModelId
-            providers = state.providers.toMutableList()
-
-            enableLocalisationTranslation = state.features.enableLocalisationTranslation
-            enableLocalisationPolishing = state.features.enableLocalisationPolishing
-            extraInstructions = state.features.extraInstructions
-
-            contextEnabled = state.context.enabled
-            includeMetadata = state.context.includeMetadata
-            includeKeyNamespaceHints = state.context.includeKeyNamespaceHints
-            includeNeighborEntries = state.context.includeNeighborEntries
-            neighborWindowSize = state.context.neighborWindowSize
-            includeOtherLocaleReferences = state.context.includeOtherLocaleReferences
-            referenceLocalesText = state.context.referenceLocales.joinToString(", ")
-            maxReferenceEntries = state.context.maxReferenceEntries
-            includeRichTextSyntaxNotes = state.context.includeRichTextSyntaxNotes
-            includeSyntheticMemory = state.context.includeSyntheticMemory
-            maxMemoryAnchors = state.context.maxMemoryAnchors
-            includeParameterResolutions = state.context.includeParameterResolutions
-            includeConceptResolutions = state.context.includeConceptResolutions
-            maxResolutionDepth = state.context.maxResolutionDepth
-            maxResolvedReferences = state.context.maxResolvedReferences
-            preferPreferredLocaleForReferences = state.context.preferPreferredLocaleForReferences
-            maxContextChars = state.context.maxContextChars
-            maxEstimatedTokens = state.context.maxEstimatedTokens
-
-            chunkMaxEntries = state.behavior.chunkMaxEntries
-            chunkMaxChars = state.behavior.chunkMaxChars
-            chunkMaxEstimatedTokens = state.behavior.chunkMaxEstimatedTokens
-            connectTimeoutMs = state.behavior.connectTimeoutMs
-            requestTimeoutMs = state.behavior.requestTimeoutMs
-            maxRetries = state.behavior.maxRetries
-            validateRichTextDelimiters = state.behavior.validateRichTextDelimiters
-            failOnKeyMismatch = state.behavior.failOnKeyMismatch
-            enableAudit = state.behavior.enableAudit
-        }
-
-        fun toState(): AiSettings.State {
-            val locales = referenceLocalesText.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-            return AiSettings.State(
-                enabled = enabled,
-                defaultProviderId = defaultProviderId?.takeIf { it.isNotBlank() },
-                defaultModelId = defaultModelId?.takeIf { it.isNotBlank() },
-                providers = providers.toList(),
-                features = AiFeatureSettings(
-                    enableLocalisationTranslation = enableLocalisationTranslation,
-                    enableLocalisationPolishing = enableLocalisationPolishing,
-                    extraInstructions = extraInstructions,
-                ),
-                context = AiContextSettings(
-                    enabled = contextEnabled,
-                    includeMetadata = includeMetadata,
-                    includeKeyNamespaceHints = includeKeyNamespaceHints,
-                    includeNeighborEntries = includeNeighborEntries,
-                    neighborWindowSize = neighborWindowSize.coerceAtLeast(0),
-                    includeOtherLocaleReferences = includeOtherLocaleReferences,
-                    referenceLocales = locales,
-                    maxReferenceEntries = maxReferenceEntries.coerceAtLeast(0),
-                    includeRichTextSyntaxNotes = includeRichTextSyntaxNotes,
-                    includeSyntheticMemory = includeSyntheticMemory,
-                    maxMemoryAnchors = maxMemoryAnchors.coerceAtLeast(0),
-                    includeParameterResolutions = includeParameterResolutions,
-                    includeConceptResolutions = includeConceptResolutions,
-                    maxResolutionDepth = maxResolutionDepth.coerceAtLeast(0),
-                    maxResolvedReferences = maxResolvedReferences.coerceAtLeast(0),
-                    preferPreferredLocaleForReferences = preferPreferredLocaleForReferences,
-                    maxContextChars = maxContextChars.coerceAtLeast(0),
-                    maxEstimatedTokens = maxEstimatedTokens.coerceAtLeast(0),
-                ),
-                behavior = AiBehaviorSettings(
-                    chunkMaxEntries = chunkMaxEntries.coerceAtLeast(1),
-                    chunkMaxChars = chunkMaxChars.coerceAtLeast(1),
-                    chunkMaxEstimatedTokens = chunkMaxEstimatedTokens.coerceAtLeast(1),
-                    connectTimeoutMs = connectTimeoutMs.coerceAtLeast(100L),
-                    requestTimeoutMs = requestTimeoutMs.coerceAtLeast(500L),
-                    maxRetries = maxRetries.coerceAtLeast(0),
-                    validateRichTextDelimiters = validateRichTextDelimiters,
-                    failOnKeyMismatch = failOnKeyMismatch,
-                    enableAudit = enableAudit,
-                ),
-            )
-        }
+    private inline fun updateState(transform: AiSettings.State.() -> AiSettings.State) {
+        state = state.transform()
     }
 
-    private val draft = DraftModel()
-    private val pendingApiKeys = linkedMapOf<String, String?>()
+    private inline fun updateFeatures(transform: AiFeatureSettings.() -> AiFeatureSettings) {
+        state = state.copy(features = state.features.transform())
+    }
+
+    private inline fun updateContext(transform: AiContextSettings.() -> AiContextSettings) {
+        state = state.copy(context = state.context.transform())
+    }
+
+    private inline fun updateBehavior(transform: AiBehaviorSettings.() -> AiBehaviorSettings) {
+        state = state.copy(behavior = state.behavior.transform())
+    }
     private val providerListModel = CollectionListModel<AiProviderSettings>()
     private val providerList = JBList(providerListModel).apply {
         cellRenderer = object : ColoredListCellRenderer<AiProviderSettings>() {
@@ -229,20 +115,20 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     private var updatingCombos: Boolean = false
 
     override fun createPanel(): DialogPanel {
-        draft.loadFrom(AiSettings.getInstance().state)
+        state = AiSettings.getInstance().state
         pendingApiKeys.clear()
-        syncProvidersUiFromDraft()
+        syncProvidersUiFromState()
 
         defaultProviderCombo.addActionListener {
             if (updatingCombos) return@addActionListener
             val selected = defaultProviderCombo.selectedItem as? AiProviderSettings
-            draft.defaultProviderId = selected?.id
+            updateState { copy(defaultProviderId = selected?.id) }
             refreshDefaultModelCombo()
         }
         defaultModelCombo.addActionListener {
             if (updatingCombos) return@addActionListener
             val selected = defaultModelCombo.selectedItem as? AiModelSettings
-            draft.defaultModelId = selected?.id
+            updateState { copy(defaultModelId = selected?.id) }
         }
 
         return panel {
@@ -257,7 +143,8 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     private fun Panel.configureGeneralGroup() {
         // enabled
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.general.enable")).bindSelected(draft::enabled)
+            checkBox(ChronicleAiBundle.message("settings.ai.general.enable"))
+                .bindSelected({ state.enabled }, { updateState { copy(enabled = it) } })
             contextHelp(ChronicleAiBundle.message("settings.ai.general.enable.tip"))
         }
         // defaultProviderId
@@ -280,12 +167,14 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     private fun Panel.configureFeaturesGroup() {
         // enableTranslation
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.features.translation")).bindSelected(draft::enableLocalisationTranslation)
+            checkBox(ChronicleAiBundle.message("settings.ai.features.translation"))
+                .bindSelected({ state.features.enableLocalisationTranslation }, { updateFeatures { copy(enableLocalisationTranslation = it) } })
             contextHelp(ChronicleAiBundle.message("settings.ai.features.translation.tip"))
         }
         // enablePolishing
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.features.polishing")).bindSelected(draft::enableLocalisationPolishing)
+            checkBox(ChronicleAiBundle.message("settings.ai.features.polishing"))
+                .bindSelected({ state.features.enableLocalisationPolishing }, { updateFeatures { copy(enableLocalisationPolishing = it) } })
             contextHelp(ChronicleAiBundle.message("settings.ai.features.polishing.tip"))
         }
         // extraInstructions
@@ -294,7 +183,10 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                 .bind(
                     componentGet = { extraInstructionsArea.text },
                     componentSet = { _, value -> extraInstructionsArea.text = value },
-                    prop = draft::extraInstructions.toMutableProperty(),
+                    prop = MutableProperty(
+                        getter = { state.features.extraInstructions },
+                        setter = { updateFeatures { copy(extraInstructions = it) } },
+                    ),
                 )
                 .comment(ChronicleAiBundle.message("settings.ai.features.extraInstructions.comment"), MAX_LINE_LENGTH_WORD_WRAP)
         }
@@ -303,87 +195,110 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     private fun Panel.configureContextGroup() {
         // contextEnabled
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.context.enabled")).bindSelected(draft::contextEnabled)
+            checkBox(ChronicleAiBundle.message("settings.ai.context.enabled"))
+                .bindSelected({ state.context.enabled }, { updateContext { copy(enabled = it) } })
             contextHelp(ChronicleAiBundle.message("settings.ai.context.enabled.tip"))
         }
         // includeMetadata
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.context.metadata")).bindSelected(draft::includeMetadata)
+            checkBox(ChronicleAiBundle.message("settings.ai.context.metadata"))
+                .bindSelected({ state.context.includeMetadata }, { updateContext { copy(includeMetadata = it) } })
         }
         // includeKeyNamespaceHints
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.context.keyNamespace")).bindSelected(draft::includeKeyNamespaceHints)
+            checkBox(ChronicleAiBundle.message("settings.ai.context.keyNamespace"))
+                .bindSelected({ state.context.includeKeyNamespaceHints }, { updateContext { copy(includeKeyNamespaceHints = it) } })
         }
         // includeNeighborEntries
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.context.neighbors")).bindSelected(draft::includeNeighborEntries)
+            checkBox(ChronicleAiBundle.message("settings.ai.context.neighbors"))
+                .bindSelected({ state.context.includeNeighborEntries }, { updateContext { copy(includeNeighborEntries = it) } })
         }
         // neighborWindowSize
         indent {
             row(ChronicleAiBundle.message("settings.ai.context.neighborWindowSize")) {
-                intTextField(0..50, 1).bindIntText(draft::neighborWindowSize)
+                intTextField(0..50, 1)
+                    .bindIntText({ state.context.neighborWindowSize }, { updateContext { copy(neighborWindowSize = it.coerceAtLeast(0)) } })
             }
         }
         // includeOtherLocaleReferences
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.context.otherLocales")).bindSelected(draft::includeOtherLocaleReferences)
+            checkBox(ChronicleAiBundle.message("settings.ai.context.otherLocales"))
+                .bindSelected({ state.context.includeOtherLocaleReferences }, { updateContext { copy(includeOtherLocaleReferences = it) } })
         }
         indent {
-            // referenceLocalesText
+            // referenceLocales
             row(ChronicleAiBundle.message("settings.ai.context.referenceLocales")) {
-                textField().columns(COLUMNS_MEDIUM).bindText(draft::referenceLocalesText)
+                textField().columns(COLUMNS_MEDIUM)
+                    .bindText(
+                        getter = { state.context.referenceLocales.joinToString(", ") },
+                        setter = { raw ->
+                            val locales = raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                            updateContext { copy(referenceLocales = locales) }
+                        },
+                    )
                     .comment(ChronicleAiBundle.message("settings.ai.context.referenceLocales.comment"), MAX_LINE_LENGTH_WORD_WRAP)
             }
             // maxReferenceEntries
             row(ChronicleAiBundle.message("settings.ai.context.maxReferenceEntries")) {
-                intTextField(0..50, 1).bindIntText(draft::maxReferenceEntries)
+                intTextField(0..50, 1)
+                    .bindIntText({ state.context.maxReferenceEntries }, { updateContext { copy(maxReferenceEntries = it.coerceAtLeast(0)) } })
             }
         }
         // includeRichTextSyntaxNotes
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.context.richTextSyntax")).bindSelected(draft::includeRichTextSyntaxNotes)
+            checkBox(ChronicleAiBundle.message("settings.ai.context.richTextSyntax"))
+                .bindSelected({ state.context.includeRichTextSyntaxNotes }, { updateContext { copy(includeRichTextSyntaxNotes = it) } })
         }
         // includeParameterResolutions
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.context.parameterResolutions")).bindSelected(draft::includeParameterResolutions)
+            checkBox(ChronicleAiBundle.message("settings.ai.context.parameterResolutions"))
+                .bindSelected({ state.context.includeParameterResolutions }, { updateContext { copy(includeParameterResolutions = it) } })
             contextHelp(ChronicleAiBundle.message("settings.ai.context.parameterResolutions.tip"))
         }
         // includeConceptResolutions
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.context.conceptResolutions")).bindSelected(draft::includeConceptResolutions)
+            checkBox(ChronicleAiBundle.message("settings.ai.context.conceptResolutions"))
+                .bindSelected({ state.context.includeConceptResolutions }, { updateContext { copy(includeConceptResolutions = it) } })
             contextHelp(ChronicleAiBundle.message("settings.ai.context.conceptResolutions.tip"))
         }
         indent {
             // maxResolutionDepth
             row(ChronicleAiBundle.message("settings.ai.context.maxResolutionDepth")) {
-                intTextField(0..10, 1).bindIntText(draft::maxResolutionDepth)
+                intTextField(0..10, 1)
+                    .bindIntText({ state.context.maxResolutionDepth }, { updateContext { copy(maxResolutionDepth = it.coerceAtLeast(0)) } })
             }
             // maxResolvedReferences
             row(ChronicleAiBundle.message("settings.ai.context.maxResolvedReferences")) {
-                intTextField(0..50, 1).bindIntText(draft::maxResolvedReferences)
+                intTextField(0..50, 1)
+                    .bindIntText({ state.context.maxResolvedReferences }, { updateContext { copy(maxResolvedReferences = it.coerceAtLeast(0)) } })
             }
             // preferPreferredLocaleForReferences
             row {
                 checkBox(ChronicleAiBundle.message("settings.ai.context.preferPreferredLocale"))
-                    .bindSelected(draft::preferPreferredLocaleForReferences)
+                    .bindSelected({ state.context.preferPreferredLocaleForReferences }, { updateContext { copy(preferPreferredLocaleForReferences = it) } })
             }
         }
         // includeSyntheticMemory
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.context.syntheticMemory")).bindSelected(draft::includeSyntheticMemory)
+            checkBox(ChronicleAiBundle.message("settings.ai.context.syntheticMemory"))
+                .bindSelected({ state.context.includeSyntheticMemory }, { updateContext { copy(includeSyntheticMemory = it) } })
         }
         indent {
             // maxMemoryAnchors
             row(ChronicleAiBundle.message("settings.ai.context.maxMemoryAnchors")) {
-                intTextField(0..20, 1).bindIntText(draft::maxMemoryAnchors)
+                intTextField(0..20, 1)
+                    .bindIntText({ state.context.maxMemoryAnchors }, { updateContext { copy(maxMemoryAnchors = it.coerceAtLeast(0)) } })
             }
             // maxContextChars
             row(ChronicleAiBundle.message("settings.ai.context.maxChars")) {
-                intTextField(0..100_000, 100).bindIntText(draft::maxContextChars)
+                intTextField(0..100_000, 100)
+                    .bindIntText({ state.context.maxContextChars }, { updateContext { copy(maxContextChars = it.coerceAtLeast(0)) } })
             }
             // maxEstimatedTokens
             row(ChronicleAiBundle.message("settings.ai.context.maxTokens")) {
-                intTextField(0..50_000, 50).bindIntText(draft::maxEstimatedTokens)
+                intTextField(0..50_000, 50)
+                    .bindIntText({ state.context.maxEstimatedTokens }, { updateContext { copy(maxEstimatedTokens = it.coerceAtLeast(0)) } })
             }
         }
     }
@@ -418,63 +333,80 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     private fun Panel.configureBehaviorGroup() {
         // chunkMaxEntries
         row(ChronicleAiBundle.message("settings.ai.behavior.chunkMaxEntries")) {
-            intTextField(1..2_000, 1).bindIntText(draft::chunkMaxEntries)
+            intTextField(1..2_000, 1)
+                .bindIntText({ state.behavior.chunkMaxEntries }, { updateBehavior { copy(chunkMaxEntries = it.coerceAtLeast(1)) } })
         }
         // chunkMaxChars
         row(ChronicleAiBundle.message("settings.ai.behavior.chunkMaxChars")) {
-            intTextField(100..1_000_000, 100).bindIntText(draft::chunkMaxChars)
+            intTextField(100..1_000_000, 100)
+                .bindIntText({ state.behavior.chunkMaxChars }, { updateBehavior { copy(chunkMaxChars = it.coerceAtLeast(1)) } })
         }
         // chunkMaxEstimatedTokens
         row(ChronicleAiBundle.message("settings.ai.behavior.chunkMaxTokens")) {
-            intTextField(50..500_000, 50).bindIntText(draft::chunkMaxEstimatedTokens)
+            intTextField(50..500_000, 50)
+                .bindIntText({ state.behavior.chunkMaxEstimatedTokens }, { updateBehavior { copy(chunkMaxEstimatedTokens = it.coerceAtLeast(1)) } })
         }
         // connectTimeoutMs
         row(ChronicleAiBundle.message("settings.ai.behavior.connectTimeout")) {
             textField().columns(COLUMNS_SHORT)
                 .bindText(
-                    getter = { draft.connectTimeoutMs.toString() },
-                    setter = { value -> draft.connectTimeoutMs = value.trim().toLongOrNull() ?: draft.connectTimeoutMs },
+                    getter = { state.behavior.connectTimeoutMs.toString() },
+                    setter = { value ->
+                        value.trim().toLongOrNull()?.let { ms ->
+                            updateBehavior { copy(connectTimeoutMs = ms.coerceAtLeast(100L)) }
+                        }
+                    },
                 )
         }
         // requestTimeoutMs
         row(ChronicleAiBundle.message("settings.ai.behavior.requestTimeout")) {
             textField().columns(COLUMNS_SHORT)
                 .bindText(
-                    getter = { draft.requestTimeoutMs.toString() },
-                    setter = { value -> draft.requestTimeoutMs = value.trim().toLongOrNull() ?: draft.requestTimeoutMs },
+                    getter = { state.behavior.requestTimeoutMs.toString() },
+                    setter = { value ->
+                        value.trim().toLongOrNull()?.let { ms ->
+                            updateBehavior { copy(requestTimeoutMs = ms.coerceAtLeast(500L)) }
+                        }
+                    },
                 )
         }
         // maxRetries
         row(ChronicleAiBundle.message("settings.ai.behavior.maxRetries")) {
-            intTextField(0..10, 1).bindIntText(draft::maxRetries)
+            intTextField(0..10, 1)
+                .bindIntText({ state.behavior.maxRetries }, { updateBehavior { copy(maxRetries = it.coerceAtLeast(0)) } })
         }
         // validateRichTextDelimiters
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.behavior.validateRichText")).bindSelected(draft::validateRichTextDelimiters)
+            checkBox(ChronicleAiBundle.message("settings.ai.behavior.validateRichText"))
+                .bindSelected({ state.behavior.validateRichTextDelimiters }, { updateBehavior { copy(validateRichTextDelimiters = it) } })
         }
         // failOnKeyMismatch
         row {
-            checkBox(ChronicleAiBundle.message("settings.ai.behavior.failOnKeyMismatch")).bindSelected(draft::failOnKeyMismatch)
+            checkBox(ChronicleAiBundle.message("settings.ai.behavior.failOnKeyMismatch"))
+                .bindSelected({ state.behavior.failOnKeyMismatch }, { updateBehavior { copy(failOnKeyMismatch = it) } })
         }
         // enableAudit
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.behavior.enableAudit"))
-                .bindSelected(draft::enableAudit)
+                .bindSelected({ state.behavior.enableAudit }, { updateBehavior { copy(enableAudit = it) } })
                 .comment(ChronicleAiBundle.message("settings.ai.behavior.enableAudit.comment"), MAX_LINE_LENGTH_WORD_WRAP)
         }
     }
 
     override fun isModified(): Boolean {
         if (super<BoundConfigurable>.isModified()) return true
-        val persisted = AiSettings.getInstance().state
         if (pendingApiKeys.isNotEmpty()) return true
-        return draft.toState() != persisted
+        return state != AiSettings.getInstance().state
     }
 
     override fun apply() {
         super.apply()
-        val newState = draft.toState()
-        AiSettings.getInstance().update { newState }
+        val appliedState = state.copy(
+            defaultProviderId = state.defaultProviderId?.takeIf { it.isNotBlank() },
+            defaultModelId = state.defaultModelId?.takeIf { it.isNotBlank() },
+        )
+        state = appliedState
+        AiSettings.getInstance().update { appliedState }
         val keysToSave = pendingApiKeys.toMap()
         pendingApiKeys.clear()
         if (keysToSave.isNotEmpty()) {
@@ -488,12 +420,11 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
 
     override fun reset() {
         activeAsyncJob?.cancel()
-        val persisted = AiSettings.getInstance().state
-        draft.loadFrom(persisted)
+        state = AiSettings.getInstance().state
         pendingApiKeys.clear()
         providerStatusLabel.text = ""
         super<BoundConfigurable>.reset()
-        syncProvidersUiFromDraft()
+        syncProvidersUiFromState()
     }
 
     override fun disposeUIResources() {
@@ -514,7 +445,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
 
             override fun onChosen(selectedValue: AiProviderPreset?, finalChoice: Boolean): PopupStep<*>? {
                 return doFinalStep {
-                    val existingIds = draft.providers.mapTo(hashSetOf()) { it.id }
+                    val existingIds = state.providers.mapTo(hashSetOf()) { it.id }
                     val initial = if (selectedValue != null) {
                         val uniqueId = AiProviderDialog.generateUniqueId(selectedValue.id, existingIds)
                         AiProviderSettings.fromPreset(selectedValue, id = uniqueId)
@@ -531,15 +462,28 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                         isNew = true,
                     )
                     if (dialog.showAndGet()) {
-                        draft.providers += dialog.resultProvider
+                        val updatedProviders = state.providers + dialog.resultProvider
+                        val defaultProviderId = if (state.defaultProviderId == null && dialog.resultProvider.enabled) {
+                            dialog.resultProvider.id
+                        } else {
+                            state.defaultProviderId
+                        }
+                        val defaultModelId = if (state.defaultProviderId == null && dialog.resultProvider.enabled) {
+                            dialog.resultProvider.models.firstOrNull { it.enabled }?.id
+                        } else {
+                            state.defaultModelId
+                        }
+                        updateState {
+                            copy(
+                                providers = updatedProviders,
+                                defaultProviderId = defaultProviderId,
+                                defaultModelId = defaultModelId,
+                            )
+                        }
                         if (dialog.apiKeyModified) {
                             pendingApiKeys[dialog.resultProvider.id] = dialog.resultApiKey
                         }
-                        if (draft.defaultProviderId == null && dialog.resultProvider.enabled) {
-                            draft.defaultProviderId = dialog.resultProvider.id
-                            draft.defaultModelId = dialog.resultProvider.models.firstOrNull { it.enabled }?.id
-                        }
-                        syncProvidersUiFromDraft()
+                        syncProvidersUiFromState()
                     }
                 }
             }
@@ -550,8 +494,8 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     private fun editSelectedProvider() {
         val index = providerList.selectedIndex
         if (index < 0) return
-        val current = draft.providers[index]
-        val existingIds = draft.providers.mapTo(hashSetOf()) { it.id } - current.id
+        val current = state.providers[index]
+        val existingIds = state.providers.mapTo(hashSetOf()) { it.id } - current.id
         val initialDraftKey = if (current.id in pendingApiKeys) pendingApiKeys[current.id] else null
         val dialog = AiProviderDialog(
             initialProvider = current,
@@ -560,40 +504,48 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
             isNew = false,
         )
         if (dialog.showAndGet()) {
-            draft.providers[index] = dialog.resultProvider
+            val updatedProviders = state.providers.toMutableList().apply { set(index, dialog.resultProvider) }
+            val updatedDefaultModelId = if (state.defaultProviderId == dialog.resultProvider.id) {
+                val enabledIds = dialog.resultProvider.models.filter { it.enabled }.mapTo(hashSetOf()) { it.id }
+                if (state.defaultModelId in enabledIds) {
+                    state.defaultModelId
+                } else {
+                    dialog.resultProvider.models.firstOrNull { it.enabled }?.id
+                }
+            } else {
+                state.defaultModelId
+            }
+            updateState { copy(providers = updatedProviders, defaultModelId = updatedDefaultModelId) }
             if (dialog.apiKeyModified) {
                 pendingApiKeys[dialog.resultProvider.id] = dialog.resultApiKey
             }
-            if (draft.defaultProviderId == dialog.resultProvider.id) {
-                val enabledIds = dialog.resultProvider.models.filter { it.enabled }.mapTo(hashSetOf()) { it.id }
-                if (draft.defaultModelId !in enabledIds) {
-                    draft.defaultModelId = dialog.resultProvider.models.firstOrNull { it.enabled }?.id
-                }
-            }
-            syncProvidersUiFromDraft()
+            syncProvidersUiFromState()
         }
     }
 
     private fun removeSelectedProvider() {
         val index = providerList.selectedIndex
         if (index < 0) return
-        val removed = draft.providers.removeAt(index)
+        val updatedProviders = state.providers.toMutableList()
+        val removed = updatedProviders.removeAt(index)
         pendingApiKeys[removed.id] = null
-        if (draft.defaultProviderId == removed.id) {
-            draft.defaultProviderId = draft.providers.firstOrNull { it.enabled }?.id
-            draft.defaultModelId = draft.providers.firstOrNull { it.id == draft.defaultProviderId }
-                ?.models?.firstOrNull { it.enabled }?.id
+        val (defaultProviderId, defaultModelId) = if (state.defaultProviderId == removed.id) {
+            val nextProvider = updatedProviders.firstOrNull { it.enabled }
+            nextProvider?.id to nextProvider?.models?.firstOrNull { it.enabled }?.id
+        } else {
+            state.defaultProviderId to state.defaultModelId
         }
-        syncProvidersUiFromDraft()
+        updateState { copy(providers = updatedProviders, defaultProviderId = defaultProviderId, defaultModelId = defaultModelId) }
+        syncProvidersUiFromState()
     }
 
     private fun testSelectedProviderConnection() {
         val provider = providerList.selectedValue
-            ?: draft.providers.firstOrNull { it.id == draft.defaultProviderId }
-            ?: draft.providers.firstOrNull()
+            ?: state.providers.firstOrNull { it.id == state.defaultProviderId }
+            ?: state.providers.firstOrNull()
             ?: return
         val draftKey = if (provider.id in pendingApiKeys) pendingApiKeys[provider.id] else null
-        val modelId = if (provider.id == draft.defaultProviderId) draft.defaultModelId else null
+        val modelId = if (provider.id == state.defaultProviderId) state.defaultModelId else null
 
         activeAsyncJob?.cancel()
         setAsyncButtonsEnabled(false, ChronicleAiBundle.message("settings.ai.providers.testing"))
@@ -610,9 +562,9 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
 
     private fun fetchSelectedProviderModels() {
         val index = providerList.selectedIndex.takeIf { it >= 0 }
-            ?: draft.providers.indexOfFirst { it.id == draft.defaultProviderId }.takeIf { it >= 0 }
+            ?: state.providers.indexOfFirst { it.id == state.defaultProviderId }.takeIf { it >= 0 }
             ?: 0
-        val provider = draft.providers.getOrNull(index) ?: return
+        val provider = state.providers.getOrNull(index) ?: return
         val draftKey = if (provider.id in pendingApiKeys) pendingApiKeys[provider.id] else null
 
         activeAsyncJob?.cancel()
@@ -636,11 +588,17 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
                                     existingIds += chosen.id
                                 }
                             }
-                            draft.providers[index] = provider.copy(models = mergedModels)
-                            if (draft.defaultProviderId == provider.id && draft.defaultModelId == null) {
-                                draft.defaultModelId = mergedModels.firstOrNull { it.enabled }?.id
+                            val currentIndex = state.providers.indexOfFirst { it.id == provider.id }.takeIf { it >= 0 } ?: return@onSuccess
+                            val updatedProviders = state.providers.toMutableList().apply {
+                                set(currentIndex, state.providers[currentIndex].copy(models = mergedModels))
                             }
-                            syncProvidersUiFromDraft()
+                            val defaultModelId = if (state.defaultProviderId == provider.id && state.defaultModelId == null) {
+                                mergedModels.firstOrNull { it.enabled }?.id
+                            } else {
+                                state.defaultModelId
+                            }
+                            updateState { copy(providers = updatedProviders, defaultModelId = defaultModelId) }
+                            syncProvidersUiFromState()
                         }
                     }
                 }.onFailure { err ->
@@ -658,9 +616,9 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         }
     }
 
-    private fun syncProvidersUiFromDraft() {
+    private fun syncProvidersUiFromState() {
         val selectedIndex = providerList.selectedIndex
-        providerListModel.replaceAll(draft.providers)
+        providerListModel.replaceAll(state.providers)
         if (selectedIndex in 0 until providerListModel.size) {
             providerList.selectedIndex = selectedIndex
         }
@@ -670,11 +628,11 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     private fun refreshDefaultProviderCombo() {
         updatingCombos = true
         try {
-            val enabledProviders = draft.providers.filter { it.enabled }
+            val enabledProviders = state.providers.filter { it.enabled }
             val items: Array<AiProviderSettings?> = arrayOf<AiProviderSettings?>(null) + enabledProviders.toTypedArray()
             defaultProviderCombo.model = DefaultComboBoxModel(items)
-            val matched = enabledProviders.firstOrNull { it.id == draft.defaultProviderId }
-            draft.defaultProviderId = matched?.id
+            val matched = enabledProviders.firstOrNull { it.id == state.defaultProviderId }
+            updateState { copy(defaultProviderId = matched?.id) }
             defaultProviderCombo.selectedItem = matched
         } finally {
             updatingCombos = false
@@ -685,12 +643,12 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     private fun refreshDefaultModelCombo() {
         updatingCombos = true
         try {
-            val selectedProvider = draft.providers.firstOrNull { it.enabled && it.id == draft.defaultProviderId }
+            val selectedProvider = state.providers.firstOrNull { it.enabled && it.id == state.defaultProviderId }
             val enabledModels = selectedProvider?.models?.filter { it.enabled }.orEmpty()
             val items: Array<AiModelSettings?> = arrayOf<AiModelSettings?>(null) + enabledModels.toTypedArray()
             defaultModelCombo.model = DefaultComboBoxModel(items)
-            val matched = enabledModels.firstOrNull { it.id == draft.defaultModelId }
-            draft.defaultModelId = matched?.id
+            val matched = enabledModels.firstOrNull { it.id == state.defaultModelId }
+            updateState { copy(defaultModelId = matched?.id) }
             defaultModelCombo.selectedItem = matched
         } finally {
             updatingCombos = false
