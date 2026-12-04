@@ -140,7 +140,21 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - **修复方案**：区分 DeepSeek 混合思考模型（`[NONE, LOW, HIGH]`，默认 `AUTO` 取 `NONE`）与纯推理模型（`[LOW, HIGH]`，默认 `AUTO` 取 `LOW`）；`inferDescriptor` 优先保留已知家族的思考支持判定；`OpenAiProvider.buildChatRequest` 对 DeepSeek 混合模型在 `AUTO`/`NONE` 时发送 `"thinking": {"type": "disabled"}`，在 `MINIMAL`/`LOW` 发送 `"thinking": {"type": "enabled"}` + `"reasoning_effort": "low"`，在 `MEDIUM`/`HIGH` 发送 `"thinking": {"type": "enabled"}` + `"reasoning_effort": "high"`（纯推理模型安全回退 `LOW`，不发非法 `disabled`；OpenRouter 渠道按兼容 `reasoning_effort` 下发）。
 - **彻底根治设置重启重置（`ChronicleAiSettings` 未写入 `paradox-language-support.xml`）**：
   - **排查发现**：对比沙箱 `config_runIde/options/paradox-language-support.xml` 与 `idea.log` 发现，在两次连续 `runIde` 会话中，同文件的 `PlsSettings`/`PlsConfigSettings`/`PlsProfilesSettings` 均正常落盘，而开启并成功使用 DeepSeek 后正常退出的会话仍完全未向 `paradox-language-support.xml`（或 `app-internal-state.db`）写入 `<component name="ChronicleAiSettings">`。反编译 IDEA `263` `StateStorageBaseKt.serializeState`、`KotlinxSerializationBinding` 与 `ComponentInfoKt` 显示，`SerializablePersistentStateComponent` 在真实 IDE 插件运行期会经平台 `KotlinxSerializationBinding`（平台侧 `Json` + `SerializersKt.serializer(Type)` 与插件随附 `kotlinx-serialization` JAR 跨类加载器边界）及 `SettingsController.doSetItem` 路由；而测试环境 `BasePlatformTestCase` 无插件类加载器隔离且无 `SettingsSync` 控制器，因而单靠 `serialize(service.state)` 或内存测试未能暴露。
-  - **修复方案**：将 `AiSettings` 从 `SerializablePersistentStateComponent<State>` 迁移为与平台兼容性最稳妥的 `PersistentStateComponentWithModificationTracker<Element>`（`org.jdom.Element` 走 `StateStorageBaseKt.serializeState` 原始 `Element` 分支，彻底脱离 `XmlSerializer` / `KotlinxSerializationBinding` 与跨类加载器绑定问题），内部使用 `JsonService`（`JsonOptions(prettyPrint = true, encodeDefaults = false, ignoreUnknownKeys = true)`）以 `<state><![CDATA[...]]></state>` 持久化 `AiSettings.State`，在 `update(...)` 与可编辑状态变更时通过 `AtomicReference` + `SimpleModificationTracker` 递增修改计数（`loadState` 同时兼容直接 CDATA 与 `<state>` 子元素格式且不误标脏），并用同时覆盖 `AiSettingsConfigurable`（`createPanel` → `apply`）与 `saveSettings(..., forceSavingAllSettings = false)` 真实写盘 + 从磁盘 XML 重加载的集成测试锁定。
+  - **Phase 9 临时止血方案**：暂将 `AiSettings` 从 `SerializablePersistentStateComponent<State>` 退回为 `PersistentStateComponentWithModificationTracker<Element>` + 内部 `JsonService`（`<state><![CDATA[...]]></state>`），并用真实 `AiSettingsConfigurable` + `saveSettings` 写盘测试锁定。
+
+### 13. Phase 10（后续修订 3）：类加载器冲突根治、`DraftModel` 移除、`AiModelCapabilities` 拆解与进度统一
+
+- **依赖类加载器冲突根治与恢复 `SerializablePersistentStateComponent<AiSettings.State>`**：
+  - **最终根因确认**：通过平台源码进一步确认先前 `runIde` 丢盘的直接原因：`build.gradle.kts` 中以 `implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")` 声明依赖，导致 `1.13.0` 的 JAR 被打入插件分发包 `lib/`；由于 `PluginClassLoader` 对 `kotlinx.*` 采用 self-first 加载策略，而 IDEA `263` 平台内置 `kotlinx-serialization 1.11.0`，平台侧 `createRootBinding` 使用平台类加载器加载的 `@Serializable` 注解检查插件 `AiSettings.State` 时无法匹配插件自携带版本，判定返回 `false` 后静默降级为 `BeanBinding`（因不可变 `State` 无 setter 而在落盘时被忽略；扁平类加载器的 Gradle 单测未隔离出两份注解类而未暴露）。
+  - **重构方案**：在 `build.gradle.kts` 将 `kotlinx-serialization-json` 改为 `compileOnly("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")` 与平台运行时 `1.11.0` ABI 对齐，彻底杜绝分发包 `lib/` 夹带 `kotlinx-serialization-*.jar`；将 `AiSettings` 迁回原生 `SerializablePersistentStateComponent<AiSettings.State>(State())`（移除 `Element`/手工 CDATA 退回代码，统一经 `updateState` 更新），并在 `buildPlugin` 显式校验产出 ZIP 不含 `kotlinx-serialization-*` JAR，配合真实 `saveSettings(forceSavingAllSettings = false)` 写盘与 `deserializeAndLoadState` 端到端重加载验证。
+- **彻底移除 `DraftModel`，直接复用 `AiSettings.State`**：
+  - 删除 `AiSettingsConfigurable` 中的 `DraftModel` 镜像类、`loadFrom` 与 `toState`，改用单个不可变工作副本 `private var state: AiSettings.State` 及精简 `updateFeatures`/`updateContext`/`updateBehavior` 辅助函数，通过 Kotlin UI DSL getter/setter 直接双向绑定字段与 `referenceLocales` 逗号文本；`isModified()`、`apply()` 与 `reset()` 直接基于 `state` 与 `AiSettings.getInstance().state` 比较和提交。
+- **消除“实现泄露”，彻底拆解 `AiModelCapabilities.kt`**：
+  - 移除 `AiModelCapabilities.kt`（450+ 行中心化分支单体）；引入轻量策略接口 `AiModelDialect`（`providers/dialects/` 下拆分为 `DeepSeekModelDialect`、`OpenAiModelDialect`、`ClaudeModelDialect`、`GeminiModelDialect`、`QwenModelDialect`，采用 `class` + `companion object { val DEFAULT }`）；各协议适配器（`OpenAiProvider`、`GoogleProvider`、`AnthropicProvider`、`OllamaProvider`）各自内聚其协议载荷解析与思考控制逻辑并支持注入方言链，`AiProvider` 提供通用 `inferModelDescriptor`、`requiresApiKeyByDefault` 与 `withTransport(transport)` 契约。
+  - 清理外溢硬编码：`AiProviders.get(protocol, transport)` 去除 `when (protocol)` 改走注册表 + `withTransport`；`AiSettingsOperations` 与 `LocalisationAiUiSupport` 去除 `protocol != AiProtocol.OLLAMA` 特判改用 `preset?.requiresApiKey ?: adapter.requiresApiKeyByDefault`；`AiSettingsDialogs` 改调 `AiProviders.get(protocol).inferModelDescriptor(...)`；`AiModelSelector` 抽离不可变 `AiModelSelectionOptions`（含 `DEFAULT`）仅保留纯通用选型算法。
+- **统一 AI 与非 AI 本地化 Action / Intention 的状态指示与资源束边界**：
+  - 将共享进度格式化方法（`formatProgressText`、`formatProgressDetails`、`formatEntryProgressDetails`）及共享状态通知构造逻辑沉淀至 `ParadoxLocalisationManipulationService`，并将批处理/逐条进度骨架与 `Revert`/`Reapply` 通知收归 `ManipulateLocalisationActionBase` 与 `ManipulateLocalisationIntentionBase`。
+  - 全部 3 个非 AI Action 与 3 个 AI Action 统一初始化 `fraction(0.0)`、文件开始即更新 `details`、单文件模式按条目刷新，以及多文件仅按文件计数；全部异步非 AI Intention 从单行 `itemStep` 升级为与 AI Intention 对齐的 `text` + `details(key (idx/total))` + `fraction`；理顺 `ChronicleBundle`（共享 `manipulation.localisation.*` 步骤/命令与非 AI Action）、`ChronicleIntentionBundle`（非 AI Intention）与 `ChronicleAiBundle`（AI 功能及 AI Action/Intention 状态文案）职责边界，消除 AI Intention 混用 `ChronicleIntentionBundle` 状态文案的问题并补充测试。
 
 ---
 
@@ -218,6 +232,14 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - [x] 修复 DeepSeek 思考能力探测（混合思考与纯推理区分及已知家族不被压回 `false`）及 `OpenAiProvider.buildChatRequest` `thinking` / `reasoning_effort` 参数下发，并验证单测与 `LocalisationAiMatrixTest`。
 - [x] 彻底迁移 `AiSettings` 为 `PersistentStateComponentWithModificationTracker<Element>` + `JsonService`（`<state><![CDATA[...]]></state>`），并用 `AiSettingsConfigurable` + `saveSettings(forceSavingAllSettings = false)` 真实写盘重加载集成测试锁定。
 
+### Phase 10：后续修订 3（类加载器冲突根治、去镜像、去泄露与统一进度）
+
+- [x] 更新本 ADR 记录 Phase 10 4 项架构纠偏的根因定位（含 `kotlinx-serialization` 版本与 `PluginClassLoader` 隔离冲突）、重构方案与任务清单。
+- [x] 在 `build.gradle.kts` 将 `kotlinx-serialization-json` 调整为 `compileOnly("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")`（确认 ZIP `lib/` 零夹带），将 `AiSettings` 迁回 `SerializablePersistentStateComponent<AiSettings.State>` 并保留/验证 `AiSettingsPersistenceTest` 真实写盘与 `JsonServiceTest`。
+- [x] 删除 `AiSettingsConfigurable.DraftModel`，改为直接绑定单个 `var state: AiSettings.State` 不可变工作副本与 `update*` 辅助函数。
+- [x] 彻底拆解并移除 `AiModelCapabilities.kt`，落地 `AiModelDialect` 与 5 个轻量厂商方言组件、协议内聚重构、`AiProvider` 通用能力/注册表 `withTransport`/`requiresApiKeyByDefault` 及 `AiModelSelectionOptions`。
+- [x] 收敛 AI 与非 AI 本地化 Action/Intention 的进度报告与通知辅助至 `ParadoxLocalisationManipulationService`、`ManipulateLocalisationActionBase` 与 `ManipulateLocalisationIntentionBase`，升级非 AI 入口进度并理顺三份 Bundle 边界，补充单测后完成全量检验、真实端点验证、`buildPlugin` 包检验及本地提交。
+
 ---
 
 ## 关键代码位置
@@ -284,6 +306,13 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - 后台进度与本地化入口：`src/main/kotlin/icu/windea/pls/ai/localisation/LocalisationAiUiSupport.kt`、`actions/*.kt`、`intentions/*.kt`、`src/main/resources/messages/ChronicleAiBundle*.properties`
 - 覆盖测试：`src/test/kotlin/icu/windea/pls/ai/settings/AiSettingsPersistenceTest.kt`、`providers/AiProviderRequestsAndModelsTest.kt`、`localisation/LocalisationAiManagerTest.kt`、`localisation/prompts/LocalisationAiPromptManagerTest.kt`、`matrix/LocalisationAiMatrixTest.kt`
 
+### Phase 10：后续修订 3（类加载器冲突根治、去镜像、去泄露与统一进度）
+
+- 构建与持久化：`build.gradle.kts`（`compileOnly("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")`）、`src/main/kotlin/icu/windea/pls/ai/settings/AiSettings.kt`、`AiSettingsConfigurable.kt`
+- 协议、方言与通用策略：`src/main/kotlin/icu/windea/pls/ai/providers/AiProvider.kt`、`AiProviders.kt`、`OpenAiProvider.kt`、`GoogleProvider.kt`、`AnthropicProvider.kt`、`OllamaProvider.kt`、`AiModelSelectionOptions.kt`、`AiModelSelector.kt`、`src/main/kotlin/icu/windea/pls/ai/providers/dialects/*.kt`、`src/main/kotlin/icu/windea/pls/ai/settings/{AiSettingsOperations.kt,AiSettingsDialogs.kt}`
+- 共享本地化进度与三份资源束：`src/main/kotlin/icu/windea/pls/lang/manipulation/ParadoxLocalisationManipulationService.kt`、`src/main/kotlin/icu/windea/pls/lang/actions/localisation/*.kt`、`src/main/kotlin/icu/windea/pls/lang/intentions/localisation/*.kt`、`src/main/kotlin/icu/windea/pls/ai/localisation/{LocalisationAiUiSupport.kt,actions/*.kt,intentions/*.kt}`、`src/main/resources/messages/{ChronicleBundle*.properties,ChronicleAiBundle*.properties}`
+- 覆盖测试：`src/test/kotlin/icu/windea/pls/core/data/JsonServiceTest.kt`、`src/test/kotlin/icu/windea/pls/ai/settings/AiSettingsPersistenceTest.kt`、`src/test/kotlin/icu/windea/pls/ai/providers/AiProviderRequestsAndModelsTest.kt`、`src/test/kotlin/icu/windea/pls/ai/localisation/LocalisationAiManagerTest.kt`、`src/test/kotlin/icu/windea/pls/lang/manipulation/ParadoxLocalisationManipulationServiceTest.kt`
+
 ### 阶段实测验证记录
 
 - Phase 1（`2026-12-03`）：`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*"` 构建通过。共执行 61 个测试，其中 54 个通过（含 19 个 Phase 1 新增离线测试与 35 个既有的 `PromptTemplateEngineTest`）、7 个受 `ChronicleAssume.includeAi()` 门控的既有测试按预期跳过、0 个失败。
@@ -328,6 +357,11 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 默认离线测试套件（`./gradlew test --tests "icu.windea.pls.ai.*" --no-daemon --console=plain`）通过：共 `91` 个测试，其中 `69` 个实跑全部通过（含 `AiSettingsPersistenceTest` 完整 `AiSettingsConfigurable.createComponent()` → `apply()` → `saveSettings(forceSavingAllSettings = false)` 真实写盘重加载验证、`AiProviderRequestsAndModelsTest` DeepSeek 混合/纯推理与 `supported_parameters` 单测、`LocalisationAiManagerTest` 进度格式化与 `hasWarnings()`/`presentableText` 验证），`22` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败、`0` 个错误。
   - 真实端点全量矩阵验证（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest" --no-daemon --console=plain`）通过：`22` 个用例中 `15` 个通过、`7` 个按未配置外部密钥跳过、`0` 个失败、`0` 个错误；核查本次 `build/test-results/ai-audit/live/*/session.json` 实测数据，`aihubmix` (`deepseek-v4.1-flash`, 2 轮)、`deepseek` (`deepseek-flash`, 4 轮)、`google` (`gemini-3.8-flash`, 2 轮) 与 `ollama` (`gemma4:e4b`, 1 轮) 均全部成功且 `reasoningTokens` 均为 `0`，零 HTTP 400 报错。
   - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过，输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `29,142,721` 字节（`27.79 MB`）。
+- Phase 10（`2026-12-04`）：
+  - 完成 4 项架构纠偏：在 `build.gradle.kts` 将 `kotlinx-serialization-json` 调整为 `compileOnly("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")`（从根源消除 `PluginClassLoader` 自优先冲突并精简分发包），将 `AiSettings` 迁回原生 `SerializablePersistentStateComponent<AiSettings.State>`；移除 `AiSettingsConfigurable.DraftModel` 镜像类改为直接绑定不可变 `AiSettings.State`；彻底拆除 `AiModelCapabilities.kt` 并落地 `AiModelDialect` 与 5 个轻量厂商方言组件、协议内聚实现、`AiProvider` 通用能力及 `AiModelSelectionOptions`；将进度与状态通知收敛至 `ParadoxLocalisationManipulationService`、`ManipulateLocalisationActionBase` 与 `ManipulateLocalisationIntentionBase`，升级 3 个非 AI Action 与 6 个异步非 AI Intention 进度显示并理顺三份 Bundle 边界。
+  - 全量离线回归套件（`./gradlew test --tests "icu.windea.pls.core.data.JsonServiceTest" --tests "icu.windea.pls.ai.*" --tests "icu.windea.pls.lang.actions.*" --tests "icu.windea.pls.lang.intentions.*" --tests "icu.windea.pls.lang.manipulation.*" --tests "icu.windea.pls.lang.codeInsight.hints.*" --no-daemon --console=plain`）通过：共 `300` 个测试，其中 `278` 个实跑全部通过（含 `JsonServiceTest` 14 项、`AiSettingsPersistenceTest` 2 项真实写盘与重加载、`AiProviderRequestsAndModelsTest` 14 项及 `ParadoxLocalisationManipulationServiceTest` 2 项）、`22` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败、`0` 个错误。
+  - 真实端点全量矩阵验证（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest" --no-daemon --console=plain`）通过：`22` 个用例中 `15` 个通过、`7` 个因未配置外部密钥按约定跳过、`0` 失败、`0` 错误；核查 `build/test-results/ai-audit/live/*/session.json`，`aihubmix` (`deepseek-v4.1-flash`, 2 轮)、`deepseek` (`deepseek-flash`, 4 轮)、`google` (`gemini-3.8-flash`, 2 轮) 与 `ollama` (`gemma4:e4b`, 1 轮) 全部成功且 `reasoningTokens` 均为 `0`。
+  - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过，输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `28,439,195` 字节（约 `27.12 MB`，包含 `14` 个 JAR），经 ZIP 条目检查确认 `lib/` 下存在 `0` 个 `kotlinx-serialization-*.jar`。
 
 ---
 
@@ -365,3 +399,5 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - `2026-12-04`：完成 Phase 8（后续修订 1）全部修复、交互优化与模型能力/思考等级链路改造，同步更新用户文档、`CHANGELOG.md`、`roadmap/v3.1.1.md` 与本 ADR，完成全量离线测试、真实端点矩阵及 `buildPlugin` 验证，本阶段实现已收尾（待继续验收与后续修订）。
 - `2026-12-04`：补充 Phase 9（后续修订 2）排查发现、DeepSeek 思考探测/控制设计、`PersistentStateComponentWithModificationTracker<Element>` 持久化根治方案与进度优化清单，进入 Phase 9 实施。
 - `2026-12-04`：完成 Phase 9（后续修订 2）全部修复、测试加固、真实端点与 `buildPlugin` 验证，并同步更新用户文档、`roadmap/v3.1.1.md` 与本 ADR，Phase 9 阶段性告一段落（待继续验收与后续修订）。
+- `2026-12-04`：补充 Phase 10（后续修订 3）4 项架构纠偏的根因定位（含 `kotlinx-serialization` `1.13.0` 与平台 `1.11.0` `PluginClassLoader` 自优先冲突）、重构方案与任务清单，进入 Phase 10 实施。
+- `2026-12-04`：完成 Phase 10（后续修订 3）全部重构、单测与回归测试、真实端点矩阵及 `buildPlugin` 包检验，并同步更新 `CHANGELOG.md`、`roadmap/v3.1.1.md` 与本 ADR，Phase 10 阶段性告一段落（待继续验收与后续修订）。
