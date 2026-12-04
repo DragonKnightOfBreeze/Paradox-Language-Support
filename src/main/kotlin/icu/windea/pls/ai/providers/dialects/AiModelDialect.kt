@@ -1,10 +1,10 @@
 package icu.windea.pls.ai.providers.dialects
 
 import icu.windea.pls.ai.providers.AiModelOptions
+import icu.windea.pls.ai.providers.AiProvider
 import icu.windea.pls.ai.providers.AiProviderOptions
 import icu.windea.pls.ai.providers.AiThinkingLevel
 import kotlinx.serialization.json.JsonObject
-import icu.windea.pls.ai.providers.AiProvider
 
 /**
  * 特定模型家族/厂商的思考能力推断结果。
@@ -25,13 +25,6 @@ data class AiOpenAiThinkingRequestParams(
 /**
  * 轻量模型厂商方言契约，用于封装跨兼容渠道复用的模型能力推断与思考参数格式方言。
  *
- * 各具体方言按厂商文档定义模型 ID 前缀识别、`AiThinkingLevel` 能力集合及 OpenAI 兼容通道的专属请求参数映射：
- * - [OpenAiModelDialect]
- * - [DeepSeekModelDialect]
- * - [ClaudeModelDialect]
- * - [GeminiModelDialect]
- * - [QwenModelDialect]
- *
  * @see AiProvider
  */
 interface AiModelDialect {
@@ -49,4 +42,3 @@ interface AiModelDialect {
         effectiveSupportedLevels: Set<AiThinkingLevel>,
     ): AiOpenAiThinkingRequestParams? = null
 }
-

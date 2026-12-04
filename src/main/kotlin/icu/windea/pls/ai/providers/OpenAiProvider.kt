@@ -42,8 +42,6 @@ import kotlinx.serialization.json.putJsonArray
  * 参考文档：
  * - [OpenAI Chat Completions API](https://platform.openai.com/docs/api-reference/chat)
  * - [OpenAI Reasoning Models](https://platform.openai.com/docs/guides/reasoning)
- * - [DeepSeek API Docs](https://api-docs.deepseek.com/)
- * - [OpenRouter Reasoning Docs](https://openrouter.ai/docs/features/reasoning)
  */
 class OpenAiProvider(
     override val defaultTransport: AiHttpTransport = AiHttpTransport.DEFAULT,

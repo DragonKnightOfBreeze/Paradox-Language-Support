@@ -21,28 +21,32 @@ enum class AiProtocol(
     /**
      * OpenAI Chat Completions 兼容协议。
      *
-     * 参考文档：[OpenAI Chat Completions API](https://platform.openai.com/docs/api-reference/chat)。
+     * 参考文档：
+     * - [OpenAI Chat Completions API](https://platform.openai.com/docs/api-reference/chat)
      */
     OPENAI("OpenAI Compatible"),
 
     /**
      * Anthropic Messages 协议。
      *
-     * 参考文档：[Anthropic Messages API](https://docs.anthropic.com/en/api/messages)。
+     * 参考文档：
+     * - [Anthropic Messages API](https://docs.anthropic.com/en/api/messages)
      */
     ANTHROPIC("Anthropic"),
 
     /**
      * Google Gemini 原生接口协议。
      *
-     * 参考文档：[Google Gemini API](https://ai.google.dev/api/generate-content)。
+     * 参考文档：
+     * - [Google Gemini API](https://ai.google.dev/api/generate-content)
      */
     GOOGLE("Google Gemini"),
 
     /**
      * Ollama 本地原生协议。
      *
-     * 参考文档：[Ollama API Docs](https://ollama.com/docs)。
+     * 参考文档：
+     * - [Ollama API Docs](https://ollama.com/docs)
      */
     OLLAMA("Ollama"),
 }
