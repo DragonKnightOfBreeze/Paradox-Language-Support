@@ -15,6 +15,11 @@ import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
 import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.stringListOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
+import icu.windea.pls.ai.providers.dialects.AiModelDialect
+import icu.windea.pls.ai.providers.dialects.AiModelDialectSupport
+import icu.windea.pls.ai.providers.dialects.DeepSeekModelDialect
+import icu.windea.pls.ai.providers.dialects.OpenAiModelDialect
+import icu.windea.pls.ai.providers.dialects.QwenModelDialect
 import icu.windea.pls.ai.transport.AiErrorParser
 import icu.windea.pls.ai.transport.AiHttpCallTelemetry
 import icu.windea.pls.ai.transport.AiHttpTransport
@@ -22,6 +27,7 @@ import icu.windea.pls.ai.transport.AiPreparedRequest
 import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
@@ -35,10 +41,38 @@ import kotlinx.serialization.json.putJsonArray
  */
 class OllamaProvider(
     override val defaultTransport: AiHttpTransport = AiHttpTransport.DEFAULT,
+    private val dialects: List<AiModelDialect> = defaultDialects,
 ) : AiProvider {
     override val protocol: AiProtocol get() = AiProtocol.OLLAMA
 
     override val framing: AiStreamFraming get() = AiStreamFraming.NDJSON
+
+    override val requiresApiKeyByDefault: Boolean get() = false
+
+    override fun withTransport(transport: AiHttpTransport): AiProvider {
+        return if (transport === defaultTransport) this else OllamaProvider(transport, dialects)
+    }
+
+    override fun inferModelDescriptor(
+        id: String,
+        displayName: String,
+        explicitSupportsThinking: Boolean?,
+        explicitSupportedLevels: Set<AiThinkingLevel>,
+        explicitContextLength: Int?,
+        explicitInputModalities: Set<AiModality>,
+        explicitOutputModalities: Set<AiModality>,
+    ): AiModelDescriptor {
+        return AiModelDialectSupport.inferDescriptor(
+            id = id,
+            displayName = displayName,
+            dialects = dialects,
+            explicitSupportsThinking = explicitSupportsThinking,
+            explicitSupportedLevels = explicitSupportedLevels,
+            explicitContextLength = explicitContextLength,
+            explicitInputModalities = explicitInputModalities,
+            explicitOutputModalities = explicitOutputModalities,
+        )
+    }
 
     override fun buildListModelsRequest(providerOptions: AiProviderOptions): AiPreparedRequest {
         val defaults = buildMap {
@@ -61,9 +95,8 @@ class OllamaProvider(
                 ?: return@mapNotNull null
             val caps = obj.stringListOrNull("capabilities")?.map { it.lowercase() }
             val explicitThinking = caps?.let { "thinking" in it }
-            val modalities = caps?.let { AiModelCapabilities.normalizeModalities(it) }.orEmpty()
-            AiModelCapabilities.inferDescriptor(
-                protocol = protocol,
+            val modalities = caps?.let { AiModelDialectSupport.normalizeModalities(it) }.orEmpty()
+            inferModelDescriptor(
                 id = id,
                 displayName = id,
                 explicitSupportsThinking = explicitThinking,
@@ -123,7 +156,7 @@ class OllamaProvider(
     private fun parseShowMetadata(descriptor: AiModelDescriptor, root: JsonObject): AiModelDescriptor {
         val caps = root.stringListOrNull("capabilities")?.map { it.lowercase() }
         val explicitThinking = caps?.let { "thinking" in it }
-        val inputModalities = caps?.let { AiModelCapabilities.normalizeModalities(it) } ?: descriptor.inputModalities
+        val inputModalities = caps?.let { AiModelDialectSupport.normalizeModalities(it) } ?: descriptor.inputModalities
         val contextLength = root.objectOrNull("model_info")?.entries?.firstNotNullOfOrNull { (key, value) ->
             if (key.endsWith(".context_length")) (value as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 } else null
         } ?: descriptor.contextLength
@@ -137,8 +170,7 @@ class OllamaProvider(
                 }
             }
             .orEmpty()
-        return AiModelCapabilities.inferDescriptor(
-            protocol = protocol,
+        return inferModelDescriptor(
             id = descriptor.id,
             displayName = descriptor.displayName,
             explicitSupportsThinking = explicitThinking,
@@ -167,7 +199,7 @@ class OllamaProvider(
         )
         val temperature = request.temperature ?: modelOptions.temperature
         val maxTokens = request.maxTokens ?: modelOptions.maxTokens
-        val thinkValue = AiModelCapabilities.resolveOllamaThinkValue(modelOptions)
+        val thinkValue = resolveThinkValue(modelOptions)
         val body = buildMergedJsonBody(providerOptions.extraBody, modelOptions.extraBody, request.extraBody) {
             put("model", modelOptions.id)
             putJsonArray("messages") {
@@ -201,9 +233,41 @@ class OllamaProvider(
         )
     }
 
+    private fun resolveThinkValue(modelOptions: AiModelOptions): JsonElement? {
+        val normalizedId = AiModelDialectSupport.normalizeModelId(modelOptions.id)
+        val capability = AiModelDialectSupport.resolveThinkingCapability(modelOptions, dialects)
+        if (!capability.supportsThinking) return null
+
+        val isStringLevelModel = normalizedId.startsWith("gpt-oss") ||
+            (AiThinkingLevel.NONE !in modelOptions.supportedThinkingLevels &&
+                AiThinkingLevel.MEDIUM in modelOptions.supportedThinkingLevels &&
+                AiThinkingLevel.LOW in modelOptions.supportedThinkingLevels)
+
+        if (isStringLevelModel) {
+            val chosen = when (modelOptions.thinkingLevel) {
+                AiThinkingLevel.AUTO, AiThinkingLevel.NONE, AiThinkingLevel.MINIMAL, AiThinkingLevel.LOW -> "low"
+                AiThinkingLevel.MEDIUM -> "medium"
+                AiThinkingLevel.HIGH -> "high"
+            }
+            return JsonPrimitive(chosen)
+        }
+
+        val enabled = when (modelOptions.thinkingLevel) {
+            AiThinkingLevel.AUTO, AiThinkingLevel.NONE -> false
+            AiThinkingLevel.MINIMAL, AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH -> true
+        }
+        return JsonPrimitive(enabled)
+    }
+
     override fun createStreamDecoder(): AiStreamDecoder = OllamaStreamDecoder()
 
     companion object {
+        private val defaultDialects: List<AiModelDialect> = listOf(
+            DeepSeekModelDialect.DEFAULT,
+            QwenModelDialect.DEFAULT,
+            OpenAiModelDialect.DEFAULT,
+        )
+
         @JvmField
         val DEFAULT: OllamaProvider = OllamaProvider()
     }

@@ -27,19 +27,16 @@ object AiProviders {
         return provider
     }
 
-    /** 根据底层 [protocol] 与指定 [transport] 构造或获取无状态 [AiProvider] 实例。 */
+    /** 根据底层 [protocol] 与指定 [transport] 构造或获取无状态 [AiProvider] 实例，支持传入自定义 [providers] 映射覆盖。 */
     fun get(
         protocol: AiProtocol,
         transport: AiHttpTransport,
+        providers: Map<AiProtocol, AiProvider> = defaultProviders,
     ): AiProvider {
-        if (transport === AiHttpTransport.DEFAULT) return get(protocol)
-        val provider = when (protocol) {
-            AiProtocol.OPENAI -> OpenAiProvider(transport)
-            AiProtocol.ANTHROPIC -> AnthropicProvider(transport)
-            AiProtocol.GOOGLE -> GoogleProvider(transport)
-            AiProtocol.OLLAMA -> OllamaProvider(transport)
-        }
-        logger.debug { "[AI PROVIDERS] Created custom-transport provider for protocol=${protocol.name} -> ${provider::class.java.simpleName}" }
-        return provider
+        val base = get(protocol, providers)
+        if (transport === base.defaultTransport) return base
+        val adapted = base.withTransport(transport)
+        logger.debug { "[AI PROVIDERS] Created custom-transport provider for protocol=${protocol.name} -> ${adapted::class.java.simpleName}" }
+        return adapted
     }
 }

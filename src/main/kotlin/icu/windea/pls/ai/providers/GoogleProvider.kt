@@ -15,6 +15,9 @@ import icu.windea.pls.ai.providers.AiProviderSupport.intOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
 import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
+import icu.windea.pls.ai.providers.dialects.AiModelDialect
+import icu.windea.pls.ai.providers.dialects.AiModelDialectSupport
+import icu.windea.pls.ai.providers.dialects.GeminiModelDialect
 import icu.windea.pls.ai.transport.AiErrorParser
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.ai.transport.AiPreparedRequest
@@ -31,10 +34,36 @@ import kotlinx.serialization.json.putJsonArray
  */
 class GoogleProvider(
     override val defaultTransport: AiHttpTransport = AiHttpTransport.DEFAULT,
+    private val dialects: List<AiModelDialect> = defaultDialects,
 ) : AiProvider {
     override val protocol: AiProtocol get() = AiProtocol.GOOGLE
 
     override val framing: AiStreamFraming get() = AiStreamFraming.SSE
+
+    override fun withTransport(transport: AiHttpTransport): AiProvider {
+        return if (transport === defaultTransport) this else GoogleProvider(transport, dialects)
+    }
+
+    override fun inferModelDescriptor(
+        id: String,
+        displayName: String,
+        explicitSupportsThinking: Boolean?,
+        explicitSupportedLevels: Set<AiThinkingLevel>,
+        explicitContextLength: Int?,
+        explicitInputModalities: Set<AiModality>,
+        explicitOutputModalities: Set<AiModality>,
+    ): AiModelDescriptor {
+        return AiModelDialectSupport.inferDescriptor(
+            id = id,
+            displayName = displayName,
+            dialects = dialects,
+            explicitSupportsThinking = explicitSupportsThinking,
+            explicitSupportedLevels = explicitSupportedLevels,
+            explicitContextLength = explicitContextLength,
+            explicitInputModalities = explicitInputModalities,
+            explicitOutputModalities = explicitOutputModalities,
+        )
+    }
 
     override fun buildListModelsRequest(providerOptions: AiProviderOptions): AiPreparedRequest {
         val defaults = buildMap {
@@ -56,8 +85,7 @@ class GoogleProvider(
             val rawName = obj.stringOrNull("name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val id = rawName.removePrefix("models/")
             val displayName = obj.stringOrNull("displayName")?.takeIf { it.isNotBlank() } ?: id
-            AiModelCapabilities.inferDescriptor(
-                protocol = protocol,
+            inferModelDescriptor(
                 id = id,
                 displayName = displayName,
                 explicitSupportsThinking = obj.booleanOrNull("thinking"),
@@ -86,7 +114,7 @@ class GoogleProvider(
         val temperature = request.temperature ?: modelOptions.temperature
         val maxTokens = request.maxTokens ?: modelOptions.maxTokens
         val modelId = modelOptions.id.removePrefix("models/")
-        val thinkingConfig = AiModelCapabilities.resolveGoogleThinkingConfig(modelOptions)
+        val thinkingConfig = resolveThinkingConfig(modelOptions)
         val body = buildMergedJsonBody(providerOptions.extraBody, modelOptions.extraBody, request.extraBody) {
             if (systemPrompt != null) {
                 put("systemInstruction", buildJsonObject {
@@ -126,9 +154,66 @@ class GoogleProvider(
         )
     }
 
+    private fun resolveThinkingConfig(modelOptions: AiModelOptions): JsonObject? {
+        val normalizedId = AiModelDialectSupport.normalizeModelId(modelOptions.id)
+        val generationMatch = GeminiModelDialect.DEFAULT.matchGeneration(normalizedId)
+        if (generationMatch != null) {
+            val major = generationMatch.groupValues[1].toIntOrNull() ?: 3
+            val minor = generationMatch.groupValues[2].toIntOrNull() ?: 0
+            val isPro = normalizedId.contains("pro")
+            val requiresLowMinimum = major >= 4 || (major == 3 && minor >= 7) || isPro
+            val supported = if (requiresLowMinimum) {
+                setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH)
+            } else {
+                setOf(AiThinkingLevel.MINIMAL, AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH)
+            }
+            val chosen = when (modelOptions.thinkingLevel) {
+                AiThinkingLevel.AUTO, AiThinkingLevel.NONE, AiThinkingLevel.MINIMAL -> {
+                    if (requiresLowMinimum) AiThinkingLevel.LOW else AiThinkingLevel.MINIMAL
+                }
+                else -> AiModelDialectSupport.clampThinkingLevel(modelOptions.thinkingLevel, supported)
+            }
+            return buildJsonObject {
+                put("thinkingLevel", chosen.name.lowercase())
+            }
+        }
+
+        if (normalizedId.startsWith("gemini-2.5")) {
+            val isPro = normalizedId.contains("pro")
+            val budget = when (modelOptions.thinkingLevel) {
+                AiThinkingLevel.AUTO, AiThinkingLevel.NONE -> if (isPro) 128 else 0
+                AiThinkingLevel.MINIMAL -> if (isPro) 128 else 256
+                AiThinkingLevel.LOW -> 1024
+                AiThinkingLevel.MEDIUM -> 4096
+                AiThinkingLevel.HIGH -> 8192
+            }
+            return buildJsonObject {
+                put("thinkingBudget", budget)
+            }
+        }
+
+        val capability = AiModelDialectSupport.resolveThinkingCapability(modelOptions, dialects)
+        if (!capability.supportsThinking) return null
+
+        val chosen = if (modelOptions.thinkingLevel == AiThinkingLevel.AUTO) {
+            AiModelDialectSupport.lowestNonAutoLevel(capability.supportedLevels, allowNone = false)
+        } else {
+            AiModelDialectSupport.clampThinkingLevel(
+                modelOptions.thinkingLevel,
+                capability.supportedLevels.ifEmpty { setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH) },
+            )
+        }
+        val wireLevel = if (chosen == AiThinkingLevel.NONE) AiThinkingLevel.MINIMAL else chosen
+        return buildJsonObject {
+            put("thinkingLevel", wireLevel.name.lowercase())
+        }
+    }
+
     override fun createStreamDecoder(): AiStreamDecoder = GoogleStreamDecoder()
 
     companion object {
+        private val defaultDialects: List<AiModelDialect> = listOf(GeminiModelDialect.DEFAULT)
+
         @JvmField
         val DEFAULT: GoogleProvider = GoogleProvider()
     }

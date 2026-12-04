@@ -6,53 +6,9 @@ package icu.windea.pls.ai.providers
  * 用于从在线拉取的模型列表或候选集合中优先挑选轻量（含 `flash` / `mini` / `nano` / `haiku` / `lite` / `luna`）
  * 且语义版本号最新的对话模型；对多模型聚合中转渠道支持按主流厂商家族优先级收敛选型。
  */
-class AiModelSelector {
-    private val fastKeywords = setOf(
-        "flash",
-        "mini",
-        "nano",
-        "haiku",
-        "lite",
-        "luna",
-    )
-    private val aggregatorFamilyRanks = mapOf(
-        "deepseek" to 0,
-        "gpt" to 1,
-        "claude" to 2,
-        "gemini" to 3,
-    )
-    private val nonChatKeywords = setOf(
-        "embedding",
-        "embed",
-        "whisper",
-        "tts",
-        "dall-e",
-        "moderation",
-        "rerank",
-        "imagen",
-        "veo",
-        "transcribe",
-        "realtime",
-        "audio",
-        "image",
-        "live",
-        "robotics",
-    )
-    private val reasoningKeywords = setOf(
-        "reasoner",
-        "thinking",
-        "r1",
-        "o1",
-        "o3",
-        "o4",
-    )
-    private val unstableKeywords = setOf(
-        "preview",
-        "exp",
-        "experimental",
-        "alpha",
-        "beta",
-    )
+class AiModelSelector(
+    private val options: AiModelSelectionOptions = AiModelSelectionOptions.DEFAULT,
+) {
 
     private val tokenSplitRegex = Regex("""[-_:/\s]+""")
     private val dottedVersionRegex = Regex("""^v?(\d{1,2}(?:\.\d{1,2})+)[a-z]?$""")
@@ -79,7 +35,7 @@ class AiModelSelector {
     /** 判断模型 ID 是否命中轻量快速关键字。 */
     fun isFastModelId(modelId: String): Boolean {
         val tokens = tokenize(modelId)
-        return tokens.any { it in fastKeywords }
+        return tokens.any { it in options.fastKeywords }
     }
 
     private fun comparatorFor(isAggregator: Boolean): Comparator<AiModelDescriptor> {
@@ -90,10 +46,10 @@ class AiModelSelector {
 
     private fun score(modelId: String): ModelScore {
         val tokens = tokenize(modelId)
-        val isChatCapable = tokens.none { it in nonChatKeywords }
-        val isFast = tokens.any { it in fastKeywords }
-        val isStable = tokens.none { it in unstableKeywords }
-        val isNonReasoning = tokens.none { it in reasoningKeywords }
+        val isChatCapable = tokens.none { it in options.nonChatKeywords }
+        val isFast = tokens.any { it in options.fastKeywords }
+        val isStable = tokens.none { it in options.unstableKeywords }
+        val isNonReasoning = tokens.none { it in options.reasoningKeywords }
         val familyRank = resolveFamilyRank(tokens)
         val version = extractVersion(tokens)
         val dateStamp = extractDateStamp(tokens)
@@ -112,7 +68,7 @@ class AiModelSelector {
     private fun resolveFamilyRank(tokens: List<String>): Int {
         var bestRank = Int.MAX_VALUE
         for (token in tokens) {
-            val rank = aggregatorFamilyRanks[token] ?: continue
+            val rank = options.aggregatorFamilyRanks[token] ?: continue
             if (rank < bestRank) bestRank = rank
         }
         return bestRank

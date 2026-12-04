@@ -15,6 +15,9 @@ import icu.windea.pls.ai.providers.AiProviderSupport.intOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
 import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
+import icu.windea.pls.ai.providers.dialects.AiModelDialect
+import icu.windea.pls.ai.providers.dialects.AiModelDialectSupport
+import icu.windea.pls.ai.providers.dialects.ClaudeModelDialect
 import icu.windea.pls.ai.transport.AiErrorParser
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.ai.transport.AiPreparedRequest
@@ -22,6 +25,7 @@ import icu.windea.pls.ai.transport.AiStreamDecoder
 import icu.windea.pls.ai.transport.AiStreamFraming
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
@@ -30,10 +34,36 @@ import kotlinx.serialization.json.putJsonArray
  */
 class AnthropicProvider(
     override val defaultTransport: AiHttpTransport = AiHttpTransport.DEFAULT,
+    private val dialects: List<AiModelDialect> = defaultDialects,
 ) : AiProvider {
     override val protocol: AiProtocol get() = AiProtocol.ANTHROPIC
 
     override val framing: AiStreamFraming get() = AiStreamFraming.SSE
+
+    override fun withTransport(transport: AiHttpTransport): AiProvider {
+        return if (transport === defaultTransport) this else AnthropicProvider(transport, dialects)
+    }
+
+    override fun inferModelDescriptor(
+        id: String,
+        displayName: String,
+        explicitSupportsThinking: Boolean?,
+        explicitSupportedLevels: Set<AiThinkingLevel>,
+        explicitContextLength: Int?,
+        explicitInputModalities: Set<AiModality>,
+        explicitOutputModalities: Set<AiModality>,
+    ): AiModelDescriptor {
+        return AiModelDialectSupport.inferDescriptor(
+            id = id,
+            displayName = displayName,
+            dialects = dialects,
+            explicitSupportsThinking = explicitSupportsThinking,
+            explicitSupportedLevels = explicitSupportedLevels,
+            explicitContextLength = explicitContextLength,
+            explicitInputModalities = explicitInputModalities,
+            explicitOutputModalities = explicitOutputModalities,
+        )
+    }
 
     override fun buildListModelsRequest(providerOptions: AiProviderOptions): AiPreparedRequest {
         val defaults = buildMap {
@@ -61,8 +91,7 @@ class AnthropicProvider(
             val explicitThinking = obj.objectOrNull("capabilities")
                 ?.objectOrNull("thinking")
                 ?.booleanOrNull("supported")
-            AiModelCapabilities.inferDescriptor(
-                protocol = protocol,
+            inferModelDescriptor(
                 id = id,
                 displayName = displayName,
                 explicitSupportsThinking = explicitThinking,
@@ -91,7 +120,7 @@ class AnthropicProvider(
         val systemPrompt = collectSystemPrompt(request)
         val temperature = request.temperature ?: modelOptions.temperature
         val baseMaxTokens = request.maxTokens ?: modelOptions.maxTokens ?: DEFAULT_MAX_TOKENS
-        val thinkingParams = AiModelCapabilities.resolveAnthropicThinking(modelOptions, baseMaxTokens)
+        val thinkingParams = resolveThinkingParams(modelOptions, baseMaxTokens)
         val body = buildMergedJsonBody(providerOptions.extraBody, modelOptions.extraBody, request.extraBody) {
             put("model", modelOptions.id)
             put("max_tokens", thinkingParams.adjustedMaxTokens)
@@ -118,11 +147,76 @@ class AnthropicProvider(
         )
     }
 
+    private fun resolveThinkingParams(modelOptions: AiModelOptions, maxTokens: Int): AnthropicThinkingParams {
+        val normalizedId = AiModelDialectSupport.normalizeModelId(modelOptions.id)
+        val capability = AiModelDialectSupport.resolveThinkingCapability(modelOptions, dialects)
+        if (!capability.supportsThinking) {
+            return AnthropicThinkingParams(adjustedMaxTokens = maxTokens)
+        }
+
+        if (ClaudeModelDialect.DEFAULT.isAdaptive(normalizedId)) {
+            val effort = when (modelOptions.thinkingLevel) {
+                AiThinkingLevel.AUTO, AiThinkingLevel.NONE, AiThinkingLevel.MINIMAL, AiThinkingLevel.LOW -> "low"
+                AiThinkingLevel.MEDIUM -> "medium"
+                AiThinkingLevel.HIGH -> "high"
+            }
+            return AnthropicThinkingParams(
+                thinking = buildJsonObject { put("type", "adaptive") },
+                outputConfig = buildJsonObject { put("effort", effort) },
+                adjustedMaxTokens = maxTokens,
+            )
+        }
+
+        return when (modelOptions.thinkingLevel) {
+            AiThinkingLevel.AUTO, AiThinkingLevel.NONE -> AnthropicThinkingParams(
+                thinking = buildJsonObject { put("type", "disabled") },
+                adjustedMaxTokens = maxTokens,
+            )
+            AiThinkingLevel.MINIMAL, AiThinkingLevel.LOW -> {
+                val budget = 1024
+                AnthropicThinkingParams(
+                    thinking = buildJsonObject {
+                        put("type", "enabled")
+                        put("budget_tokens", budget)
+                    },
+                    adjustedMaxTokens = maxOf(maxTokens, budget + 1024),
+                )
+            }
+            AiThinkingLevel.MEDIUM -> {
+                val budget = 4096
+                AnthropicThinkingParams(
+                    thinking = buildJsonObject {
+                        put("type", "enabled")
+                        put("budget_tokens", budget)
+                    },
+                    adjustedMaxTokens = maxOf(maxTokens, budget + 2048),
+                )
+            }
+            AiThinkingLevel.HIGH -> {
+                val budget = 8192
+                AnthropicThinkingParams(
+                    thinking = buildJsonObject {
+                        put("type", "enabled")
+                        put("budget_tokens", budget)
+                    },
+                    adjustedMaxTokens = maxOf(maxTokens, budget + 2048),
+                )
+            }
+        }
+    }
+
     override fun createStreamDecoder(): AiStreamDecoder = AnthropicStreamDecoder()
+
+    private data class AnthropicThinkingParams(
+        val thinking: JsonObject? = null,
+        val outputConfig: JsonObject? = null,
+        val adjustedMaxTokens: Int,
+    )
 
     companion object {
         private const val ANTHROPIC_VERSION = "2023-06-01"
         private const val DEFAULT_MAX_TOKENS = 4096
+        private val defaultDialects: List<AiModelDialect> = listOf(ClaudeModelDialect.DEFAULT)
 
         @JvmField
         val DEFAULT: AnthropicProvider = AnthropicProvider()

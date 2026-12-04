@@ -525,5 +525,50 @@ class AiProviderRequestsAndModelsTest {
         Assert.assertFalse(ollamaPlain.containsKey("think"))
     }
 
+    @Test
+    fun providerRegistry_dispatchesCustomTransportAndDefaultApiKeyRequirement() {
+        val customTransport = AiHttpTransport(defaultMaxRetries = 0)
+        for (protocol in AiProtocol.entries) {
+            val defaultProvider = AiProviders.get(protocol)
+            val customProvider = AiProviders.get(protocol, customTransport)
+            Assert.assertEquals(protocol, customProvider.protocol)
+            Assert.assertSame(customTransport, customProvider.defaultTransport)
+            Assert.assertSame(defaultProvider, AiProviders.get(protocol, AiHttpTransport.DEFAULT))
+            Assert.assertEquals(protocol != AiProtocol.OLLAMA, defaultProvider.requiresApiKeyByDefault)
+        }
+    }
+
+    @Test
+    fun modelSelectionOptions_allowsCustomFastKeywordsAndFamilyRanks() {
+        val customSelector = AiModelSelector(
+            AiModelSelectionOptions(
+                fastKeywords = setOf("swift"),
+                aggregatorFamilyRanks = mapOf("acme" to 0),
+            ),
+        )
+        val candidates = listOf(
+            AiModelDescriptor(id = "gpt-5-mini"),
+            AiModelDescriptor(id = "acme-1-swift"),
+        )
+        Assert.assertEquals("acme-1-swift", customSelector.selectFastModel(candidates, isAggregator = true)?.id)
+        Assert.assertTrue(customSelector.isFastModelId("acme-1-swift"))
+        Assert.assertFalse(customSelector.isFastModelId("gpt-5-mini"))
+    }
+
+    @Test
+    fun dialects_inferExpectedCapabilitiesViaProviders() {
+        val dsFlash = AiProviders.get(AiProtocol.OPENAI).inferModelDescriptor("deepseek-flash")
+        Assert.assertTrue(dsFlash.supportsThinking)
+        Assert.assertEquals(setOf(AiThinkingLevel.NONE, AiThinkingLevel.LOW, AiThinkingLevel.HIGH), dsFlash.supportedThinkingLevels)
+
+        val claudeSonnet = AiProviders.get(AiProtocol.ANTHROPIC).inferModelDescriptor("claude-sonnet-4-6")
+        Assert.assertTrue(claudeSonnet.supportsThinking)
+        Assert.assertEquals(setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH), claudeSonnet.supportedThinkingLevels)
+
+        val gemini = AiProviders.get(AiProtocol.GOOGLE).inferModelDescriptor("gemini-3.8-flash")
+        Assert.assertTrue(gemini.supportsThinking)
+        Assert.assertEquals(setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH), gemini.supportedThinkingLevels)
+    }
+
     // endregion
 }

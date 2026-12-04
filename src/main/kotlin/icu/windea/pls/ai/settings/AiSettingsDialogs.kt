@@ -25,12 +25,12 @@ import com.intellij.ui.dsl.builder.*
 import com.intellij.ui.dsl.listCellRenderer.*
 import icu.windea.pls.ChronicleFacade
 import icu.windea.pls.ai.ChronicleAiBundle
-import icu.windea.pls.ai.providers.AiModelCapabilities
 import icu.windea.pls.ai.providers.AiModelDescriptor
 import icu.windea.pls.ai.providers.AiModelSelector
 import icu.windea.pls.ai.providers.AiProtocol
 import icu.windea.pls.ai.providers.AiProviderPreset
 import icu.windea.pls.ai.providers.AiProviderPresets
+import icu.windea.pls.ai.providers.AiProviders
 import icu.windea.pls.ai.providers.AiThinkingLevel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -384,7 +384,7 @@ class AiProviderDialog(
         if (id.isNullOrEmpty()) return
         if (modelListModel.items.none { it.id == id }) {
             val protocol = (protocolCombo.selectedItem as? AiProtocol) ?: AiProtocol.OPENAI
-            val inferred = AiModelCapabilities.inferDescriptor(protocol = protocol, id = id)
+            val inferred = AiProviders.get(protocol).inferModelDescriptor(id = id)
             modelListModel.add(AiModelSettings.fromDescriptor(inferred, enabled = true))
         }
     }

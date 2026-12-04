@@ -36,11 +36,28 @@ interface AiProvider {
 
     val defaultTransport: AiHttpTransport get() = AiHttpTransport.DEFAULT
 
+    /** 该协议在未指定预设时默认是否必须提供 API Key。 */
+    val requiresApiKeyByDefault: Boolean get() = true
+
+    /** 返回使用指定 [transport] 的协议适配器实例；若与 [defaultTransport] 相同则返回自身。 */
+    fun withTransport(transport: AiHttpTransport): AiProvider
+
     /** 构造拉取模型列表的 HTTP 请求描述。 */
     fun buildListModelsRequest(providerOptions: AiProviderOptions): AiPreparedRequest
 
     /** 解析模型列表接口返回的响应文本。 */
     fun parseListModelsResponse(body: String): List<AiModelDescriptor>
+
+    /** 按协议默认方言或规则推断给定模型 ID 的能力描述符。 */
+    fun inferModelDescriptor(
+        id: String,
+        displayName: String = id,
+        explicitSupportsThinking: Boolean? = null,
+        explicitSupportedLevels: Set<AiThinkingLevel> = emptySet(),
+        explicitContextLength: Int? = null,
+        explicitInputModalities: Set<AiModality> = emptySet(),
+        explicitOutputModalities: Set<AiModality> = emptySet(),
+    ): AiModelDescriptor
 
     /** 构造流式对话请求的 HTTP 请求描述。 */
     fun buildChatRequest(

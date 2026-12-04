@@ -14,6 +14,14 @@ import icu.windea.pls.ai.providers.AiProviderSupport.mergeHeaders
 import icu.windea.pls.ai.providers.AiProviderSupport.objectOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.stringListOrNull
 import icu.windea.pls.ai.providers.AiProviderSupport.stringOrNull
+import icu.windea.pls.ai.providers.dialects.AiModelDialect
+import icu.windea.pls.ai.providers.dialects.AiModelDialectSupport
+import icu.windea.pls.ai.providers.dialects.AiOpenAiThinkingRequestParams
+import icu.windea.pls.ai.providers.dialects.ClaudeModelDialect
+import icu.windea.pls.ai.providers.dialects.DeepSeekModelDialect
+import icu.windea.pls.ai.providers.dialects.GeminiModelDialect
+import icu.windea.pls.ai.providers.dialects.OpenAiModelDialect
+import icu.windea.pls.ai.providers.dialects.QwenModelDialect
 import icu.windea.pls.ai.transport.AiErrorParser
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.ai.transport.AiPreparedRequest
@@ -30,10 +38,36 @@ import kotlinx.serialization.json.putJsonArray
  */
 class OpenAiProvider(
     override val defaultTransport: AiHttpTransport = AiHttpTransport.DEFAULT,
+    private val dialects: List<AiModelDialect> = defaultDialects,
 ) : AiProvider {
     override val protocol: AiProtocol get() = AiProtocol.OPENAI
 
     override val framing: AiStreamFraming get() = AiStreamFraming.SSE
+
+    override fun withTransport(transport: AiHttpTransport): AiProvider {
+        return if (transport === defaultTransport) this else OpenAiProvider(transport, dialects)
+    }
+
+    override fun inferModelDescriptor(
+        id: String,
+        displayName: String,
+        explicitSupportsThinking: Boolean?,
+        explicitSupportedLevels: Set<AiThinkingLevel>,
+        explicitContextLength: Int?,
+        explicitInputModalities: Set<AiModality>,
+        explicitOutputModalities: Set<AiModality>,
+    ): AiModelDescriptor {
+        return AiModelDialectSupport.inferDescriptor(
+            id = id,
+            displayName = displayName,
+            dialects = dialects,
+            explicitSupportsThinking = explicitSupportsThinking,
+            explicitSupportedLevels = explicitSupportedLevels,
+            explicitContextLength = explicitContextLength,
+            explicitInputModalities = explicitInputModalities,
+            explicitOutputModalities = explicitOutputModalities,
+        )
+    }
 
     override fun buildListModelsRequest(providerOptions: AiProviderOptions): AiPreparedRequest {
         val defaults = buildMap {
@@ -64,14 +98,13 @@ class OpenAiProvider(
             val archObj = obj.objectOrNull("architecture")
             val rawInputMods = archObj?.stringListOrNull("input_modalities") ?: obj.stringListOrNull("input_modalities")
             val rawOutputMods = archObj?.stringListOrNull("output_modalities") ?: obj.stringListOrNull("output_modalities")
-            AiModelCapabilities.inferDescriptor(
-                protocol = protocol,
+            inferModelDescriptor(
                 id = id,
                 displayName = displayName,
                 explicitSupportsThinking = explicitSupportsThinking,
                 explicitContextLength = contextLength,
-                explicitInputModalities = rawInputMods?.let { AiModelCapabilities.normalizeModalities(it) }.orEmpty(),
-                explicitOutputModalities = rawOutputMods?.let { AiModelCapabilities.normalizeModalities(it) }.orEmpty(),
+                explicitInputModalities = rawInputMods?.let { AiModelDialectSupport.normalizeModalities(it) }.orEmpty(),
+                explicitOutputModalities = rawOutputMods?.let { AiModelDialectSupport.normalizeModalities(it) }.orEmpty(),
             )
         }
     }
@@ -94,7 +127,7 @@ class OpenAiProvider(
         )
         val temperature = request.temperature ?: modelOptions.temperature
         val maxTokens = request.maxTokens ?: modelOptions.maxTokens
-        val thinkingParams = AiModelCapabilities.resolveOpenAiThinking(providerOptions, modelOptions)
+        val thinkingParams = resolveThinkingParams(providerOptions, modelOptions)
         val body = buildMergedJsonBody(providerOptions.extraBody, modelOptions.extraBody, request.extraBody) {
             put("model", modelOptions.id)
             putJsonArray("messages") {
@@ -126,9 +159,57 @@ class OpenAiProvider(
         )
     }
 
+    private fun resolveThinkingParams(
+        providerOptions: AiProviderOptions,
+        modelOptions: AiModelOptions,
+    ): AiOpenAiThinkingRequestParams {
+        val host = AiModelDialectSupport.extractHost(providerOptions.baseUrl)
+        val normalizedId = AiModelDialectSupport.normalizeModelId(modelOptions.id)
+        val capability = AiModelDialectSupport.resolveThinkingCapability(modelOptions, dialects)
+        val matchedDialect = dialects.firstOrNull { it.matches(normalizedId, host) }
+        matchedDialect?.buildOpenAiThinkingParams(
+            providerOptions = providerOptions,
+            modelOptions = modelOptions,
+            effectiveSupportsThinking = capability.supportsThinking,
+            effectiveSupportedLevels = capability.supportedLevels,
+        )?.let { return it }
+
+        val isOfficialOpenAi = host == "openai.com" || host.endsWith(".openai.com")
+        val isOpenRouter = host == "openrouter.ai" || host.endsWith(".openrouter.ai")
+        if (modelOptions.thinkingLevel == AiThinkingLevel.AUTO) {
+            // 仅对明确接受 OpenAI `reasoning_effort` 的渠道与模型下发保守最低等级，绝不对未知兼容端点猜测注入
+            if (!(isOfficialOpenAi || isOpenRouter)) return AiOpenAiThinkingRequestParams()
+            if (!capability.supportsThinking) return AiOpenAiThinkingRequestParams()
+            val chosen = if (AiThinkingLevel.NONE in capability.supportedLevels) {
+                AiThinkingLevel.NONE
+            } else if (AiThinkingLevel.MEDIUM in capability.supportedLevels && AiThinkingLevel.LOW !in capability.supportedLevels) {
+                AiThinkingLevel.MEDIUM
+            } else {
+                AiThinkingLevel.LOW
+            }
+            return AiOpenAiThinkingRequestParams(reasoningEffort = chosen.name.lowercase())
+        }
+
+        if (!capability.supportsThinking) return AiOpenAiThinkingRequestParams()
+
+        val chosen = AiModelDialectSupport.clampThinkingLevel(
+            modelOptions.thinkingLevel,
+            capability.supportedLevels.ifEmpty { setOf(AiThinkingLevel.LOW, AiThinkingLevel.MEDIUM, AiThinkingLevel.HIGH) },
+        )
+        return AiOpenAiThinkingRequestParams(reasoningEffort = chosen.name.lowercase())
+    }
+
     override fun createStreamDecoder(): AiStreamDecoder = OpenAiStreamDecoder()
 
     companion object {
+        private val defaultDialects: List<AiModelDialect> = listOf(
+            DeepSeekModelDialect.DEFAULT,
+            OpenAiModelDialect.DEFAULT,
+            ClaudeModelDialect.DEFAULT,
+            GeminiModelDialect.DEFAULT,
+            QwenModelDialect.DEFAULT,
+        )
+
         @JvmField
         val DEFAULT: OpenAiProvider = OpenAiProvider()
     }

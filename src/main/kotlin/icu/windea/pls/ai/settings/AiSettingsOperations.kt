@@ -92,7 +92,9 @@ object AiSettingsOperations {
         }
         val resolvedKey = AiCredentialManager.resolveDraftApiKey(provider, draftApiKey)
         val preset = provider.findPreset()
-        if (preset?.requiresApiKey != false && provider.protocol != AiProtocol.OLLAMA && resolvedKey.isNullOrBlank()) {
+        val adapter = AiProviders.get(provider.protocol, providers)
+        val requiresApiKey = preset?.requiresApiKey ?: adapter.requiresApiKeyByDefault
+        if (requiresApiKey && resolvedKey.isNullOrBlank()) {
             return AiConnectionTestResult(success = false, message = "API key is required")
         }
 
@@ -101,7 +103,6 @@ object AiSettingsOperations {
             requestTimeoutMs = TEST_REQUEST_TIMEOUT_MS,
             maxRetries = 0,
         )
-        val adapter = AiProviders.get(provider.protocol, providers)
 
         return try {
             var targetModelId = modelId?.trim()?.takeIf { it.isNotEmpty() }
