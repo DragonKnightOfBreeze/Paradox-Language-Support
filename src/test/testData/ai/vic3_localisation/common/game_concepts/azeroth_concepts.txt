@@ -1,0 +1,7 @@
+concept_stormwind_charter = {
+    shown_in_encyclopedia = yes
+}
+
+concept_sunwell_tribute = {
+    shown_in_encyclopedia = yes
+}

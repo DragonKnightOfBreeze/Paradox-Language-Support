@@ -2,16 +2,24 @@ package icu.windea.pls.lang.intentions.localisation
 
 import com.intellij.codeInsight.intention.IntentionAction
 import com.intellij.codeInsight.intention.preview.IntentionPreviewInfo
+import com.intellij.notification.Notification
+import com.intellij.openapi.application.readAction
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopup
 import com.intellij.openapi.ui.popup.JBPopupFactory
+import com.intellij.openapi.util.NlsContexts.*
+import com.intellij.platform.ide.progress.withBackgroundProgress
+import com.intellij.platform.util.progress.RawProgressReporter
+import com.intellij.platform.util.progress.reportRawProgress
 import com.intellij.psi.PsiFile
 import icu.windea.pls.ChronicleFacade
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
 import icu.windea.pls.core.sequences.WalkingSequence
 import icu.windea.pls.lang.intentions.ChronicleIntentionBundle
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationFileManipulationService
+import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
+import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationService
 import icu.windea.pls.lang.selectGameType
 import icu.windea.pls.lang.ui.ParadoxLocaleListPopup
 import icu.windea.pls.lang.util.ParadoxLocaleManager
@@ -19,6 +27,8 @@ import icu.windea.pls.localisation.psi.ParadoxLocalisationFile
 import icu.windea.pls.localisation.psi.ParadoxLocalisationLocale
 import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * 用于处理本地化的一类意图。
@@ -27,6 +37,7 @@ import kotlinx.coroutines.launch
  * - 光标在语言环境 PSI（[ParadoxLocalisationLocale]）中：此时处理此语言环境下的所有本地化。
  * - 光标选择范围涉及到本地化属性 PSI（[ParadoxLocalisationProperty]）：此时处理涉及到的所有本地化。
  */
+@Suppress("UnstableApiUsage")
 abstract class ManipulateLocalisationIntentionBase<C> : IntentionAction {
     override fun getText() = familyName
 
@@ -62,6 +73,63 @@ abstract class ManipulateLocalisationIntentionBase<C> : IntentionAction {
     }
 
     protected abstract suspend fun doHandle(project: Project, file: PsiFile, context: C)
+
+    protected class EntryProgressHandle(
+        private val rawReporter: RawProgressReporter,
+        private val stepText: String,
+        private val totalEntries: Int,
+    ) {
+        private val processedRef = AtomicInteger()
+
+        fun reportStage(stageText: String) {
+            rawReporter.text(ParadoxLocalisationManipulationService.formatProgressText(stageText, stepText))
+        }
+
+        fun reportEntryProcessed(key: String) {
+            val processed = processedRef.incrementAndGet()
+            rawReporter.details(ParadoxLocalisationManipulationService.formatProgressDetails(key, processed, totalEntries))
+            if (totalEntries > 0) rawReporter.fraction(processed / totalEntries.toDouble())
+        }
+    }
+
+    protected suspend fun runEntriesWithProgress(
+        project: Project,
+        elements: WalkingSequence<ParadoxLocalisationProperty>,
+        progressTitle: @ProgressTitle String,
+        stepText: String,
+        prepare: suspend (errorRef: AtomicReference<Throwable>) -> Boolean = { true },
+        block: suspend (
+            contexts: List<ParadoxLocalisationManipulationContext>,
+            contextsToHandle: List<ParadoxLocalisationManipulationContext>,
+            progress: EntryProgressHandle,
+            errorRef: AtomicReference<Throwable>,
+        ) -> Unit,
+        onFinished: (
+            contexts: List<ParadoxLocalisationManipulationContext>,
+            contextsToHandle: List<ParadoxLocalisationManipulationContext>,
+            error: Throwable?,
+        ) -> Notification,
+    ) {
+        withBackgroundProgress(project, progressTitle) {
+            val contexts = readAction { elements.map { ParadoxLocalisationManipulationContext.create(it) }.toList() }
+            val contextsToHandle = contexts.filter { it.needProcess }
+            val errorRef = AtomicReference<Throwable>()
+
+            if (prepare(errorRef) && contextsToHandle.isNotEmpty()) {
+                reportRawProgress { rawReporter ->
+                    val total = contextsToHandle.size
+                    rawReporter.text(stepText)
+                    rawReporter.details(ParadoxLocalisationManipulationService.formatProgressDetails(contextsToHandle.first().key, 0, total))
+                    rawReporter.fraction(0.0)
+
+                    val handle = EntryProgressHandle(rawReporter, stepText, total)
+                    block(contexts, contextsToHandle, handle, errorRef)
+                }
+            }
+
+            onFinished(contexts, contextsToHandle, errorRef.get()).notify(project)
+        }
+    }
 
     abstract class Default : ManipulateLocalisationIntentionBase<Default.Context>() {
         final override fun doInvoke(project: Project, editor: Editor, file: PsiFile, elements: WalkingSequence<ParadoxLocalisationProperty>) {
@@ -146,6 +214,6 @@ abstract class ManipulateLocalisationIntentionBase<C> : IntentionAction {
     object Messages {
         fun success() = ChronicleIntentionBundle.message("intention.manipulateLocalisation.status.0")
         fun failed() = ChronicleIntentionBundle.message("intention.manipulateLocalisation.status.1")
-        fun partialSuccess() = ChronicleIntentionBundle.message("intention.manipulateLocalisation.status.2")
+        // fun partialSuccess() = ChronicleIntentionBundle.message("intention.manipulateLocalisation.status.2")
     }
 }

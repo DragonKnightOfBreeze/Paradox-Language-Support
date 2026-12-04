@@ -55,6 +55,7 @@
 - [插件 jar 内置规则文件更新后读取仍为旧内容](solutions/bundled-configs-in-jar-stale-content.md)
 - [何时优先使用 fastutil 中的集合](solutions/fastutil-collections-usage-guide.md)
 - [作用域链接被检查出“匹配多个存在冲突的规则”（子句规则的匹配逻辑未考虑子句内容）（2026-11-07）](solutions/conflicting-expression-false-positive-for-alias-clauses.md)
+- [快速文档等 `BrowserUtil` 入口无法从 `steam://` 链接打开 Steam 客户端（IDEA 2026.1+ 代码注入修复）（2026-12-03）](solutions/steam-custom-protocol-browser-launcher-injection.md)
 
 ### 测试
 

@@ -1,0 +1,52 @@
+types = {
+    ## type_key_filter = focus_tree
+    type[focus_tree] = {
+        path = "game/common/national_focus"
+        name_field = "id"
+    }
+
+    ## type_key_filter = focus
+    type[focus] = {
+        path = "game/common/national_focus"
+        skip_root_key = focus_tree
+        name_field = "id"
+        localisation = {
+            name = "$|$focus"
+            desc = "$_desc|$focus"
+        }
+    }
+
+    ## type_key_filter = { country_event news_event }
+    type[event] = {
+        path = "game/events"
+        path_extension = .txt
+        name_field = id
+        localisation = {
+            title = title
+            desc = desc
+        }
+    }
+}
+
+focus_tree = {
+    id = scalar
+    ## cardinality = 0..inf
+    focus = {
+        id = scalar
+        x = int
+        y = int
+        cost = int
+    }
+}
+
+event = {
+    id = scalar
+    ## cardinality = 0..1
+    title = localisation
+    ## cardinality = 0..1
+    desc = localisation
+    ## cardinality = 0..inf
+    option = {
+        name = localisation
+    }
+}

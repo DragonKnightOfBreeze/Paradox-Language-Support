@@ -12,7 +12,7 @@ Here you can configure the sources of the config groups to enable, as well as th
 
 ### Summary {#config-group-summary}
 
-Many of the language features provided by the plugin are driven by CWT config files, which belong to different config groups.
+Many language features provided by the plugin are driven by CWT config files, which belong to different config groups.
 
 The plugin implements various advanced language features based on config groups composed of CWT config files.
 

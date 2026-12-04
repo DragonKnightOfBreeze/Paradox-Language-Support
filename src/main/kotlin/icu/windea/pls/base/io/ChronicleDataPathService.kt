@@ -10,17 +10,19 @@ interface ChronicleDataPathService {
     /** `~/.windea/chronicle` */
     val path: Path
 
-    /** `{path}/images` */
+    /** `~/.windea/chronicle/ai-audit` */
+    val aiAuditPath: Path
+    /** `~/.windea/chronicle/images` */
     val imagesPath: Path
-    /** `{path}/images/_tmp` */
+    /** `~/.windea/chronicle/images/_tmp` */
     val imagesTempPath: Path
-    /** `{path}/images/_tool` */
+    /** `~/.windea/chronicle/images/_tool` */
     val imagesToolCachePath: Path
-    /** `{path}/lintResults` */
+    /** `~/.windea/chronicle/lintResults` */
     val lintResultsPath: Path
-    /** `{path}/external-tools` */
+    /** `~/.windea/chronicle/external-tools` */
     val externalToolsPath: Path
-    /** `{path}/external-tools/texconv.exe` */
+    /** `~/.windea/chronicle/external-tools/texconv.exe` */
     val texconvExePath: Path
 
     fun ensureTexconvExePath()

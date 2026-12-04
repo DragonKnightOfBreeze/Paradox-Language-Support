@@ -1,0 +1,12 @@
+l_english:
+ emp_imperial_decree_term:0 "Reikland Martial Writ"
+ emp_reikland_muster:0 "Muster the Reikland Banners"
+ emp_reikland_muster_desc:0 "By $emp_imperial_decree_term|Y$, [Root.GetName] summons state regiments along the Reik."
+ emp_sigmar_cathedral:0 "fortress Cathedral of Altdorf"
+ emp_sigmar_cathedral_desc:0 "Bell towers above Altdorf steel the garrison against Chaos incursions."
+ old_world.1.t:0 "Dispatches from Nuln"
+ old_world.1.d:0 "Steam-forges in Nuln deliver $COUNT|G$ field cannons to [From.GetNameDef] under £command_power£$emp_imperial_decree_term$."
+ old_world.1.a:0 "Issue the artillery charter."
+ old_world.2.t:0 "Siege Banners Raised Across the Old World"
+ old_world.2.d:0 "Heralds ride from Altdorf to Kislev as border provinces fortify mountain passes."
+ old_world.2.a:0 "Hold the passes."

@@ -37,6 +37,7 @@
     <codeInjector implementation="icu.windea.pls.inject.injectors.fix.InjectLanguageActionCodeInjector"/>
     <codeInjector implementation="icu.windea.pls.inject.injectors.fix.WithAttributesPresentationCodeInjector"/>
     <codeInjector implementation="icu.windea.pls.inject.injectors.fix.IdentifierHighlightingComputerCodeInjector"/>
+    <codeInjector implementation="icu.windea.pls.inject.injectors.fix.BrowserLauncherApplessCodeInjector"/>
 
     <!-- Code injectors to optimize memory -->
     <codeInjector implementation="icu.windea.pls.inject.injectors.opt.OptimizedFieldCodeInjectors$BasePresentation"/>

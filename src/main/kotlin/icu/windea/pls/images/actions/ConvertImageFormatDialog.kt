@@ -175,7 +175,7 @@ class ConvertImageFormatDialog(
     }
 
     private fun String.toSupportedTargetFormatName(): String? {
-        val name = trim().removePrefix(".").uppercase()
+        val name = removePrefix(".").uppercase()
         return when (name) {
             "JPEG" -> "JPG"
             in supportedTargetFormatNames -> name

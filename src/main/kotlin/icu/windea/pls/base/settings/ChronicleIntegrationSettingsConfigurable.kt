@@ -203,7 +203,7 @@ class ChronicleIntegrationSettingsConfigurable : BoundConfigurable(ChronicleBase
         }
 
         fun openAiSettingsPage() {
-            OptionsService.select<ChronicleAiSettingsConfigurable>()
+            OptionsService.select("chronicle.ai")
         }
 
         // Lint Tools

@@ -13,7 +13,7 @@ fun <K, V> MutableMap<K, V>.toMutableProperty(key: K, defaultValue: V): MutableP
 }
 
 /** 应用更小的外边距。 */
-fun <T : JComponent> Cell<T>.smaller() = customize(UnscaledGaps(3, 0, 3, 0))
+fun <T : JComponent> Cell<T>.smaller() = customize(UnscaledGaps(3, 3, 3, 0))
 
 /** 应用更小的字体。 */
 fun <T : JComponent> Cell<T>.smallerFont() = applyToComponent { font = JBUI.Fonts.smallFont() }

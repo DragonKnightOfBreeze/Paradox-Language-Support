@@ -7,6 +7,8 @@ import argparse
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tomllib
 from dataclasses import dataclass, field
@@ -19,6 +21,7 @@ TOML_BARE_KEY_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 WINDOWS_CMD_SHIMS = {"npx", "npm", "pnpm", "yarn", "bunx"}
 CODEX_MANAGED_BEGIN = "# >>> mcp-sync managed >>>"
 CODEX_MANAGED_END = "# <<< mcp-sync managed <<<"
+LEGACY_AGY_PLUGIN_NAME = "paradox-chronicle-mcp"
 
 
 @dataclass
@@ -168,9 +171,57 @@ def is_legacy_sse_url(url: str) -> bool:
     return path == "/sse" or path.endswith("/sse")
 
 
-def load_merged_mcp_servers(
+def resolve_mcp_remote_invocation(target: str, report: SyncReport) -> tuple[str, list[str]]:
+    """Prefer direct `node <global mcp-remote proxy.js>` over `npx` to avoid cold-start overhead."""
+    node_exe = shutil.which("node")
+    if node_exe:
+        candidates: list[Path] = []
+        mcp_remote_bin = shutil.which("mcp-remote")
+        if mcp_remote_bin:
+            bin_path = Path(mcp_remote_bin)
+            candidates.append(bin_path.parent / "node_modules" / "mcp-remote" / "dist" / "proxy.js")
+            candidates.append(bin_path.parent.parent / "lib" / "node_modules" / "mcp-remote" / "dist" / "proxy.js")
+            resolved_bin = bin_path.resolve()
+            if resolved_bin.suffix == ".js":
+                candidates.append(resolved_bin)
+
+        if os.name == "nt" and os.environ.get("APPDATA"):
+            candidates.append(
+                Path(os.environ["APPDATA"]) / "npm" / "node_modules" / "mcp-remote" / "dist" / "proxy.js"
+            )
+
+        npm_exe = shutil.which("npm")
+        if npm_exe:
+            try:
+                proc = subprocess.run(
+                    [npm_exe, "root", "-g"],
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                    check=False,
+                )
+                global_root = proc.stdout.strip()
+                if proc.returncode == 0 and global_root:
+                    candidates.append(Path(global_root) / "mcp-remote" / "dist" / "proxy.js")
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+
+        for candidate in candidates:
+            if candidate.is_file():
+                return str(Path(node_exe).resolve()), [str(candidate.resolve())]
+
+    note = (
+        f"[{target}] Global 'mcp-remote' entrypoint not found; falling back to npx "
+        "(run 'npm install -g mcp-remote' for faster cold starts)."
+    )
+    if note not in report.notes:
+        report.notes.append(note)
+    return normalize_command("npx"), ["-y", "mcp-remote"]
+
+
+def load_mcp_server_layers(
     repo_root: Path, include_local: bool, report: SyncReport
-) -> dict[str, dict[str, Any]]:
+) -> tuple[dict[str, dict[str, Any]], set[str]]:
     base_path = repo_root / "opencode.jsonc"
     if not base_path.is_file():
         raise FileNotFoundError(f"Base OpenCode config not found: {base_path}")
@@ -203,11 +254,13 @@ def load_merged_mcp_servers(
             )
 
     active: dict[str, dict[str, Any]] = {}
+    disabled: set[str] = set()
     for name, cfg in merged.items():
         if cfg.get("enabled") is False:
+            disabled.add(name)
             continue
         active[name] = cfg
-    return active
+    return active, disabled
 
 
 def resolve_headers_for_agy(
@@ -283,11 +336,12 @@ def build_agy_mcp_servers(
             )
 
             if is_legacy_sse_url(url):
-                args = ["-y", "mcp-remote", url, "--transport", "sse-only"]
+                bridge_cmd, bridge_prefix = resolve_mcp_remote_invocation("agy", report)
+                args = [*bridge_prefix, url, "--transport", "sse-only"]
                 for h_key, h_val in headers.items():
                     args.extend(["--header", f"{h_key}: {h_val}"])
                 result[name] = {
-                    "command": normalize_command("npx"),
+                    "command": bridge_cmd,
                     "args": args,
                 }
             else:
@@ -420,7 +474,8 @@ def build_codex_toml_block(
                     http_headers[h_name] = resolved
 
             if is_legacy_sse_url(url):
-                args = ["-y", "mcp-remote", url, "--transport", "sse-only"]
+                bridge_cmd, bridge_prefix = resolve_mcp_remote_invocation("codex", report)
+                args = [*bridge_prefix, url, "--transport", "sse-only"]
                 for h_key, h_val in http_headers.items():
                     args.extend(["--header", f"{h_key}: {h_val}"])
                 forward_vars: list[str] = []
@@ -440,7 +495,7 @@ def build_codex_toml_block(
                         report.warnings.append(
                             f"[codex] SSE bridge '{name}' Authorization header omitted because env var '{bearer_env_var}' is not set."
                         )
-                section_lines.append(f"command = {toml_str(normalize_command('npx'))}")
+                section_lines.append(f"command = {toml_str(bridge_cmd)}")
                 section_lines.append(f"args = {toml_str_list(args)}")
                 if forward_vars:
                     section_lines.append(f"env_vars = {toml_str_list(forward_vars)}")
@@ -585,27 +640,58 @@ def write_if_changed(
     report.actions.append(f"{state}: {path}")
 
 
+def default_agy_config_path() -> Path:
+    return Path.home() / ".gemini" / "config" / "mcp_config.json"
+
+
+def cleanup_legacy_agy_plugin(repo_root: Path, dry_run: bool, report: SyncReport) -> None:
+    plugins_dir = repo_root / ".agents" / "plugins"
+    legacy_dir = plugins_dir / LEGACY_AGY_PLUGIN_NAME
+    if not legacy_dir.exists():
+        return
+    state = "would remove legacy workspace plugin" if dry_run else "removed legacy workspace plugin"
+    if not dry_run:
+        try:
+            shutil.rmtree(legacy_dir)
+            if plugins_dir.is_dir() and not any(plugins_dir.iterdir()):
+                plugins_dir.rmdir()
+        except OSError as exc:
+            report.warnings.append(
+                f"[agy] Could not remove legacy workspace plugin {legacy_dir}: {exc}"
+            )
+            return
+    report.actions.append(f"{state}: {legacy_dir}")
+
+
 def sync_agy(
     servers: dict[str, dict[str, Any]],
+    disabled_names: set[str],
     repo_root: Path,
-    plugin_name: str,
+    agy_config_path: Path,
     dry_run: bool,
     report: SyncReport,
 ) -> None:
-    plugin_dir = repo_root / ".agents" / "plugins" / plugin_name
-    plugin_manifest = {
-        "name": plugin_name,
-        "version": "1.0.0",
-        "description": "Project-local MCP servers synced from opencode.jsonc.",
-    }
-    mcp_servers = build_agy_mcp_servers(servers, repo_root, report)
-    mcp_config = {"mcpServers": mcp_servers}
+    new_servers = build_agy_mcp_servers(servers, repo_root, report)
 
-    manifest_text = json.dumps(plugin_manifest, indent=2, ensure_ascii=False) + "\n"
-    mcp_text = json.dumps(mcp_config, indent=2, ensure_ascii=False) + "\n"
+    root_data: dict[str, Any] = {}
+    existing_servers: dict[str, Any] = {}
+    if agy_config_path.is_file():
+        loaded = json.loads(agy_config_path.read_text(encoding="utf-8-sig"))
+        if not isinstance(loaded, dict):
+            raise ValueError(f"Expected top-level JSON object in {agy_config_path}")
+        root_data = dict(loaded)
+        raw_existing = root_data.get("mcpServers")
+        if isinstance(raw_existing, dict):
+            existing_servers = dict(raw_existing)
 
-    write_if_changed(plugin_dir / "plugin.json", manifest_text, dry_run, report)
-    write_if_changed(plugin_dir / "mcp_config.json", mcp_text, dry_run, report)
+    for disabled_name in disabled_names:
+        existing_servers.pop(disabled_name, None)
+    existing_servers.update(new_servers)
+    root_data["mcpServers"] = existing_servers
+
+    mcp_text = json.dumps(root_data, indent=2, ensure_ascii=False) + "\n"
+    write_if_changed(agy_config_path, mcp_text, dry_run, report)
+    cleanup_legacy_agy_plugin(repo_root, dry_run, report)
 
 
 def sync_codex(
@@ -650,9 +736,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Explicit repository root path (auto-detected by default).",
     )
     parser.add_argument(
-        "--agy-plugin-name",
-        default="paradox-chronicle-mcp",
-        help="Workspace plugin directory/name under .agents/plugins/ (default: paradox-chronicle-mcp).",
+        "--agy-config",
+        default=None,
+        help="Override agy global mcp_config.json path (default: ~/.gemini/config/mcp_config.json).",
     )
     return parser.parse_args(argv)
 
@@ -662,9 +748,10 @@ def main(argv: list[str] | None = None) -> int:
     repo_root = detect_repo_root(args.repo_root)
     report = SyncReport()
 
-    servers = load_merged_mcp_servers(repo_root, args.include_local, report)
+    servers, disabled_names = load_mcp_server_layers(repo_root, args.include_local, report)
     if args.target in ("agy", "all"):
-        sync_agy(servers, repo_root, args.agy_plugin_name, args.dry_run, report)
+        agy_cfg = Path(args.agy_config).expanduser().resolve() if args.agy_config else default_agy_config_path()
+        sync_agy(servers, disabled_names, repo_root, agy_cfg, args.dry_run, report)
     if args.target in ("codex", "all"):
         sync_codex(servers, repo_root, args.dry_run, report)
 

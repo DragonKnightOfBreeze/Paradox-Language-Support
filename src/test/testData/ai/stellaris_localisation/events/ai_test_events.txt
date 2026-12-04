@@ -1,0 +1,11 @@
+namespace = ai_chronicle
+
+country_event = {
+    id = ai_chronicle.1
+    title = ai_chronicle.1.title
+    desc = ai_chronicle.1.desc
+
+    option = {
+        name = ai_chronicle.1.a
+    }
+}

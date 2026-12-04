@@ -1,0 +1,4 @@
+- Text formats (`#...#!`):
+  - Format: `#{expression} {richText}#!`
+  - Example: `#v text#!`
+  - Keep `#{expression}` and `#!` (including standalone `#!` markers) unchanged; translate or polish `{richText}` after whitespace when present.

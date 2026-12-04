@@ -1,0 +1,9 @@
+l_english:
+ concept_stormwind_charter:0 "Stormwind Royal Charter"
+ concept_stormwind_charter_desc:0 "An administrative decree harmonizing guild tariffs across Elwynn."
+ concept_sunwell_tribute:0 "Sunwell Arcane Tribute"
+ concept_sunwell_tribute_desc:0 "A recurring mana tithe supporting Silvermoon magistri."
+ azeroth_sunwell_edict:0 "Silvermoon Transit Accord"
+ azeroth_silvermoon_dispatch:0 "#v Royal Decree:#! [Concept('concept_stormwind_charter', '$azeroth_sunwell_edict|q$')] levies @gold! $VALUE|+0$ from port guilds."
+ azeroth_dalaran_charter:0 "Councils uphold #high $azeroth_sunwell_edict$#! alongside [Concept('concept_sunwell_tribute', 'Sunwell Tribute')] and @influence! diplomacy."
+ azeroth_karazhan_ledger:0 "Keep all astral ledgers balanced without altering #v [concept_stormwind_charter]#! tariffs."

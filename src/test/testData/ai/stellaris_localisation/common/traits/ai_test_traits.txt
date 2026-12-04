@@ -1,0 +1,4 @@
+trait_psionic_echo = {
+    cost = 2
+    custom_tooltip = ai_fixture_council_tt
+}

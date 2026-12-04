@@ -1,0 +1,4 @@
+- Text icons (`@...!`):
+  - Format: `@{id}!`
+  - Example: `@icon!`
+  - Keep `@{id}!` text icon markers completely unchanged.

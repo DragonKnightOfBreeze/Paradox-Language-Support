@@ -1,5 +1,8 @@
 package icu.windea.pls.lang.tools
 
+import com.intellij.execution.CommandLineUtil
+import com.intellij.execution.util.ExecUtil
+import com.intellij.openapi.util.SystemInfo
 import com.intellij.platform.util.coroutines.mapConcurrent
 import icu.windea.pls.core.util.tupleOf
 import icu.windea.pls.model.ParadoxGameType
@@ -280,6 +283,55 @@ class SpecialUrlServiceTest {
             if (!checkAccessibleOrTolerated(code)) failed += "${gameType.id}: $url (HTTP $code)"
         }
         if (failed.isNotEmpty()) Assert.fail("Some game wiki URLs are inaccessible:\n${failed.joinToString("\n")}")
+    }
+
+    // endregion
+
+    // region 自定义协议判断与系统命令构建
+
+    @Test
+    fun isSteamUrl_and_isCustomUrl() {
+        Assert.assertTrue(service.isSteamUrl("steam://store/281990"))
+        Assert.assertTrue(service.isSteamUrl("steam://openurl/https://steamcommunity.com/sharedfiles/filedetails/?id=1623423360"))
+        Assert.assertTrue(service.isSteamUrl("steam://launch/281990"))
+        Assert.assertTrue(service.isSteamUrl("STEAM://store/281990"))
+        Assert.assertTrue(service.isSteamUrl("  Steam://Launch/281990  "))
+
+        Assert.assertTrue(service.isCustomUrl("steam://store/281990"))
+        Assert.assertTrue(service.isCustomUrl("  STEAM://openurl/https://steamcommunity.com/app/281990/workshop/"))
+
+        Assert.assertFalse(service.isSteamUrl("https://store.steampowered.com/app/281990/"))
+        Assert.assertFalse(service.isSteamUrl("mailto:test@example.com"))
+        Assert.assertFalse(service.isSteamUrl("steam:store/281990"))
+        Assert.assertFalse(service.isSteamUrl(""))
+        Assert.assertFalse(service.isSteamUrl("   "))
+
+        Assert.assertFalse(service.isCustomUrl("https://store.steampowered.com/app/281990/"))
+        Assert.assertFalse(service.isCustomUrl(""))
+    }
+
+    @Test
+    fun createSystemCommandLine() {
+        val urls = listOf(
+            "steam://store/281990",
+            "steam://openurl/https://steamcommunity.com/sharedfiles/filedetails/?id=1623423360",
+            "steam://launch/281990",
+        )
+        for (url in urls) {
+            val commandLine = service.createSystemCommandLine(url)
+            if (SystemInfo.isWindows) {
+                Assert.assertNotNull(commandLine)
+                Assert.assertEquals(CommandLineUtil.getWinShellName(), commandLine!!.exePath)
+                Assert.assertTrue(commandLine.parametersList.list.containsAll(listOf("/c", "start", url)))
+            } else if (SystemInfo.isMac) {
+                Assert.assertNotNull(commandLine)
+                Assert.assertEquals(ExecUtil.openCommandPath, commandLine!!.exePath)
+                Assert.assertEquals(listOf(url), commandLine.parametersList.list)
+            } else if (commandLine != null) {
+                Assert.assertEquals("xdg-open", commandLine.exePath)
+                Assert.assertEquals(listOf(url), commandLine.parametersList.list)
+            }
+        }
     }
 
     // endregion

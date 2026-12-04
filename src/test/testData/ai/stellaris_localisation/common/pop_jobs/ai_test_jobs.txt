@@ -1,0 +1,3 @@
+chronicle_archivist = {
+    is_capped_by_modifier = no
+}

@@ -43,9 +43,9 @@ import icu.windea.pls.lang.util.ParadoxLocaleManager
  * @property name 规则名称。即语言环境 ID（如 `l_english`）。
  * @property codes 此语言环境包含的语言代码列表（如 `en`、`zh-CN`）。
  * @property supports 此语言环境是否受当前游戏类型支持。
- * @property text 此语言环境的展示文本（依具体实现）。
  * @property shortId 去除前缀 `l_` 的简短 ID。
- * @property idWithText 带展示文本的 ID。
+ * @property text 此语言环境的文本（描述）。
+ * @property presentableText 此语言环境的展示文本（带描述的 ID）。
  */
 interface CwtLocaleConfig : CwtDelegatedConfig<CwtProperty, CwtPropertyConfig>, CwtIdMatchableConfig<CwtProperty> {
     @FromName
@@ -55,9 +55,10 @@ interface CwtLocaleConfig : CwtDelegatedConfig<CwtProperty, CwtPropertyConfig>, 
     @FromMember("supports: boolean", defaultValue = "yes")
     val supports: Boolean
 
-    val text: String
     val shortId: String get() = name.removePrefix("l_")
-    val idWithText: String get() = if (text.isEmpty()) name else "$name ($text)"
+
+    val text: String
+    val presentableText: String get() = if (text.isBlank()) name else "$name ($text)"
 
     override val configType: CwtConfigType get() = CwtConfigTypes.Locale
 

@@ -1,0 +1,15 @@
+focus_tree = {
+    id = emp_altdorf_tree
+    focus = {
+        id = emp_reikland_muster
+        x = 0
+        y = 0
+        cost = 10
+    }
+    focus = {
+        id = emp_sigmar_cathedral
+        x = 2
+        y = 0
+        cost = 10
+    }
+}

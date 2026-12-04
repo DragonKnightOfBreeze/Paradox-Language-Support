@@ -32,7 +32,7 @@ class OpenInSteamAction : DumbAwareAction() {
         val virtualFile = getFile(e) ?: return
         val fileInfo = virtualFile.fileInfo ?: return
         val targetUrl = getTargetUrl(fileInfo) ?: return // ignore
-        SpecialUrlService.getInstance().openUrl(targetUrl)
+        SpecialUrlService.getInstance().openUrl(targetUrl, e.project)
     }
 
     private fun getFile(e: AnActionEvent): VirtualFile? {

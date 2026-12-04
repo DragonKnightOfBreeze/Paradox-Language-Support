@@ -39,6 +39,6 @@ abstract class HandleUrlActionBase(
 
     protected fun openUrl(e: AnActionEvent) {
         val targetUrl = getTargetUrl(e) ?: return
-        SpecialUrlService.getInstance().openUrl(targetUrl)
+        SpecialUrlService.getInstance().openUrl(targetUrl, e.project)
     }
 }

@@ -3,12 +3,15 @@ package icu.windea.pls.core.data
 import icu.windea.pls.core.util.io.UTF8_BOM
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -162,6 +165,44 @@ class JsonServiceTest {
 
         val result = ByteArrayInputStream(output.toByteArray()).use { JsonService.read<Weapon>(it) }
         assertEquals(weapon, result)
+    }
+
+    @Test
+    fun readObjectOrNullAndExtensionsTest() {
+        assertNull(JsonService.readObjectOrNull(null))
+        assertNull(JsonService.readObjectOrNull("   "))
+        assertNull(JsonService.readObjectOrNull("[1, 2, 3]"))
+        assertNull(JsonService.readObjectOrNull("{invalid"))
+
+        val parsed = JsonService.readObjectOrNull("""{"name":"Saber","count":3,"enabled":true,"tags":["a"," ","b"],"nested":{"keep":1,"level":1}}""")
+        assertEquals("Saber", parsed?.getStringOrNull("name"))
+        assertEquals(3, parsed?.getIntOrNull("count"))
+        assertEquals(true, parsed?.getBooleanOrNull("enabled"))
+        assertEquals(3, parsed?.getArrayOrNull("tags")?.size)
+        assertEquals(listOf("a", "b"), parsed?.getStringListOrNull("tags"))
+        assertEquals(1, parsed?.getObjectOrNull("nested")?.getIntOrNull("keep"))
+        assertNull(parsed?.getStringOrNull("count"))
+        assertNull(parsed?.getIntOrNull("name"))
+
+        val overlay = buildJsonObject {
+            put("enabled", false)
+            put(
+                "nested",
+                buildJsonObject {
+                    put("level", 2)
+                    put("added", "yes")
+                },
+            )
+            put("extra", "ok")
+        }
+        val merged = parsed!!.deepMerge(overlay)
+        assertEquals("Saber", merged.getStringOrNull("name"))
+        assertEquals(false, merged.getBooleanOrNull("enabled"))
+        assertEquals("ok", merged.getStringOrNull("extra"))
+        val mergedNested = merged.getObjectOrNull("nested")!!
+        assertEquals(1, mergedNested.getIntOrNull("keep"))
+        assertEquals(2, mergedNested.getIntOrNull("level"))
+        assertEquals("yes", mergedNested.getStringOrNull("added"))
     }
 
     // endregion

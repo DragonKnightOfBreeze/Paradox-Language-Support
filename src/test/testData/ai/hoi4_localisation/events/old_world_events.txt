@@ -1,0 +1,21 @@
+add_namespace = old_world
+
+country_event = {
+    id = old_world.1
+    title = old_world.1.t
+    desc = old_world.1.d
+
+    option = {
+        name = old_world.1.a
+    }
+}
+
+news_event = {
+    id = old_world.2
+    title = old_world.2.t
+    desc = old_world.2.d
+
+    option = {
+        name = old_world.2.a
+    }
+}
