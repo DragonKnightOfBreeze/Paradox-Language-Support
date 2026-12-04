@@ -4,6 +4,8 @@ import icu.windea.pls.core.util.io.skipUtf8Bom
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import kotlinx.serialization.serializer
@@ -42,6 +44,12 @@ object JsonService {
     /** 从字符串中读取 JSON，可通过 [JsonOptions.skipUtf8Bom] 兼容 UTF-8 BOM 字符。 */
     inline fun <reified T> read(text: String, options: JsonOptions = JsonOptions.DEFAULT): T {
         return read(serializer(), text, options)
+    }
+
+    /** 安全从可空文本解析 [JsonObject]；输入为空白、非法 JSON 或根节点非对象时返回 `null`。 */
+    fun readObjectOrNull(text: String?, options: JsonOptions = JsonOptions.DEFAULT): JsonObject? {
+        val trimmed = text?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return runCatching { read<JsonElement>(trimmed, options) as? JsonObject }.getOrNull()
     }
 
     /** 将 JSON 写入输出流（不包含 BOM）。 */
