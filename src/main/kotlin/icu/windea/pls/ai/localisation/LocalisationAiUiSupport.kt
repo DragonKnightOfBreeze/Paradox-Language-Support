@@ -71,6 +71,11 @@ data class LocalisationAiResolvedRuntime(
  * 本地化 AI 动作与意向共享的弹窗、运行时配置解析与脱敏通知辅助工具。
  */
 object LocalisationAiUiSupport {
+    private const val popupMinWidth = 600
+    private const val popupMinHeight = 300
+    private const val popupTextAreaRows = 3
+    private const val popupTextAreaColumns = 60
+
     /**
      * 创建支持多行附加说明输入与 `(Provider, Model)` 快捷切换的弹窗。
      */
@@ -79,7 +84,7 @@ object LocalisationAiUiSupport {
         val initialState = aiSettings.state
         val enabledProviders = initialState.providers.filter { it.enabled }
 
-        val textArea = JBTextArea(3, 56).apply {
+        val textArea = JBTextArea(popupTextAreaRows, popupTextAreaColumns).apply {
             lineWrap = true
             wrapStyleWord = true
         }
@@ -182,7 +187,7 @@ object LocalisationAiUiSupport {
             .setCancelOnClickOutside(false)
             .setCancelOnWindowDeactivation(false)
             .setCancelButton(MinimizeButton(ChronicleBundle.message("tooltip.hide")))
-            .setMinSize(Dimension(600, 200))
+            .setMinSize(Dimension(popupMinWidth, popupMinHeight))
             .setDimensionServiceKey(project, "PLS_LOCALISATION_AI_MANIPULATION_POPUP", false)
             .setOkHandler(submitAction)
             .createPopup()
