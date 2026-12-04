@@ -156,6 +156,24 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 将共享进度格式化方法（`formatProgressText`、`formatProgressDetails`、`formatEntryProgressDetails`）及共享状态通知构造逻辑沉淀至 `ParadoxLocalisationManipulationService`，并将批处理/逐条进度骨架与 `Revert`/`Reapply` 通知收归 `ManipulateLocalisationActionBase` 与 `ManipulateLocalisationIntentionBase`。
   - 全部 3 个非 AI Action 与 3 个 AI Action 统一初始化 `fraction(0.0)`、文件开始即更新 `details`、单文件模式按条目刷新，以及多文件仅按文件计数；全部异步非 AI Intention 从单行 `itemStep` 升级为与 AI Intention 对齐的 `text` + `details(key (idx/total))` + `fraction`；理顺 `ChronicleBundle`（共享 `manipulation.localisation.*` 步骤/命令与非 AI Action）、`ChronicleIntentionBundle`（非 AI Intention）与 `ChronicleAiBundle`（AI 功能及 AI Action/Intention 状态文案）职责边界，消除 AI Intention 混用 `ChronicleIntentionBundle` 状态文案的问题并补充测试。
 
+### 14. Phase 11（后续修订 4）：数据夹具去模组根、JSON 通用下沉、语义化设置状态与官方参考文档
+
+- **本地化测试夹具修复与保持 `ParadoxLocalisation.Text.flex` 克制不动**：
+  - 修复 `src/test/testData/ai/hoi4_localisation/` 下中/英文第 8 行 `£command_power$emp_imperial_decree_term$` 缺失结束标记 `£` 的笔误，使其符合当前通用词法规则并消除诊断告警。
+  - **审慎边界（不回改核心词法）**：`ParadoxLocalisation.Text.flex` 目前在全游戏类型间共享同一 `£...£` 图标结束规则，且 `construct_icons.test.yml` 等负向词法测试明确依赖“缺结束 `£` 报错”；按游戏类型差异化引入 `ParadoxSyntaxConstraint` 或放宽 `ICON_END` 影响全语言解析快照与语义解析，因此本轮保持 `ParadoxLocalisation.Text.flex` 不动，并将该演进纳入后续事项清单（关联 [localisation-syntax-advanced-rich-text.md](../proposals/localisation-syntax-advanced-rich-text.md) 与 [ideas.md](../ideas.md)）。
+- **清理 `testData/ai/` 模组描述符并统一矩阵夹具至 `ParadoxRootInfo.Injected`**：
+  - 移除 `testData/ai/` 下用于测试数据集的 `descriptor.mod` 与 `.metadata/metadata.json`（保留各自 `.config/<gameType>/` 规则目录），避免使用 IDE 打开本仓库时将测试数据目录误识别为实际模组根目录（与仓库内其余仅含 `.config/` 的测试目录保持一致）。
+  - 简化 `AiTestMatrixSupport`：移除 `expectedModName` 字段与磁盘描述符检测 `resolveDatasetRootInfo`，统一使用 `createRootInfo(dataset.gameType)`（`ParadoxRootInfo.Injected`）装载测试数据集；同步调整 `LocalisationAiDatasetContextTest`（改验 `ParadoxRootInfo.Injected` 与各游戏上下文提取），并在 `LocalisationAiContextTest` 增加纯粹的内存态 `ParadoxRootInfo.Mod` 单测（不写磁盘 `descriptor.mod`）锁住 `- Mod:` 元信息注入逻辑。
+  - **审慎边界（暂不全局改造生产 `Injected` 兼容）**：`ParadoxRootInfo.Injected` 在生产路径上与 `resolveFileInfo`、`SearchScope`、`isEquivalent` 等机制的全面梳理涉及核心分析底座，不适合在本轮重构中顺手强改，已记录为后续专门评估项。
+- **`AiProviderPreset.docsUrl` 与协议/提供商/方言官方文档 KDoc 补全**：
+  - 为 `AiProviderPreset` 新增可选字段 `docsUrl: String? = null` 并在 `AiProviderPresets` 中为 10 个内置预设补齐官方门户或 API/思考文档链接；为 `AiProtocol`、`AiProvider` 及其 4 个协议实现、`AiModelDialect` 及其 5 个厂商方言类、以及 `AiProviderPreset`/`AiProviderPresets` 补全 KDoc，明确附上各厂商 API 与思考控制参数官方文档链接，便于维护协议与参数演进。
+- **下沉通用 `JsonObject` 扩展与深合并至 `icu.windea.pls.core.data`**：
+  - 将 `AiProviderSupport` 中的 `JsonObject` 类型安全取值与递归深合并逻辑下沉为 `src/main/kotlin/icu/windea/pls/core/data/JsonExtensions.kt`（采用 `getStringOrNull`、`getIntOrNull`、`getBooleanOrNull`、`getObjectOrNull`、`getArrayOrNull`、`getStringListOrNull` 与 `deepMerge`，契合 `core` 包扩展命名风格并避免窄短命名与未来标准成员冲突）。
+  - 在 `JsonService` 新增安全空值入口 `readObjectOrNull(text: String?, options: JsonOptions = JsonOptions.DEFAULT)`，统一接管原 `AiSettings.parseExtraBodyOrNull` 与 `AiProviderSupport.decodeJsonObjectOrNull` 并消除重复解析逻辑；`AiProviderSupport` 仅保留 AI 协议相关的端点拼接、请求头合并、请求体拼装与系统提示词汇总逻辑。
+- **收敛 `AiSettings` 写状态 API 并去除持久化测试 `@ApiStatus.Internal` 调用**：
+  - **写状态接口权衡**：`SerializablePersistentStateComponent.updateState` 为 `protected`；与仅含少量平铺字段的 `ParadoxDeclarativeHintsSettings` 不同，`AiSettings.State` 为带多处领域投影的嵌套不可变 `@Serializable` 结构（由设置面板整体应用保存，及在快速弹窗切换默认渠道/模型），开放泛化 `update(transform)` 等于对外透传 `updateState` 且不利于约束变更边界。本轮将其收敛为明确语义方法 `save(newState: State)` 与 `updateDefaultSelection(providerId: String?, modelId: String?)`。
+  - 在 `AiSettingsPersistenceTest` 中移除 `@ApiStatus.Internal` 的 `com.intellij.configurationStore.deserializeAndLoadState`（以及检查其他内部 serialization API），改用平台公开 API `ComponentSerializationUtil.loadComponentState` 结合 `XmlSerializer.serialize` / `saveSettings` 验证 XML 往返，保持持久化测试无内部 API 依赖告警。
+
 ---
 
 ## 执行蓝图与分阶段任务列表
@@ -240,6 +258,14 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - [x] 彻底拆解并移除 `AiModelCapabilities.kt`，落地 `AiModelDialect` 与 5 个轻量厂商方言组件、协议内聚重构、`AiProvider` 通用能力/注册表 `withTransport`/`requiresApiKeyByDefault` 及 `AiModelSelectionOptions`。
 - [x] 收敛 AI 与非 AI 本地化 Action/Intention 的进度报告与通知辅助至 `ParadoxLocalisationManipulationService`、`ManipulateLocalisationActionBase` 与 `ManipulateLocalisationIntentionBase`，升级非 AI 入口进度并理顺三份 Bundle 边界，补充单测后完成全量检验、真实端点验证、`buildPlugin` 包检验及本地提交。
 
+### Phase 11：后续修订 4（夹具去模组根、`core.data` JSON 下沉、设置 API 收敛与文档补全）
+
+- [x] 更新本 ADR 记录 Phase 11 各项技术权衡与审慎边界（含保持 `ParadoxLocalisation.Text.flex` 与生产 `Injected` 核心分析底座不强改的决策）。
+- [x] 修复 `hoi4_localisation` 中/英文测试夹具第 8 行缺失的结束 `£`（不动 `ParadoxLocalisation.Text.flex`），清理 `testData/ai/` 下 `descriptor.mod` 与 `.metadata/metadata.json` 并简化 `AiTestMatrixSupport` 为 `ParadoxRootInfo.Injected`，更新数据集测试并在 `LocalisationAiContextTest` 补充纯内存 `ParadoxRootInfo.Mod` 单测。
+- [x] 在 `icu.windea.pls.core.data` 新增 `JsonExtensions.kt` 与 `JsonService.readObjectOrNull` 下沉通用 JSON 取值、深合并与安全对象解析，`AiProviderSupport`、`AiSettings` 与 `AiSettingsDialogs` 统一复用，并补充 `JsonServiceTest`。
+- [x] 为 `AiProviderPreset` 新增可选 `docsUrl` 并在 `AiProviderPresets` 补全官方链接，为 `AiProtocol`、`AiProvider`、4 个协议实现与 `AiModelDialect`/5 个方言类补充带官方 API/思考参数文档链接的 KDoc。
+- [x] 将 `AiSettings.update` 收敛为语义方法 `save` 与 `updateDefaultSelection`，移除 `AiSettingsPersistenceTest` 对 `@ApiStatus.Internal` `deserializeAndLoadState` 的调用，完成全量回归与真实端点矩阵、`buildPlugin` 检验并同步文档后分批提交。
+
 ---
 
 ## 关键代码位置
@@ -313,6 +339,13 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - 共享本地化进度与三份资源束：`src/main/kotlin/icu/windea/pls/lang/manipulation/ParadoxLocalisationManipulationService.kt`、`src/main/kotlin/icu/windea/pls/lang/actions/localisation/*.kt`、`src/main/kotlin/icu/windea/pls/lang/intentions/localisation/*.kt`、`src/main/kotlin/icu/windea/pls/ai/localisation/{LocalisationAiUiSupport.kt,actions/*.kt,intentions/*.kt}`、`src/main/resources/messages/{ChronicleBundle*.properties,ChronicleAiBundle*.properties}`
 - 覆盖测试：`src/test/kotlin/icu/windea/pls/core/data/JsonServiceTest.kt`、`src/test/kotlin/icu/windea/pls/ai/settings/AiSettingsPersistenceTest.kt`、`src/test/kotlin/icu/windea/pls/ai/providers/AiProviderRequestsAndModelsTest.kt`、`src/test/kotlin/icu/windea/pls/ai/localisation/LocalisationAiManagerTest.kt`、`src/test/kotlin/icu/windea/pls/lang/manipulation/ParadoxLocalisationManipulationServiceTest.kt`
 
+### Phase 11：后续修订 4（夹具去模组根、`core.data` JSON 下沉、设置 API 收敛与文档补全）
+
+- 通用 JSON 底座：`src/main/kotlin/icu/windea/pls/core/data/JsonExtensions.kt`、`JsonService.kt`
+- 提供商文档与预设元数据：`src/main/kotlin/icu/windea/pls/ai/providers/{AiProtocol.kt,AiProviderPreset.kt,AiProviderPresets.kt,AiProvider.kt,OpenAiProvider.kt,GoogleProvider.kt,AnthropicProvider.kt,OllamaProvider.kt}`、`src/main/kotlin/icu/windea/pls/ai/providers/dialects/*.kt`
+- 设置与本地化 UI 状态收敛：`src/main/kotlin/icu/windea/pls/ai/settings/{AiSettings.kt,AiSettingsConfigurable.kt,AiSettingsDialogs.kt}`、`src/main/kotlin/icu/windea/pls/ai/localisation/LocalisationAiUiSupport.kt`
+- 夹具与测试覆盖：`src/test/testData/ai/hoi4_localisation/localisation/*/old_world_l_*.yml`、`src/test/kotlin/icu/windea/pls/core/data/JsonServiceTest.kt`、`src/test/kotlin/icu/windea/pls/ai/matrix/{AiTestMatrixSupport.kt,LocalisationAiDatasetContextTest.kt}`、`src/test/kotlin/icu/windea/pls/ai/localisation/context/LocalisationAiContextTest.kt`、`src/test/kotlin/icu/windea/pls/ai/settings/AiSettingsPersistenceTest.kt`
+
 ### 阶段实测验证记录
 
 - Phase 1（`2026-12-03`）：`./gradlew compileKotlin compileTestKotlin test --tests "icu.windea.pls.ai.*"` 构建通过。共执行 61 个测试，其中 54 个通过（含 19 个 Phase 1 新增离线测试与 35 个既有的 `PromptTemplateEngineTest`）、7 个受 `ChronicleAssume.includeAi()` 门控的既有测试按预期跳过、0 个失败。
@@ -362,6 +395,11 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 全量离线回归套件（`./gradlew test --tests "icu.windea.pls.core.data.JsonServiceTest" --tests "icu.windea.pls.ai.*" --tests "icu.windea.pls.lang.actions.*" --tests "icu.windea.pls.lang.intentions.*" --tests "icu.windea.pls.lang.manipulation.*" --tests "icu.windea.pls.lang.codeInsight.hints.*" --no-daemon --console=plain`）通过：共 `300` 个测试，其中 `278` 个实跑全部通过（含 `JsonServiceTest` 14 项、`AiSettingsPersistenceTest` 2 项真实写盘与重加载、`AiProviderRequestsAndModelsTest` 14 项及 `ParadoxLocalisationManipulationServiceTest` 2 项）、`22` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败、`0` 个错误。
   - 真实端点全量矩阵验证（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest" --no-daemon --console=plain`）通过：`22` 个用例中 `15` 个通过、`7` 个因未配置外部密钥按约定跳过、`0` 失败、`0` 错误；核查 `build/test-results/ai-audit/live/*/session.json`，`aihubmix` (`deepseek-v4.1-flash`, 2 轮)、`deepseek` (`deepseek-flash`, 4 轮)、`google` (`gemini-3.8-flash`, 2 轮) 与 `ollama` (`gemma4:e4b`, 1 轮) 全部成功且 `reasoningTokens` 均为 `0`。
   - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过，输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `28,439,195` 字节（约 `27.12 MB`，包含 `14` 个 JAR），经 ZIP 条目检查确认 `lib/` 下存在 `0` 个 `kotlinx-serialization-*.jar`。
+- Phase 11（`2026-12-04`）：
+  - 完成夹具修复与去模组根清理（补齐中/英文第 8 行图标结束标记 `£` 并保持 `ParadoxLocalisation.Text.flex` 不动、移除 `testData/ai/` 下 `descriptor.mod`/`.metadata/`、简化 `AiTestMatrixSupport` 为 `ParadoxRootInfo.Injected` 并保留纯内存 `ParadoxRootInfo.Mod` 单测）、`core.data.JsonExtensions` 与 `JsonService.readObjectOrNull` 下沉、协议/提供商/预设 `docsUrl`/方言 KDoc 补全、`AiSettings` 语义化写接口 `save`/`updateDefaultSelection` 收敛，以及 `AiSettingsPersistenceTest` 改用非内部 `com.intellij.configurationStore.deserialize` + `loadState`（确认编译零内部 API 告警）。
+  - 全量离线回归套件（`./gradlew test --tests "icu.windea.pls.core.data.*" --tests "icu.windea.pls.ai.*" --tests "icu.windea.pls.lang.actions.*" --tests "icu.windea.pls.lang.intentions.*" --tests "icu.windea.pls.lang.manipulation.*" --tests "icu.windea.pls.lang.codeInsight.hints.*" --no-daemon --console=plain`）通过：共 `308` 个测试，其中 `286` 个实跑全部通过（含 `JsonServiceTest`、`AiSettingsPersistenceTest`、`LocalisationAiContextTest` 与 `LocalisationAiDatasetContextTest` 等）、`22` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败、`0` 个错误。
+  - 真实端点全量矩阵验证（`./gradlew test "-Dchronicle.test.include.ai=true" --tests "icu.windea.pls.ai.matrix.LocalisationAiMatrixTest" --no-daemon --console=plain`）通过：`22` 个用例中 `15` 个实跑全部通过、`7` 个因未配置外部密钥跳过、`0` 个失败、`0` 个错误；核查 `build/test-results/ai-audit/live/*/session.json`，`aihubmix` (`deepseek-v4.1-flash`)、`deepseek` (`deepseek-flash`)、`google` (`gemini-3.8-flash`) 与 `ollama` (`gemma4:e4b`) 均 `SUCCEEDED` 且 `reasoningTokens` 均为 `0`。
+  - 插件打包验证（`./gradlew buildPlugin --no-daemon --console=plain`）通过（扫描 `399` configurables），输出 `Paradox-Chronicle-3.1.1-dev.zip` 大小为 `28,441,955` 字节（约 `27.12 MB`，包含 `14` 个 JAR），`lib/` 下 `kotlinx-serialization-*.jar` 数量仍为 `0`。
 
 ---
 
@@ -378,6 +416,8 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 7. **反向关联定义上下文扩展（未实施）**：基于 `ParadoxLocalisationService.resolveRelatedDefinitions` 与 `relatedLocalisationPatterns` 从本地化键名反向查找所属事件或定义的上下文化策略，Phase 6 暂不实现，留待后续结合成本与噪点评估按需引入。
 8. **基于 `contextLength` 的自适应上下文压缩策略（未来演进）**：当前仅在模型元数据层提取并持久化 `contextLength`，暂未根据模型上下文窗口动态裁剪或压缩 `<context>` 内容，留待后续迭代按需引入。
 9. **多模态输入/输出格式支持（未来演进）**：当前已预留 `AiModality` 与 `inputModalities`/`outputModalities` 元数据字段且默认仅使用 `TEXT`，非文本多模态请求载荷与流事件留待后续扩展。
+10. **本地化文本图标 `£...£` 结束标记的跨游戏词法兼容性**：`ParadoxLocalisation.Text.flex` 当前全局要求图标以 `£` 结尾且 `construct_icons.test.yml` 依赖该负向检查；后续可在评估各游戏实际引擎行为后结合 `ParadoxSyntaxConstraint` 或语法放宽策略统一演进（参见 [localisation-syntax-advanced-rich-text.md](../proposals/localisation-syntax-advanced-rich-text.md) 与 [ideas.md](../ideas.md)）。
+11. **`ParadoxRootInfo.Injected` 在生产核心分析链路中的系统性兼容**：测试夹具已统一收敛为 `ParadoxRootInfo.Injected`，生产代码中 `resolveFileInfo`、`SearchScope`、`isEquivalent` 等底层分析机制对 `Injected` 的全面兼容留待独立专题梳理与验证。
 
 ---
 
@@ -401,3 +441,5 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - `2026-12-04`：完成 Phase 9（后续修订 2）全部修复、测试加固、真实端点与 `buildPlugin` 验证，并同步更新用户文档、`roadmap/v3.1.1.md` 与本 ADR，Phase 9 阶段性告一段落（待继续验收与后续修订）。
 - `2026-12-04`：补充 Phase 10（后续修订 3）4 项架构纠偏的根因定位（含 `kotlinx-serialization` `1.13.0` 与平台 `1.11.0` `PluginClassLoader` 自优先冲突）、重构方案与任务清单，进入 Phase 10 实施。
 - `2026-12-04`：完成 Phase 10（后续修订 3）全部重构、单测与回归测试、真实端点矩阵及 `buildPlugin` 包检验，并同步更新 `CHANGELOG.md`、`roadmap/v3.1.1.md` 与本 ADR，Phase 10 阶段性告一段落（待继续验收与后续修订）。
+- `2026-12-04`：补充 Phase 11（后续修订 4）设计决策、权衡边界与任务清单（明确保持 `ParadoxLocalisation.Text.flex` 与生产 `Injected` 核心底座不强改并记入后续事项），进入 Phase 11 实施。
+- `2026-12-04`：完成 Phase 11（后续修订 4）全部重构、夹具清理、文档注释补全、离线与真实端点全量验证及 `buildPlugin` 检验，并同步更新 `roadmap/v3.1.1.md` 与本 ADR，Phase 11 阶段性告一段落（待继续验收与后续修订）。
