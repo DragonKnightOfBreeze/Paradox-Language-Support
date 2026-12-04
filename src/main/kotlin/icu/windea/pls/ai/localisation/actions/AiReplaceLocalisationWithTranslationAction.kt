@@ -11,7 +11,7 @@ import icu.windea.pls.ai.localisation.LocalisationAiPopupResult
 import icu.windea.pls.ai.localisation.LocalisationAiResolvedRuntime
 import icu.windea.pls.ai.localisation.LocalisationAiUiSupport
 import icu.windea.pls.ai.localisation.prompt.LocalisationAiOperation
-import icu.windea.pls.ai.settings.AiSettings
+import icu.windea.pls.ai.settings.AiSettingsService
 import icu.windea.pls.core.withErrorRef
 import icu.windea.pls.lang.actions.localisation.ManipulateLocalisationActionBase
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationContext
@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 class AiReplaceLocalisationWithTranslationAction : ManipulateLocalisationActionBase.WithLocalePopupAndPopup<LocalisationAiPopupResult>(), DumbAware {
     override fun isAvailable(e: AnActionEvent, project: Project): Boolean {
-        return super.isAvailable(e, project) && AiSettings.getInstance().isLocalisationTranslationEnabled()
+        return super.isAvailable(e, project) && AiSettingsService.getInstance().isLocalisationTranslationEnabled()
     }
 
     override fun createPopup(e: AnActionEvent, project: Project, callback: (LocalisationAiPopupResult) -> Unit): JBPopup {

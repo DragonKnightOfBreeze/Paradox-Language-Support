@@ -28,9 +28,9 @@ import icu.windea.pls.ai.provider.AiProviderRegistry
 import icu.windea.pls.ai.settings.AiCredentialManager
 import icu.windea.pls.ai.settings.AiModelSettings
 import icu.windea.pls.ai.settings.AiProviderSettings
-import icu.windea.pls.ai.settings.AiSettings
 import icu.windea.pls.ai.settings.AiSettingsConfigurable
 import icu.windea.pls.ai.settings.AiSettingsOperations
+import icu.windea.pls.ai.settings.AiSettingsService
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
 import icu.windea.pls.core.options.OptionsService
 import icu.windea.pls.core.ui.smaller
@@ -75,7 +75,7 @@ object LocalisationAiUiSupport {
      * 创建支持多行附加说明输入与 `(Provider, Model)` 快捷切换的弹窗。
      */
     fun createPopup(operation: LocalisationAiOperation, project: Project, callback: (LocalisationAiPopupResult) -> Unit): JBPopup {
-        val aiSettings = AiSettings.getInstance()
+        val aiSettings = AiSettingsService.getInstance()
         val initialState = aiSettings.state
         val enabledProviders = initialState.providers.filter { it.enabled }
 
@@ -197,10 +197,10 @@ object LocalisationAiUiSupport {
     }
 
     /**
-     * 基于当前 [AiSettings] 与弹窗选择解析运行期参数，按需异步读取 `PasswordSafe` 凭据。
+     * 基于当前 [AiSettingsService] 与弹窗选择解析运行期参数，按需异步读取 `PasswordSafe` 凭据。
      */
     suspend fun resolveRuntime(popupResult: LocalisationAiPopupResult?): LocalisationAiResolvedRuntime {
-        val state = AiSettings.getInstance().state
+        val state = AiSettingsService.getInstance().state
         val selection = state.resolveSelection(
             providerId = popupResult?.providerId ?: state.defaultProviderId,
             modelId = popupResult?.modelId ?: state.defaultModelId,

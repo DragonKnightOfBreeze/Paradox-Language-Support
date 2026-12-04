@@ -25,16 +25,16 @@ import java.nio.file.Path
 import javax.swing.JCheckBox
 
 /**
- * 平台容器下 [AiSettings] 与 [AiSettings.State] 的 XML 持久化往返集成测试。
+ * 平台容器下 [AiSettingsService] 与 [AiSettings] 的 XML 持久化往返集成测试。
  *
- * @see AiSettings
+ * @see AiSettingsService
  */
 @RunWith(JUnit4::class)
 class AiSettingsPersistenceTest : BasePlatformTestCase() {
     override fun runInDispatchThread(): Boolean = false
     @Test
     fun xmlPersistenceRoundTrip_preservesNestedFlatModelsAndDefaults() {
-        val original = AiSettings.State(
+        val original = AiSettings(
             enabled = true,
             defaultProviderId = "deepseek",
             defaultModelId = "deepseek-chat",
@@ -101,7 +101,7 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
         )
 
         // 验证原生 SerializablePersistentStateComponent<State> + KotlinxSerializationBinding XML 往返与兼容性
-        val service = AiSettings.getInstance()
+        val service = AiSettingsService.getInstance()
         val backup = service.state
         try {
             service.loadState(original)
@@ -110,8 +110,8 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             Assert.assertTrue(xmlText.contains("deepseek"))
             Assert.assertTrue(xmlText.contains("CDATA"))
 
-            val reloadedService = AiSettings()
-            reloadedService.loadState(deserialize<AiSettings.State>(JDOMUtil.load(xmlText)))
+            val reloadedService = AiSettingsService()
+            reloadedService.loadState(deserialize<AiSettings>(JDOMUtil.load(xmlText)))
             Assert.assertEquals(original, reloadedService.state)
             Assert.assertTrue(reloadedService.isEnabled())
             Assert.assertTrue(reloadedService.isLocalisationTranslationEnabled())
@@ -139,8 +139,8 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
                 }]]></component>
                 """.trimIndent(),
             )
-            val partialService = AiSettings()
-            partialService.loadState(deserialize<AiSettings.State>(partialXml))
+            val partialService = AiSettingsService()
+            partialService.loadState(deserialize<AiSettings>(partialXml))
             val partialState = partialService.state
             Assert.assertTrue(partialState.enabled)
             Assert.assertEquals("custom", partialState.defaultProviderId)
@@ -156,9 +156,9 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             Assert.assertTrue(partialState.context.preferPreferredLocaleForReferences)
 
             // 验证空元素（新配置或已删除存储节点）反序列化为默认 State
-            val emptyService = AiSettings()
-            emptyService.loadState(deserialize<AiSettings.State>(JDOMUtil.load("""<component name="ChronicleAiSettings" />""")))
-            Assert.assertEquals(AiSettings.State(), emptyService.state)
+            val emptyService = AiSettingsService()
+            emptyService.loadState(deserialize<AiSettings>(JDOMUtil.load("""<component name="ChronicleAiSettings" />""")))
+            Assert.assertEquals(AiSettings(), emptyService.state)
 
             // 回归验证：save(...) 与 updateDefaultSelection(...) 会递增 stateModificationCount 以触发平台持久化落盘，而 loadState(...) 不会
             val beforeModCount = service.stateModificationCount
@@ -184,7 +184,7 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
 
     @Test
     fun stateStoreSave_configurableAndPreExistingXmlPersistAcrossRestart() {
-        val service = AiSettings.getInstance()
+        val service = AiSettingsService.getInstance()
         val backup = service.state
         val configSettings = ChronicleConfigSettings.getInstance()
         val backupOverrideBuiltIn = configSettings.state.overrideBuiltIn
@@ -193,7 +193,7 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
         val originalXmlExists = Files.exists(settingsFile)
         val originalXmlContent = if (originalXmlExists) Files.readString(settingsFile) else null
 
-        val configuredState = AiSettings.State(
+        val configuredState = AiSettings(
             enabled = true,
             defaultProviderId = "deepseek",
             defaultModelId = "deepseek-flash",
@@ -257,8 +257,8 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
             val root = JDOMUtil.load(content)
             val componentEl = root.getChildren("component").firstOrNull { it.getAttributeValue("name") == "ChronicleAiSettings" }
             Assert.assertNotNull("Missing <component name=\"ChronicleAiSettings\">", componentEl)
-            val reloaded = AiSettings()
-            reloaded.loadState(deserialize<AiSettings.State>(componentEl!!))
+            val reloaded = AiSettingsService()
+            reloaded.loadState(deserialize<AiSettings>(componentEl!!))
             Assert.assertEquals(configuredState, reloaded.state)
         } finally {
             configSettings.state.overrideBuiltIn = backupOverrideBuiltIn

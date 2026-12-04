@@ -22,16 +22,16 @@ import java.net.InetSocketAddress
 import java.util.concurrent.Executors
 
 /**
- * [AiSettings] 状态模型序列化、选项投影与 [AiCredentialManager] 脱敏/环境变量解析单测。
+ * [AiSettingsService] 状态模型序列化、选项投影与 [AiCredentialManager] 脱敏/环境变量解析单测。
  *
- * @see AiSettings
+ * @see AiSettingsService
  * @see AiCredentialManager
  */
 @RunWith(JUnit4::class)
 class AiSettingsTest {
     @Test
     fun defaultState_isSafeAndAllFeaturesAndContextEnabled() {
-        val state = AiSettings.State()
+        val state = AiSettings()
         Assert.assertFalse(state.enabled)
         Assert.assertNull(state.defaultProviderId)
         Assert.assertNull(state.defaultModelId)
@@ -77,7 +77,7 @@ class AiSettingsTest {
                 ),
             ),
         )
-        val state = AiSettings.State(
+        val state = AiSettings(
             enabled = true,
             defaultProviderId = "deepseek",
             defaultModelId = "deepseek-chat",
@@ -109,7 +109,7 @@ class AiSettingsTest {
 
         val roundTripOptions = JsonOptions(encodeDefaults = true, ignoreUnknownKeys = true)
         val encoded = JsonService.write(state, roundTripOptions)
-        val decoded = JsonService.read<AiSettings.State>(encoded, roundTripOptions)
+        val decoded = JsonService.read<AiSettings>(encoded, roundTripOptions)
         Assert.assertEquals(state, decoded)
 
         val selection = decoded.resolveSelection()

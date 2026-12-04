@@ -1,10 +1,5 @@
 package icu.windea.pls.ai.settings
 
-import com.intellij.openapi.components.SerializablePersistentStateComponent
-import com.intellij.openapi.components.Service
-import com.intellij.openapi.components.State
-import com.intellij.openapi.components.Storage
-import com.intellij.openapi.components.service
 import icu.windea.pls.ai.audit.AiAuditOptions
 import icu.windea.pls.ai.context.AiContextOptions
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
@@ -19,106 +14,62 @@ import icu.windea.pls.ai.provider.AiProviderPresetRegistry
 import icu.windea.pls.ai.provider.AiThinkingLevel
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.core.data.JsonService
-import icu.windea.pls.model.constants.ChronicleConstants
 import kotlinx.serialization.Serializable
 
 /**
- * AI 模块持久化设置。
+ * 通用的持久化设置。
  *
- * 采用平台原生的 [SerializablePersistentStateComponent] 与扁平 `@Serializable` 不可变状态模型：
- * - 不直接保存明文 API Key 或挂载同步凭据属性委托，API Key 由 [AiCredentialManager] 按稳定提供商 ID 异步读写；
- * - 编译期对齐平台内置 `kotlinx-serialization`（1.11.0）且不在插件 `lib/` 重复打包，避免 `PluginClassLoader` 自优先冲突导致平台绑定降级；
- * - 通过纯方法将持久化状态投影为运行时不可变的 `Options`（[AiProviderOptions]、[AiModelOptions]、[LocalisationAiContextOptions]、[LocalisationAiOptions]）。
+ * @property enabled AI 能力总开关。
+ * @property defaultProviderId 默认选中的服务提供商 ID（为空表示未选择）。
+ * @property defaultModelId 默认选中的模型 ID（为空表示未选择）。
+ * @property providers 已配置的服务提供商列表。
+ * @property features 各 AI 功能子开关与全局附加说明。
+ * @property context 上下文注入与预算配置。
+ * @property behavior 分块、校验与网络传输行为细节。
  */
-@Service
-@State(name = "ChronicleAiSettings", storages = [Storage(ChronicleConstants.pluginSettingsFileName)])
-class AiSettings : SerializablePersistentStateComponent<AiSettings.State>(State()) {
-    fun isEnabled(): Boolean = state.enabled
-
-    fun isLocalisationTranslationEnabled(): Boolean = state.enabled && state.features.enableLocalisationTranslation
-
-    fun isLocalisationPolishingEnabled(): Boolean = state.enabled && state.features.enableLocalisationPolishing
-
-    /** 保存整体持久化状态并自动递增修改计数，用于设置面板应用提交。 */
-    fun save(newState: State): State {
-        return updateState { newState }
-    }
-
-    /** 语义更新默认服务提供商与模型选择并自动递增修改计数。 */
-    fun updateDefaultSelection(
-        providerId: String? = state.defaultProviderId,
-        modelId: String? = state.defaultModelId,
-    ): State {
-        val normalizedProviderId = providerId?.trim()?.takeIf { it.isNotEmpty() }
-        val normalizedModelId = modelId?.trim()?.takeIf { it.isNotEmpty() }
-        return updateState {
-            it.copy(
-                defaultProviderId = normalizedProviderId,
-                defaultModelId = normalizedModelId,
-            )
-        }
+@Serializable
+data class AiSettings(
+    val enabled: Boolean = false,
+    val defaultProviderId: String? = null,
+    val defaultModelId: String? = null,
+    val providers: List<AiProviderSettings> = emptyList(),
+    val features: AiFeatureSettings = AiFeatureSettings(),
+    val context: AiContextSettings = AiContextSettings(),
+    val behavior: AiBehaviorSettings = AiBehaviorSettings(),
+) {
+    /** 按 [providerId]（缺省回退至 [defaultProviderId]）解析已启用的提供商配置。 */
+    fun resolveEnabledProvider(providerId: String? = defaultProviderId): AiProviderSettings? {
+        val targetId = providerId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return providers.firstOrNull { it.enabled && it.id == targetId }
     }
 
     /**
-     * 持久化状态根节点（扁平 `@Serializable` 结构）。
-     *
-     * @property enabled AI 能力总开关。
-     * @property defaultProviderId 默认选中的服务提供商 ID（为空表示未选择）。
-     * @property defaultModelId 默认选中的模型 ID（为空表示未选择）。
-     * @property providers 已配置的服务提供商列表。
-     * @property features 各 AI 功能子开关与全局附加说明。
-     * @property context 上下文注入与预算配置。
-     * @property behavior 分块、校验与网络传输行为细节。
+     * 解析最终选定的已启用 `(Provider, Model)` 组合；若配置缺失、禁用或未选定模型则返回 `null`。
      */
-    @Serializable
-    data class State(
-        val enabled: Boolean = false,
-        val defaultProviderId: String? = null,
-        val defaultModelId: String? = null,
-        val providers: List<AiProviderSettings> = emptyList(),
-        val features: AiFeatureSettings = AiFeatureSettings(),
-        val context: AiContextSettings = AiContextSettings(),
-        val behavior: AiBehaviorSettings = AiBehaviorSettings(),
-    ) {
-        /** 按 [providerId]（缺省回退至 [defaultProviderId]）解析已启用的提供商配置。 */
-        fun resolveEnabledProvider(providerId: String? = defaultProviderId): AiProviderSettings? {
-            val targetId = providerId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-            return providers.firstOrNull { it.enabled && it.id == targetId }
-        }
-
-        /**
-         * 解析最终选定的已启用 `(Provider, Model)` 组合；若配置缺失、禁用或未选定模型则返回 `null`。
-         */
-        fun resolveSelection(
-            providerId: String? = defaultProviderId,
-            modelId: String? = defaultModelId,
-        ): Pair<AiProviderSettings, AiModelSettings>? {
-            val provider = resolveEnabledProvider(providerId) ?: return null
-            val targetModelId = modelId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-            val model = provider.models.firstOrNull { it.enabled && it.id == targetModelId } ?: return null
-            return provider to model
-        }
-
-        /** 返回全部已启用且至少包含一个已启用模型的提供商列表。 */
-        @Suppress("unused")
-        fun enabledProvidersWithModels(): List<AiProviderSettings> {
-            return providers.filter { it.enabled && it.models.any { m -> m.enabled } }
-        }
-
-        /** 投影为本地化 AI 编排器的不可变运行期选项。 */
-        fun toLocalisationAiOptions(): LocalisationAiOptions {
-            return behavior.toLocalisationAiOptions(context.toOptions())
-        }
+    fun resolveSelection(
+        providerId: String? = defaultProviderId,
+        modelId: String? = defaultModelId,
+    ): Pair<AiProviderSettings, AiModelSettings>? {
+        val provider = resolveEnabledProvider(providerId) ?: return null
+        val targetModelId = modelId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val model = provider.models.firstOrNull { it.enabled && it.id == targetModelId } ?: return null
+        return provider to model
     }
 
-    companion object {
-        @JvmStatic
-        fun getInstance(): AiSettings = service()
+    /** 返回全部已启用且至少包含一个已启用模型的提供商列表。 */
+    @Suppress("unused")
+    fun enabledProvidersWithModels(): List<AiProviderSettings> {
+        return providers.filter { it.enabled && it.models.any { m -> m.enabled } }
+    }
+
+    /** 投影为本地化 AI 编排器的不可变运行期选项。 */
+    fun toLocalisationAiOptions(): LocalisationAiOptions {
+        return behavior.toLocalisationAiOptions(context.toOptions())
     }
 }
 
 /**
- * 单个 AI 服务提供商渠道的持久化设置。
+ * 单个服务提供商渠道的持久化设置。
  *
  * @property id 渠道稳定唯一标识（用于关联凭据与默认选择）。
  * @property name 展示名称。
@@ -273,7 +224,7 @@ data class AiModelSettings(
 }
 
 /**
- * AI 功能开关与全局默认附加说明设置。
+ * 功能开关与全局默认附加说明设置（默认全部启用）。
  *
  * @property enableLocalisationTranslation 是否启用本地化翻译相关动作与意向。
  * @property enableLocalisationPolishing 是否启用本地化润色相关动作与意向。

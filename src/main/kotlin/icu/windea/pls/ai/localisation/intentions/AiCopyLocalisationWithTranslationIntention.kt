@@ -13,7 +13,7 @@ import icu.windea.pls.ai.localisation.LocalisationAiPopupResult
 import icu.windea.pls.ai.localisation.LocalisationAiResolvedRuntime
 import icu.windea.pls.ai.localisation.LocalisationAiUiSupport
 import icu.windea.pls.ai.localisation.prompt.LocalisationAiOperation
-import icu.windea.pls.ai.settings.AiSettings
+import icu.windea.pls.ai.settings.AiSettingsService
 import icu.windea.pls.core.withErrorRef
 import icu.windea.pls.lang.intentions.localisation.ManipulateLocalisationIntentionBase
 import icu.windea.pls.lang.manipulation.ParadoxLocalisationManipulationService
@@ -30,7 +30,7 @@ class AiCopyLocalisationWithTranslationIntention : ManipulateLocalisationIntenti
     override fun getFamilyName() = ChronicleAiBundle.message("intention.copyLocalisationWithTranslation")
 
     override fun isAvailable(project: Project, editor: Editor, file: PsiFile): Boolean {
-        return super.isAvailable(project, editor, file) && AiSettings.getInstance().isLocalisationTranslationEnabled()
+        return super.isAvailable(project, editor, file) && AiSettingsService.getInstance().isLocalisationTranslationEnabled()
     }
 
     override fun createPopup(project: Project, editor: Editor, file: PsiFile, callback: (LocalisationAiPopupResult) -> Unit): JBPopup {

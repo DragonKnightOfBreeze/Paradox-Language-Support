@@ -42,16 +42,18 @@ import javax.swing.JList
  *
  * 顶部保留总开关、默认 `(Provider, Model)` 快捷选择与 MVP 范围/排障说明，
  * 下方采用默认折叠的分组承载功能开关、上下文注入、提供商管理与行为细节配置。
+ *
+ * @see AiSettings
  */
 class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("settings.ai")), SearchableConfigurable {
     override fun getId(): String = "chronicle.ai"
 
     override fun getHelpTopic(): String = ChronicleHelpTopics.aiSettings
 
-    private var state: AiSettings.State = AiSettings.getInstance().state
+    private var state: AiSettings = AiSettingsService.getInstance().state
     private val pendingApiKeys = linkedMapOf<String, String?>()
 
-    private inline fun updateState(transform: AiSettings.State.() -> AiSettings.State) {
+    private inline fun updateState(transform: AiSettings.() -> AiSettings) {
         state = state.transform()
     }
 
@@ -115,7 +117,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     private var updatingCombos: Boolean = false
 
     override fun createPanel(): DialogPanel {
-        state = AiSettings.getInstance().state
+        state = AiSettingsService.getInstance().state
         pendingApiKeys.clear()
         syncProvidersUiFromState()
 
@@ -346,6 +348,22 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
             intTextField(50..500_000, 50)
                 .bindIntText({ state.behavior.chunkMaxEstimatedTokens }, { updateBehavior { copy(chunkMaxEstimatedTokens = it.coerceAtLeast(1)) } })
         }
+        // validateRichTextDelimiters
+        row {
+            checkBox(ChronicleAiBundle.message("settings.ai.behavior.validateRichText"))
+                .bindSelected({ state.behavior.validateRichTextDelimiters }, { updateBehavior { copy(validateRichTextDelimiters = it) } })
+        }
+        // failOnKeyMismatch
+        row {
+            checkBox(ChronicleAiBundle.message("settings.ai.behavior.failOnKeyMismatch"))
+                .bindSelected({ state.behavior.failOnKeyMismatch }, { updateBehavior { copy(failOnKeyMismatch = it) } })
+        }
+        // enableAudit
+        row {
+            checkBox(ChronicleAiBundle.message("settings.ai.behavior.enableAudit"))
+                .bindSelected({ state.behavior.enableAudit }, { updateBehavior { copy(enableAudit = it) } })
+                .comment(ChronicleAiBundle.message("settings.ai.behavior.enableAudit.comment"), MAX_LINE_LENGTH_WORD_WRAP)
+        }
         // connectTimeoutMs
         row(ChronicleAiBundle.message("settings.ai.behavior.connectTimeout")) {
             textField().columns(COLUMNS_SHORT)
@@ -375,28 +393,12 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
             intTextField(0..10, 1)
                 .bindIntText({ state.behavior.maxRetries }, { updateBehavior { copy(maxRetries = it.coerceAtLeast(0)) } })
         }
-        // validateRichTextDelimiters
-        row {
-            checkBox(ChronicleAiBundle.message("settings.ai.behavior.validateRichText"))
-                .bindSelected({ state.behavior.validateRichTextDelimiters }, { updateBehavior { copy(validateRichTextDelimiters = it) } })
-        }
-        // failOnKeyMismatch
-        row {
-            checkBox(ChronicleAiBundle.message("settings.ai.behavior.failOnKeyMismatch"))
-                .bindSelected({ state.behavior.failOnKeyMismatch }, { updateBehavior { copy(failOnKeyMismatch = it) } })
-        }
-        // enableAudit
-        row {
-            checkBox(ChronicleAiBundle.message("settings.ai.behavior.enableAudit"))
-                .bindSelected({ state.behavior.enableAudit }, { updateBehavior { copy(enableAudit = it) } })
-                .comment(ChronicleAiBundle.message("settings.ai.behavior.enableAudit.comment"), MAX_LINE_LENGTH_WORD_WRAP)
-        }
     }
 
     override fun isModified(): Boolean {
         if (super<BoundConfigurable>.isModified()) return true
         if (pendingApiKeys.isNotEmpty()) return true
-        return state != AiSettings.getInstance().state
+        return state != AiSettingsService.getInstance().state
     }
 
     override fun apply() {
@@ -406,7 +408,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
             defaultModelId = state.defaultModelId?.takeIf { it.isNotBlank() },
         )
         state = appliedState
-        AiSettings.getInstance().save(appliedState)
+        AiSettingsService.getInstance().save(appliedState)
         val keysToSave = pendingApiKeys.toMap()
         pendingApiKeys.clear()
         if (keysToSave.isNotEmpty()) {
@@ -420,7 +422,7 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
 
     override fun reset() {
         activeAsyncJob?.cancel()
-        state = AiSettings.getInstance().state
+        state = AiSettingsService.getInstance().state
         pendingApiKeys.clear()
         providerStatusLabel.text = ""
         super<BoundConfigurable>.reset()
