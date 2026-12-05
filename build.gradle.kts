@@ -138,7 +138,8 @@ dependencies {
         exclude(group = "org.jspecify", module = "jspecify")
     }
 
-    // Guava and fastutil are provided by the IntelliJ Platform at runtime; benchmarks run outside the IDE need them explicitly
+    // Kotlin stdlib, Guava, and fastutil are provided by the IntelliJ Platform at runtime; benchmarks run outside the IDE need them explicitly
+    jmh(kotlin("stdlib"))
     jmh("com.google.guava:guava:33.7.2-jre")
     jmh("it.unimi.dsi:fastutil:8.5.19")
 
