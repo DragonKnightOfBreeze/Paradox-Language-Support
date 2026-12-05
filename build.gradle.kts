@@ -36,7 +36,8 @@ val excludesInZip = buildList {
 group = providers.gradleProperty("pluginGroup").get()
 version = providers.gradleProperty("pluginVersion").get()
 
-// Configure IntelliJ Platform Gradle Plugin - read more: https://github.com/JetBrains/intellij-platform-gradle-plugin
+// Configure IntelliJ Platform Gradle Plugin
+// Read more: https://github.com/JetBrains/intellij-platform-gradle-plugin
 intellijPlatform {
     pluginConfiguration {
         name = providers.gradleProperty("pluginName")
@@ -83,6 +84,18 @@ intellijPlatform {
     }
 }
 
+// Configure Gradle Kover Plugin
+// Read more: https://github.com/Kotlin/kotlinx-kover#configuration
+kover {
+    reports {
+        total {
+            xml {
+                onCheck = true
+            }
+        }
+    }
+}
+
 repositories {
     mavenCentral()
     intellijPlatform {
@@ -91,7 +104,8 @@ repositories {
 }
 
 dependencies {
-    // IntelliJ Platform Gradle Plugin Dependencies Extension - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html
+    // IntelliJ Platform Gradle Plugin Dependencies Extension
+    // Read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html
     intellijPlatform {
         val platformType = providers.gradleProperty("platformType")
         val platformVersion = providers.gradleProperty("platformVersion")
@@ -138,21 +152,12 @@ dependencies {
         exclude(group = "org.jspecify", module = "jspecify")
     }
 
-    // Kotlin stdlib, Guava, and fastutil are provided by the IntelliJ Platform at runtime; benchmarks run outside the IDE need them explicitly
-    jmh(kotlin("stdlib"))
-    jmh("com.google.guava:guava:33.7.2-jre")
-    jmh("it.unimi.dsi:fastutil:8.5.19")
-
     // TwelveMonkeys - https://github.com/haraldk/TwelveMonkeys
     implementation("com.twelvemonkeys.imageio:imageio-dds:3.15.3")
     implementation("com.twelvemonkeys.imageio:imageio-tga:3.15.3")
 
     // javassist - https://github.com/jboss-javassist/javassist
     implementation("org.javassist:javassist:3.33.0-GA")
-
-    // kotlinx-serialization - provided by IntelliJ Platform (1.11.0) at runtime; avoid bundling duplicate JARs into plugin lib/
-    // https://github.com/Kotlin/kotlinx.serialization
-    compileOnly("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
 
     // Persistence
 
@@ -168,12 +173,23 @@ dependencies {
 
     // Compile only
 
+    // kotlinx-serialization - https://github.com/Kotlin/kotlinx.serialization
+    // Provided by IntelliJ Platform (1.11.0) at runtime
+    compileOnly("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+
     compileOnly("com.google.errorprone:error_prone_annotations:2.52.0")
     compileOnly("org.jspecify:jspecify:1.0.1")
     compileOnly("org.slf4j:slf4j-api:2.0.20")
-    compileOnly("org.jetbrains:annotations:26.1.0") // https://github.com/JetBrains/java-annotations
+    compileOnly("org.jetbrains:annotations:26.1.0")
 
-    // Currently for reference only
+    // JMH Compile only
+
+    // Some dependencies are provided by IntelliJ Platform at runtime, but benchmarks run outside the IDE, so need them explicitly
+    jmh(kotlin("stdlib"))
+    jmh("com.google.guava:guava:33.7.2-jre")
+    jmh("it.unimi.dsi:fastutil:8.5.19")
+
+    // Rereference only
 
     // byte-buddy - https://github.com/raphw/byte-buddy
     testImplementation("net.bytebuddy:byte-buddy:1.18.17")
@@ -186,17 +202,6 @@ dependencies {
     // pebble - https://github.com/PebbleTemplates/pebble
     testImplementation("io.pebbletemplates:pebble:4.1.2") {
         exclude(group = "org.slf4j", module = "slf4j-api")
-    }
-}
-
-// Configure Gradle Kover Plugin - read more: https://github.com/Kotlin/kotlinx-kover#configuration
-kover {
-    reports {
-        total {
-            xml {
-                onCheck = true
-            }
-        }
     }
 }
 
