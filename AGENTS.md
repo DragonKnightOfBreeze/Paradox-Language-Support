@@ -123,7 +123,6 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 
 - Many registrations live under `src/main/resources/META-INF/chronicle-*.xml` included by `plugin.xml`.
 - Optional dependencies (enabled only when present): e.g., JSON, Markdown, Diagrams (Ultimate), Translation plugin.
-- Avoid changing the internal code injection subsystem (`icu.windea.pls.inject`) unless you fully understand the impact.
 
 ## Agent instructions
 
