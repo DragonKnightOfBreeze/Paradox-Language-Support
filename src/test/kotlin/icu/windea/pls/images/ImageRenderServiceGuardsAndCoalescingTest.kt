@@ -7,7 +7,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert
 import org.junit.Test
@@ -15,6 +17,9 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 import java.awt.image.BufferedImage
 import java.nio.file.Path
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
@@ -119,17 +124,33 @@ class ImageRenderServiceGuardsAndCoalescingTest : BasePlatformTestCase() {
 
     @Test
     fun imageRenderSession_cancellationPropagatesWithoutRecordingFailure() {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val executor = Executors.newSingleThreadExecutor()
+        val scope = CoroutineScope(SupervisorJob() + executor.asCoroutineDispatcher())
+        val gateStarted = CountDownLatch(1)
+        val gateRelease = CountDownLatch(1)
         try {
             val session = ImageRenderService.getInstance().newRenderSession(scope)
+            // Occupy the only dispatcher thread so the launched task cannot start before being cancelled.
+            scope.launch {
+                gateStarted.countDown()
+                gateRelease.await()
+            }
+            Assert.assertTrue("Gate task did not start in time", gateStarted.await(10, TimeUnit.SECONDS))
+
             val missing = ImageDescriptor(tempDir.resolve("missing2.png"), tempDir.resolve("missing_out2.png"))
-            session.launch(missing).cancel(CancellationException("cancelled"))
+            val job = session.launch(missing)
+            job.cancel(CancellationException("cancelled"))
+            gateRelease.countDown()
+
+            // A cancelled task must surface as cancellation instead of being recorded as a failure.
             Assert.assertThrows(CancellationException::class.java) {
                 runBlocking { session.awaitAll() }
             }
             Assert.assertTrue(session.failedDescriptors().isEmpty())
         } finally {
+            gateRelease.countDown()
             scope.cancel()
+            executor.shutdownNow()
         }
     }
 
