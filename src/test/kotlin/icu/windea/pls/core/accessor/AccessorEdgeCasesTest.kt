@@ -149,7 +149,9 @@ class AccessorEdgeCasesTest {
 
     @Test
     fun function_executeOnly_doesNotThrowOnFailure() {
-        AccessorBuilder.function(obj, "missingFunction", AccessorObject::class).executeOnly()
+        val accessor = AccessorBuilder.function(obj, "missingFunction", AccessorObject::class)
+        accessor.executeOnly()
+        Assert.assertNull(accessor.execute<String>())
     }
 
     @Test

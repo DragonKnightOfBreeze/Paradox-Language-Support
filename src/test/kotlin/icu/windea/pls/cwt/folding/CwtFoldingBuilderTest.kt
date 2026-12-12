@@ -19,25 +19,46 @@ class CwtFoldingBuilderTest : BasePlatformTestCase() {
     @Test
     fun testCommentFolding_expand_true_whenNotCollapsedByDefault() {
         val folding = ChronicleSettings.getInstance().state.folding
-        folding.comments = true
-        folding.commentsByDefault = false
-        myFixture.testFoldingWithCollapseStatus("$testDataPath/cwt/folding/folding_comment_expand_true.test.cwt")
+        val prevComments = folding.comments
+        val prevCommentsByDefault = folding.commentsByDefault
+        try {
+            folding.comments = true
+            folding.commentsByDefault = false
+            myFixture.testFoldingWithCollapseStatus("$testDataPath/cwt/folding/folding_comment_expand_true.test.cwt")
+        } finally {
+            folding.comments = prevComments
+            folding.commentsByDefault = prevCommentsByDefault
+        }
     }
 
     @Test
     fun testCommentFolding_expand_false_whenCollapsedByDefault() {
         val folding = ChronicleSettings.getInstance().state.folding
-        folding.comments = true
-        folding.commentsByDefault = true
-        myFixture.testFoldingWithCollapseStatus("$testDataPath/cwt/folding/folding_comment_expand_false.test.cwt")
+        val prevComments = folding.comments
+        val prevCommentsByDefault = folding.commentsByDefault
+        try {
+            folding.comments = true
+            folding.commentsByDefault = true
+            myFixture.testFoldingWithCollapseStatus("$testDataPath/cwt/folding/folding_comment_expand_false.test.cwt")
+        } finally {
+            folding.comments = prevComments
+            folding.commentsByDefault = prevCommentsByDefault
+        }
     }
 
     @Test
     fun testBlockFolding_expand_true_byDefault() {
         val folding = ChronicleSettings.getInstance().state.folding
-        // comment folding setting irrelevant for blocks
-        folding.comments = false
-        folding.commentsByDefault = false
-        myFixture.testFoldingWithCollapseStatus("$testDataPath/cwt/folding/folding_block_expand_true.test.cwt")
+        val prevComments = folding.comments
+        val prevCommentsByDefault = folding.commentsByDefault
+        try {
+            // comment folding setting irrelevant for blocks
+            folding.comments = false
+            folding.commentsByDefault = false
+            myFixture.testFoldingWithCollapseStatus("$testDataPath/cwt/folding/folding_block_expand_true.test.cwt")
+        } finally {
+            folding.comments = prevComments
+            folding.commentsByDefault = prevCommentsByDefault
+        }
     }
 }

@@ -72,6 +72,7 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun collect_metadataIncludesFilePathAndLocalesWhenInjected() {
+        initConfigGroups(project, ParadoxGameType.Stellaris)
         markFileInfo(ParadoxGameType.Stellaris, "localisation/simp_chinese/sector_brief_l_simp_chinese.yml")
         val psiFile = myFixture.configureByText(
             "sector_brief_l_simp_chinese.yml",
@@ -632,9 +633,9 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
     fun collect_parameterAndScriptedVariableResolutions_cascadeDepthCycleAndFormatModifiers() {
         initConfigGroups(project, ParadoxGameType.Stellaris)
 
-        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_variables/ai_test_variables.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_variables/coruscant_variables.txt")
         myFixture.configureByText(
-            "ai_test_variables.txt",
+            "coruscant_variables.txt",
             """
             @ai_archive_cap = 250
             """.trimIndent(),
@@ -931,7 +932,7 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
         val rootVf = targetFile.virtualFile.parent
         val modMetadata = object : ParadoxRootMetadata.Mod {
             override val name: String = "Chronicle In-Memory Mod"
-            override val version: String? = "1.0"
+            override val version: String = "1.0"
             override val rootPath: Path = Path.of("in-memory-mod")
             override val infoPath: Path? = null
             override val info: ParadoxRootMetadataInfo? = null

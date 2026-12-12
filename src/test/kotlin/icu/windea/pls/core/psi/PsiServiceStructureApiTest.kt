@@ -269,9 +269,8 @@ class PsiServiceStructureApiTest : BasePlatformTestCase(), ChronicleTestScope {
         val file = configureCwt("  a = 1")
         val whitespace = file.findElementAt(0)!!
         assertTrue(whitespace is PsiWhiteSpace)
-        if (whitespace.prevSibling == null) {
-            assertNull(PsiService.getReferenceElement(whitespace))
-        }
+        assertNull(whitespace.prevSibling)
+        assertNull(PsiService.getReferenceElement(whitespace))
     }
 
     // endregion

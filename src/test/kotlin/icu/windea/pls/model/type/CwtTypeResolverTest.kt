@@ -8,7 +8,6 @@ import icu.windea.pls.cwt.psi.CwtFloat
 import icu.windea.pls.cwt.psi.CwtInt
 import icu.windea.pls.cwt.psi.CwtOption
 import icu.windea.pls.cwt.psi.CwtProperty
-import icu.windea.pls.cwt.psi.CwtPropertyKey
 import icu.windea.pls.cwt.psi.CwtString
 import icu.windea.pls.cwt.psi.CwtValue
 import org.junit.Assert

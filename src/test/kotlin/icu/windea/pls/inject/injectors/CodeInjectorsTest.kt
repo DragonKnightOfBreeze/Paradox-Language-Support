@@ -17,6 +17,7 @@ import javassist.CtClass
 import javassist.CtNewConstructor
 import javassist.CtNewMethod
 import org.junit.After
+import org.junit.Assume
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -330,7 +331,10 @@ class CodeInjectorsTest : BasePlatformTestCase() {
     fun inject_internalModel_toString_after_test() {
         // Do NOT inject any production classes (platform or plugin) in tests.
         // Redefining a real class would globally change its behavior and may break unrelated tests.
-        if (findLoadedClass(this::class.java.classLoader, TARGET_INTERNAL_TO_STRING_MODEL) != null) return
+        Assume.assumeTrue(
+            "Target class already loaded; injection redefinition is only valid once per JVM",
+            findLoadedClass(this::class.java.classLoader, TARGET_INTERNAL_TO_STRING_MODEL) == null,
+        )
 
         @InjectionTarget(TARGET_INTERNAL_TO_STRING_MODEL)
         class Injector : CodeInjectorBase() {
@@ -353,7 +357,10 @@ class CodeInjectorsTest : BasePlatformTestCase() {
     @Test
     fun fieldCache_support_cache_and_cleanup_test() {
         // FieldCacheCodeInjectorSupport injects a cache field and reuses it until cleanUp is called.
-        if (findLoadedClass(this::class.java.classLoader, TARGET_FIELD_CACHE_MODEL) != null) return
+        Assume.assumeTrue(
+            "Target class already loaded; injection redefinition is only valid once per JVM",
+            findLoadedClass(this::class.java.classLoader, TARGET_FIELD_CACHE_MODEL) == null,
+        )
 
         @InjectionTarget(TARGET_FIELD_CACHE_MODEL)
         @FieldCache("compute", cleanUp = "cleanUp")
@@ -382,7 +389,10 @@ class CodeInjectorsTest : BasePlatformTestCase() {
     @Test
     fun optimizedField_support_replaceType_and_init_test() {
         // OptimizedFieldCodeInjectorSupport can replace a field type and update its initialization logic.
-        if (findLoadedClass(this::class.java.classLoader, TARGET_OPTIMIZED_FIELD_MODEL) != null) return
+        Assume.assumeTrue(
+            "Target class already loaded; injection redefinition is only valid once per JVM",
+            findLoadedClass(this::class.java.classLoader, TARGET_OPTIMIZED_FIELD_MODEL) == null,
+        )
 
         @InjectionTarget(TARGET_OPTIMIZED_FIELD_MODEL)
         @OptimizedField(value = "value", type = OptimizedFieldNewType::class, initType = OptimizedFieldNewType::class)

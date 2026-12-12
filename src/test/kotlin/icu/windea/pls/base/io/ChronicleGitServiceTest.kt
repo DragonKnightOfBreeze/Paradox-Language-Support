@@ -10,6 +10,7 @@ import icu.windea.pls.core.execution.ProcessExecutor
 import icu.windea.pls.core.util.io.deleteQuietly
 import org.junit.Assert
 import org.junit.Assume
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.experimental.runners.Enclosed
@@ -36,6 +37,11 @@ class ChronicleGitServiceTest {
         fun doSetUp() {
             root.deleteQuietly(recursive = true)
             root.createDirectories()
+        }
+
+        @After
+        fun doTearDown() {
+            root.deleteQuietly(recursive = true)
         }
 
         @Test
@@ -124,6 +130,11 @@ class ChronicleGitServiceTest {
             assumeGitAvailable()
             root.deleteQuietly(recursive = true)
             root.createDirectories()
+        }
+
+        @After
+        fun doTearDown() {
+            root.deleteQuietly(recursive = true)
         }
 
         @Test

@@ -29,17 +29,31 @@ class ParadoxLocalisationFoldingBuilderTest : BasePlatformTestCase(), ChronicleT
     @Test
     fun testCommentFolding_expand_true_whenNotCollapsedByDefault() {
         val folding = ChronicleSettings.getInstance().state.folding
-        folding.comments = true
-        folding.commentsByDefault = false
-        myFixture.testFoldingWithCollapseStatus("$testDataPath/localisation/folding/folding_comment_expand_true.test.yml")
+        val prevComments = folding.comments
+        val prevCommentsByDefault = folding.commentsByDefault
+        try {
+            folding.comments = true
+            folding.commentsByDefault = false
+            myFixture.testFoldingWithCollapseStatus("$testDataPath/localisation/folding/folding_comment_expand_true.test.yml")
+        } finally {
+            folding.comments = prevComments
+            folding.commentsByDefault = prevCommentsByDefault
+        }
     }
 
     @Test
     fun testCommentFolding_expand_false_whenCollapsedByDefault() {
         val folding = ChronicleSettings.getInstance().state.folding
-        folding.comments = true
-        folding.commentsByDefault = true
-        myFixture.testFoldingWithCollapseStatus("$testDataPath/localisation/folding/folding_comment_expand_false.test.yml")
+        val prevComments = folding.comments
+        val prevCommentsByDefault = folding.commentsByDefault
+        try {
+            folding.comments = true
+            folding.commentsByDefault = true
+            myFixture.testFoldingWithCollapseStatus("$testDataPath/localisation/folding/folding_comment_expand_false.test.yml")
+        } finally {
+            folding.comments = prevComments
+            folding.commentsByDefault = prevCommentsByDefault
+        }
     }
 
     @Test

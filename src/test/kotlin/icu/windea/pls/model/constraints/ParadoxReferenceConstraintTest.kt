@@ -41,12 +41,15 @@ class ParadoxReferenceConstraintTest : BasePlatformTestCase(), ChronicleTestScop
     }
 
     @Test
-    fun canResolveReference_scriptedVariableReferenceAndLocalisationNodes() {
+    fun canResolveReference_scriptedVariableReference() {
         myFixture.configureByText("test.txt", "k = <caret>@var_1")
         val refElement = myFixture.findElementAtCaret()?.parentOfType<ParadoxScriptedVariableReference>(withSelf = true)!!
         Assert.assertTrue(ParadoxReferenceConstraint.ScriptedVariable.canResolveReference(refElement))
         Assert.assertFalse(ParadoxReferenceConstraint.Definition.canResolveReference(refElement))
+    }
 
+    @Test
+    fun canResolveReference_localisationNodes() {
         myFixture.configureByText("test.yml", "l_english:\n k:0 \"<caret>\u00A3gfx_icon\u00A3 \u0024param\u0024\"")
         val icon = myFixture.findElementAtCaret()?.parentOfType<ParadoxLocalisationIcon>(withSelf = true)!!
         Assert.assertTrue(ParadoxReferenceConstraint.Definition.canResolveReference(icon))
