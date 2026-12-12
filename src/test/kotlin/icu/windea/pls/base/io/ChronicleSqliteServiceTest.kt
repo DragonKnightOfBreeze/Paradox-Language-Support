@@ -1,6 +1,5 @@
 package icu.windea.pls.base.io
 
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.junit.Assert
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,7 +15,7 @@ import kotlin.io.path.deleteIfExists
  * @see ChronicleSqliteServiceImpl
  */
 @RunWith(JUnit4::class)
-class ChronicleSqliteServiceTest : BasePlatformTestCase() {
+class ChronicleSqliteServiceTest {
     private val service = ChronicleSqliteServiceImpl()
 
     @Test
