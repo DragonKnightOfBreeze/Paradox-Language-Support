@@ -42,6 +42,8 @@ class MissingLocalisationInspectionTest : BasePlatformTestCase(), ChronicleTestS
         myFixture.enableInspections(inspection)
     }
 
+    // region Definition and Modifier Checks
+
     @Test
     fun checkPrimaryForDefinitions_disabled_doesNotReportPrimary() {
         enableInspection {
@@ -150,4 +152,6 @@ class MissingLocalisationInspectionTest : BasePlatformTestCase(), ChronicleTestS
         IndexingTestUtil.waitUntilIndexesAreReady(project)
         myFixture.checkHighlighting()
     }
+
+    // endregion
 }

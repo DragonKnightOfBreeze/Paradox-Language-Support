@@ -38,6 +38,8 @@ class ParadoxScriptedVariableInlineProcessorTest : BasePlatformTestCase(), Chron
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Reflection Helpers
+
     private fun BaseRefactoringProcessor.callFindUsages(): Array<UsageInfo> {
         val method = BaseRefactoringProcessor::class.java.getDeclaredMethod("findUsages")
         method.isAccessible = true
@@ -56,6 +58,10 @@ class ParadoxScriptedVariableInlineProcessorTest : BasePlatformTestCase(), Chron
         method.isAccessible = true
         return method.invoke(this) as String?
     }
+
+    // endregion
+
+    // region Test Cases
 
     @Test
     fun testInlineThisOnly_keepsDeclarationAndOtherUsages() {
@@ -223,4 +229,6 @@ class ParadoxScriptedVariableInlineProcessorTest : BasePlatformTestCase(), Chron
 
         Assert.assertTrue(processor.callFindUsages().isEmpty())
     }
+
+    // endregion
 }

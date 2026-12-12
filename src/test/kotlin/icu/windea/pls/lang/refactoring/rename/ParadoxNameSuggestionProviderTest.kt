@@ -35,6 +35,8 @@ class ParadoxNameSuggestionProviderTest : BasePlatformTestCase(), ChronicleTestS
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Name Suggestions
+
     @Test
     fun testNonParadoxLanguageAndUnsupportedElement_returnsNull() {
         val cwtFile = myFixture.configureByText("suggestion.test.cwt", "foo_bar = scalar")
@@ -174,4 +176,6 @@ class ParadoxNameSuggestionProviderTest : BasePlatformTestCase(), ChronicleTestS
         Assert.assertNotNull(provider.getSuggestedNames(injectProp, contextLeaf, injectResult))
         Assert.assertEquals(setOf("effect"), injectResult)
     }
+
+    // endregion
 }

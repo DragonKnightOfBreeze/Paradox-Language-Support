@@ -37,6 +37,8 @@ class ParadoxScriptedTriggerInlineProcessorTest : BasePlatformTestCase(), Chroni
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Reflection Helpers
+
     private fun BaseRefactoringProcessor.callFindUsages(): Array<UsageInfo> {
         val method = BaseRefactoringProcessor::class.java.getDeclaredMethod("findUsages")
         method.isAccessible = true
@@ -55,6 +57,10 @@ class ParadoxScriptedTriggerInlineProcessorTest : BasePlatformTestCase(), Chroni
         method.isAccessible = true
         return method.invoke(this) as String?
     }
+
+    // endregion
+
+    // region Test Cases
 
     @Test
     fun testInlineThisOnly_negatedCallWrapsInNotBlock() {
@@ -208,4 +214,6 @@ class ParadoxScriptedTriggerInlineProcessorTest : BasePlatformTestCase(), Chroni
             file.text.trim()
         )
     }
+
+    // endregion
 }

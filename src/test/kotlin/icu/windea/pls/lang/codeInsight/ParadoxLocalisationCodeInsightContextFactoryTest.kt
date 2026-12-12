@@ -38,6 +38,8 @@ class ParadoxLocalisationCodeInsightContextFactoryTest : BasePlatformTestCase(),
 
     private fun englishLocale() = listOf(ParadoxLocaleManager.getLocaleConfig("l_english")!!)
 
+    // region Context Factory Resolution
+
     @Test
     fun fromModifier_modifierConfig_buildsModifierContext() {
         markFileInfo(ParadoxGameType.Stellaris, "common/test_loc_items/test.txt")
@@ -111,29 +113,38 @@ class ParadoxLocalisationCodeInsightContextFactoryTest : BasePlatformTestCase(),
     }
 
     @Test
-    fun fromDefinition_respectsCheckPrimaryForDefinitionsOption() {
+    fun fromDefinition_primaryDisabled_doesNotCheckPrimary() {
         markFileInfo(ParadoxGameType.Stellaris, "common/test_loc_items/test.txt")
         myFixture.configureByText("test.txt", "<caret>item_a = {}")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val definition = myFixture.findElementAtCaret()?.parentOfType<ParadoxScriptProperty>()!!
-
         myFixture.enableInspections(MissingLocalisationInspection().apply {
             checkForDefinitions = true
             checkPrimaryForDefinitions = false
             checkOptionalForDefinitions = false
         })
-        val contextPrimaryDisabled = ParadoxLocalisationCodeInsightContextFactory.fromDefinition(definition, locales = englishLocale(), fromInspection = true)!!
-        val primaryInfoDisabled = contextPrimaryDisabled.infos.first { it.type == ParadoxLocalisationCodeInsightInfo.Type.Primary }
-        assertFalse(primaryInfoDisabled.check)
+        val context = ParadoxLocalisationCodeInsightContextFactory.fromDefinition(definition, locales = englishLocale(), fromInspection = true)!!
+        val primaryInfo = context.infos.first { it.type == ParadoxLocalisationCodeInsightInfo.Type.Primary }
+        assertFalse(primaryInfo.check)
+    }
 
+    @Test
+    fun fromDefinition_primaryEnabled_checksPrimary() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/test_loc_items/test.txt")
+        myFixture.configureByText("test.txt", "<caret>item_a = {}")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val definition = myFixture.findElementAtCaret()?.parentOfType<ParadoxScriptProperty>()!!
         myFixture.enableInspections(MissingLocalisationInspection().apply {
             checkForDefinitions = true
             checkPrimaryForDefinitions = true
             checkOptionalForDefinitions = false
         })
-        val contextPrimaryEnabled = ParadoxLocalisationCodeInsightContextFactory.fromDefinition(definition, locales = englishLocale(), fromInspection = true)!!
-        val primaryInfoEnabled = contextPrimaryEnabled.infos.first { it.type == ParadoxLocalisationCodeInsightInfo.Type.Primary }
-        assertTrue(primaryInfoEnabled.check)
+        val context = ParadoxLocalisationCodeInsightContextFactory.fromDefinition(definition, locales = englishLocale(), fromInspection = true)!!
+        val primaryInfo = context.infos.first { it.type == ParadoxLocalisationCodeInsightInfo.Type.Primary }
+        assertTrue(primaryInfo.check)
     }
+
+    // endregion
 }

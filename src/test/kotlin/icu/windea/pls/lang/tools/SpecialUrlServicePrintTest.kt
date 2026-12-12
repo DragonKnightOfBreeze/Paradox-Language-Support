@@ -5,15 +5,15 @@ import icu.windea.pls.core.util.tupleOf
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleAssume
 import icu.windea.pls.test.ParallelMethodRunner
-import icu.windea.pls.test.collectMatrixFailures
 import kotlinx.coroutines.runBlocking
-import org.junit.Assert
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.net.HttpURLConnection
 import java.net.URI
 
 /**
+ * 仅用于格式化打印 URL 诊断信息，不包含断言；URL 可达性断言由 `SpecialUrlServiceTest` 承担。
+ *
  * @see SpecialUrlService
  * @see SpecialUrlServiceImpl
  */
@@ -33,13 +33,12 @@ class SpecialUrlServicePrintTest {
     // region 辅助方法
 
     /**
-     * 检查 HTTP(S) URL 的响应状态码。
-     * steam:// 协议链接跳过检查（无法通过 HTTP 校验）。
+     * 检查 HTTP(S) URL 的响应状态码，仅用于打印诊断信息。
      *
-     * @return HTTP 状态码；若请求失败或协议被跳过返回负值
+     * @return HTTP 状态码；steam:// 协议等无需校验的链接返回 `null`；请求失败或不可达返回 `-1`
      */
-    private fun checkUrl(url: String): Int {
-        if (service.isSteamUrl(url)) return -1 // steam:// 协议，跳过
+    private fun checkUrl(url: String): Int? {
+        if (service.isSteamUrl(url)) return null // steam:// 协议，跳过 HTTP 校验
         var conn: HttpURLConnection? = null
         return try {
             conn = URI(url).toURL().openConnection() as HttpURLConnection
@@ -59,25 +58,21 @@ class SpecialUrlServicePrintTest {
     /**
      * 打印 URL 条目，格式化输出名称、辅助 ID、URL，以及可访问性状态。
      */
-    private fun printUrlEntry(label: String, id: String?, url: String, statusCode: Int) {
+    private fun printUrlEntry(label: String, id: String?, url: String, statusCode: Int?) {
         val idPart = if (id != null) " [$id]" else ""
         val statusPart = when {
-            service.isSteamUrl(url) -> " (steam://)"
+            statusCode == null -> " (steam:// or skipped)"
             statusCode in 200..299 -> " (accessible, $statusCode)"
-            statusCode < 0 -> " (check skipped or unreachable)"
-            statusCode in toleratedStatusCodes -> " (blocked or rate-limited, $statusCode; tolerated)"
+            statusCode < 0 -> " (request failed or unreachable)"
+            statusCode in toleratedStatusCodes -> " (blocked or rate-limited, $statusCode)"
             else -> " (inaccessible, $statusCode)"
         }
         println("  $label$idPart: $url$statusPart")
     }
 
-    private fun checkAccessibleOrTolerated(code: Int): Boolean {
-        return code in 200..299 || code < 0 || code in toleratedStatusCodes
-    }
-
     private companion object {
         /**
-         * 可容忍的 HTTP 状态码：站点可达，但对自动化请求进行了拦截或限流。
+         * 用于打印诊断标签的 HTTP 状态码：站点可达，但对自动化请求进行了拦截或限流。
          *
          * - `403`：拒绝访问，可能由 WAF/反爬策略触发。
          * - `427`：Paradox Wikis 对自动化请求返回的非标准反爬状态码。
@@ -96,20 +91,14 @@ class SpecialUrlServicePrintTest {
         ChronicleAssume.includeRemote()
 
         println("=== Steam Game Store URLs (website) ===")
-        val tuple = runBlocking {
+        val results = runBlocking {
             gameTypes.mapConcurrent { gameType ->
                 val url = service.getSteamGameStoreUrl(gameType.steamId)
-                val code = checkUrl(url)
-                tupleOf(gameType, url, code)
+                tupleOf(gameType, url, checkUrl(url))
             }
         }
-        collectMatrixFailures("Steam game store URLs") {
-            for ((gameType, url, code) in tuple) {
-                printUrlEntry(gameType.title, gameType.id, url, code)
-                runCase(gameType.id) {
-                    Assert.assertTrue("URL is inaccessible: $url (HTTP $code)", checkAccessibleOrTolerated(code))
-                }
-            }
+        for ((gameType, url, code) in results) {
+            printUrlEntry(gameType.title, gameType.id, url, code)
         }
     }
 
@@ -118,20 +107,14 @@ class SpecialUrlServicePrintTest {
         ChronicleAssume.includeRemote()
 
         println("=== Steam Game Workshop URLs (website) ===")
-        val tuple = runBlocking {
+        val results = runBlocking {
             gameTypes.mapConcurrent { gameType ->
                 val url = service.getSteamGameWorkshopUrl(gameType.steamId)
-                val code = checkUrl(url)
-                tupleOf(gameType, url, code)
+                tupleOf(gameType, url, checkUrl(url))
             }
         }
-        collectMatrixFailures("Steam game workshop URLs") {
-            for ((gameType, url, code) in tuple) {
-                printUrlEntry(gameType.title, gameType.id, url, code)
-                runCase(gameType.id) {
-                    Assert.assertTrue("URL is inaccessible: $url (HTTP $code)", checkAccessibleOrTolerated(code))
-                }
-            }
+        for ((gameType, url, code) in results) {
+            printUrlEntry(gameType.title, gameType.id, url, code)
         }
     }
 
@@ -141,12 +124,7 @@ class SpecialUrlServicePrintTest {
 
         println("=== Steam Workshop Item URLs (website) ===")
         val url = service.getSteamWorkshopUrl(testModSteamId)
-        val code = checkUrl(url)
-        printUrlEntry(testModName, testModSteamId, url, code)
-        Assert.assertTrue(
-            "Steam workshop item URL is inaccessible for $testModName [$testModSteamId]: $url (HTTP $code)",
-            checkAccessibleOrTolerated(code),
-        )
+        printUrlEntry(testModName, testModSteamId, url, checkUrl(url))
     }
 
     // endregion
@@ -158,7 +136,7 @@ class SpecialUrlServicePrintTest {
         println("=== Steam Game Store URLs (steam://) ===")
         for (gameType in gameTypes) {
             val url = service.getSteamGameStoreUrlInSteam(gameType.steamId)
-            printUrlEntry(gameType.title, gameType.id, url, -1)
+            printUrlEntry(gameType.title, gameType.id, url, null)
         }
     }
 
@@ -167,7 +145,7 @@ class SpecialUrlServicePrintTest {
         println("=== Steam Game Workshop URLs (steam://) ===")
         for (gameType in gameTypes) {
             val url = service.getSteamGameWorkshopUrlInSteam(gameType.steamId)
-            printUrlEntry(gameType.title, gameType.id, url, -1)
+            printUrlEntry(gameType.title, gameType.id, url, null)
         }
     }
 
@@ -175,7 +153,7 @@ class SpecialUrlServicePrintTest {
     fun getSteamWorkshopUrlInSteam() {
         println("=== Steam Workshop Item URLs (steam://) ===")
         val url = service.getSteamWorkshopUrlInSteam(testModSteamId)
-        printUrlEntry(testModName, testModSteamId, url, -1)
+        printUrlEntry(testModName, testModSteamId, url, null)
     }
 
     @Test
@@ -183,7 +161,7 @@ class SpecialUrlServicePrintTest {
         println("=== Steam Game Launch URLs (steam://) ===")
         for (gameType in gameTypes) {
             val url = service.getSteamGameLaunchUrl(gameType.steamId)
-            printUrlEntry(gameType.title, gameType.id, url, -1)
+            printUrlEntry(gameType.title, gameType.id, url, null)
         }
     }
 
@@ -196,7 +174,7 @@ class SpecialUrlServicePrintTest {
         ChronicleAssume.includeRemote()
 
         println("=== SteamDB App URLs ===")
-        // SteamDB 对自动化请求返回 403，只打印、不断言
+        // SteamDB 对自动化请求返回 403，只打印、不拨测
         for (gameType in gameTypes) {
             val url = service.getSteamDbAppUrl(gameType.steamId)
             println("  ${gameType.title} [${gameType.id}]: $url (check skipped: SteamDB blocks automated requests)")
@@ -212,21 +190,15 @@ class SpecialUrlServicePrintTest {
         ChronicleAssume.includeRemote()
 
         println("=== Paradox Mods Game URLs ===")
-        val tuple = runBlocking {
+        val results = runBlocking {
             gameTypes.mapConcurrent { gameType ->
                 val gameId = gameType.gameId.takeIf { it.isNotEmpty() } ?: return@mapConcurrent null
                 val url = service.getParadoxModsGameUrl(gameId)
-                val code = checkUrl(url)
-                tupleOf(gameType, url, code)
+                tupleOf(gameType, url, checkUrl(url))
             }.filterNotNull()
         }
-        collectMatrixFailures("Paradox Mods game URLs") {
-            for ((gameType, url, code) in tuple) {
-                printUrlEntry(gameType.title, gameType.id, url, code)
-                runCase(gameType.id) {
-                    Assert.assertTrue("URL is inaccessible: $url (HTTP $code)", checkAccessibleOrTolerated(code))
-                }
-            }
+        for ((gameType, url, code) in results) {
+            printUrlEntry(gameType.title, gameType.id, url, code)
         }
     }
 
@@ -240,12 +212,7 @@ class SpecialUrlServicePrintTest {
         val pdxModId = "4519" // 一个已知存在于 Paradox Mods 的模组 ID（来自之前验证）
         val pdxModName = "anime road to 56"
         val url = service.getParadoxModsModUrl(pdxModId)
-        val code = checkUrl(url)
-        printUrlEntry(pdxModName, pdxModId, url, code)
-        Assert.assertTrue(
-            "Paradox Mods mod URL is inaccessible for $pdxModName [$pdxModId]: $url (HTTP $code)",
-            checkAccessibleOrTolerated(code),
-        )
+        printUrlEntry(pdxModName, pdxModId, url, checkUrl(url))
     }
 
     // endregion
@@ -257,20 +224,14 @@ class SpecialUrlServicePrintTest {
         ChronicleAssume.includeRemote()
 
         println("=== Game Forum URLs ===")
-        val tuple = runBlocking {
+        val results = runBlocking {
             gameTypes.mapConcurrent { gameType ->
                 val url = service.getGameForumUrl(gameType) ?: return@mapConcurrent null
-                val code = checkUrl(url)
-                tupleOf(gameType, url, code)
+                tupleOf(gameType, url, checkUrl(url))
             }.filterNotNull()
         }
-        collectMatrixFailures("Game forum URLs") {
-            for ((gameType, url, code) in tuple) {
-                printUrlEntry(gameType.title, gameType.id, url, code)
-                runCase(gameType.id) {
-                    Assert.assertTrue("URL is inaccessible: $url (HTTP $code)", checkAccessibleOrTolerated(code))
-                }
-            }
+        for ((gameType, url, code) in results) {
+            printUrlEntry(gameType.title, gameType.id, url, code)
         }
     }
 
@@ -279,20 +240,14 @@ class SpecialUrlServicePrintTest {
         ChronicleAssume.includeRemote()
 
         println("=== Game Wiki URLs ===")
-        val tuple = runBlocking {
+        val results = runBlocking {
             gameTypes.mapConcurrent { gameType ->
                 val url = service.getGameWikiUrl(gameType)
-                val code = checkUrl(url)
-                tupleOf(gameType, url, code)
+                tupleOf(gameType, url, checkUrl(url))
             }
         }
-        collectMatrixFailures("Game wiki URLs") {
-            for ((gameType, url, code) in tuple) {
-                printUrlEntry(gameType.title, gameType.id, url, code)
-                runCase(gameType.id) {
-                    Assert.assertTrue("URL is inaccessible: $url (HTTP $code)", checkAccessibleOrTolerated(code))
-                }
-            }
+        for ((gameType, url, code) in results) {
+            printUrlEntry(gameType.title, gameType.id, url, code)
         }
     }
 

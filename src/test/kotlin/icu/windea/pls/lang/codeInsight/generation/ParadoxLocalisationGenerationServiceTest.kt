@@ -25,16 +25,33 @@ import org.junit.runners.JUnit4
 class ParadoxLocalisationGenerationServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     override fun getTestDataPath() = "src/test/testData"
 
+    private var oldStrategy = ParadoxLocalisationGenerationStrategy.EmptyText
+    private var oldStrategyText: String? = null
+    private var oldStrategyLocale: String? = null
+    private var oldBlankLineBetweenGroups = false
+
     @Before
     fun doSetUp() {
         markIntegrationTest()
         markRootDirectory("features/codeInsight_extra")
         markConfigDirectory("features/codeInsight_extra/.config")
         initConfigGroups(project, ParadoxGameType.Stellaris)
+        val generationSettings = ChronicleSettings.getInstance().state.generation
+        oldStrategy = generationSettings.localisationStrategy
+        oldStrategyText = generationSettings.localisationStrategyText
+        oldStrategyLocale = generationSettings.localisationStrategyLocale
+        oldBlankLineBetweenGroups = generationSettings.blankLineBetweenLocalisationGroups
     }
 
     @After
-    fun doTearDown() = clearIntegrationTest()
+    fun doTearDown() {
+        val generationSettings = ChronicleSettings.getInstance().state.generation
+        generationSettings.localisationStrategy = oldStrategy
+        generationSettings.localisationStrategyText = oldStrategyText
+        generationSettings.localisationStrategyLocale = oldStrategyLocale
+        generationSettings.blankLineBetweenLocalisationGroups = oldBlankLineBetweenGroups
+        clearIntegrationTest()
+    }
 
     private fun item(name: String, context: ParadoxLocalisationCodeInsightContext): ParadoxLocalisationGenerationElement.Item {
         val info = ParadoxLocalisationCodeInsightInfo(
@@ -138,8 +155,7 @@ class ParadoxLocalisationGenerationServiceTest : BasePlatformTestCase(), Chronic
 
     // region Text Rendering & File Generation
 
-    @Test
-    fun getFileText_supportsEmptySpecificAndFromLocaleStrategiesAndBlankLines() {
+    private fun configureGenerationContext(): ParadoxLocalisationGenerationContext {
         val targetLocale = ParadoxLocaleManager.getLocaleConfig("l_simp_chinese")!!
         markFileInfo(ParadoxGameType.Stellaris, "localisation/english/00_ref_l_english.yml")
         myFixture.configureByText("00_ref_l_english.yml", "l_english:\n KEY_ONE: \"Reference Text\"")
@@ -150,47 +166,55 @@ class ParadoxLocalisationGenerationServiceTest : BasePlatformTestCase(), Chronic
 
         val child1 = ParadoxLocalisationGenerationContext(project, contextFile, targetLocale, infos = listOf(ParadoxLocalisationGenerationInfo("KEY_ONE")))
         val child2 = ParadoxLocalisationGenerationContext(project, contextFile, targetLocale, infos = listOf(ParadoxLocalisationGenerationInfo("KEY_TWO"), ParadoxLocalisationGenerationInfo("KEY_EXPLICIT", "Explicit")))
-        val rootContext = ParadoxLocalisationGenerationContext(project, contextFile, targetLocale, "Gen Tip", children = listOf(child1, child2))
+        return ParadoxLocalisationGenerationContext(project, contextFile, targetLocale, "Gen Tip", children = listOf(child1, child2))
+    }
 
+    @Test
+    fun getFileText_emptyTextStrategy_withBlankLineBetweenGroups() {
         val generationSettings = ChronicleSettings.getInstance().state.generation
-        val prevStrategy = generationSettings.localisationStrategy
-        val prevText = generationSettings.localisationStrategyText
-        val prevLocale = generationSettings.localisationStrategyLocale
-        val prevBlank = generationSettings.blankLineBetweenLocalisationGroups
-        try {
-            generationSettings.localisationStrategy = ParadoxLocalisationGenerationStrategy.EmptyText
-            generationSettings.blankLineBetweenLocalisationGroups = true
-            assertEquals(
-                "l_simp_chinese:\n KEY_ONE: \"\"\n\n KEY_TWO: \"\"\n KEY_EXPLICIT: \"Explicit\"",
-                ParadoxLocalisationGenerationService.getFileText(rootContext),
-            )
+        generationSettings.localisationStrategy = ParadoxLocalisationGenerationStrategy.EmptyText
+        generationSettings.blankLineBetweenLocalisationGroups = true
 
-            generationSettings.localisationStrategy = ParadoxLocalisationGenerationStrategy.SpecificText
-            generationSettings.localisationStrategyText = "TODO"
-            generationSettings.blankLineBetweenLocalisationGroups = false
-            assertEquals(
-                "l_simp_chinese:\n KEY_ONE: \"TODO\"\n KEY_TWO: \"TODO\"\n KEY_EXPLICIT: \"Explicit\"",
-                ParadoxLocalisationGenerationService.getFileText(rootContext),
-            )
+        assertEquals(
+            "l_simp_chinese:\n KEY_ONE: \"\"\n\n KEY_TWO: \"\"\n KEY_EXPLICIT: \"Explicit\"",
+            ParadoxLocalisationGenerationService.getFileText(configureGenerationContext()),
+        )
+    }
 
-            generationSettings.localisationStrategy = ParadoxLocalisationGenerationStrategy.FromLocale
-            generationSettings.localisationStrategyLocale = "l_english"
-            assertEquals(
-                "l_simp_chinese:\n KEY_ONE: \"Reference Text\"\n KEY_TWO: \"\"\n KEY_EXPLICIT: \"Explicit\"",
-                ParadoxLocalisationGenerationService.getFileText(rootContext),
-            )
+    @Test
+    fun getFileText_specificTextStrategy_withoutBlankLineBetweenGroups() {
+        val generationSettings = ChronicleSettings.getInstance().state.generation
+        generationSettings.localisationStrategy = ParadoxLocalisationGenerationStrategy.SpecificText
+        generationSettings.localisationStrategyText = "TODO"
+        generationSettings.blankLineBetweenLocalisationGroups = false
 
-            val generatedFile = ParadoxLocalisationGenerationService.generateFile(rootContext)
-            assertEquals("generated_localisations_l_simp_chinese.yml", generatedFile.name)
-            assertTrue(VirtualFileBomService.hasBom(generatedFile, VirtualFileBomService.utf8Bom))
-            assertEquals(targetLocale, generatedFile.getUserData(ParadoxLocalisationGenerationService.fileLocaleKey))
-            assertEquals("Gen Tip", generatedFile.getUserData(ParadoxLocalisationGenerationService.fileTooltipKey))
-        } finally {
-            generationSettings.localisationStrategy = prevStrategy
-            generationSettings.localisationStrategyText = prevText
-            generationSettings.localisationStrategyLocale = prevLocale
-            generationSettings.blankLineBetweenLocalisationGroups = prevBlank
-        }
+        assertEquals(
+            "l_simp_chinese:\n KEY_ONE: \"TODO\"\n KEY_TWO: \"TODO\"\n KEY_EXPLICIT: \"Explicit\"",
+            ParadoxLocalisationGenerationService.getFileText(configureGenerationContext()),
+        )
+    }
+
+    @Test
+    fun getFileText_fromLocaleStrategy_doesNotKeepSurroundingQuotes() {
+        val generationSettings = ChronicleSettings.getInstance().state.generation
+        generationSettings.localisationStrategy = ParadoxLocalisationGenerationStrategy.FromLocale
+        generationSettings.localisationStrategyLocale = "l_english"
+        generationSettings.blankLineBetweenLocalisationGroups = false
+
+        assertEquals(
+            "l_simp_chinese:\n KEY_ONE: \"Reference Text\"\n KEY_TWO: \"\"\n KEY_EXPLICIT: \"Explicit\"",
+            ParadoxLocalisationGenerationService.getFileText(configureGenerationContext()),
+        )
+    }
+
+    @Test
+    fun generateFile_setsLocaleAndTooltipMetadata() {
+        val targetLocale = ParadoxLocaleManager.getLocaleConfig("l_simp_chinese")!!
+        val generatedFile = ParadoxLocalisationGenerationService.generateFile(configureGenerationContext())
+        assertEquals("generated_localisations_l_simp_chinese.yml", generatedFile.name)
+        assertTrue(VirtualFileBomService.hasBom(generatedFile, VirtualFileBomService.utf8Bom))
+        assertEquals(targetLocale, generatedFile.getUserData(ParadoxLocalisationGenerationService.fileLocaleKey))
+        assertEquals("Gen Tip", generatedFile.getUserData(ParadoxLocalisationGenerationService.fileTooltipKey))
     }
 
     // endregion

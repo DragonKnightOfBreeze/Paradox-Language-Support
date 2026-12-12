@@ -227,10 +227,9 @@ class ParadoxDocumentationTest : BasePlatformTestCase(), ChronicleTestScope {
         val paramOffset = effFile.text.indexOf("PARAM")
         val paramPsi = effFile.findElementAt(paramOffset)!!.parentOfType<ParadoxScriptParameter>(withSelf = true)!!
         val paramLight = ParadoxParameterService.resolveParameter(paramPsi)
-        if (paramLight != null) {
-            val html = ParadoxDocumentationManager.compute(paramLight, effFile, hint = false)!!.toString()
-            assertTrue(html.contains("PARAM"))
-        }
+        assertNotNull("Expected a resolved parameter light element", paramLight)
+        val html = ParadoxDocumentationManager.compute(paramLight!!, effFile, hint = false)!!.toString()
+        assertTrue(html.contains("PARAM"))
 
         // QuickDocTextService returns empty list cleanly for unannotated element
         assertTrue(ParadoxDocumentationService.listQuickDocText(effFile).isEmpty())

@@ -30,7 +30,10 @@ class CopyLocalisationIntentionTest : BasePlatformTestCase(), ChronicleTestScope
     fun doSetUp() = markIntegrationTest()
 
     @After
-    fun doTearDown() = clearIntegrationTest()
+    fun doTearDown() {
+        CopyPasteManager.getInstance().setContents(StringSelection(""))
+        clearIntegrationTest()
+    }
 
     private fun waitForClipboard(expected: String) {
         val deadline = System.currentTimeMillis() + 5000L
@@ -73,7 +76,7 @@ class CopyLocalisationIntentionTest : BasePlatformTestCase(), ChronicleTestScope
     }
 
     @Test
-    fun testCopySingleAndSelectionAndLocaleAll() {
+    fun testCopySingle() {
         CopyPasteManager.getInstance().setContents(StringSelection(""))
         myFixture.configureByText(
             "copy_single_l_english.test.yml",
@@ -85,7 +88,10 @@ class CopyLocalisationIntentionTest : BasePlatformTestCase(), ChronicleTestScope
         )
         intention.invoke(project, myFixture.editor, myFixture.file)
         waitForClipboard("k1:0 \"Hello\"")
+    }
 
+    @Test
+    fun testCopyLocaleAll() {
         CopyPasteManager.getInstance().setContents(StringSelection(""))
         myFixture.configureByText(
             "copy_locale_l_english.test.yml",
@@ -97,7 +103,10 @@ class CopyLocalisationIntentionTest : BasePlatformTestCase(), ChronicleTestScope
         )
         intention.invoke(project, myFixture.editor, myFixture.file)
         waitForClipboard("k1:0 \"Hello\"\nk2:0 \"World\"")
+    }
 
+    @Test
+    fun testCopySelection() {
         CopyPasteManager.getInstance().setContents(StringSelection(""))
         myFixture.configureByText(
             "copy_selection_l_english.test.yml",

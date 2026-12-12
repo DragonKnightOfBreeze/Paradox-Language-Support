@@ -2,8 +2,6 @@ package icu.windea.pls.lang.analysis
 
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import icu.windea.pls.core.collections.orNull
-import icu.windea.pls.core.orNull
 import icu.windea.pls.core.toClasspathUrl
 import icu.windea.pls.lang.analysis.util.ParadoxRootMetadataUtil
 import org.junit.Assert
@@ -27,7 +25,12 @@ class ParadoxRootMetadataUtilTest : BasePlatformTestCase() {
         val info = ParadoxRootMetadataUtil.getLauncherSettingsJsonInfo(path)
         Assert.assertNotNull(info)
         info!!
-        Assert.assertNotNull(info.version?.orNull())
+        Assert.assertEquals("stellaris", info.gameId)
+        Assert.assertEquals("Cetus v4.3.2 (171a)", info.version)
+        Assert.assertEquals("v4.3.2", info.rawVersion)
+        Assert.assertEquals("steam", info.distPlatform)
+        Assert.assertEquals("./stellaris.exe", info.exePath)
+        Assert.assertEquals(listOf("-gdpr-compliant"), info.exeArgs)
     }
 
     @Test
@@ -37,8 +40,12 @@ class ParadoxRootMetadataUtilTest : BasePlatformTestCase() {
         val info = ParadoxRootMetadataUtil.getMetadataJsonInfo(path)
         Assert.assertNotNull(info)
         info!!
-        Assert.assertNotNull(info.name.orNull())
-        Assert.assertNotNull(info.version?.orNull())
+        Assert.assertEquals("Chapters of the Chronicle", info.name)
+        Assert.assertEquals("chronicle.chapters", info.id)
+        Assert.assertEquals("1.0", info.version)
+        Assert.assertEquals("victoria3", info.gameId)
+        Assert.assertEquals("thumbnail.png", info.picture)
+        Assert.assertEquals("*", info.supportedGameVersion)
     }
 
     @Test
@@ -48,11 +55,11 @@ class ParadoxRootMetadataUtilTest : BasePlatformTestCase() {
         val info = ParadoxRootMetadataUtil.getDescriptorModInfo(path)
         Assert.assertNotNull(info)
         info!!
-        Assert.assertNotNull(info.name.orNull())
-        Assert.assertNotNull(info.version?.orNull())
-        Assert.assertNotNull(info.picture?.orNull())
-        Assert.assertNotNull(info.tags.orNull())
-        Assert.assertNotNull(info.supportedVersion?.orNull())
+        Assert.assertEquals("Chapters of the Chronicle", info.name)
+        Assert.assertEquals("1.0", info.version)
+        Assert.assertEquals("thumbnail.png", info.picture)
+        Assert.assertEquals(setOf("narrative"), info.tags)
+        Assert.assertEquals("*", info.supportedVersion)
     }
 
     // endregion

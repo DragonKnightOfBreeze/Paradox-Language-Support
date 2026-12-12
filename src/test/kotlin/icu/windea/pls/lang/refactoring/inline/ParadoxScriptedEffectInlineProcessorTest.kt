@@ -37,6 +37,8 @@ class ParadoxScriptedEffectInlineProcessorTest : BasePlatformTestCase(), Chronic
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Reflection Helpers
+
     private fun BaseRefactoringProcessor.callFindUsages(): Array<UsageInfo> {
         val method = BaseRefactoringProcessor::class.java.getDeclaredMethod("findUsages")
         method.isAccessible = true
@@ -55,6 +57,10 @@ class ParadoxScriptedEffectInlineProcessorTest : BasePlatformTestCase(), Chronic
         method.isAccessible = true
         return method.invoke(this) as String?
     }
+
+    // endregion
+
+    // region Test Cases
 
     @Test
     fun testInlineThisOnly_simpleAndPreservesDeclaration() {
@@ -205,4 +211,6 @@ class ParadoxScriptedEffectInlineProcessorTest : BasePlatformTestCase(), Chronic
             file.text.trim()
         )
     }
+
+    // endregion
 }

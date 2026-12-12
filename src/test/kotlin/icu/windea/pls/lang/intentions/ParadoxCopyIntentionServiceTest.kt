@@ -36,15 +36,14 @@ class ParadoxCopyIntentionServiceTest : BasePlatformTestCase(), ChronicleTestSco
         return ActionContext.from(myFixture.editor, myFixture.file)
     }
 
-    @Test
-    fun testScriptedVariableMethods_byNameAndReferenceAndLocalisation() {
+    private fun configureScriptedVariableSources() {
         markFileInfo(ParadoxGameType.Stellaris, "localisation/english/sv_copy_l_english.test.yml")
         myFixture.configureByText(
             "sv_copy_l_english.test.yml",
             """
             l_english:
              hero_cost: "Hero Cost"
-             k1: "Cost ${'$'}@<caret>hero_cost${'$'}"
+             k1: "Cost ${'$'}@hero_cost${'$'}"
             """.trimIndent()
         )
         markFileInfo(ParadoxGameType.Stellaris, "common/scripted_variables/sv_copy.test.txt")
@@ -56,38 +55,9 @@ class ParadoxCopyIntentionServiceTest : BasePlatformTestCase(), ChronicleTestSco
             """.trimIndent()
         )
         IndexingTestUtil.waitUntilIndexesAreReady(project)
-
-        // By name in script
-        markFileInfo(ParadoxGameType.Stellaris, "common/copy_items/sv_copy_ref.test.txt")
-        myFixture.configureByText(
-            "sv_copy_ref.test.txt",
-            """
-            item_1 = {
-                cost = @<caret>hero_cost
-            }
-            """.trimIndent()
-        )
-        val ctxRef = actionContext()
-        Assert.assertEquals("hero_cost", ParadoxCopyIntentionService.getScriptedVariableName(ctxRef))
-        Assert.assertEquals("Hero Cost", ParadoxCopyIntentionService.getScriptedVariablePresentableName(ctxRef))
-
-        // Without presentable localisation
-        markFileInfo(ParadoxGameType.Stellaris, "common/copy_items/sv_copy_plain.test.txt")
-        myFixture.configureByText(
-            "sv_copy_plain.test.txt",
-            """
-            item_2 = {
-                cost = @<caret>plain_var
-            }
-            """.trimIndent()
-        )
-        val ctxPlain = actionContext()
-        Assert.assertEquals("plain_var", ParadoxCopyIntentionService.getScriptedVariableName(ctxPlain))
-        Assert.assertNull(ParadoxCopyIntentionService.getScriptedVariablePresentableName(ctxPlain))
     }
 
-    @Test
-    fun testDefinitionMethods_byNameAndByReference() {
+    private fun configureDefinitionSources() {
         markFileInfo(ParadoxGameType.Stellaris, "localisation/english/def_copy_l_english.test.yml")
         myFixture.configureByText(
             "def_copy_l_english.test.yml",
@@ -105,6 +75,65 @@ class ParadoxCopyIntentionServiceTest : BasePlatformTestCase(), ChronicleTestSco
             }
             """.trimIndent()
         )
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+    }
+
+    // region Scripted Variable
+
+    @Test
+    fun scriptedVariableName_fromReference() {
+        configureScriptedVariableSources()
+        markFileInfo(ParadoxGameType.Stellaris, "common/copy_items/sv_copy_ref.test.txt")
+        myFixture.configureByText(
+            "sv_copy_ref.test.txt",
+            """
+            item_1 = {
+                cost = @<caret>hero_cost
+            }
+            """.trimIndent()
+        )
+        Assert.assertEquals("hero_cost", ParadoxCopyIntentionService.getScriptedVariableName(actionContext()))
+    }
+
+    @Test
+    fun scriptedVariablePresentableName_fromResolvedLocalisation() {
+        configureScriptedVariableSources()
+        markFileInfo(ParadoxGameType.Stellaris, "common/copy_items/sv_copy_ref.test.txt")
+        myFixture.configureByText(
+            "sv_copy_ref.test.txt",
+            """
+            item_1 = {
+                cost = @<caret>hero_cost
+            }
+            """.trimIndent()
+        )
+        Assert.assertEquals("Hero Cost", ParadoxCopyIntentionService.getScriptedVariablePresentableName(actionContext()))
+    }
+
+    @Test
+    fun scriptedVariablePresentableName_withoutLocalisation_isNull() {
+        configureScriptedVariableSources()
+        markFileInfo(ParadoxGameType.Stellaris, "common/copy_items/sv_copy_plain.test.txt")
+        myFixture.configureByText(
+            "sv_copy_plain.test.txt",
+            """
+            item_2 = {
+                cost = @<caret>plain_var
+            }
+            """.trimIndent()
+        )
+        val ctx = actionContext()
+        Assert.assertEquals("plain_var", ParadoxCopyIntentionService.getScriptedVariableName(ctx))
+        Assert.assertNull(ParadoxCopyIntentionService.getScriptedVariablePresentableName(ctx))
+    }
+
+    // endregion
+
+    // region Definition
+
+    @Test
+    fun definitionName_fromSpriteNameField() {
+        configureDefinitionSources()
         markFileInfo(ParadoxGameType.Stellaris, "interface/def_copy_sprites.test.gfx")
         myFixture.configureByText(
             "def_copy_sprites.test.gfx",
@@ -118,12 +147,14 @@ class ParadoxCopyIntentionServiceTest : BasePlatformTestCase(), ChronicleTestSco
         )
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
-        // By name_field in sprite definition
-        val spriteCtx = actionContext()
-        Assert.assertEquals("GFX_alpha_sprite", ParadoxCopyIntentionService.getDefinitionName(spriteCtx))
-        Assert.assertNull(ParadoxCopyIntentionService.getDefinitionPresentableName(spriteCtx))
+        val ctx = actionContext()
+        Assert.assertEquals("GFX_alpha_sprite", ParadoxCopyIntentionService.getDefinitionName(ctx))
+        Assert.assertNull(ParadoxCopyIntentionService.getDefinitionPresentableName(ctx))
+    }
 
-        // By reference in script
+    @Test
+    fun definitionNameAndPresentableName_fromScriptReference() {
+        configureDefinitionSources()
         markFileInfo(ParadoxGameType.Stellaris, "common/copy_items/def_copy_items.test.txt")
         myFixture.configureByText(
             "def_copy_items.test.txt",
@@ -133,13 +164,16 @@ class ParadoxCopyIntentionServiceTest : BasePlatformTestCase(), ChronicleTestSco
             }
             """.trimIndent()
         )
-        val refCtx = actionContext()
-        Assert.assertEquals("alpha_target", ParadoxCopyIntentionService.getDefinitionName(refCtx))
-        Assert.assertEquals("Alpha Target", ParadoxCopyIntentionService.getDefinitionPresentableName(refCtx))
+        val ctx = actionContext()
+        Assert.assertEquals("alpha_target", ParadoxCopyIntentionService.getDefinitionName(ctx))
+        Assert.assertEquals("Alpha Target", ParadoxCopyIntentionService.getDefinitionPresentableName(ctx))
     }
 
-    @Test
-    fun testLocalisationMethods_nameTextPlainAndHtml() {
+    // endregion
+
+    // region Localisation
+
+    private fun configureLocalisationSource(): ActionContext {
         markFileInfo(ParadoxGameType.Stellaris, "localisation/english/loc_copy_l_english.test.yml")
         myFixture.configureByText(
             "loc_copy_l_english.test.yml",
@@ -150,15 +184,30 @@ class ParadoxCopyIntentionServiceTest : BasePlatformTestCase(), ChronicleTestSco
             """.trimIndent()
         )
         IndexingTestUtil.waitUntilIndexesAreReady(project)
+        return actionContext()
+    }
 
-        val keyCtx = actionContext()
-        Assert.assertEquals("main_key", ParadoxCopyIntentionService.getLocalisationName(keyCtx))
-        Assert.assertEquals("Hello §R\$sub_val\$§! [Root.GetName]", ParadoxCopyIntentionService.getLocalisationText(keyCtx))
-        Assert.assertEquals("Hello World [Root.GetName]", ParadoxCopyIntentionService.getLocalisationTextAsPlain(keyCtx))
-        val html = ParadoxCopyIntentionService.getLocalisationTextAsHtml(keyCtx)
-        Assert.assertEquals("Hello World <code>[Root.GetName]</code>", html)
+    @Test
+    fun localisationName_fromKey() {
+        val ctx = configureLocalisationSource()
+        Assert.assertEquals("main_key", ParadoxCopyIntentionService.getLocalisationName(ctx))
+    }
 
-        // Caret on blank line yields null
+    @Test
+    fun localisationText_fromKey() {
+        val ctx = configureLocalisationSource()
+        Assert.assertEquals("Hello §R\$sub_val\$§! [Root.GetName]", ParadoxCopyIntentionService.getLocalisationText(ctx))
+    }
+
+    @Test
+    fun localisationPlainAndHtmlText_fromKey() {
+        val ctx = configureLocalisationSource()
+        Assert.assertEquals("Hello World [Root.GetName]", ParadoxCopyIntentionService.getLocalisationTextAsPlain(ctx))
+        Assert.assertEquals("Hello World <code>[Root.GetName]</code>", ParadoxCopyIntentionService.getLocalisationTextAsHtml(ctx))
+    }
+
+    @Test
+    fun localisationOnBlankLine_returnsNull() {
         myFixture.configureByText(
             "loc_copy_blank_l_english.test.yml",
             """
@@ -167,8 +216,10 @@ class ParadoxCopyIntentionServiceTest : BasePlatformTestCase(), ChronicleTestSco
              main_key: "Hello"
             """.trimIndent()
         )
-        val blankCtx = actionContext()
-        Assert.assertNull(ParadoxCopyIntentionService.getLocalisationName(blankCtx))
-        Assert.assertNull(ParadoxCopyIntentionService.getLocalisationText(blankCtx))
+        val ctx = actionContext()
+        Assert.assertNull(ParadoxCopyIntentionService.getLocalisationName(ctx))
+        Assert.assertNull(ParadoxCopyIntentionService.getLocalisationText(ctx))
     }
+
+    // endregion
 }

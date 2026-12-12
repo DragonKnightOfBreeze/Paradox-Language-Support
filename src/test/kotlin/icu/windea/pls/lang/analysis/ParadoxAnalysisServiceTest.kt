@@ -113,6 +113,8 @@ class ParadoxAnalysisServiceTest {
                     runCase(gameType.id) {
                         val rootMetadata = ParadoxAnalysisService.getRootMetadata(rootPath)
                         Assert.assertNotNull("Root metadata for ${gameType.title} [${gameType.id}] at $rootPath: (unknown)", rootMetadata)
+                        Assert.assertEquals(gameType.title, rootMetadata!!.name)
+                        Assert.assertEquals(rootPath, rootMetadata.rootPath)
                     }
                 }
             }

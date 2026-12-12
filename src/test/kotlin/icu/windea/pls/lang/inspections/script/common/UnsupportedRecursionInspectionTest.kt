@@ -3,8 +3,13 @@ package icu.windea.pls.lang.inspections.script.common
 import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.psi.PsiElement
+import com.intellij.psi.util.parentOfType
 import icu.windea.pls.lang.inspections.ChronicleInspectionBundle
+import icu.windea.pls.lang.util.ParadoxRecursionManager
 import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.script.psi.ParadoxScriptProperty
+import icu.windea.pls.script.psi.ParadoxScriptPropertyKey
 import icu.windea.pls.test.ChronicleTestScope
 import icu.windea.pls.test.dsl.configureByText
 import org.junit.After
@@ -79,6 +84,29 @@ class UnsupportedRecursionInspectionTest : BasePlatformTestCase(), ChronicleTest
         }
         IndexingTestUtil.waitUntilIndexesAreReady(project)
         myFixture.checkHighlighting()
+    }
+
+    @Test
+    fun checkDefinitionWithPropertyKeyPredicate_detectsIndirectTriggerRecursion() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_triggers/00_triggers.txt")
+        val file = myFixture.configureByText(
+            "00_triggers.txt",
+            """
+            trigger_a = {
+                trigger_b = yes
+            }
+            trigger_b = {
+                trigger_a = yes
+            }
+            """.trimIndent()
+        )
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val triggerA = file.findElementAt(file.text.indexOf("trigger_a"))!!.parentOfType<ParadoxScriptProperty>(withSelf = true)!!
+        val recursions = mutableListOf<PsiElement>()
+        val recursive = ParadoxRecursionManager.checkDefinition(triggerA, recursions) { _, re -> re is ParadoxScriptPropertyKey }
+        assertTrue(recursive)
+        assertEquals(1, recursions.size)
     }
 
     @Test

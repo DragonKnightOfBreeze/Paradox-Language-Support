@@ -59,9 +59,8 @@ class CwtDocumentationTest : BasePlatformTestCase(), ChronicleTestScope {
         assertNull(provider.documentationTarget(scriptFile, scriptFile))
     }
 
-    @Test
-    fun compute_cwtPropertyOptionAndOptionFlag_rendersHtml() {
-        val cwtFile = myFixture.configureByText(
+    private fun configureCwtWithPropertyOptionAndFlag(): com.intellij.psi.PsiFile {
+        return myFixture.configureByText(
             "sample.cwt",
             """
             ### Property documentation text
@@ -70,17 +69,30 @@ class CwtDocumentationTest : BasePlatformTestCase(), ChronicleTestScope {
             my_prop = scalar
             """.trimIndent(),
         )
+    }
+
+    @Test
+    fun compute_cwtProperty_rendersHtml() {
+        val cwtFile = configureCwtWithPropertyOptionAndFlag()
         val prop = cwtFile.findElementAt(cwtFile.text.indexOf("my_prop"))!!.parentOfType<CwtProperty>(withSelf = true)!!
         val hintHtml = CwtDocumentationTarget(prop, prop).computeDocumentationHint()!!
         assertTrue(hintHtml.contains("my_prop"))
         val fullHtml = CwtDocumentationManager.compute(prop, prop, hint = false)!!.toString()
         assertTrue(fullHtml.contains("my_prop"))
         assertTrue(fullHtml.contains("Property documentation text"))
+    }
 
+    @Test
+    fun compute_cwtOption_rendersHtml() {
+        val cwtFile = configureCwtWithPropertyOptionAndFlag()
         val option = cwtFile.findElementAt(cwtFile.text.indexOf("cardinality"))!!.parentOfType<CwtOption>(withSelf = true)!!
         val optionHtml = CwtDocumentationManager.compute(option, option, hint = false)!!.toString()
         assertTrue(optionHtml.contains("cardinality"))
+    }
 
+    @Test
+    fun compute_cwtOptionFlag_rendersHtml() {
+        val cwtFile = configureCwtWithPropertyOptionAndFlag()
         val optionFlag = cwtFile.findElementAt(cwtFile.text.indexOf("tag"))!!.parentOfType<CwtString>(withSelf = true)!!
         val optionFlagHtml = CwtDocumentationManager.compute(optionFlag, optionFlag, hint = false)!!.toString()
         assertTrue(optionFlagHtml.contains("tag"))

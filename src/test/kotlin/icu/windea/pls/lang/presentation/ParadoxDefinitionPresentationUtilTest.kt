@@ -165,8 +165,16 @@ class ParadoxDefinitionPresentationUtilTest : BasePlatformTestCase(), ChronicleT
         val alphaDef = scriptFile.findElementAt(0)!!.parentOfType<ParadoxScriptProperty>(withSelf = true)!!
         val descriptor = ParadoxDefinitionPresentationUtil.resolveIcon(alphaDef)
         assertNotNull(descriptor)
-        assertNotNull(ParadoxDefinitionPresentationUtil.resolveIcon(imageFile))
-        assertNotNull(ParadoxDefinitionPresentationUtil.resolveIcon(alphaDef, imageFile))
+        assertEquals(ddsPath.toAbsolutePath().normalize(), descriptor!!.sourcePath.toAbsolutePath().normalize())
+        assertEquals(descriptor.sourcePath, descriptor.targetPath)
+
+        val fileDescriptor = ParadoxDefinitionPresentationUtil.resolveIcon(imageFile)
+        assertNotNull(fileDescriptor)
+        assertEquals(ddsPath.toAbsolutePath().normalize(), fileDescriptor!!.sourcePath.toAbsolutePath().normalize())
+
+        val fileWithDefinitionDescriptor = ParadoxDefinitionPresentationUtil.resolveIcon(alphaDef, imageFile)
+        assertNotNull(fileWithDefinitionDescriptor)
+        assertEquals(ddsPath.toAbsolutePath().normalize(), fileWithDefinitionDescriptor!!.sourcePath.toAbsolutePath().normalize())
     }
 
     // endregion

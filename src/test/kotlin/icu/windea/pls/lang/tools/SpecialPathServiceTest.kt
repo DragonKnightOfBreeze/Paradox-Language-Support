@@ -128,7 +128,7 @@ class SpecialPathServiceTest {
 
         @Test
         fun getGameDataPath_linux_prefersExistingCandidateDirectory() {
-            if (SystemInfo.isWindows) return
+            Assume.assumeFalse("Linux-only candidate preference check", SystemInfo.isWindows)
 
             val fakeHome = tempFolder.newFolder("home_linux").toPath().clean()
             val documentsDir = fakeHome.resolve("Documents").resolve("Paradox Interactive").resolve("Stellaris").clean()
@@ -167,43 +167,48 @@ class SpecialPathServiceTest {
             ChronicleAssume.includeLocalEnv()
 
             val path = service.getSteamPath()
-            if (path != null) {
-                Assert.assertTrue("Expected absolute Steam path: $path", path.isAbsolute)
-            }
+            Assume.assumeTrue("No Steam path found in local environment", path != null)
+            Assert.assertTrue("Expected absolute Steam path: $path", path!!.isAbsolute)
         }
 
         @Test
         fun getSteamGamePath_localEnv() {
             ChronicleAssume.includeLocalEnv()
+            var checked = 0
 
             collectMatrixFailures("getSteamGamePath localEnv matrix") {
                 for (gameType in gameTypes) {
                     runCase(gameType.id) {
                         val path = service.getSteamGamePath(gameType.steamId, gameType.title)
                         if (path != null) {
+                            checked++
                             Assert.assertTrue("Expected absolute game path for ${gameType.id}: $path", path.isAbsolute)
                             Assert.assertTrue("Expected directory for ${gameType.id}: $path", path.isDirectory())
                         }
                     }
                 }
             }
+            Assume.assumeTrue("No installed Paradox game found in local environment", checked > 0)
         }
 
         @Test
         fun getSteamGameWorkshopPath_localEnv() {
             ChronicleAssume.includeLocalEnv()
+            var checked = 0
 
             collectMatrixFailures("getSteamGameWorkshopPath localEnv matrix") {
                 for (gameType in gameTypes) {
                     runCase(gameType.id) {
                         val path = service.getSteamGameWorkshopPath(gameType.steamId)
                         if (path != null) {
+                            checked++
                             Assert.assertTrue("Expected absolute workshop path for ${gameType.id}: $path", path.isAbsolute)
                             Assert.assertTrue("Expected directory for ${gameType.id}: $path", path.isDirectory())
                         }
                     }
                 }
             }
+            Assume.assumeTrue("No installed Paradox game workshop found in local environment", checked > 0)
         }
 
         @Test
@@ -247,11 +252,10 @@ class SpecialPathServiceTest {
             ChronicleAssume.includeLocalEnv()
 
             val path = service.getSteamGameWorkshopPath(ParadoxGameType.Stellaris.steamId)
-            val modPath = path?.resolve(testModSteamId)
-            // 本地路径不存在不断言失败
-            if (modPath != null) {
-                Assert.assertTrue("Expected absolute mod workshop path for $testModName [$testModSteamId]: $modPath", modPath.isAbsolute)
-            }
+            Assume.assumeTrue("No Steam workshop path found for Stellaris in local environment", path != null)
+            val modPath = path!!.resolve(testModSteamId)
+            // 本地路径不存在不断言失败，仅校验解析出的路径为绝对路径
+            Assert.assertTrue("Expected absolute mod workshop path for $testModName [$testModSteamId]: $modPath", modPath.isAbsolute)
         }
 
         // endregion

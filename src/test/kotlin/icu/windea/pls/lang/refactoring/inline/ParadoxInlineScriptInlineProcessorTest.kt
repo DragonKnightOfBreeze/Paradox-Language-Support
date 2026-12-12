@@ -36,6 +36,8 @@ class ParadoxInlineScriptInlineProcessorTest : BasePlatformTestCase(), Chronicle
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Reflection Helpers
+
     private fun BaseRefactoringProcessor.callFindUsages(): Array<UsageInfo> {
         val method = BaseRefactoringProcessor::class.java.getDeclaredMethod("findUsages")
         method.isAccessible = true
@@ -54,6 +56,10 @@ class ParadoxInlineScriptInlineProcessorTest : BasePlatformTestCase(), Chronicle
         method.isAccessible = true
         return method.invoke(this) as String?
     }
+
+    // endregion
+
+    // region Test Cases
 
     @Test
     fun testInlineThisOnly_keepsInlineScriptFileAndSecondUsage() {
@@ -205,4 +211,6 @@ class ParadoxInlineScriptInlineProcessorTest : BasePlatformTestCase(), Chronicle
             useFile.text
         )
     }
+
+    // endregion
 }

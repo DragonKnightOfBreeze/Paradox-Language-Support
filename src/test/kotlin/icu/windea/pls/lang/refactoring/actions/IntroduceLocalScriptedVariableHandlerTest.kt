@@ -42,20 +42,49 @@ class IntroduceLocalScriptedVariableHandlerTest : BasePlatformTestCase(), Chroni
     // region isAvailable
 
     @Test
-    fun testIsAvailable_validLiteralsInsideDefinitionAndInjection() {
-        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_effects/local_var_avail.test.txt")
+    fun testIsAvailable_numericLiteralInsideDefinition() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_effects/local_var_avail_numeric.test.txt")
         myFixture.configureByText(
-            "local_var_avail.test.txt",
+            "local_var_avail_numeric.test.txt",
             """
             my_effect = {
                 count = 4<caret>2
+            }
+            """.trimIndent()
+        )
+        Assert.assertTrue(isAvailableAtCaret())
+    }
+
+    @Test
+    fun testIsAvailable_booleanLiteralInsideDefinition() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_effects/local_var_avail_boolean.test.txt")
+        myFixture.configureByText(
+            "local_var_avail_boolean.test.txt",
+            """
+            my_effect = {
                 flag = y<caret>es
+            }
+            """.trimIndent()
+        )
+        Assert.assertTrue(isAvailableAtCaret())
+    }
+
+    @Test
+    fun testIsAvailable_stringLiteralInsideDefinition() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_effects/local_var_avail_string.test.txt")
+        myFixture.configureByText(
+            "local_var_avail_string.test.txt",
+            """
+            my_effect = {
                 name = "te<caret>xt"
             }
             """.trimIndent()
         )
         Assert.assertTrue(isAvailableAtCaret())
+    }
 
+    @Test
+    fun testIsAvailable_numericLiteralInsideInjection() {
         markFileInfo(ParadoxGameType.Vic3, "common/scripted_effects/local_var_inject.test.txt")
         myFixture.configureByText(
             "local_var_inject.test.txt",

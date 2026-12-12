@@ -53,9 +53,8 @@ class ParadoxComplexExpressionEvaluatorTest : BasePlatformTestCase(), ChronicleT
         assertTrue(found is ParadoxDefineReferenceExpression)
 
         val nonEvalExpr = ParadoxScopeFieldExpression.resolve("owner", null, configGroup)
-        if (nonEvalExpr != null) {
-            assertNull(evaluator.findExpression(nonEvalExpr))
-        }
+        assertNotNull("Expected a non-evaluatable scope field expression", nonEvalExpr)
+        assertNull(evaluator.findExpression(nonEvalExpr!!))
     }
 
     @Test

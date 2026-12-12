@@ -27,6 +27,7 @@ class ParadoxFileEncodingServiceTest : BasePlatformTestCase(), ChronicleTestScop
     @Before
     fun doSetUp() {
         markIntegrationTest()
+        // `features/vfs` 仅用于建立虚拟根路径映射，不需要在磁盘上实际存在对应目录
         markRootDirectory("features/vfs")
     }
 

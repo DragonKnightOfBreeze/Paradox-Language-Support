@@ -288,12 +288,11 @@ class SpecialUrlServiceTest {
 
         /**
          * 检查 HTTP(S) URL 的响应状态码。
-         * steam:// 协议链接跳过检查（无法通过 HTTP 校验）。
          *
-         * @return HTTP 状态码；若请求失败或协议被跳过返回负值
+         * @return HTTP 状态码；steam:// 协议等无需校验的链接返回 `null`；请求失败或不可达返回 `-1`
          */
-        private fun checkUrl(url: String): Int {
-            if (service.isSteamUrl(url)) return -1 // steam:// 协议，跳过
+        private fun checkUrl(url: String): Int? {
+            if (service.isSteamUrl(url)) return null // steam:// 协议，跳过 HTTP 校验
             var conn: HttpURLConnection? = null
             return try {
                 conn = URI(url).toURL().openConnection() as HttpURLConnection
@@ -310,8 +309,9 @@ class SpecialUrlServiceTest {
             }
         }
 
-        private fun checkAccessibleOrTolerated(code: Int): Boolean {
-            return code in 200..299 || code < 0 || code in toleratedStatusCodes
+        private fun checkAccessibleOrTolerated(code: Int?): Boolean {
+            if (code == null) return true // skipped (e.g. steam:// protocol)
+            return code in 200..299 || code in toleratedStatusCodes
         }
 
         private companion object {
