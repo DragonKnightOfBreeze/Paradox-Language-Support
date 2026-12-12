@@ -26,9 +26,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * 群星多文件测试数据集（`ai/stellaris_localisation/`）上下文提取与规则联动集成测试。
+ * 多文件本地化测试数据集（`ai/stellaris_localisation/`、`ai/hoi4_localisation/`、`ai/vic3_localisation/`）上下文提取与规则联动集成测试。
  *
  * @see AiTestDatasets.STELLARIS_LOCALISATION
+ * @see AiTestDatasets.HOI4_LOCALISATION
+ * @see AiTestDatasets.VIC3_LOCALISATION
  * @see AiContextManager
  * @see LocalisationAiManager
  */

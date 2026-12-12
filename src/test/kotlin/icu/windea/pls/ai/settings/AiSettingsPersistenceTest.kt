@@ -28,6 +28,8 @@ import javax.swing.JCheckBox
  * 平台容器下 [AiSettingsService] 与 [AiSettings] 的 XML 持久化往返集成测试。
  *
  * @see AiSettingsService
+ * @see AiSettings
+ * @see AiSettingsConfigurable
  */
 @RunWith(JUnit4::class)
 class AiSettingsPersistenceTest : BasePlatformTestCase() {

@@ -13,6 +13,7 @@ import java.nio.file.Path
 
 /**
  * @see ImageMetadataService
+ * @see ImageMetadataReader
  */
 @RunWith(JUnit4::class)
 class ImageMetadataServiceTest : BasePlatformTestCase(), ChronicleTestScope {

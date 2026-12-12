@@ -4,6 +4,11 @@ import com.sun.net.httpserver.HttpServer
 import icu.windea.pls.ai.model.AiChatRequest
 import icu.windea.pls.ai.model.AiMessage
 import icu.windea.pls.ai.model.AiRole
+import icu.windea.pls.ai.provider.dialects.ClaudeModelDialect
+import icu.windea.pls.ai.provider.dialects.DeepSeekModelDialect
+import icu.windea.pls.ai.provider.dialects.GeminiModelDialect
+import icu.windea.pls.ai.provider.dialects.OpenAiModelDialect
+import icu.windea.pls.ai.provider.dialects.QwenModelDialect
 import icu.windea.pls.ai.provider.presets.AiProviderPresets
 import icu.windea.pls.ai.provider.providers.AnthropicProvider
 import icu.windea.pls.ai.provider.providers.GoogleProvider
@@ -35,6 +40,17 @@ import java.util.concurrent.Executors
  * @see AiProviderRegistry
  * @see AiProviderPresetRegistry
  * @see AiModelSelector
+ * @see AiProviderSupport
+ * @see AiModelDialectSupport
+ * @see OpenAiProvider
+ * @see AnthropicProvider
+ * @see GoogleProvider
+ * @see OllamaProvider
+ * @see OpenAiModelDialect
+ * @see ClaudeModelDialect
+ * @see DeepSeekModelDialect
+ * @see GeminiModelDialect
+ * @see QwenModelDialect
  */
 @RunWith(JUnit4::class)
 class AiProviderRequestsAndModelsTest {
@@ -279,6 +295,27 @@ class AiProviderRequestsAndModelsTest {
 
         Assert.assertNull(AiModelSelector.DEFAULT.selectFastModel(emptyList()))
     }
+
+    @Test
+    fun modelSelectionOptions_allowsCustomFastKeywordsAndFamilyRanks() {
+        val customSelector = AiModelSelector(
+            AiModelSelectionOptions(
+                fastKeywords = setOf("swift"),
+                aggregatorFamilyRanks = mapOf("acme" to 0),
+            ),
+        )
+        val candidates = listOf(
+            AiModelDescriptor(id = "gpt-5-mini"),
+            AiModelDescriptor(id = "acme-1-swift"),
+        )
+        Assert.assertEquals("acme-1-swift", customSelector.selectFastModel(candidates, isAggregator = true)?.id)
+        Assert.assertTrue(customSelector.isFastModelId("acme-1-swift"))
+        Assert.assertFalse(customSelector.isFastModelId("gpt-5-mini"))
+    }
+
+    // endregion
+
+    // region Provider Registry, Dialects & Thinking
 
     @Test
     fun providers_supportNonSingletonConstructorInjection() {
@@ -541,23 +578,6 @@ class AiProviderRequestsAndModelsTest {
             Assert.assertSame(defaultProvider, AiProviderRegistry.get(protocol, AiHttpTransport.DEFAULT))
             Assert.assertEquals(protocol != AiProtocol.OLLAMA, defaultProvider.requiresApiKeyByDefault)
         }
-    }
-
-    @Test
-    fun modelSelectionOptions_allowsCustomFastKeywordsAndFamilyRanks() {
-        val customSelector = AiModelSelector(
-            AiModelSelectionOptions(
-                fastKeywords = setOf("swift"),
-                aggregatorFamilyRanks = mapOf("acme" to 0),
-            ),
-        )
-        val candidates = listOf(
-            AiModelDescriptor(id = "gpt-5-mini"),
-            AiModelDescriptor(id = "acme-1-swift"),
-        )
-        Assert.assertEquals("acme-1-swift", customSelector.selectFastModel(candidates, isAggregator = true)?.id)
-        Assert.assertTrue(customSelector.isFastModelId("acme-1-swift"))
-        Assert.assertFalse(customSelector.isFastModelId("gpt-5-mini"))
     }
 
     @Test

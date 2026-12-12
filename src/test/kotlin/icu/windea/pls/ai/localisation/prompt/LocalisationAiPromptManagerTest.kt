@@ -16,6 +16,8 @@ import org.junit.runners.JUnit4
  *
  * @see AiPromptManager
  * @see LocalisationAiPromptManager
+ * @see LocalisationAiRichTextFeature
+ * @see CwtLocaleConfig
  */
 @RunWith(JUnit4::class)
 class LocalisationAiPromptManagerTest {

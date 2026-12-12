@@ -12,6 +12,8 @@ import kotlin.random.Random
  * [SimilarityMatchService] 的缓存行为测试。
  *
  * 这里验证缓存命中、淘汰和选项组合等行为；性能相关的场景由 `src/jmh` 中的 `SimilarityMatchServiceBenchmark` 负责。
+ *
+ * @see SimilarityMatchService
  */
 @Suppress("unused")
 class SimilarityMatchServiceBenchmarkTest {

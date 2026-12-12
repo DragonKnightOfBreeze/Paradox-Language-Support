@@ -16,6 +16,7 @@ import kotlin.io.path.deleteIfExists
 
 /**
  * @see ImageService
+ * @see DefaultImageSupport
  */
 @RunWith(JUnit4::class)
 class ImageServiceTest : BasePlatformTestCase() {

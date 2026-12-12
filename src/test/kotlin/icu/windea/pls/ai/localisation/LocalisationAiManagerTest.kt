@@ -50,6 +50,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * [LocalisationAiManager] 离线单元测试与基于本地 [HttpServer] 的流式编排集成测试。
  *
  * @see LocalisationAiManager
+ * @see LocalisationAiUiSupport
+ * @see LocalisationAiSummary
  */
 @RunWith(JUnit4::class)
 @TestDataPath($$"$CONTENT_ROOT/testData")

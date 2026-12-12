@@ -2,6 +2,7 @@ package icu.windea.pls.localisation
 
 import com.intellij.testFramework.ParsingTestCase
 import com.intellij.testFramework.TestDataPath
+import icu.windea.pls.localisation.parser.ParadoxLocalisationParserUtil
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
 import org.junit.Before
@@ -11,6 +12,7 @@ import org.junit.runners.JUnit4
 
 /**
  * @see ParadoxLocalisationParserDefinition
+ * @see ParadoxLocalisationParserUtil
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")

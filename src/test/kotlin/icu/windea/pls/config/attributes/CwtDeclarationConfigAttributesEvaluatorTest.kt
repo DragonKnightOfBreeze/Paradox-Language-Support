@@ -14,6 +14,7 @@ import org.junit.runners.JUnit4
 
 /**
  * @see CwtDeclarationConfigAttributesEvaluator
+ * @see CwtDeclarationConfigAttributes
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")

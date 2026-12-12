@@ -2,6 +2,7 @@ package icu.windea.pls.script
 
 import com.intellij.testFramework.ParsingTestCase
 import com.intellij.testFramework.TestDataPath
+import icu.windea.pls.script.parser.ParadoxScriptParserUtil
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
 import org.junit.Before
@@ -11,6 +12,7 @@ import org.junit.runners.JUnit4
 
 /**
  * @see ParadoxScriptParserDefinition
+ * @see ParadoxScriptParserUtil
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")

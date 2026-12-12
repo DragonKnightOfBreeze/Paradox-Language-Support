@@ -3,6 +3,9 @@ package icu.windea.pls.core.text
 import org.junit.Assert
 import org.junit.Test
 
+/**
+ * @see TextService
+ */
 class TextServiceTest {
     // region convertToBoolean methods
 

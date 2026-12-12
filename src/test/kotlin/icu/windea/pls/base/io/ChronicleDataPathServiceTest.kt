@@ -7,6 +7,7 @@ import kotlin.io.path.name
 
 /**
  * @see ChronicleDataPathService
+ * @see ChronicleDataPathServiceImpl
  */
 class ChronicleDataPathServiceTest {
     private val service = ChronicleDataPathServiceImpl()

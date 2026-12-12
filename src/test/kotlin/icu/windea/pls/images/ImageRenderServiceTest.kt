@@ -30,6 +30,8 @@ import kotlin.io.path.deleteIfExists
 
 /**
  * @see ImageRenderService
+ * @see ImageDescriptor
+ * @see ImageRenderSession
  */
 @RunWith(JUnit4::class)
 class ImageRenderServiceTest : BasePlatformTestCase() {

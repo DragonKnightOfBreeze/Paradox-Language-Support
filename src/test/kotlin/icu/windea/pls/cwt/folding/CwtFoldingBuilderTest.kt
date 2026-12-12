@@ -9,6 +9,7 @@ import org.junit.runners.JUnit4
 
 /**
  * @see CwtFoldingBuilder
+ * @see ChronicleSettings
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")

@@ -22,10 +22,11 @@ import java.net.InetSocketAddress
 import java.util.concurrent.Executors
 
 /**
- * [AiSettingsService] 状态模型序列化、选项投影与 [AiCredentialManager] 脱敏/环境变量解析单测。
+ * [AiSettings] 状态模型序列化、选项投影、[AiCredentialManager] 脱敏/环境变量解析及 [AiSettingsOperations] 离线单测。
  *
- * @see AiSettingsService
+ * @see AiSettings
  * @see AiCredentialManager
+ * @see AiSettingsOperations
  */
 @RunWith(JUnit4::class)
 class AiSettingsTest {

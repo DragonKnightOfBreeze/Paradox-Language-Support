@@ -18,6 +18,8 @@ import org.junit.Test
 
 /**
  * @see InlinedDelegateFieldCodeInjectorSupport
+ * @see InlinedDelegateField
+ * @see InlinedDelegateFields
  */
 class InlinedDelegateFieldCodeInjectorSupportTest {
     @Suppress("unused")

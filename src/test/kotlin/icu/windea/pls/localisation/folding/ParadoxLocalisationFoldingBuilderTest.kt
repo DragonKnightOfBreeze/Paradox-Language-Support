@@ -12,6 +12,7 @@ import org.junit.runners.JUnit4
 
 /**
  * @see ParadoxLocalisationFoldingBuilder
+ * @see ChronicleSettings
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")

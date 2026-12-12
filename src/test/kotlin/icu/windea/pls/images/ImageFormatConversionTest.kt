@@ -24,6 +24,8 @@ import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteIfExists
 
 /**
+ * @see ImageService
+ * @see ImageToolService
  * @see DefaultImageSupport
  * @see TexconvToolProvider
  * @see MagickToolProvider

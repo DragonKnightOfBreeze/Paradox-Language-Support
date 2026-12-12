@@ -6,6 +6,9 @@ import java.awt.Component
 import java.awt.Graphics
 import javax.swing.Icon
 
+/**
+ * @see DelegatedIcon
+ */
 class DelegatedIconTest {
     private class TestIcon(private val name: String) : Icon {
         override fun paintIcon(c: Component?, g: Graphics, x: Int, y: Int) {}

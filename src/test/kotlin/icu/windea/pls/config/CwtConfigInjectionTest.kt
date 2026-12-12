@@ -4,6 +4,7 @@ import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.config.config.CwtFileConfig
 import icu.windea.pls.config.config.CwtMemberConfig
+import icu.windea.pls.config.config.CwtConfigService
 import icu.windea.pls.config.configGroup.CwtConfigGroup
 import icu.windea.pls.config.manipulation.CwtConfigManipulationService
 import icu.windea.pls.cwt.psi.CwtFile
@@ -18,8 +19,10 @@ import org.junit.runners.JUnit4
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
+ * @see CwtConfigService
  * @see CwtConfigPostProcessor
  * @see CwtInjectConfigPostProcessor
+ * @see CwtInjectedConfigProvider
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")

@@ -6,6 +6,10 @@ import icu.windea.pls.ai.model.AiStreamChunk
 import icu.windea.pls.ai.model.AiUsage
 import icu.windea.pls.ai.provider.AiProtocol
 import icu.windea.pls.ai.provider.AiProviderRegistry
+import icu.windea.pls.ai.transport.decoders.AnthropicStreamDecoder
+import icu.windea.pls.ai.transport.decoders.GoogleStreamDecoder
+import icu.windea.pls.ai.transport.decoders.OllamaStreamDecoder
+import icu.windea.pls.ai.transport.decoders.OpenAiStreamDecoder
 import icu.windea.pls.core.data.JsonService
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,6 +24,10 @@ import org.junit.runners.JUnit4
  *
  * @see SseParser
  * @see AiStreamDecoder
+ * @see OpenAiStreamDecoder
+ * @see AnthropicStreamDecoder
+ * @see GoogleStreamDecoder
+ * @see OllamaStreamDecoder
  */
 @RunWith(JUnit4::class)
 class AiStreamDecoderTest {

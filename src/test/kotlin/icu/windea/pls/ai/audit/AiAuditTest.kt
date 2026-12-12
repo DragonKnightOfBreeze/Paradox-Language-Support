@@ -41,6 +41,8 @@ import kotlin.io.path.readText
  * AI 会话与逐分块审计基础设施单元测试及端到端持久化验证。
  *
  * @see AiAuditManager
+ * @see AiAuditSession
+ * @see AiAuditOptions
  * @see FileAiAuditSink
  * @see ConsoleAiAuditSink
  * @see CompositeAiAuditSink
