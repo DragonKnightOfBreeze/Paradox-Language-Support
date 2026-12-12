@@ -28,4 +28,15 @@ class ParadoxCsvElementFactoryTest : BasePlatformTestCase() {
     }
 
     // endregion
+
+    // region createSeparator
+
+    @Test
+    fun createSeparator() {
+        val separator = ParadoxCsvElementFactory.createSeparator(project)
+        Assert.assertEquals(";", separator.text)
+        Assert.assertEquals(ParadoxCsvElementTypes.SEPARATOR, separator.node.elementType)
+    }
+
+    // endregion
 }

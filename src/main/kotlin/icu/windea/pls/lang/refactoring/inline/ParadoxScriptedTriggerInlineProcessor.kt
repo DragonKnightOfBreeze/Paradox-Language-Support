@@ -56,6 +56,7 @@ class ParadoxScriptedTriggerInlineProcessor(
             ProgressManager.checkCanceled()
             if (!ParadoxPsiMatchService.isDefinitionCall(element, reference.element)) return@p true
             usages.add(UsageInfo(reference.element))
+            true
         }
         return usages.toArray(UsageInfo.EMPTY_ARRAY)
     }

@@ -258,9 +258,10 @@ object ParadoxPsiService {
 
     private fun ParadoxDefinitionElement.findParentAndAnchorToIntroduceLocalScriptedVariable(): Pair<PsiElement, PsiElement?> {
         if (this is ParadoxScriptFile) {
-            val anchor = this.children(forward = false).findIsInstance<ParadoxScriptScriptedVariable>()
-            if (anchor == null) return this to this.lastChild
-            return this to anchor
+            val rootBlock = this.block
+            val anchor = rootBlock?.children(forward = false)?.findIsInstance<ParadoxScriptScriptedVariable>()
+            if (anchor != null) return rootBlock to anchor
+            return this to this.lastChild
         } else {
             val parent = parent
             val anchor: PsiElement? = this.siblings(forward = false, withSelf = false).find { it !is PsiWhiteSpace && it !is PsiComment }
@@ -284,9 +285,10 @@ object ParadoxPsiService {
     }
 
     private fun ParadoxScriptFile.findParentAndAnchorToIntroduceGlobalScriptedVariable(): Pair<PsiElement, PsiElement> {
-        val anchor = children(forward = false).findIsInstance<ParadoxScriptScriptedVariable>()
-        if (anchor == null) return this to this.lastChild
-        return this to anchor
+        val rootBlock = this.block
+        val anchor = rootBlock?.children(forward = false)?.findIsInstance<ParadoxScriptScriptedVariable>()
+        if (anchor != null) return rootBlock to anchor
+        return this to this.lastChild
     }
 
     // endregion

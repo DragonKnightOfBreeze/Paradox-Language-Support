@@ -68,8 +68,10 @@ class IntroduceLocalScriptedVariableHandler : ContextAwareRefactoringActionHandl
             val startAction = StartMarkAction.start(editor, project, commandName)
             val templateBuilder = TemplateBuilderFactory.getInstance().createTemplateBuilder(file)
             val variableName = newVariable.scriptedVariableName
-            templateBuilder.replaceElement(variableName, "variableName", TextExpression(variableName.text), true)
-            templateBuilder.replaceElement(newVariableReference, "variableReference", "variableName", false)
+            val variableNameElement = variableName.idElement ?: variableName
+            val variableReferenceElement = newVariableReference.idElement ?: newVariableReference
+            templateBuilder.replaceElement(variableNameElement, "variableName", TextExpression(variableNameElement.text), true)
+            templateBuilder.replaceElement(variableReferenceElement, "variableReference", "variableName", false)
             val caretMarker = editor.document.createRangeMarker(0, editor.caretModel.offset)
             caretMarker.isGreedyToRight = true
             editor.caretModel.moveToOffset(0)
