@@ -1,4 +1,4 @@
-package icu.windea.pls.cwt.editor.worldSelection
+package icu.windea.pls.cwt.editor.wordSelection
 
 import com.intellij.codeInsight.editorActions.ExtendWordSelectionHandlerBase
 import com.intellij.openapi.editor.Editor

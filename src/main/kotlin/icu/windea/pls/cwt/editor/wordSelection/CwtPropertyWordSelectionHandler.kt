@@ -1,4 +1,4 @@
-package icu.windea.pls.cwt.editor.worldSelection
+package icu.windea.pls.cwt.editor.wordSelection
 
 import com.intellij.codeInsight.editorActions.ExtendWordSelectionHandlerBase
 import com.intellij.openapi.editor.Editor
@@ -6,11 +6,11 @@ import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import icu.windea.pls.core.castOrNull
 import icu.windea.pls.cwt.CwtLanguage
-import icu.windea.pls.cwt.psi.CwtOption
+import icu.windea.pls.cwt.psi.CwtProperty
 
 // org.jetbrains.kotlin.idea.editor.wordSelection.KotlinCodeBlockSelectioner
 
-class CwtOptionWordSelectionHandler : ExtendWordSelectionHandlerBase() {
+class CwtPropertyWordSelectionHandler : ExtendWordSelectionHandlerBase() {
     override fun canSelect(e: PsiElement): Boolean {
         if (e.language !== CwtLanguage) return false
         return findElement(e) != null
@@ -23,12 +23,12 @@ class CwtOptionWordSelectionHandler : ExtendWordSelectionHandlerBase() {
         return result
     }
 
-    private fun findElement(element: PsiElement): CwtOption? {
+    private fun findElement(element: PsiElement): CwtProperty? {
         return element.parent?.castOrNull()
     }
 
     @Suppress("UNUSED_PARAMETER")
-    private fun selectForProperty(element: CwtOption, cursorOffset: Int, result: MutableList<TextRange>) {
+    private fun selectForProperty(element: CwtProperty, cursorOffset: Int, result: MutableList<TextRange>) {
         // add this
         result.add(element.textRange)
     }
