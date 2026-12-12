@@ -1,12 +1,7 @@
-@file:Optimized
-
 package icu.windea.pls.model.data.annotated
 
 import icu.windea.pls.config.configExpression.CwtDataExpression
 import icu.windea.pls.config.configGroup.CwtConfigGroup
-import icu.windea.pls.core.annotations.Optimized
-import icu.windea.pls.core.collections.forEachFast
-import icu.windea.pls.core.joinToStringFast
 import icu.windea.pls.core.orNull
 import icu.windea.pls.core.quoteIfNeeded
 import icu.windea.pls.model.overrides.ParadoxOverrideStrategy
@@ -22,11 +17,14 @@ import icu.windea.pls.model.type.ParadoxExpressionType
  * - `## @type type_1;type_2` - 对于 [FromColumns]
  */
 sealed class ParadoxTypeAnnotatedData : ParadoxAnnotatedData.Base("type") {
-    abstract class FromMember : ParadoxTypeAnnotatedData() {
+    sealed class FromMember : ParadoxTypeAnnotatedData() {
         abstract val valueType: ParadoxExpressionType
     }
 
-    data class FromProperty(val keyType: ParadoxExpressionType, override val valueType: ParadoxExpressionType) : FromMember() {
+    data class FromProperty(
+        val keyType: ParadoxExpressionType,
+        override val valueType: ParadoxExpressionType,
+    ) : FromMember() {
         override fun render(): String {
             val keyText = keyType.text.quoteIfNeeded()
             val valueText = valueType.text.quoteIfNeeded()
@@ -34,15 +32,19 @@ sealed class ParadoxTypeAnnotatedData : ParadoxAnnotatedData.Base("type") {
         }
     }
 
-    data class FromValue(override val valueType: ParadoxExpressionType) : FromMember() {
+    data class FromValue(
+        override val valueType: ParadoxExpressionType,
+    ) : FromMember() {
         override fun render(): String {
             return valueType.text.quoteIfNeeded()
         }
     }
 
-    data class FromColumns(val types: List<ParadoxExpressionType>) : ParadoxTypeAnnotatedData() {
+    data class FromColumns(
+        val types: List<ParadoxExpressionType>,
+    ) : ParadoxTypeAnnotatedData() {
         override fun render(): String {
-            return types.joinToStringFast(";") { it.text.quoteIfNeeded() }
+            return types.joinToString(";") { it.text.quoteIfNeeded() }
         }
     }
 }
@@ -58,11 +60,15 @@ sealed class ParadoxTypeAnnotatedData : ParadoxAnnotatedData.Base("type") {
 sealed class ParadoxConfigExpressionAnnotatedData : ParadoxAnnotatedData.Base("config_expression") {
     abstract val configGroup: CwtConfigGroup
 
-    abstract class FromMember : ParadoxConfigExpressionAnnotatedData() {
+    sealed class FromMember : ParadoxConfigExpressionAnnotatedData() {
         abstract val valueExpression: CwtDataExpression
     }
 
-    data class FromProperty(val keyExpression: CwtDataExpression, override val valueExpression: CwtDataExpression, override val configGroup: CwtConfigGroup) : FromMember() {
+    data class FromProperty(
+        val keyExpression: CwtDataExpression,
+        override val valueExpression: CwtDataExpression,
+        override val configGroup: CwtConfigGroup,
+    ) : FromMember() {
         override fun render(): String {
             val keyText = keyExpression.expressionString.orNull()?.quoteIfNeeded() ?: "?"
             val valueText = valueExpression.expressionString.orNull()?.quoteIfNeeded() ?: "?"
@@ -70,15 +76,21 @@ sealed class ParadoxConfigExpressionAnnotatedData : ParadoxAnnotatedData.Base("c
         }
     }
 
-    data class FromValue(override val valueExpression: CwtDataExpression, override val configGroup: CwtConfigGroup) : FromMember() {
+    data class FromValue(
+        override val valueExpression: CwtDataExpression,
+        override val configGroup: CwtConfigGroup,
+    ) : FromMember() {
         override fun render(): String {
             return valueExpression.expressionString.quoteIfNeeded()
         }
     }
 
-    data class FromColumns(val configExpressions: List<CwtDataExpression>, override val configGroup: CwtConfigGroup) : ParadoxConfigExpressionAnnotatedData() {
+    data class FromColumns(
+        val configExpressions: List<CwtDataExpression>,
+        override val configGroup: CwtConfigGroup,
+    ) : ParadoxConfigExpressionAnnotatedData() {
         override fun render(): String {
-            return configExpressions.joinToStringFast(";") { it.expressionString.orNull()?.quoteIfNeeded() ?: "?" }
+            return configExpressions.joinToString(";") { it.expressionString.orNull()?.quoteIfNeeded() ?: "?" }
         }
     }
 }
@@ -92,14 +104,14 @@ sealed class ParadoxConfigExpressionAnnotatedData : ParadoxAnnotatedData.Base("c
  */
 data class ParadoxDefinitionTypeAnnotatedData(
     val type: String?,
-    val subtypes: List<String> = emptyList(),
+    val subtypes: List<String>,
     val configGroup: CwtConfigGroup,
 ) : ParadoxAnnotatedData.Base("definition_type") {
     override fun render(): String {
         if (type == null) return "?"
         return buildString {
             append(type)
-            subtypes.forEachFast { append(", ").append(it) }
+            subtypes.forEach { append(", ").append(it) }
         }
     }
 }
@@ -110,7 +122,6 @@ data class ParadoxDefinitionTypeAnnotatedData(
  * 格式：
  * - `## @override_strategy = STRATEGY`
  */
-@Optimized
 data class ParadoxOverrideStrategyAnnotatedData(
     val overrideStrategy: ParadoxOverrideStrategy,
 ) : ParadoxAnnotatedData.Base("override_strategy") {
@@ -128,7 +139,6 @@ data class ParadoxOverrideStrategyAnnotatedData(
  * @property unchanged 是否包含未发生更改的作用域上下文信息。
  * @property detailed 是否包含详细的作用域上下文信息。这意味着会包含 `prev` `prevprev` 等回溯型系统作用域。
  */
-@Suppress("UNUSED_PARAMETER")
 data class ParadoxScopeContextAnnotatedData(
     val scopeContext: ParadoxScopeContext,
     val unchanged: Boolean = false,
