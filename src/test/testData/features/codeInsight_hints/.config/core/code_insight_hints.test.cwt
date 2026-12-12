@@ -1,0 +1,130 @@
+types = {
+    ## push_scope = country
+    type[hint_item] = {
+        path = "common/hint_items"
+        path_extension = .txt
+        subtype[alpha] = {
+            is_alpha = yes
+        }
+        subtype[beta] = {
+            is_beta = yes
+        }
+        localisation = {
+            ## primary
+            name = "$"
+        }
+    }
+    type[hint_target] = {
+        path = "common/hint_targets"
+        path_extension = .txt
+        subtype[s1] = {
+            is_s1 = yes
+        }
+        subtype[s2] = {
+            is_s2 = yes
+        }
+        localisation = {
+            ## primary
+            name = "$"
+        }
+    }
+    type[define] = {
+        type_per_file = yes
+        path = "common/defines"
+        path_extension = .txt
+    }
+    type[sprite] = {
+        path = "interface"
+        path_extension = .gfx
+        skip_root_key = spriteTypes
+        name_field = name
+    }
+}
+
+macro[definition_injection] = {
+    modes = { INJECT REPLACE TRY_INJECT TRY_REPLACE }
+    lenient_modes = { TRY_INJECT TRY_REPLACE }
+    replace_modes = { REPLACE TRY_REPLACE }
+    create_modes = { }
+}
+
+enums = {
+    complex_enum[hint_tag] = {
+        path = "common/hint_tags"
+        path_extension = .txt
+        start_from_root = yes
+        name = {
+            enum_name
+        }
+    }
+}
+
+modifiers = {
+    pop_happiness = Pops
+}
+
+scopes = {
+    Country = {
+        aliases = { country }
+    }
+    Fleet = {
+        aliases = { fleet }
+    }
+}
+
+links = {
+    to_fleet = {
+        type = scope
+        input_scopes = { country }
+        output_scope = fleet
+    }
+}
+
+## replace_scopes = { this = country root = country }
+hint_item = {
+    ## cardinality = 0..1
+    is_alpha = bool
+    ## cardinality = 0..1
+    is_beta = bool
+    ## cardinality = 0..inf
+    target_ref = <hint_target>
+    ## cardinality = 0..inf
+    loc_ref = localisation
+    ## cardinality = 0..inf
+    mod_ref = <modifier>
+    ## cardinality = 0..inf
+    dyn_set = value_set[hint_dyn]
+    ## cardinality = 0..inf
+    dyn_ref = value[hint_dyn]
+    ## cardinality = 0..inf
+    enum_ref = enum[hint_tag]
+    ## cardinality = 0..inf
+    alias_name[effect] = alias_match_left[effect]
+    ## cardinality = 0..inf
+    scope_field = {
+        alias_name[effect] = alias_match_left[effect]
+    }
+}
+
+## scopes = { fleet }
+alias[effect:fleet_flag] = bool
+
+hint_target = {
+    ## cardinality = 0..1
+    is_s1 = bool
+    ## cardinality = 0..1
+    is_s2 = bool
+}
+
+rows = {
+    row[hint_csv_row] = {
+        path = "common/hint_csv"
+        type = key
+        columns = {
+            id = scalar
+            target_ref = <hint_target>
+            enum_ref = enum[hint_tag]
+            dyn_ref = value[hint_dyn]
+        }
+    }
+}

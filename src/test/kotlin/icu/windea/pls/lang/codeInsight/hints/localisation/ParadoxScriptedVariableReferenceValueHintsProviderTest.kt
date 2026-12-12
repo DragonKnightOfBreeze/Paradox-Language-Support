@@ -6,6 +6,7 @@ import com.intellij.testFramework.utils.inlays.declarative.DeclarativeInlayHints
 import icu.windea.pls.core.loadText
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -58,6 +59,24 @@ l_default:
  key:0 "value: $@var$"
         """.trimIndent()
         doTest(text)
+    }
+
+    @Test
+    fun multiGameTypes_resolvesInAllSupportedGames() = collectMatrixFailures {
+        val games = listOf(ParadoxGameType.Stellaris, ParadoxGameType.Vic3, ParadoxGameType.Ck3, ParadoxGameType.Hoi4, ParadoxGameType.Eu5)
+        for (gameType in games) {
+            runCase(gameType.id) {
+                markFileInfo(gameType, "common/scripted_variables/global.txt")
+                myFixture.configureByText("global.txt", "@var = 42")
+
+                markFileInfo(gameType, "localisation/test.yml")
+                val text = """
+l_default:
+ key:0 "value: $@var/*<# => 42 #>*/$"
+                """.trimIndent()
+                doTest(text)
+            }
+        }
     }
 
     private fun doTest(text: String) {

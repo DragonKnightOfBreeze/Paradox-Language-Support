@@ -6,6 +6,7 @@ import com.intellij.testFramework.utils.inlays.declarative.DeclarativeInlayHints
 import icu.windea.pls.core.loadText
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -93,6 +94,16 @@ key = @[ $p + 1 ]/*<# => 2 #>*/
 key = @[ $p + 1 ]
         """.trimIndent()
         doTest(text)
+    }
+
+    @Test
+    fun multiGameTypes_evaluatesConsistently() = collectMatrixFailures {
+        for (gameType in listOf(ParadoxGameType.Stellaris, ParadoxGameType.Vic3, ParadoxGameType.Ck3)) {
+            runCase(gameType.id) {
+                markFileInfo(gameType, "common/test.txt")
+                doTest("key = @[ 2 + 3 ]/*<# => 5 #>*/")
+            }
+        }
     }
 
     private fun doTest(text: String) {
