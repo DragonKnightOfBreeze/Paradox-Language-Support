@@ -1,0 +1,4 @@
+CwtFile: edge_md_doc_comment.test.cwt(0,25)
+  CwtRootBlock(0,25)
+    CwtDocComment(0,25)
+      PsiElement(DOC_COMMENT_TOKEN)('#### markdown doc comment')(0,25)

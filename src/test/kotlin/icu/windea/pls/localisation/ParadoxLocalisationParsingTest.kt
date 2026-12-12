@@ -62,6 +62,8 @@ class ParadoxLocalisationParsingTest : ParsingTestCase("localisation/syntax", "t
     fun construct_text_formats_vic3() = doTest(true)
     @Test
     fun construct_text_formats_stellaris() = doTest(true)
+    @Test
+    fun construct_tag_sensitive_text() = doTest(true)
     // TODO 3.1.0+ constructs involves grammatical syntax
 
     @Test

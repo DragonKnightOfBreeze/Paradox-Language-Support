@@ -43,6 +43,8 @@ class ParadoxCsvParsingTest : ParsingTestCase("csv/syntax", "test.csv", ParadoxC
     fun quoted() = doTest(true)
     @Test
     fun quoted_with_newline() = doTest(true)
+    @Test
+    fun quoted_escapes() = doTest(true)
 
     @Test
     fun edge_empty() = doTest(true)

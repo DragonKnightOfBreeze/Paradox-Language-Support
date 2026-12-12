@@ -65,6 +65,8 @@ class CwtParsingTest : ParsingTestCase("cwt/syntax", "test.cwt", CwtParserDefini
     @Test
     fun edge_one_doc_comment() = doTest(true)
     @Test
+    fun edge_md_doc_comment() = doTest(true)
+    @Test
     fun edge_one_property() = doTest(true)
     @Test
     fun edge_one_value() = doTest(true)

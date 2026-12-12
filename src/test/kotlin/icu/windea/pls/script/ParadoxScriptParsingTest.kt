@@ -112,4 +112,6 @@ class ParadoxScriptParsingTest : ParsingTestCase("script/syntax", "test.txt", Pa
     fun error_unclosed_braces() = doTest(true)
     @Test
     fun error_unclosed_braces_eof() = doTest(true)
+    @Test
+    fun error_unclosed_inline_math() = doTest(true)
 }
