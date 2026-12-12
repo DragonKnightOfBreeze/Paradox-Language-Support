@@ -20,7 +20,7 @@ class ParadoxScriptImplementationTextSelectioner : ImplementationTextSelectioner
     }
 
     override fun getTextEndOffset(element: PsiElement): Int {
-        if (element is ParadoxScriptPropertyKey) return getTextStartOffset(element.parent)
+        if (element is ParadoxScriptPropertyKey) return getTextEndOffset(element.parent)
         return PsiService.findTextEndOffsetInView(element)
     }
 }

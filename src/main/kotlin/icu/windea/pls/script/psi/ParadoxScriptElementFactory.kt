@@ -50,9 +50,9 @@ object ParadoxScriptElementFactory {
     }
 
     @JvmStatic
-    fun createScriptedVariableValueFromText(project: Project, text: String): ParadoxScriptScriptedVariableName {
+    fun createScriptedVariableValueFromText(project: Project, text: String): ParadoxScriptValue {
         return createScriptedVariableFromText(project, "@${"var"} = $text")
-            .children().oneBy<ParadoxScriptScriptedVariableName>()
+            .children().oneBy<ParadoxScriptValue>()
             ?: throw IncorrectOperationException()
     }
 
@@ -151,7 +151,7 @@ object ParadoxScriptElementFactory {
 
     @JvmStatic
     fun createProperty(project: Project, key: String, value: String, separatorString: String = " = "): ParadoxScriptProperty {
-        val text = "$${key.quoteIfNeeded(QuotePatterns.ParadoxScript)}$separatorString${value.quoteIfNeeded(QuotePatterns.ParadoxScript)}"
+        val text = "${key.quoteIfNeeded(QuotePatterns.ParadoxScript)}$separatorString${value.quoteIfNeeded(QuotePatterns.ParadoxScript)}"
         return createPropertyFromText(project, text)
     }
 

@@ -68,6 +68,6 @@ object ParadoxCsvElementFactory {
     @JvmStatic
     fun createColumn(project: Project, value: String): ParadoxCsvColumn {
         val text = value.quoteIfNeeded(QuotePatterns.ParadoxCsv)
-        return createColumn(project, text)
+        return createColumnFromText(project, text)
     }
 }

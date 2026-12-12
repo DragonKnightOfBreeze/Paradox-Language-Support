@@ -20,7 +20,7 @@ class CwtImplementationTextSelectioner : ImplementationTextSelectioner {
     }
 
     override fun getTextEndOffset(element: PsiElement): Int {
-        if (element is CwtPropertyKey) return getTextStartOffset(element.parent)
+        if (element is CwtPropertyKey) return getTextEndOffset(element.parent)
         return PsiService.findTextEndOffsetInView(element)
     }
 }
