@@ -69,10 +69,11 @@ object ParadoxLanguageInjectionService {
                 ?.takeIf { it.startOffset >= hostRange.startOffset && it.endOffset <= hostRange.endOffset }
                 ?.shiftLeft(hostRange.startOffset)
                 ?: return@f
-            val rangeInsideHost = argumentValueRangeInsideHost.unquote(argumentValue) // 这里需要去除参数值两边的双引号
+            val argumentValueText = argumentValueRangeInsideHost.substring(host.text)
+            val rangeInsideHost = argumentValueRangeInsideHost.unquote(argumentValueText) // 这里需要去除参数值两边的双引号
             val parameterValueQuoted = rangeInsideHost.startOffset != argumentValueRangeInsideHost.startOffset && rangeInsideHost.endOffset != argumentValueRangeInsideHost.endOffset // 这里要求参数值两边都有双引号
             val parameterElementProvider = lazy { resolveParameterForArgumentValue(referenceInfo) }
-            val injectionInfo = ParadoxParameterValueInjectionInfo(argumentValueRangeInsideHost, parameterValueQuoted, parameterElementProvider)
+            val injectionInfo = ParadoxParameterValueInjectionInfo(rangeInsideHost, parameterValueQuoted, parameterElementProvider)
             injectionInfos += injectionInfo
         }
     }
@@ -141,7 +142,7 @@ object ParadoxLanguageInjectionService {
         val configs = ParadoxConfigManager.getConfigs(host)
         if (!acceptLocalisationTextInjection(configs)) return
 
-        val rangeInsideHost = TextRange.from(1, text.length - 1) // 不包含括起的双引号
+        val rangeInsideHost = TextRange.from(1, text.length - 2) // 不包含括起的双引号
         val injectionInfo = ParadoxLocalisationTextInjectionInfo(rangeInsideHost)
         injectionInfos += injectionInfo
     }

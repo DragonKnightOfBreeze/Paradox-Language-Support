@@ -1,0 +1,11 @@
+types = {
+    type[scripted_effect] = {
+        path = "game/common/scripted_effects"
+        path_extension = .txt
+    }
+}
+
+scripted_effect = {
+    ## cardinality = 0..inf
+    alias_name[effect] = alias_match_left[effect]
+}
