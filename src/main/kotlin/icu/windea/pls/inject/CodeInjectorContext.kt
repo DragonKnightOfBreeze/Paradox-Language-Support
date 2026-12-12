@@ -118,6 +118,10 @@ internal object CodeInjectorContext {
         logger.warn("ERROR while executing $name from code injector: $codeInjectorId (suppressed now)", error)
     }
 
+    /** 已记录错误的数量，仅供测试断言去重行为。 */
+    @Suppress("unused")
+    internal fun reportedErrorCount(): Int = reported.size
+
     /**
      * 结束执行注入的代码逻辑，继续执行目标方法中的代码。用于在（注入到目标方法之前的）注入方法中使用。
      */

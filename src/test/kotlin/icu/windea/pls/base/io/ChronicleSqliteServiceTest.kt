@@ -18,6 +18,7 @@ import kotlin.io.path.deleteIfExists
  * @see ChronicleSqliteServiceImpl
  */
 @RunWith(JUnit4::class)
+@Suppress("SqlResolve")
 class ChronicleSqliteServiceTest {
     private val testDir = Path.of("build", "tmp", "base-io-sqlite-test")
     private val service = ChronicleSqliteServiceImpl()

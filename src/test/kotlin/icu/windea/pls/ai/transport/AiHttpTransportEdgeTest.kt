@@ -214,6 +214,31 @@ class AiHttpTransportEdgeTest {
         Assert.assertTrue(transportError.isRetryable)
     }
 
+    @Test
+    fun executeText_readTimeoutWhileWaitingForResponse_wrapsAsTimeoutTransportError() {
+        // Block the handler longer than the client request timeout without sending any response headers.
+        withServer({ exchange ->
+            Thread.sleep(2000)
+            runCatching {
+                exchange.sendResponseHeaders(200, 0)
+                exchange.responseBody.close()
+            }
+        }) { baseUrl ->
+            val ex = Assert.assertThrows(AiException::class.java) {
+                runBlocking {
+                    fastTransport.executeText(
+                        request = AiHttpRequest(uri = URI.create("$baseUrl/v1/models"), method = "GET"),
+                        connectTimeoutMs = 1000L,
+                        requestTimeoutMs = 250L,
+                        maxRetries = 0,
+                    )
+                }
+            }
+            val transportError = ex.error as AiError.Transport
+            Assert.assertTrue("Blocked response should surface as a timeout transport error", transportError.isTimeout)
+        }
+    }
+
     // endregion
 
     // region Helpers

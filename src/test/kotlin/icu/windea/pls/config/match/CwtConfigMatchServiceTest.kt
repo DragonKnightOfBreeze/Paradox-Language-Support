@@ -29,7 +29,8 @@ class CwtConfigMatchServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun processMatchedConfigsById_forLocalisationCommandConfig() {
         val configGroup = ChronicleFacade.getConfigGroup(project, ParadoxGameType.Stellaris)
-        val expected = configGroup.localisationCommands.values.first()
+        val expected = configGroup.localisationCommands["GetName"]
+            ?: error("Expected localisation command 'GetName' in the Stellaris config")
 
         val matched = mutableListOf<CwtLocalisationCommandConfig>()
         CwtConfigMatchService.processMatchedConfigsById<CwtLocalisationCommandConfig>(expected.name, configGroup) {

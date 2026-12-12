@@ -6,6 +6,9 @@ import com.intellij.util.ProcessingContext
 import org.junit.Assert
 import org.junit.Test
 
+/**
+ * 覆盖 `icu.windea.pls.core.util.KeyAccessors.kt` 中的 `KeyRegistry`、可空/默认值/工厂 key、属性委托，以及 `UserDataHolder` 与 `ProcessingContext` 访问器。
+ */
 class KeyAccessorsTest {
     private class Obj : UserDataHolderBase()
 
