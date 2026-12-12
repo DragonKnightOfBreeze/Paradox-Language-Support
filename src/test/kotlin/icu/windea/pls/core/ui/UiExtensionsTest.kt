@@ -1,10 +1,5 @@
-package icu.windea.pls.core
+package icu.windea.pls.core.ui
 
-import icu.windea.pls.core.ui.component1
-import icu.windea.pls.core.ui.component2
-import icu.windea.pls.core.ui.component3
-import icu.windea.pls.core.ui.component4
-import icu.windea.pls.core.ui.withLocation
 import org.junit.Assert
 import org.junit.Test
 import java.awt.Color

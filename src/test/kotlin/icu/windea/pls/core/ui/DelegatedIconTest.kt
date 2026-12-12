@@ -1,6 +1,5 @@
-package icu.windea.pls.core
+package icu.windea.pls.core.ui
 
-import icu.windea.pls.core.ui.DelegatedIcon
 import org.junit.Assert
 import org.junit.Test
 import java.awt.Component

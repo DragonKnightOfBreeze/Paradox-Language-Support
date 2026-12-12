@@ -1,6 +1,5 @@
-package icu.windea.pls.core.op
+package icu.windea.pls.core.options
 
-import icu.windea.pls.core.options.OptionProvider
 import org.junit.Assert.*
 import org.junit.Test
 
