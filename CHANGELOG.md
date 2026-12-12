@@ -16,6 +16,7 @@
 - [x] 修复图片格式转换失败时误删已存在的目标文件：默认与外部工具图片支持及图片服务改为先写临时文件、校验通过后原子落位，并让 Tiger 检查结果按路径查询时复用同一归一化逻辑 / Fix accidental deletion of existing target files when image format conversion fails: default and tool-based image supports plus the image service now validate a temp file before an atomic move, and path lookups in Tiger lint results reuse the same normalization
 - [x] 修复 SSE `retry:` 字段在收到非法值时被清空的问题，改为按规范忽略非负整数以外的取值并保留此前设置 / Fix SSE `retry:` being cleared on invalid values by ignoring any non-non-negative-integer value per the spec and preserving the previous setting
 - [x] 修复若干本地化与工具缺陷：修正本地化上下文构建中修正（modifier）条件取反与定义主键开关误读、本地化封装变量值替换意图的跨语言 PSI 替换与 `$...$` 残留、32 位 Windows 注册表 Steam 路径键重复，以及本地化参数 `%%` 转义标签重复计数 / Fix several localisation and tool defects: inverted modifier condition and misread primary-key option in localisation context building, cross-language PSI replacement and leftover `$...$` in the localisation scripted variable value replacement intention, duplicate 32-bit Windows registry key for Steam path resolution, and double-counting of `%%` formatting tags in localisation arguments
+- [x] 修复若干语言注入问题：参数值语言注入未去除两侧双引号并错误使用已去引号文本判断引号状态，以及本地化富文本语言注入区间长度错误包含末尾双引号 / Fix several language injection issues: parameter value injection did not strip surrounding double quotes and checked quote state against already-unquoted text, and localisation rich-text injection included the trailing double quote due to an off-by-one range length
 - [ ] 改进测试数据 / Improve test data
 - [ ] 补充测试用例 / Add test cases
 
