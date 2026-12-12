@@ -2,10 +2,12 @@ package icu.windea.pls.images.supports
 
 import icu.windea.pls.core.util.io.ImageIoService
 import icu.windea.pls.core.util.io.deleteQuietly
+import icu.windea.pls.core.util.io.moveToAtomically
 import icu.windea.pls.images.ImageSupport
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.file.Path
+import java.util.UUID
 import javax.imageio.ImageIO
 
 /**
@@ -29,12 +31,14 @@ class DefaultImageSupport : ImageSupport {
         // 3.0.5 fast return if necessary
         if (ImageIoService.copyIfSameFormat(path, targetPath, sourceFormat, targetFormat)) return true
         // implementation
+        // 先写入同目录临时文件，成功后再原子落位，避免转换失败时破坏已存在的有效目标文件
+        val partPath = targetPath.resolveSibling("${targetPath.fileName}.${UUID.randomUUID()}.part")
         try {
-            ImageIoService.convertImageFormat(path, targetPath, targetFormat)
+            ImageIoService.convertImageFormat(path, partPath, targetFormat)
+            partPath.moveToAtomically(targetPath)
             return true
-        } catch (e: Exception) {
-            targetPath.deleteQuietly()
-            throw e
+        } finally {
+            partPath.deleteQuietly()
         }
     }
 }

@@ -212,7 +212,6 @@ sourceSets {
     }
     test {
         java.srcDirs("src/test/java", "src/test/kotlin")
-        java.srcDirs("src/test/unused") // unused codes (cannot move to another source set)
         resources.srcDirs("src/test/resources")
     }
 }

@@ -46,7 +46,7 @@ data class TigerLintResult(
     }
 
     fun fromPath(path: String): TigerLintResult? {
-        val items = itemGroups[path]
+        val items = itemGroups[path.normalizePath()]
         if (items.isNullOrEmpty()) return null
         return TigerLintResult(request, error, modificationTracker, items)
     }

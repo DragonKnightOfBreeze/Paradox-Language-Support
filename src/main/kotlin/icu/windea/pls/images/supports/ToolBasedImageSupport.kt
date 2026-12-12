@@ -2,12 +2,14 @@ package icu.windea.pls.images.supports
 
 import icu.windea.pls.core.util.io.ImageIoService
 import icu.windea.pls.core.util.io.deleteQuietly
+import icu.windea.pls.core.util.io.moveToAtomically
 import icu.windea.pls.images.ImageSupport
 import icu.windea.pls.integrations.images.ImageToolProvider
 import icu.windea.pls.integrations.images.ImageToolService
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.file.Path
+import java.util.UUID
 import javax.imageio.ImageIO
 
 /**
@@ -32,11 +34,26 @@ class ToolBasedImageSupport : ImageSupport {
         // 3.0.5 fast return if necessary
         if (ImageIoService.copyIfSameFormat(path, targetPath, sourceFormat, targetFormat)) return true
         // implementation
+        // 临时文件保留原扩展名以便外部工具识别目标格式；成功后再原子落位，避免失败时破坏已存在的有效目标文件
+        val partPath = targetPath.siblingTempPathWithExtension()
         try {
-            return ImageToolService.getInstance().convertImageFormat(path, targetPath, sourceFormat, targetFormat)
-        } catch (e: Exception) {
-            targetPath.deleteQuietly()
-            throw e
+            val converted = ImageToolService.getInstance().convertImageFormat(path, partPath, sourceFormat, targetFormat)
+            if (!converted) return false
+            partPath.moveToAtomically(targetPath)
+            return true
+        } finally {
+            partPath.deleteQuietly()
         }
     }
+}
+
+private fun Path.siblingTempPathWithExtension(): Path {
+    val name = fileName.toString()
+    val dotIndex = name.lastIndexOf('.')
+    val tempName = if (dotIndex > 0) {
+        "${name.substring(0, dotIndex)}.${UUID.randomUUID()}.part${name.substring(dotIndex)}"
+    } else {
+        "$name.${UUID.randomUUID()}.part"
+    }
+    return resolveSibling(tempName)
 }

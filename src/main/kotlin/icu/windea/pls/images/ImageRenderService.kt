@@ -190,7 +190,6 @@ class ImageRenderService : Disposable {
             if (targetParent != null) targetParent.createDirectories()
 
             val partPath = targetPath.resolveSibling("${targetPath.fileName}.${UUID.randomUUID()}.part")
-            var moved = false
             try {
                 ProgressManager.checkCanceled()
                 val sourceImage = ImageIoService.readImage(sourcePath)
@@ -202,12 +201,9 @@ class ImageRenderService : Disposable {
                 if (!ImageIoService.isValidImageFile(partPath, descriptor.targetFormat)) {
                     throw IllegalStateException("Invalid image file after rendering: $partPath")
                 }
-                moved = true
+                // 仅在写入并校验通过后才原子落位；失败时目标文件保持原状，不做任何删除
                 partPath.moveToAtomically(targetPath)
                 return targetPath
-            } catch (e: Throwable) {
-                if (moved) targetPath.deleteQuietly()
-                throw e
             } finally {
                 partPath.deleteQuietly()
             }

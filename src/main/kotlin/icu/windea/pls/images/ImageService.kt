@@ -77,6 +77,8 @@ class ImageService {
     }
 
     private suspend fun doConvertImageFormat(path: Path, targetPath: Path, sourceFormat: String, targetFormat: String) {
+        // 失败时仅清理本次未产生有效结果的临时目标，避免误删已存在的有效目标文件
+        val preexistingValidTarget = targetPath.isRegularFile() && targetPath.fileSize() > 0
         var converted = false
         var lastError: Exception? = null
         for (support in ImageSupport.EP_NAME.extensionList) {
@@ -87,15 +89,15 @@ class ImageService {
                 lastError = e
                 false
             }
-            converted = converted && checkTargetPath(targetPath)
+            converted = converted && checkTargetPath(targetPath, preexistingValidTarget)
             if (converted) break
         }
         if (!converted) throwException(lastError)
     }
 
-    private fun checkTargetPath(targetPath: Path): Boolean {
+    private fun checkTargetPath(targetPath: Path, preexistingValidTarget: Boolean): Boolean {
         if (targetPath.isRegularFile() && targetPath.fileSize() > 0) return true
-        targetPath.deleteQuietly()
+        if (!preexistingValidTarget) targetPath.deleteQuietly()
         return false
     }
 

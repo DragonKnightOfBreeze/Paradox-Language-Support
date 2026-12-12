@@ -60,7 +60,8 @@ class SseParser {
             "event" -> currentEvent = value
             "data" -> dataLines += value
             "id" -> if (!value.contains('\u0000')) currentId = value
-            "retry" -> currentRetry = value.toLongOrNull()
+            // 非负整数以外（含非法或负值）的 retry 按规范忽略，保留此前已设置的值
+            "retry" -> value.toLongOrNull()?.takeIf { it >= 0 }?.let { currentRetry = it }
         }
         return null
     }
