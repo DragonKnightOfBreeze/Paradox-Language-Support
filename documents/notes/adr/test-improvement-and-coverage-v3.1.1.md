@@ -119,20 +119,20 @@
 
 ### Phase 3：明显/严重的 BUG 与生产缺陷修复
 
-- [ ] 修复 `ParadoxCsvElementFactory.createColumn` 自身无限递归缺陷并补充创建单测。
-- [ ] 修复 `ParadoxCsvRowRemover.removeLineEnd` 对目标行自身误删改缺陷，同步补全 `ParadoxCsvUnwrappersTest.testRowRemover_trailingSpaces` 真实含尾随空格的夹具与空行删除用例。
-- [ ] 修复 `CwtImplementationTextSelectioner` 与 `ParadoxScriptImplementationTextSelectioner` 中 `getTextEndOffset` 误调 `getTextStartOffset` 缺陷，并补充对应范围测试。
-- [ ] 修复 `ParadoxScriptElementFactory` 两处工厂实现错误（`createScriptedVariableValueFromText` 与 `createProperty` 多写 `$`）并补充工厂构建测试。
-- [ ] 核对游戏语义预期后统一 `ParadoxLocalisationPsiImplUtil` 与 `ParadoxLocalisationFoldingBuilder` 对概念命令文本占位符的条件分支，并补充对应折叠测试。
-- [ ] 修复 `ParadoxLocalisationPsiService` 第 48 行 `nextElement` 类型误检、`ParadoxLocalisationLocaleStub.toString()` 类名笔误、`ParadoxScriptConditionalExpression.getPresentableText` `NOT_SIGN` 判别误写与 `ParadoxScriptTokenSets` `SAFE_ASSIGN_SIGN` 重复条目。
-- [ ] 核查并处理 `StellarisTechTreeDiagramSettings` 第 98 行 `retainSettings` 疑似误用及 `CwtConfigMatchService`（如 `CwtLocalisationCommandConfig` 匹配路径）与 `CwtTypeConfigAttributesEvaluator` 空结果比较隐患。
+- [x] 修复 `ParadoxCsvElementFactory.createColumn` 自身无限递归缺陷并补充创建单测（`8c051fdccf`）。
+- [x] 修复 `ParadoxCsvRowRemover.removeLineEnd` 对目标行自身误删改缺陷，同步补全 `ParadoxCsvUnwrappersTest.testRowRemover_trailingSpaces` 真实含尾随空格的夹具与空行删除用例（`8c051fdccf`）。
+- [x] 修复 `CwtImplementationTextSelectioner` 与 `ParadoxScriptImplementationTextSelectioner` 中 `getTextEndOffset` 误调 `getTextStartOffset` 缺陷，并补充对应范围测试（`8c051fdccf`）。
+- [x] 修复 `ParadoxScriptElementFactory` 两处工厂实现错误（`createScriptedVariableValueFromText` 与 `createProperty` 多写 `$`）并补充工厂构建测试（`8c051fdccf`）。
+- [x] 核对游戏语义预期后统一 `ParadoxLocalisationPsiImplUtil` 与 `ParadoxLocalisationFoldingBuilder` 对概念命令文本占位符的条件分支，并补充对应折叠与展示文本测试（`1d266164ed`）。
+- [x] 修复 `ParadoxLocalisationPsiService` 第 48 行 `nextElement` 类型误检、`ParadoxLocalisationLocaleStub.toString()` 类名笔误、`ParadoxScriptConditionalExpression.getPresentableText` `NOT_SIGN` 判别误写、`ParadoxScriptTokenSets` `SAFE_ASSIGN_SIGN` 重复条目与 `ParadoxScriptLexerFactory.registerLiteralLexer` 字面量词法器误用，并补充对应回归测试（`1d266164ed`）。
+- [x] 核查并处理 `StellarisTechTreeDiagramSettings` 第 98 行 `retainSettings` 误用、`CwtConfigMatchService` 中 `CwtLocalisationCommandConfig` 匹配分支缺失 `::class.java`、`CwtRowConfigAttributesEvaluator` 空结果误比较 `CwtTypeConfigAttributes.EMPTY`（同步核实 `CwtTypeConfigAttributesEvaluator` 等其余 3 个评估器均已正确使用自身 `EMPTY`），并一并修复 `CwtLinkConfig.doResolve` 误用 `apply`、`CwtOptionMetadataService` 将 `"inherit"` 误设为 `primary`、`CwtDataTypeSets.Expandable` 重复条目与 `ImageRenderService.renderImage` 同目标路径并发互斥及异常分支防误删（`b6b4afa112`、`455abc0027`）。
 
 ### Phase 4：高优先级测试隐患消除与矩阵基础设施
 
-- [ ] 移除 `CwtTemplateExpressionTest` 中 11 处 `if (!hasEp()) return` 静默假绿守卫，改为硬性扩展断言或平台失败暴露。
-- [ ] 为 `ImageFormatConversionTest` `@Before` 补充 `ImageContext.init()`，消除对其他测试运行顺序的隐式耦合。
-- [ ] 修复 `FlowExtensionsTest` 末两个测试方法输入重复问题（`withStartLineBreak` 改为实际测开头换行）；补全 `ImageCacheCleanerTest`（前 3 方法）与 `ExternalToolDownloadServiceTest` 等临时目录前后清理；解耦 `ChronicleDataPathServiceTest` 对宿主机 `~/.windea/chronicle` 的直接读写；清理 `ParadoxScriptSyntaxAnnotatorTest` 与 `StdlibExtensionsTest` 中注释掉的死 `@Test` 代码。
-- [ ] 在 `icu.windea.pls.test` 下实现轻量延迟统一报错（失败收集器）辅助工具，并在重夹具矩阵测试中试点引入。
+- [x] 移除 `CwtTemplateExpressionTest` 中 11 处 `if (!hasEp()) return` 静默假绿守卫，改为硬性扩展断言与平台夹具暴露（`0421b09550`）。
+- [x] 为 `ImageFormatConversionTest` `@Before` 补充 `ImageContext.init()` 并统一补齐临时目录清理，消除对其他测试运行顺序的隐式耦合（`9c4625cdcc`）。
+- [x] 修复 `FlowExtensionsTest` 末两个测试方法输入重复问题（`withStartLineBreak` 改为实际测开头换行）；补全 `ImageCacheCleanerTest`、`ImageRenderServiceTest`、`ImageMetadataServiceTest`、`ExternalToolDownloadServiceTest` 与 `CommandLineBasedImageToolProviderTest` 临时目录前后清理；为 `ChronicleDataPathServiceImpl` 增加 `@JvmOverloads` `userHome` 默认参数并在 `ChronicleDataPathServiceTest` 中注入临时目录以解耦宿主机 `~/.windea/chronicle`；隔离 `SimilarityMatchServiceBenchmarkTest` 状态恢复并移除多余系统属性标记；清理 `ParadoxScriptSyntaxAnnotatorTest` 与 `StdlibExtensionsTest` 中注释掉的死 `@Test` 代码及注释断言（`0421b09550`）。
+- [x] 在 `icu.windea.pls.test` 下实现轻量延迟统一报错辅助工具 `MatrixFailureCollector`（含 KDoc 与 `MatrixFailureCollectorTest` 自测），并在重夹具平台矩阵测试 `LocalisationAiOfflineMatrixTest` 与 `ImageFormatConversionTest` 中试点接入（`9c4625cdcc`）。
 
 ### Phase 5：高性价比离线补测
 
@@ -161,3 +161,4 @@
 - `2026-12-12`：创建本 ADR；汇总第 1 部分全部 6 组只读测试覆盖度调研基线，确立 `testing.md` 与 `AGENTS.md` 四项规范校准、“一对多”理性例外与矩阵测试分层策略、以及 `misc/` 与 `unused/` 归档至 `archive/unused-tests` 的清理方案，并排出 Phase 0–7 梯度执行清单。
 - `2026-12-12`：完成 `archive/unused-tests`（`3f63023735`）归档与远端推送，并在 `dev/3.1.1-dev` 清理 `src/test/unused/` 与 `src/test/kotlin/icu/windea/pls/misc/`，Phase 0 全部完成。
 - `2026-12-12`：完成 Phase 1 拼写错误修正（`a338306232`）与 Phase 2 错位问题治理（`e1ee23bfde`、`56550c14cf`、`bd0c5c053c`、`a952619b67`），额外核查并统一了 `ChronicleIcons` 前导 `/` 路径、`ChronicleDataPathService` KDoc 路径笔误、9 处 `@TestDataPath` 写法、`AiProviderRequestsAndModelsTest` 区域错位及 6 份覆盖度报告中其余具名测试类的 `@see` 标注，定向测试均验证通过。
+- `2026-12-12`：完成 Phase 3 严重缺陷修复（`8c051fdccf`、`1d266164ed`、`b6b4afa112`、`455abc0027`）与 Phase 4 测试隐患消除及矩阵失败收集器落地（`0421b09550`、`9c4625cdcc`），额外核查并修复了 6 份覆盖度报告指出的 `ParadoxScriptLexerFactory.registerLiteralLexer`、`CwtLinkConfig.doResolve`、`CwtOptionMetadataService`（`inherit`）、`CwtDataTypeSets.Expandable`、`CwtRowConfigAttributesEvaluator` 与 `ImageRenderService.renderImage` 同目标路径并发写缺陷，补充并验证对应定向回归测试、临时目录清理、`ChronicleDataPathServiceImpl` 构造解耦及 `MatrixFailureCollector` 在 `LocalisationAiOfflineMatrixTest` 与 `ImageFormatConversionTest` 的试点接入。
