@@ -23,6 +23,25 @@ class CwtConfigFileServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     override fun getTestDataPath() = "src/test/testData"
 
     @Test
+    fun isInternalFile_byPath_checksInternalPrefix() {
+        val service = CwtConfigFileService.getInstance()
+        Assert.assertTrue(service.isInternalFile("internal/schema.cwt"))
+        Assert.assertFalse(service.isInternalFile("common/test.cwt"))
+        Assert.assertFalse(service.isInternalFile("schema.cwt"))
+    }
+
+    @Test
+    fun isInternalFile_virtualFile_requiresConfigDirectoryContext() {
+        val service = CwtConfigFileService.getInstance()
+        val regularFile = myFixture.addFileToProject("internal/schema.cwt", "properties = {}\n").virtualFile
+
+        Assert.assertNull(service.getFilePath(regularFile, project))
+        Assert.assertNull(service.getContainingConfigGroup(regularFile, project))
+        Assert.assertFalse(service.isInternalFile(regularFile, project))
+        Assert.assertFalse(service.isRootDirectory(regularFile.parent, project))
+    }
+
+    @Test
     fun getGameTypeFromRepoFile_allRepoDirs_test() {
         val projectRoot = findProjectRoot() ?: error("Cannot find project root")
         addAdditionalAllowedRoots(projectRoot)

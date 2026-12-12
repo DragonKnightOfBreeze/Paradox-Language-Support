@@ -9,6 +9,7 @@ import com.intellij.psi.search.searches.ReferencesSearch
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.IndexingTestUtil
 import icu.windea.pls.extensions.markdown.MarkdownTestBase
+import icu.windea.pls.lang.psi.ParadoxDefinitionElement
 import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
 import icu.windea.pls.script.psi.ParadoxScriptScriptedVariable
 import org.junit.Test
@@ -56,6 +57,18 @@ class MarkdownInlineCodeReferencesSearcherTest : MarkdownTestBase() {
 
         val target = findElement(localisationFile, ParadoxLocalisationProperty::class.java, "narrative")
         assertTrue(searchMarkdownReferences(target).isEmpty())
+    }
+
+    @Test
+    fun testFindsDefinitionInlineCode() {
+        val definitionFile = copyFixture("common/characters/00_characters.txt")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+        configureMarkdown("`windea`")
+
+        val target = findElement(definitionFile, ParadoxDefinitionElement::class.java, "windea")
+        val references = searchMarkdownReferences(target)
+        assertEquals(1, references.size)
+        assertEquals("`windea`", references.single().element.text)
     }
 
     private fun searchMarkdownReferences(target: com.intellij.psi.PsiElement): List<MarkdownInlineCodeReference> {

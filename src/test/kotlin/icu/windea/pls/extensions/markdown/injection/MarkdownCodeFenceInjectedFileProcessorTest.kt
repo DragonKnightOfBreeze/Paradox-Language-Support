@@ -69,6 +69,34 @@ class MarkdownCodeFenceInjectedFileProcessorTest : MarkdownTestBase() {
         assertNull(ParadoxAnalysisInjectionManager.getInjectedFileInfo(injectedFile.virtualFile))
     }
 
+    @Test
+    fun testProcess_csvCodeFenceInjectsCsvFileInfo() {
+        configureMarkdown(
+            """
+            ```PARADOX_CSV path=stellaris:common/test_table.csv
+            col_a;col_b
+            1;2
+            ```
+            """.trimIndent()
+        )
+
+        val injectedFile = findInjectedFile()
+        MarkdownCodeFenceInjectedFileProcessor().process(injectedFile)
+
+        val fileInfo = ParadoxAnalysisInjectionManager.getInjectedFileInfo(injectedFile.virtualFile)
+        assertNotNull(fileInfo)
+        assertEquals(ParadoxGameType.Stellaris, fileInfo!!.gameType)
+        assertEquals("common/test_table.csv", fileInfo.path.toString())
+    }
+
+    @Test
+    fun testProcess_skipsNonInjectedPsiFile() {
+        val plain = configureMarkdownWithoutFileInfo("plain markdown")
+
+        assertTrue(MarkdownCodeFenceInjectedFileProcessor().process(plain))
+        assertNull(ParadoxAnalysisInjectionManager.getInjectedFileInfo(plain.virtualFile))
+    }
+
     private fun configureScriptCodeFence() {
         configureMarkdown(
             """

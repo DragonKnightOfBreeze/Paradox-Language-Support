@@ -126,6 +126,23 @@ class MarkdownExtensionManagerTest : MarkdownTestBase() {
     }
 
     @Test
+    fun testGetPathInjectionInfo_csvLanguageAndTrimsLeadingSlash() {
+        configureMarkdown(
+            """
+            ```PARADOX_CSV path=stellaris:/common/data.csv
+            col_a;col_b
+            1;2
+            ```
+            """.trimIndent()
+        )
+
+        val info = MarkdownExtensionManager.getPathInjectionInfo(findCodeFence())
+        assertNotNull(info)
+        assertEquals(ParadoxGameType.Stellaris, info!!.gameType)
+        assertEquals("common/data.csv", info.path)
+    }
+
+    @Test
     fun testGetPathInjectionInfo_missingMetaInfo() {
         configureCodeFence("PARADOX_SCRIPT foo=bar")
 
@@ -171,6 +188,24 @@ class MarkdownExtensionManagerTest : MarkdownTestBase() {
     }
 
     @Test
+    fun testGetInjectedFileInfoFromInjectedFile_csvFile() {
+        configureMarkdown(
+            """
+            ```PARADOX_CSV path=stellaris:common/data.csv
+            col_a;col_b
+            1;2
+            ```
+            """.trimIndent()
+        )
+
+        val fileInfo = MarkdownExtensionManager.getInjectedFileInfoFromInjectedFile(findCodeFence())
+        assertNotNull(fileInfo)
+        assertEquals(ParadoxGameType.Stellaris, fileInfo!!.gameType)
+        assertEquals("common/data.csv", fileInfo.path.toString())
+        assertEquals(ParadoxFileGroup.Csv, fileInfo.group)
+    }
+
+    @Test
     fun testGetInjectedFileInfoFromInjectedFile_standaloneMarkdown() {
         configureMarkdownWithoutFileInfo(
             """
@@ -209,6 +244,13 @@ class MarkdownExtensionManagerTest : MarkdownTestBase() {
             ?.singleOrNull()
         assertNotNull(injectedFile)
         assertSame(codeFence, MarkdownExtensionManager.getCodeFenceFromInjectedFile(injectedFile!!))
+    }
+
+    @Test
+    fun testGetCodeFenceFromInjectedFile_nonInjectedFileReturnsNull() {
+        configureMarkdown("plain markdown")
+
+        assertNull(MarkdownExtensionManager.getCodeFenceFromInjectedFile(myFixture.file))
     }
 
     // endregion
@@ -360,6 +402,14 @@ class MarkdownExtensionManagerTest : MarkdownTestBase() {
         val target = PsiManager.getInstance(project).findFile(file) ?: error("Expected a PSI file")
 
         assertEquals("plain.txt", MarkdownExtensionManager.resolveTargetNameFromInlineCode(target))
+    }
+
+    @Test
+    fun testResolveTargetNameFromInlineCode_unnamedPsiElementReturnsEmpty() {
+        configureMarkdown("`code`")
+        val leaf = findCodeSpan().firstChild ?: error("Expected a leaf element")
+
+        assertEquals("", MarkdownExtensionManager.resolveTargetNameFromInlineCode(leaf))
     }
 
     // endregion
