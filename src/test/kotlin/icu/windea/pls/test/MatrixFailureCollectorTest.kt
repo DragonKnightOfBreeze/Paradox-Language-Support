@@ -60,4 +60,29 @@ class MatrixFailureCollectorTest {
             }
         }
     }
+
+    @Test
+    fun collectMatrixFailures_rethrowsEscapingThrowableWhenNoFailuresRecorded() {
+        val error = Assert.assertThrows(IllegalStateException::class.java) {
+            collectMatrixFailures {
+                throw IllegalStateException("escaped-outside-runCase")
+            }
+        }
+        Assert.assertEquals("escaped-outside-runCase", error.message)
+    }
+
+    @Test
+    fun collectMatrixFailures_stillVerifiesAndSuppressesEscapingThrowable() {
+        val error = Assert.assertThrows(AssertionError::class.java) {
+            collectMatrixFailures("Mixed matrix") {
+                runCase("cell_recorded") { Assert.fail("recorded-failure") }
+                throw IllegalStateException("escaped-outside-runCase")
+            }
+        }
+        val message = error.message.orEmpty()
+        Assert.assertTrue(message.contains("Mixed matrix (1 case(s) failed)"))
+        Assert.assertTrue(message.contains("[cell_recorded]"))
+        Assert.assertEquals(2, error.suppressed.size)
+        Assert.assertTrue(error.suppressed.any { it.message == "escaped-outside-runCase" })
+    }
 }

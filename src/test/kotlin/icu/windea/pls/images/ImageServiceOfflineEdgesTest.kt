@@ -28,7 +28,6 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.Path
-import javax.imageio.IIOException
 import javax.imageio.ImageIO
 import kotlin.io.path.createDirectories
 import kotlin.io.path.notExists
@@ -110,15 +109,28 @@ class ImageServiceOfflineEdgesTest {
         }
 
         @Test
-        fun defaultImageSupport_unsupportedTargetFormatDeletesLeftoverTargetFile() {
+        fun defaultImageSupport_unsupportedTargetFormatPreservesExistingTargetFile() {
             ImageContext.init()
             val srcFile = tempDir.resolve("src.png").also { Files.write(it, createPngBytes()) }
             val dstFile = tempDir.resolve("dst.dds").also { Files.writeString(it, "stale") }
-            // The default support has no DDS writer, so the conversion fails and the leftover target file is removed.
-            Assert.assertThrows(IIOException::class.java) {
+            // The default support has no DDS writer, so the conversion fails without touching the pre-existing target.
+            Assert.assertThrows(Exception::class.java) {
                 runBlocking { DefaultImageSupport().convertImageFormat(srcFile, dstFile, "png", "dds") }
             }
-            Assert.assertTrue(dstFile.notExists())
+            Assert.assertTrue("预置的有效目标文件在转换失败后应保留", Files.exists(dstFile))
+            Assert.assertEquals("stale", Files.readString(dstFile))
+        }
+
+        @Test
+        fun defaultImageSupport_unsupportedTargetFormatCleansUpNewlyCreatedTargetFile() {
+            ImageContext.init()
+            val srcFile = tempDir.resolve("src2.png").also { Files.write(it, createPngBytes()) }
+            val dstFile = tempDir.resolve("dst2.dds")
+            // When the target did not exist beforehand, the failed conversion must not leave a leftover target.
+            Assert.assertThrows(Exception::class.java) {
+                runBlocking { DefaultImageSupport().convertImageFormat(srcFile, dstFile, "png", "dds") }
+            }
+            Assert.assertTrue("本次新建的目标文件在转换失败后应被清理", dstFile.notExists())
         }
     }
 

@@ -82,6 +82,18 @@ inline fun collectMatrixFailures(
     block: MatrixFailureCollector.() -> Unit,
 ) {
     val collector = MatrixFailureCollector(title)
-    collector.block()
-    collector.verify()
+    var primary: Throwable? = null
+    try {
+        collector.block()
+    } catch (e: Throwable) {
+        primary = e
+    }
+    try {
+        collector.verify()
+    } catch (e: Throwable) {
+        // 聚合失败优先抛出，同时保留矩阵块自身逃逸的原始异常，避免上下文丢失
+        primary?.let { e.addSuppressed(it) }
+        throw e
+    }
+    primary?.let { throw it }
 }

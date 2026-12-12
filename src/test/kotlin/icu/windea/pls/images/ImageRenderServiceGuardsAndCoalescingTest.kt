@@ -74,6 +74,8 @@ class ImageRenderServiceGuardsAndCoalescingTest : BasePlatformTestCase() {
         val service = ImageRenderService.getInstance()
         val f1 = service.requestImageRenderAsync(descriptor, project)
         val f2 = service.requestImageRenderAsync(descriptor, project)
+        // 同键并发请求应复用同一个任务实例，而不是各自启动一次渲染
+        Assert.assertSame("同键并发请求应复用同一个渲染任务", f1, f2)
         Assert.assertEquals(target, f1.get())
         Assert.assertEquals(target, f2.get())
         Assert.assertTrue(target.exists())

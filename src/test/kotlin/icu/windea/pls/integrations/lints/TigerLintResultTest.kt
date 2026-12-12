@@ -100,6 +100,18 @@ class TigerLintResultTest {
     }
 
     @Test
+    fun fromPath_normalizesInputPathLikeItemGroupKeys() {
+        val req = sampleRequest()
+        val loc = Location(path = "common/traits/00_traits.txt", from = "MOD", fullpath = "/m/common/traits/00_traits.txt", linenr = 1)
+        val item = Item(severity = Severity.WARNING, confidence = Confidence.REASONABLE, key = "missing-item", locations = listOf(loc))
+        val result = TigerLintResult(request = req, items = listOf(item))
+
+        Assert.assertNotNull(result.fromPath("common/traits/00_traits.txt"))
+        Assert.assertNotNull(result.fromPath("common\\traits\\00_traits.txt"))
+        Assert.assertNull(result.fromPath("common\\traits\\missing.txt"))
+    }
+
+    @Test
     fun tigerLintRequest_equalityIgnoresWorkingDirectoryAndRootFile() {
         val req1 = sampleRequest(workingDir = "dirA", rootName = "modA")
         val req2 = sampleRequest(workingDir = "dirB", rootName = "modB")

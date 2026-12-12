@@ -30,15 +30,26 @@ class AiStreamDecoderEdgeTest {
         Assert.assertNull(parser.feedLine("id: bad\u0000id\r"))
         Assert.assertNull(parser.feedLine("retry: 1500\r"))
         Assert.assertNull(parser.feedLine("retry: invalid\r"))
+        Assert.assertNull(parser.feedLine("retry: -5\r"))
         Assert.assertNull(parser.feedLine("fieldOnlyNoColon\r"))
         Assert.assertNull(parser.feedLine("data: payload\r"))
         val event = parser.feedLine("\r")
-        // Invalid retry cleared currentRetry only if overwritten; toLongOrNull() returns null so it overwrote 1500 with null
-        Assert.assertEquals(SseEvent(event = null, data = "payload", id = "valid-1", retry = null), event)
+        // 非负整数以外的 retry 按规范忽略，保留此前设置的 1500
+        Assert.assertEquals(SseEvent(event = null, data = "payload", id = "valid-1", retry = 1500L), event)
 
         Assert.assertNull(parser.feedLine("retry: 2500"))
         Assert.assertNull(parser.feedLine("data: ok"))
         Assert.assertEquals(2500L, parser.flush()?.retry)
+    }
+
+    @Test
+    fun sseParser_ignoresInvalidAndNegativeRetryKeepingPreviousValue() {
+        val parser = SseParser()
+        Assert.assertNull(parser.feedLine("retry: 3000"))
+        Assert.assertNull(parser.feedLine("retry: abc"))
+        Assert.assertNull(parser.feedLine("retry: -1"))
+        Assert.assertNull(parser.feedLine("data: x"))
+        Assert.assertEquals(3000L, parser.flush()?.retry)
     }
 
     // endregion

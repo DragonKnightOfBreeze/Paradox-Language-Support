@@ -278,6 +278,38 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
     }
 
     @Test
+    fun renderImage_preservesExistingTargetEntryWhenAtomicMoveFails_test() {
+        val dir = root
+        val source = dir.resolve("move-fail-source.png")
+        writeImage(source, 10, 10)
+        // 以同名目录充当已存在的目标条目：把文件原子移动到该目录会失败，此时不得删除该已存在的目标条目
+        val target = dir.resolve("move-fail-target.png")
+        Files.createDirectory(target)
+
+        val request = ImageDescriptor(source, target)
+        val service = ImageRenderService.getInstance()
+        Assert.assertThrows(Exception::class.java) { service.renderImage(request) }
+
+        Assert.assertTrue("已存在的目标条目在移动失败后不应被删除", Files.isDirectory(target))
+    }
+
+    @Test
+    fun renderImage_doesNotDeleteExistingTargetOnRenderFailure_test() {
+        val dir = root
+        val source = dir.resolve("broken-source.png")
+        Files.write(source, "not an image".toByteArray())
+        // 0 字节目标不命中缓存，但目标条目已存在：渲染失败后不得将其删除
+        val target = dir.resolve("pre-existing-target.png")
+        Files.write(target, ByteArray(0))
+
+        val request = ImageDescriptor(source, target)
+        val service = ImageRenderService.getInstance()
+        Assert.assertThrows(Exception::class.java) { service.renderImage(request) }
+
+        Assert.assertTrue("渲染失败后不应删除已存在的目标条目", Files.exists(target))
+    }
+
+    @Test
     fun getCachedImagePath_brokenPngCache_isDeletedAndRebuilt_test() {
         val source = root.resolve("broken-cache-source.png")
         val target = root.resolve("broken-cache-target.png")
