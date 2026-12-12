@@ -174,6 +174,12 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
         Assert.assertTrue("Missing resolved scripted variable:\n$contextText", contextText.contains("@kyber_quota = 250"))
         Assert.assertTrue("Missing resolved alias concept:\n$contextText", contextText.contains("concept_kyber_attunement:"))
         Assert.assertTrue("Missing resolved concept override:\n$contextText", contextText.contains("jedi_archive_override_tt:"))
+    }
+
+    @Test
+    fun stellarisDataset_filtersSingleOccurrencePrefixesAndAppliesMaxPrefixHints() {
+        val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.STELLARIS_LOCALISATION)
+        val processable = loaded.allProcessableContexts()
 
         // Group 3 多类型混排与异构前缀组：唯一前缀超过 3 个时过滤单次前缀
         val group3Batch = processable.filter { ctx ->
@@ -215,8 +221,8 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
         Assert.assertFalse("Single-occurrence prefix must be filtered out:\n$group3NsText", group3NsText.contains("ap_*"))
         Assert.assertFalse("Single-occurrence prefix must be filtered out:\n$group3NsText", group3NsText.contains("kamino_*"))
 
-        // 全文件批次：触发 MAX_PREFIX_HINTS = 5 截断并检出全部 5 类富文本语法特征
-        val fullFileResult = runBlocking {
+        // 全文件批次：触发 MAX_PREFIX_HINTS = 5 截断
+        val fullNsResult = runBlocking {
             AiContextManager.collect(
                 LocalisationAiContextRequest(
                     project = project,
@@ -227,26 +233,51 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
                         includeMetadata = false,
                         includeNeighborEntries = false,
                         includeOtherLocaleReferences = false,
+                        includeRichTextSyntaxNotes = false,
                         includeSyntheticMemory = false,
                         includeParameterResolutions = false,
                         includeConceptResolutions = false,
                     ),
                 ),
-                contributors = listOf(
-                    LocalisationKeyNamespaceContextContributor.DEFAULT,
-                    LocalisationRichTextSyntaxContextContributor.DEFAULT,
-                ),
+                contributors = listOf(LocalisationKeyNamespaceContextContributor.DEFAULT),
             )
         }
-        val fullNsText = fullFileResult.formatSections(LocalisationAiContextSections.CONTEXT)
+        val fullNsText = fullNsResult.formatSections(LocalisationAiContextSections.CONTEXT)
         Assert.assertTrue(fullNsText.contains("coruscant_* (8)"))
         Assert.assertTrue(fullNsText.contains("outer_rim.* (7)"))
         Assert.assertTrue(fullNsText.contains("trait_* (2)"))
         Assert.assertTrue(fullNsText.contains("edict_* (2)"))
         Assert.assertTrue(fullNsText.contains("building_* (2)"))
         Assert.assertFalse("6th prefix job_* should be truncated by MAX_PREFIX_HINTS=5:\n$fullNsText", fullNsText.contains("job_*"))
+    }
 
-        val syntaxIds = fullFileResult.itemsFor(LocalisationAiContextSections.SYNTAX_NOTES).map { it.id }.toSet()
+    @Test
+    fun stellarisDataset_detectsAllExpectedRichTextFeatures() {
+        val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.STELLARIS_LOCALISATION)
+        val processable = loaded.allProcessableContexts()
+
+        val fullSyntaxResult = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = loaded.targetFile,
+                    allContexts = processable,
+                    batchContexts = processable,
+                    options = LocalisationAiContextOptions(
+                        includeMetadata = false,
+                        includeKeyNamespaceHints = false,
+                        includeNeighborEntries = false,
+                        includeOtherLocaleReferences = false,
+                        includeSyntheticMemory = false,
+                        includeParameterResolutions = false,
+                        includeConceptResolutions = false,
+                    ),
+                ),
+                contributors = listOf(LocalisationRichTextSyntaxContextContributor.DEFAULT),
+            )
+        }
+
+        val syntaxIds = fullSyntaxResult.itemsFor(LocalisationAiContextSections.SYNTAX_NOTES).map { it.id }.toSet()
         val expectedSyntaxIds = loaded.dataset.expectedRichTextFeatures.map { "localisation.syntax.${it.id}" }.toSet()
         Assert.assertEquals(expectedSyntaxIds, syntaxIds)
     }

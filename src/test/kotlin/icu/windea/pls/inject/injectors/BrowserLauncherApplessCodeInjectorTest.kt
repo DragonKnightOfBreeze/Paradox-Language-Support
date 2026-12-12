@@ -207,7 +207,7 @@ class BrowserLauncherApplessCodeInjectorTest : BasePlatformTestCase(), Chronicle
     }
 
     @Test
-    fun quickDocLinks_and_platformUrlChecks_smoke_test() {
+    fun steamUrls_parseWithBrowserUtilAndVfsUtil_test() {
         val service = SpecialUrlService.getInstance()
         val urls = listOf(
             service.getSteamGameStoreUrlInSteam("281990"),
@@ -223,18 +223,21 @@ class BrowserLauncherApplessCodeInjectorTest : BasePlatformTestCase(), Chronicle
             assertNotNull("Expected VfsUtil.toUri to parse: $url", uri)
             assertTrue(uri!!.scheme.equals("steam", ignoreCase = true))
         }
+    }
 
-        // Verify Quick Documentation link handlers leave steam:// URLs for platform browseAbsolute fallback
+    @Test
+    fun quickDocLinks_leaveSteamUrlsForPlatformBrowseFallback_test() {
+        val steamStoreUrl = SpecialUrlService.getInstance().getSteamGameStoreUrlInSteam("281990")
         val scriptFile = myFixture.configureByText("test.txt", "key = value")
         scriptFile.virtualFile.injectFileInfo(ParadoxGameType.Stellaris, "common/test.txt")
 
         val paradoxTarget = ParadoxDocumentationTarget(scriptFile, null)
-        assertNull(ParadoxDocumentationLinkHandler().resolveLink(paradoxTarget, urls[0]))
+        assertNull(ParadoxDocumentationLinkHandler().resolveLink(paradoxTarget, steamStoreUrl))
         val cwtTarget = CwtDocumentationTarget(scriptFile, null)
-        assertNull(CwtDocumentationLinkHandler().resolveLink(cwtTarget, urls[0]))
+        assertNull(CwtDocumentationLinkHandler().resolveLink(cwtTarget, steamStoreUrl))
 
         val docHtml = buildDocumentation(hint = false) {
-            link(urls[0], ChronicleBundle.message("doc.link.steam"))
+            link(steamStoreUrl, ChronicleBundle.message("doc.link.steam"))
             externalLinkIcon()
         }.toString()
         assertTrue(docHtml.contains("""href="steam://store/281990""""))

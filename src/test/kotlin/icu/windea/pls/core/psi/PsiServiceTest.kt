@@ -27,82 +27,75 @@ class PsiServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     // region getAttachedComments
 
     @Test
-    fun getAttachedComments_basic() {
-        // 无附着注释
-        run {
-            myFixture.configureByText("test.cwt", """
-                key = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val r = PsiService.getAttachedComments(property).toList()
-            assertEquals(0, r.size)
-        }
+    fun getAttachedComments_none() {
+        val property = configurePropertyAtCaret("key = <caret>value")
+        assertTrue(PsiService.getAttachedComments(property).toList().isEmpty())
+    }
 
-        // 一行附着注释
-        run {
-            myFixture.configureByText("test.cwt", """
+    @Test
+    fun getAttachedComments_singleLine() {
+        val property = configurePropertyAtCaret(
+            """
+            # attached comment
+            key = <caret>value
+            """.trimIndent(),
+        )
+        val comments = PsiService.getAttachedComments(property).toList()
+        assertEquals(1, comments.size)
+        assertEquals("attached comment", comments[0].commentText)
+    }
+
+    @Test
+    fun getAttachedComments_multiLineReversedOrder() {
+        val property = configurePropertyAtCaret(
+            """
+            # first attached
+            # second attached
+            key = <caret>value
+            """.trimIndent(),
+        )
+        val comments = PsiService.getAttachedComments(property).toList()
+        assertEquals(listOf("second attached", "first attached"), comments.map { it.commentText })
+    }
+
+    @Test
+    fun getAttachedComments_separatedByBlankLine() {
+        val property = configurePropertyAtCaret(
+            """
+            # detached comment
+
+            key = <caret>value
+            """.trimIndent(),
+        )
+        assertTrue(PsiService.getAttachedComments(property).toList().isEmpty())
+    }
+
+    @Test
+    fun getAttachedComments_onlyLastGroupAfterBlankLine() {
+        val property = configurePropertyAtCaret(
+            """
+            # first group
+
+            # second attached
+            key = <caret>value
+            """.trimIndent(),
+        )
+        val comments = PsiService.getAttachedComments(property).toList()
+        assertEquals(listOf("second attached"), comments.map { it.commentText })
+    }
+
+    @Test
+    fun getAttachedComments_insideBlock() {
+        val property = configurePropertyAtCaret(
+            """
+            root = {
                 # attached comment
-                key = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val r = PsiService.getAttachedComments(property).toList()
-            assertEquals(1, r.size)
-            assertEquals("attached comment", r[0].commentText)
-        }
-
-        // 多行附着注释（顺序从后到前）
-        run {
-            myFixture.configureByText("test.cwt", """
-                # first attached
-                # second attached
-                key = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val r = PsiService.getAttachedComments(property).toList()
-            assertEquals(2, r.size)
-            assertEquals("second attached", r[0].commentText)
-            assertEquals("first attached", r[1].commentText)
-        }
-
-        // 空行隔开的注释不附着
-        run {
-            myFixture.configureByText("test.cwt", """
-                # detached comment
-
-                key = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val r = PsiService.getAttachedComments(property).toList()
-            assertEquals(0, r.size)
-        }
-
-        // 仅空行之后的最后一组注释附着
-        run {
-            myFixture.configureByText("test.cwt", """
-                # first group
-
-                # second attached
-                key = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val r = PsiService.getAttachedComments(property).toList()
-            assertEquals(1, r.size)
-            assertEquals("second attached", r[0].commentText)
-        }
-
-        // 块内属性的附着注释
-        run {
-            myFixture.configureByText("test.cwt", """
-                root = {
-                    # attached comment
-                    inner_key = <caret>value
-                }
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val r = PsiService.getAttachedComments(property).toList()
-            assertEquals(1, r.size)
-            assertEquals("attached comment", r[0].commentText)
-        }
+                inner_key = <caret>value
+            }
+            """.trimIndent(),
+        )
+        val comments = PsiService.getAttachedComments(property).toList()
+        assertEquals(listOf("attached comment"), comments.map { it.commentText })
     }
 
     // endregion
@@ -110,68 +103,68 @@ class PsiServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     // region getAttachingElement
 
     @Test
-    fun getAttachingElement_basic() {
-        // 注释附着到紧随其后的属性
-        run {
-            myFixture.configureByText("test.cwt", """
-                # <caret>attached comment
-                key = value
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val attaching = PsiService.getAttachingElement(comment)
-            assertNotNull(attaching)
-            assertTrue(attaching is CwtProperty)
-            assertEquals("key", (attaching as CwtProperty).name)
-        }
+    fun getAttachingElement_immediatelyFollowingProperty() {
+        val comment = configureCommentAtCaret(
+            """
+            # <caret>attached comment
+            key = value
+            """.trimIndent(),
+        )
+        val attaching = PsiService.getAttachingElement(comment)
+        assertTrue(attaching is CwtProperty)
+        assertEquals("key", (attaching as CwtProperty).name)
+    }
 
-        // 末尾注释无附着元素
-        run {
-            myFixture.configureByText("test.cwt", """
-                key = value
-                # <caret>trailing comment
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            assertNull(PsiService.getAttachingElement(comment))
-        }
+    @Test
+    fun getAttachingElement_trailingCommentReturnsNull() {
+        val comment = configureCommentAtCaret(
+            """
+            key = value
+            # <caret>trailing comment
+            """.trimIndent(),
+        )
+        assertNull(PsiService.getAttachingElement(comment))
+    }
 
-        // 空行隔开的注释无附着
-        run {
-            myFixture.configureByText("test.cwt", """
-                # <caret>detached comment
+    @Test
+    fun getAttachingElement_separatedByBlankLineReturnsNull() {
+        val comment = configureCommentAtCaret(
+            """
+            # <caret>detached comment
 
-                key = value
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            assertNull(PsiService.getAttachingElement(comment))
-        }
+            key = value
+            """.trimIndent(),
+        )
+        assertNull(PsiService.getAttachingElement(comment))
+    }
 
-        // 块内注释附着到紧随其后的属性
-        run {
-            myFixture.configureByText("test.cwt", """
-                root = {
-                    # <caret>inner comment
-                    inner_key = value
-                }
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val attaching = PsiService.getAttachingElement(comment)
-            assertNotNull(attaching)
-            assertTrue(attaching is CwtProperty)
-            assertEquals("inner_key", (attaching as CwtProperty).name)
-        }
+    @Test
+    fun getAttachingElement_insideBlock() {
+        val comment = configureCommentAtCaret(
+            """
+            root = {
+                # <caret>inner comment
+                inner_key = value
+            }
+            """.trimIndent(),
+        )
+        val attaching = PsiService.getAttachingElement(comment)
+        assertTrue(attaching is CwtProperty)
+        assertEquals("inner_key", (attaching as CwtProperty).name)
+    }
 
-        // 连续注释中仅最后一条注释有附着
-        run {
-            myFixture.configureByText("test.cwt", """
-                # first
-                # <caret>second
-                key = value
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val attaching = PsiService.getAttachingElement(comment)
-            assertNotNull(attaching)
-            assertEquals("key", (attaching as CwtProperty).name)
-        }
+    @Test
+    fun getAttachingElement_onlyLastConsecutiveCommentAttaches() {
+        val comment = configureCommentAtCaret(
+            """
+            # first
+            # <caret>second
+            key = value
+            """.trimIndent(),
+        )
+        val attaching = PsiService.getAttachingElement(comment)
+        assertTrue(attaching is CwtProperty)
+        assertEquals("key", (attaching as CwtProperty).name)
     }
 
     // endregion
@@ -179,112 +172,102 @@ class PsiServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     // region findSiblingComments
 
     @Test
-    fun findSiblingComments_basic() {
-        // 单条注释
-        run {
-            myFixture.configureByText("test.cwt", """
-                # <caret>comment
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val r = PsiService.findSiblingComments(comment)
-            assertEquals(1, r.size)
-            assertEquals("comment", r[0].commentText)
-        }
+    fun findSiblingComments_single() {
+        val comment = configureCommentAtCaret("# <caret>comment")
+        val comments = PsiService.findSiblingComments(comment)
+        assertEquals(listOf("comment"), comments.map { it.commentText })
+    }
 
-        // 三条连续注释
-        run {
-            myFixture.configureByText("test.cwt", """
-                # comment_a
-                # <caret>comment_b
-                # comment_c
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val r = PsiService.findSiblingComments(comment)
-            assertEquals(3, r.size)
-            assertEquals("comment_a", r[0].commentText)
-            assertEquals("comment_b", r[1].commentText)
-            assertEquals("comment_c", r[2].commentText)
-        }
+    @Test
+    fun findSiblingComments_middleOfConsecutiveGroup() {
+        val comment = configureCommentAtCaret(
+            """
+            # comment_a
+            # <caret>comment_b
+            # comment_c
+            """.trimIndent(),
+        )
+        val comments = PsiService.findSiblingComments(comment)
+        assertEquals(listOf("comment_a", "comment_b", "comment_c"), comments.map { it.commentText })
+    }
 
-        // 空行分隔：仅获取包含光标的连续注释组
-        run {
-            myFixture.configureByText("test.cwt", """
-                # comment
+    @Test
+    fun findSiblingComments_fromFirstComment() {
+        val comment = configureCommentAtCaret(
+            """
+            # <caret>first
+            # second
+            # third
+            """.trimIndent(),
+        )
+        assertEquals(3, PsiService.findSiblingComments(comment).size)
+    }
 
-                # <caret>comment
-                # comment
+    @Test
+    fun findSiblingComments_fromLastComment() {
+        val comment = configureCommentAtCaret(
+            """
+            # first
+            # second
+            # <caret>third
+            """.trimIndent(),
+        )
+        assertEquals(3, PsiService.findSiblingComments(comment).size)
+    }
 
-                # comment
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val r = PsiService.findSiblingComments(comment)
-            assertEquals(2, r.size)
-        }
+    @Test
+    fun findSiblingComments_boundedByBlankLines() {
+        val comment = configureCommentAtCaret(
+            """
+            # comment
 
-        // 文档注释过滤：仅匹配 CwtDocComment
-        run {
-            myFixture.configureByText("test.cwt", """
-                # comment
+            # <caret>comment
+            # comment
 
-                # comment
-                ### <caret>doc comment
-                ### doc comment
-                # comment
-                ### comment
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val r = PsiService.findSiblingComments(comment) { it is CwtDocComment }
-            assertEquals(2, r.size)
-            assertEquals("doc comment", r[0].commentText)
-            assertEquals("doc comment", r[1].commentText)
-        }
+            # comment
+            """.trimIndent(),
+        )
+        assertEquals(2, PsiService.findSiblingComments(comment).size)
+    }
 
-        // 光标在首条注释：仅向前收集
-        run {
-            myFixture.configureByText("test.cwt", """
-                # <caret>first
-                # second
-                # third
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val r = PsiService.findSiblingComments(comment)
-            assertEquals(3, r.size)
-        }
+    @Test
+    fun findSiblingComments_filteredByDocComment() {
+        val comment = configureCommentAtCaret(
+            """
+            # comment
 
-        // 光标在末尾注释：仅向后收集
-        run {
-            myFixture.configureByText("test.cwt", """
-                # first
-                # second
-                # <caret>third
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val r = PsiService.findSiblingComments(comment)
-            assertEquals(3, r.size)
-        }
+            # comment
+            ### <caret>doc comment
+            ### doc comment
+            # comment
+            ### comment
+            """.trimIndent(),
+        )
+        val comments = PsiService.findSiblingComments(comment) { it is CwtDocComment }
+        assertEquals(listOf("doc comment", "doc comment"), comments.map { it.commentText })
+    }
 
-        // 默认过滤：包含所有类型注释（行注释 + 文档注释）
-        run {
-            myFixture.configureByText("test.cwt", """
-                # line comment
-                ### <caret>doc comment
-                # line comment
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val r = PsiService.findSiblingComments(comment)
-            assertEquals(3, r.size)
-        }
+    @Test
+    fun findSiblingComments_defaultPredicateIncludesMixedCommentTypes() {
+        val comment = configureCommentAtCaret(
+            """
+            # line comment
+            ### <caret>doc comment
+            # line comment
+            """.trimIndent(),
+        )
+        assertEquals(3, PsiService.findSiblingComments(comment).size)
+    }
 
-        // 当前注释自身不匹配过滤条件时返回空列表
-        run {
-            myFixture.configureByText("test.cwt", """
-                # <caret>line comment
-                ### doc comment
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val r = PsiService.findSiblingComments(comment) { it is CwtDocComment }
-            assertEquals(0, r.size)
-        }
+    @Test
+    fun findSiblingComments_returnsEmptyWhenCurrentDoesNotMatchPredicate() {
+        val comment = configureCommentAtCaret(
+            """
+            # <caret>line comment
+            ### doc comment
+            """.trimIndent(),
+        )
+        assertTrue(PsiService.findSiblingComments(comment) { it is CwtDocComment }.isEmpty())
     }
 
     // endregion
@@ -292,74 +275,64 @@ class PsiServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     // region findAllSiblingCommentsIn
 
     @Test
-    fun findAllSiblingCommentsIn_basic() {
-        // 无注释 → 空列表
-        run {
-            myFixture.configureByText("test.cwt", """
-                key = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val parent = property.parent
-            val r = PsiService.findAllSiblingCommentsIn(parent)
-            assertEquals(0, r.size)
-        }
+    fun findAllSiblingCommentsIn_none() {
+        val property = configurePropertyAtCaret("key = <caret>value")
+        assertTrue(PsiService.findAllSiblingCommentsIn(property.parent).isEmpty())
+    }
 
-        // 一组注释
-        run {
-            myFixture.configureByText("test.cwt", """
-                # comment 1
-                # comment 2
-                key = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val parent = property.parent
-            val r = PsiService.findAllSiblingCommentsIn(parent)
-            assertEquals(1, r.size)
-            assertEquals(2, r[0].size)
-        }
+    @Test
+    fun findAllSiblingCommentsIn_singleGroup() {
+        val property = configurePropertyAtCaret(
+            """
+            # comment 1
+            # comment 2
+            key = <caret>value
+            """.trimIndent(),
+        )
+        val groups = PsiService.findAllSiblingCommentsIn(property.parent)
+        assertEquals(1, groups.size)
+        assertEquals(2, groups[0].size)
+    }
 
-        // 多组注释（通过属性分隔）
-        run {
-            myFixture.configureByText("test.cwt", """
-                # group A1
-                # group A2
-                key_a = value
+    @Test
+    fun findAllSiblingCommentsIn_multipleGroupsSeparatedByProperties() {
+        val property = configurePropertyAtCaret(
+            """
+            # group A1
+            # group A2
+            key_a = value
 
-                # group B1
-                key_b = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val parent = property.parent
-            val r = PsiService.findAllSiblingCommentsIn(parent)
-            assertEquals(2, r.size)
-        }
+            # group B1
+            key_b = <caret>value
+            """.trimIndent(),
+        )
+        assertEquals(2, PsiService.findAllSiblingCommentsIn(property.parent).size)
+    }
 
-        // 通过空行分隔的组
-        run {
-            myFixture.configureByText("test.cwt", """
-                # group 1
+    @Test
+    fun findAllSiblingCommentsIn_multipleGroupsSeparatedByBlankLines() {
+        val comment = configureCommentAtCaret(
+            """
+            # group 1
 
-                # group 2
-                # <caret>group 2 continues
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val parent = comment.parent
-            val r = PsiService.findAllSiblingCommentsIn(parent)
-            assertEquals(2, r.size)
-        }
+            # group 2
+            # <caret>group 2 continues
+            """.trimIndent(),
+        )
+        assertEquals(2, PsiService.findAllSiblingCommentsIn(comment.parent).size)
+    }
 
-        // 带过滤条件
-        run {
-            myFixture.configureByText("test.cwt", """
-                # line comment
-                ### <caret>doc comment
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val parent = comment.parent
-            val r = PsiService.findAllSiblingCommentsIn(parent) { it is CwtDocComment }
-            assertEquals(1, r.size)
-            assertTrue(r[0].all { it is CwtDocComment })
-        }
+    @Test
+    fun findAllSiblingCommentsIn_filteredByPredicate() {
+        val comment = configureCommentAtCaret(
+            """
+            # line comment
+            ### <caret>doc comment
+            """.trimIndent(),
+        )
+        val groups = PsiService.findAllSiblingCommentsIn(comment.parent) { it is CwtDocComment }
+        assertEquals(1, groups.size)
+        assertTrue(groups[0].all { it is CwtDocComment })
     }
 
     // endregion
@@ -367,68 +340,60 @@ class PsiServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     // region getOwnedComments
 
     @Test
-    fun getOwnedComments_basic() {
-        // 所有附着注释均匹配 → 全部返回（顺序从前向后）
-        run {
-            myFixture.configureByText("test.cwt", """
-                # first
-                # second
-                key = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val r = PsiService.getOwnedComments(property)
-            assertEquals(2, r.size)
-            assertEquals("first", r[0].commentText)
-            assertEquals("second", r[1].commentText)
-        }
+    fun getOwnedComments_allMatchInForwardOrder() {
+        val property = configurePropertyAtCaret(
+            """
+            # first
+            # second
+            key = <caret>value
+            """.trimIndent(),
+        )
+        val comments = PsiService.getOwnedComments(property)
+        assertEquals(listOf("first", "second"), comments.map { it.commentText })
+    }
 
-        // 截断逻辑：dropWhile 丢弃前导不匹配的，takeWhile 取连续匹配的
-        run {
-            myFixture.configureByText("test.cwt", """
-                # first
-                # second
-                key = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val r = PsiService.getOwnedComments(property) { it.commentText == "second" }
-            assertEquals(1, r.size)
-            assertEquals("second", r[0].commentText)
-        }
+    @Test
+    fun getOwnedComments_truncatesLeadingNonMatchingComments() {
+        val property = configurePropertyAtCaret(
+            """
+            # first
+            # second
+            key = <caret>value
+            """.trimIndent(),
+        )
+        val comments = PsiService.getOwnedComments(property) { it.commentText == "second" }
+        assertEquals(listOf("second"), comments.map { it.commentText })
+    }
 
-        // 无附着注释 → 空
-        run {
-            myFixture.configureByText("test.cwt", """
-                key = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val r = PsiService.getOwnedComments(property)
-            assertEquals(0, r.size)
-        }
+    @Test
+    fun getOwnedComments_noAttachedCommentsReturnsEmpty() {
+        val property = configurePropertyAtCaret("key = <caret>value")
+        assertTrue(PsiService.getOwnedComments(property).isEmpty())
+    }
 
-        // 无匹配的附着注释 → 空
-        run {
-            myFixture.configureByText("test.cwt", """
-                # comment
-                key = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val r = PsiService.getOwnedComments(property) { it.commentText == "other" }
-            assertEquals(0, r.size)
-        }
+    @Test
+    fun getOwnedComments_noMatchingCommentsReturnsEmpty() {
+        val property = configurePropertyAtCaret(
+            """
+            # comment
+            key = <caret>value
+            """.trimIndent(),
+        )
+        assertTrue(PsiService.getOwnedComments(property) { it.commentText == "other" }.isEmpty())
+    }
 
-        // 截断仅作用于最后一段连续的匹配注释
-        run {
-            myFixture.configureByText("test.cwt", """
-                ### first doc
-                # line comment
-                ### second doc
-                key = <caret>value
-            """.trimIndent())
-            val property = myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
-            val r = PsiService.getOwnedComments(property) { it is CwtDocComment }
-            assertEquals(1, r.size)
-            assertEquals("second doc", r[0].commentText)
-        }
+    @Test
+    fun getOwnedComments_keepsOnlyLastConsecutiveMatchingSegment() {
+        val property = configurePropertyAtCaret(
+            """
+            ### first doc
+            # line comment
+            ### second doc
+            key = <caret>value
+            """.trimIndent(),
+        )
+        val comments = PsiService.getOwnedComments(property) { it is CwtDocComment }
+        assertEquals(listOf("second doc"), comments.map { it.commentText })
     }
 
     // endregion
@@ -436,58 +401,50 @@ class PsiServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     // region getLineCommentText
 
     @Test
-    fun getLineCommentText_basic() {
-        // 空列表 → null
-        run {
-            val r = PsiService.getLineCommentText(emptyList())
-            assertNull(r)
-        }
+    fun getLineCommentText_emptyListReturnsNull() {
+        assertNull(PsiService.getLineCommentText(emptyList()))
+    }
 
-        // 单条注释
-        run {
-            myFixture.configureByText("test.cwt", """
-                # <caret>hello world
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val r = PsiService.getLineCommentText(listOf(comment))
-            assertEquals("hello world<br>", r)
-        }
+    @Test
+    fun getLineCommentText_singleComment() {
+        val comment = configureCommentAtCaret("# <caret>hello world")
+        assertEquals("hello world<br>", PsiService.getLineCommentText(listOf(comment)))
+    }
 
-        // 多条注释用 <br> 分隔
-        run {
-            myFixture.configureByText("test.cwt", """
-                # <caret>line 1
-                # line 2
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val comments = PsiService.findSiblingComments(comment)
-            val r = PsiService.getLineCommentText(comments)
-            assertEquals("line 1<br> line 2<br>", r)
-        }
+    @Test
+    fun getLineCommentText_multiLineJoinedWithBr() {
+        val comment = configureCommentAtCaret(
+            """
+            # <caret>line 1
+            # line 2
+            """.trimIndent(),
+        )
+        val comments = PsiService.findSiblingComments(comment)
+        assertEquals("line 1<br> line 2<br>", PsiService.getLineCommentText(comments))
+    }
 
-        // 斜杠结尾不换行
-        run {
-            myFixture.configureByText("test.cwt", """
-                # <caret>continued/
-                # next line
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val comments = PsiService.findSiblingComments(comment)
-            val r = PsiService.getLineCommentText(comments)
-            assertEquals("continued next line<br>", r)
-        }
+    @Test
+    fun getLineCommentText_trailingSlashJoinsWithoutBr() {
+        val comment = configureCommentAtCaret(
+            """
+            # <caret>continued/
+            # next line
+            """.trimIndent(),
+        )
+        val comments = PsiService.findSiblingComments(comment)
+        assertEquals("continued next line<br>", PsiService.getLineCommentText(comments))
+    }
 
-        // 逗号结尾不换行
-        run {
-            myFixture.configureByText("test.cwt", """
-                # <caret>line 1，
-                # line 2
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val comments = PsiService.findSiblingComments(comment)
-            val r = PsiService.getLineCommentText(comments)
-            assertEquals("line 1， line 2<br>", r)
-        }
+    @Test
+    fun getLineCommentText_trailingFullwidthCommaJoinsWithoutBr() {
+        val comment = configureCommentAtCaret(
+            """
+            # <caret>line 1，
+            # line 2
+            """.trimIndent(),
+        )
+        val comments = PsiService.findSiblingComments(comment)
+        assertEquals("line 1， line 2<br>", PsiService.getLineCommentText(comments))
     }
 
     // endregion
@@ -495,50 +452,51 @@ class PsiServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     // region getDocCommentText
 
     @Test
-    fun getDocCommentText_basic() {
-        // 空列表 → null
-        run {
-            val r = PsiService.getDocCommentText(emptyList()) { false }
-            assertNull(r)
-        }
+    fun getDocCommentText_emptyListReturnsNull() {
+        assertNull(PsiService.getDocCommentText(emptyList()) { false })
+    }
 
-        // 无 Markdown 行 → 标准 HTML 渲染（与 getLineCommentText 一致）
-        run {
-            myFixture.configureByText("test.cwt", """
-                # <caret>line 1
-                # line 2
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val comments = PsiService.findSiblingComments(comment)
-            val r = PsiService.getDocCommentText(comments) { it.startsWith("####") }
-            assertEquals("line 1<br> line 2<br>", r)
-        }
+    @Test
+    fun getDocCommentText_plainLinesRenderedAsHtml() {
+        val comment = configureCommentAtCaret(
+            """
+            # <caret>line 1
+            # line 2
+            """.trimIndent(),
+        )
+        val comments = PsiService.findSiblingComments(comment)
+        assertEquals("line 1<br> line 2<br>", PsiService.getDocCommentText(comments) { it.startsWith("####") })
+    }
 
-        // 有 Markdown 行 → 调用 MarkdownService.toHtml
-        run {
-            myFixture.configureByText("test.cwt", """
-                #### <caret>heading
-                # content
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val comments = PsiService.findSiblingComments(comment)
-            val r = PsiService.getDocCommentText(comments) { it.startsWith("####") }
-            assertNotNull(r)
-            assertTrue(r!!.contains("heading"))
-        }
+    @Test
+    fun getDocCommentText_markdownLinesRenderedToHtml() {
+        val comment = configureCommentAtCaret(
+            """
+            #### <caret>heading
+            # content
+            """.trimIndent(),
+        )
+        val comments = PsiService.findSiblingComments(comment)
+        val result = PsiService.getDocCommentText(comments) { it.startsWith("####") }
+        assertNotNull(result)
+        assertTrue(result!!.contains("heading"))
+    }
 
-        // 单条非 Markdown 行
-        run {
-            myFixture.configureByText("test.cwt", """
-                # <caret>single line
-            """.trimIndent())
-            val comment = findCommentAtCaret()!!
-            val r = PsiService.getDocCommentText(listOf(comment)) { it.startsWith("####") }
-            assertEquals("single line<br>", r)
-        }
+    @Test
+    fun getDocCommentText_singlePlainLine() {
+        val comment = configureCommentAtCaret("# <caret>single line")
+        assertEquals("single line<br>", PsiService.getDocCommentText(listOf(comment)) { it.startsWith("####") })
     }
 
     // endregion
 
-    private fun findCommentAtCaret() = myFixture.findElementAtCaret()?.parentOfType<PsiComment>(withSelf = true)
+    private fun configurePropertyAtCaret(text: String): CwtProperty {
+        myFixture.configureByText("test.cwt", text)
+        return myFixture.findElementAtCaret()?.parentOfType<CwtProperty>()!!
+    }
+
+    private fun configureCommentAtCaret(text: String): PsiComment {
+        myFixture.configureByText("test.cwt", text)
+        return myFixture.findElementAtCaret()?.parentOfType<PsiComment>(withSelf = true)!!
+    }
 }

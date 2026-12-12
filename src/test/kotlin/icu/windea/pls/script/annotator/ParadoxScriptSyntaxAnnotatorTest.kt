@@ -39,43 +39,23 @@ class ParadoxScriptSyntaxAnnotatorTest : BasePlatformTestCase(), ChronicleTestSc
     }
 
     @Test
-    fun testMissingQuotes_valid_noFixes() {
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.txt", """
-                <caret>"value"
-                # comment
-            """.trimIndent())
-            val available = myFixture.availableIntentions
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
-        }
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.txt", """
-                "value"<caret>
-                # comment
-            """.trimIndent())
-            val available = myFixture.availableIntentions
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
-        }
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.txt", """
-                <caret>value
-                # comment
-            """.trimIndent())
-            val available = myFixture.availableIntentions
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
-        }
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.txt", """
-                value<caret>
-                # comment
-            """.trimIndent())
-            val available = myFixture.availableIntentions
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
-        }
+    fun testMissingQuotes_valid_noFixesAtOpeningQuote() {
+        assertNoQuoteFixesAtCaret("<caret>\"value\"\n# comment")
+    }
+
+    @Test
+    fun testMissingQuotes_valid_noFixesAfterClosingQuote() {
+        assertNoQuoteFixesAtCaret("\"value\"<caret>\n# comment")
+    }
+
+    @Test
+    fun testMissingQuotes_valid_noFixesAtUnquotedWordStart() {
+        assertNoQuoteFixesAtCaret("<caret>value\n# comment")
+    }
+
+    @Test
+    fun testMissingQuotes_valid_noFixesAtUnquotedWordEnd() {
+        assertNoQuoteFixesAtCaret("value<caret>\n# comment")
     }
 
     @Test
@@ -94,17 +74,22 @@ class ParadoxScriptSyntaxAnnotatorTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun testMissingQuotes_opening_fixes() {
-        myFixture.configureByText("annotator_missing_quotes.test.txt", """
+        myFixture.configureByText(
+            "annotator_missing_quotes.test.txt",
+            """
             <caret>value"
             # comment
-        """.trimIndent())
+            """.trimIndent(),
+        )
         val fixName = ChronicleBundle.message("annotator.missing.opening.quote.fix")
         val intention = myFixture.findSingleIntention(fixName)
         myFixture.launchAction(intention)
-        myFixture.checkResult("""
+        myFixture.checkResult(
+            """
             "value"
             # comment
-        """.trimIndent())
+            """.trimIndent(),
+        )
     }
 
     // endregion
@@ -140,15 +125,20 @@ class ParadoxScriptSyntaxAnnotatorTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun testOperator_fixes() {
-        myFixture.configureByText("annotator_operator.test.txt", """
+        myFixture.configureByText(
+            "annotator_operator.test.txt",
+            """
             key <caret>? = value
-        """.trimIndent())
+            """.trimIndent(),
+        )
         val fixName = ChronicleBundle.message("annotator.leading.blank.unexpected.fix")
         val intention = myFixture.findSingleIntention(fixName)
         myFixture.launchAction(intention)
-        myFixture.checkResult("""
+        myFixture.checkResult(
+            """
             key? = value
-        """.trimIndent())
+            """.trimIndent(),
+        )
     }
 
     // endregion
@@ -178,16 +168,28 @@ class ParadoxScriptSyntaxAnnotatorTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun testInlineMathScriptedVariableReference_fixes() {
-        myFixture.configureByText("annotator_inline_math_scripted_variable_reference.test.txt", """
+        myFixture.configureByText(
+            "annotator_inline_math_scripted_variable_reference.test.txt",
+            """
             key = @[ @v + 1 ]
-        """.trimIndent())
+            """.trimIndent(),
+        )
         val fixName = ChronicleBundle.message("annotator.leading.at.unexpected.fix")
         val intention = myFixture.findSingleIntention(fixName)
         myFixture.launchAction(intention)
-        myFixture.checkResult("""
+        myFixture.checkResult(
+            """
             key = @[ v + 1 ]
-        """.trimIndent())
+            """.trimIndent(),
+        )
     }
 
     // endregion
+
+    private fun assertNoQuoteFixesAtCaret(text: String) {
+        myFixture.configureByText("annotator_missing_quotes.test.txt", text)
+        val available = myFixture.availableIntentions
+        assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
+        assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
+    }
 }

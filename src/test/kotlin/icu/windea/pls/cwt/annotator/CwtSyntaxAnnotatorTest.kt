@@ -39,43 +39,23 @@ class CwtSyntaxAnnotatorTest : BasePlatformTestCase(), ChronicleTestScope {
     }
 
     @Test
-    fun testMissingQuotes_valid_noFixes() {
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.cwt", """
-                <caret>"value"
-                # comment
-            """.trimIndent())
-            val available = myFixture.availableIntentions
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
-        }
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.cwt", """
-                "value"<caret>
-                # comment
-            """.trimIndent())
-            val available = myFixture.availableIntentions
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
-        }
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.cwt", """
-                <caret>value
-                # comment
-            """.trimIndent())
-            val available = myFixture.availableIntentions
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
-        }
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.cwt", """
-                value<caret>
-                # comment
-            """.trimIndent())
-            val available = myFixture.availableIntentions
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
-        }
+    fun testMissingQuotes_valid_noFixesAtOpeningQuote() {
+        assertNoQuoteFixesAtCaret("<caret>\"value\"\n# comment")
+    }
+
+    @Test
+    fun testMissingQuotes_valid_noFixesAfterClosingQuote() {
+        assertNoQuoteFixesAtCaret("\"value\"<caret>\n# comment")
+    }
+
+    @Test
+    fun testMissingQuotes_valid_noFixesAtUnquotedWordStart() {
+        assertNoQuoteFixesAtCaret("<caret>value\n# comment")
+    }
+
+    @Test
+    fun testMissingQuotes_valid_noFixesAtUnquotedWordEnd() {
+        assertNoQuoteFixesAtCaret("value<caret>\n# comment")
     }
 
     @Test
@@ -105,34 +85,51 @@ class CwtSyntaxAnnotatorTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun testMissingQuotes_opening_fixes() {
-        myFixture.configureByText("annotator_missing_quotes.test.cwt", """
+        myFixture.configureByText(
+            "annotator_missing_quotes.test.cwt",
+            """
             <caret>value"
             # comment
-        """.trimIndent())
+            """.trimIndent(),
+        )
         val fixName = ChronicleBundle.message("annotator.missing.opening.quote.fix")
         val intention = myFixture.findSingleIntention(fixName)
         myFixture.launchAction(intention)
-        myFixture.checkResult("""
+        myFixture.checkResult(
+            """
             "value"
             # comment
-        """.trimIndent())
+            """.trimIndent(),
+        )
     }
 
     @Test
     fun testMissingQuotes_closing_fixes() {
         // NOTE 3.0.2 `# comment` here is required, or the eof error will be ignored
-        myFixture.configureByText("annotator_missing_quotes.test.cwt", """
+        myFixture.configureByText(
+            "annotator_missing_quotes.test.cwt",
+            """
             "value<caret>
             # comment
-        """.trimIndent())
+            """.trimIndent(),
+        )
         val fixName = ChronicleBundle.message("annotator.missing.closing.quote.fix")
         val intention = myFixture.findSingleIntention(fixName)
         myFixture.launchAction(intention)
-        myFixture.checkResult("""
+        myFixture.checkResult(
+            """
             "value"
             # comment
-        """.trimIndent())
+            """.trimIndent(),
+        )
     }
 
     // endregion
+
+    private fun assertNoQuoteFixesAtCaret(text: String) {
+        myFixture.configureByText("annotator_missing_quotes.test.cwt", text)
+        val available = myFixture.availableIntentions
+        assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
+        assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
+    }
 }

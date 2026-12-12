@@ -41,47 +41,47 @@ class ParadoxCsvSyntaxAnnotatorTest : BasePlatformTestCase(), ChronicleTestScope
     }
 
     @Test
-    fun testMissingQuotes_valid_noFixes() {
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.csv", """
-                name;status
-                <caret>"value";yes
-                # comment
-            """.trimIndent())
-            val available = myFixture.availableIntentions
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
-        }
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.csv", """
-                name;status
-                "value"<caret>;yes
-                # comment
-            """.trimIndent())
-            val available = myFixture.availableIntentions
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
-        }
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.csv", """
-                name;status
-                <caret>value;yes
-                # comment
-            """.trimIndent())
-            val available = myFixture.availableIntentions
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
-        }
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.csv", """
-                name;status
-                value<caret>;yes
-                # comment
-            """.trimIndent())
-            val available = myFixture.availableIntentions
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
-            assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
-        }
+    fun testMissingQuotes_valid_noFixesAtOpeningQuote() {
+        assertNoQuoteFixesAtCaret(
+            """
+            name;status
+            <caret>"value";yes
+            # comment
+            """.trimIndent(),
+        )
+    }
+
+    @Test
+    fun testMissingQuotes_valid_noFixesAfterClosingQuote() {
+        assertNoQuoteFixesAtCaret(
+            """
+            name;status
+            "value"<caret>;yes
+            # comment
+            """.trimIndent(),
+        )
+    }
+
+    @Test
+    fun testMissingQuotes_valid_noFixesAtUnquotedColumnStart() {
+        assertNoQuoteFixesAtCaret(
+            """
+            name;status
+            <caret>value;yes
+            # comment
+            """.trimIndent(),
+        )
+    }
+
+    @Test
+    fun testMissingQuotes_valid_noFixesAtUnquotedColumnEnd() {
+        assertNoQuoteFixesAtCaret(
+            """
+            name;status
+            value<caret>;yes
+            # comment
+            """.trimIndent(),
+        )
     }
 
     @Test
@@ -115,58 +115,70 @@ class ParadoxCsvSyntaxAnnotatorTest : BasePlatformTestCase(), ChronicleTestScope
 
     @Test
     fun testMissingQuotes_opening_fixes() {
-        run {
-            myFixture.configureByText("annotator_missing_quotes.test.csv", """
-                name;status
-                <caret>value";yes
-                # comment
-            """.trimIndent())
-            val fixName = ChronicleBundle.message("annotator.missing.opening.quote.fix")
-            val intention = myFixture.findSingleIntention(fixName)
-            myFixture.launchAction(intention)
-            myFixture.checkResult("""
-                name;status
-                "value";yes
-                # comment
-            """.trimIndent())
-        }
+        assertQuoteFix(
+            fixKey = "annotator.missing.opening.quote.fix",
+            before = """
+            name;status
+            <caret>value";yes
+            # comment
+            """.trimIndent(),
+            after = """
+            name;status
+            "value";yes
+            # comment
+            """.trimIndent(),
+        )
     }
 
     @Test
-    fun testMissingQuotes_closing_fixes() {
-        run {
-            // NOTE 3.0.2 `# comment` here is required, or the eof error will be ignored
-            myFixture.configureByText("annotator_missing_quotes.test.csv", """
-                name;status
-                "value<caret>;yes
-                # comment
-            """.trimIndent())
-            val fixName = ChronicleBundle.message("annotator.missing.closing.quote.fix")
-            val intention = myFixture.findSingleIntention(fixName)
-            myFixture.launchAction(intention)
-            myFixture.checkResult("""
-                name;status
-                "value;yes"
-                # comment
-            """.trimIndent())
-        }
-        run {
-            // NOTE 3.0.2 `# comment` here is required, or the eof error will be ignored
-            myFixture.configureByText("annotator_missing_quotes.test.csv", """
-                name;status
-                "value;yes<caret>
-                # comment
-            """.trimIndent())
-            val fixName = ChronicleBundle.message("annotator.missing.closing.quote.fix")
-            val intention = myFixture.findSingleIntention(fixName)
-            myFixture.launchAction(intention)
-            myFixture.checkResult("""
-                name;status
-                "value;yes"
-                # comment
-            """.trimIndent())
-        }
+    fun testMissingQuotes_closingFix_inMiddleOfRow() {
+        // NOTE 3.0.2 `# comment` here is required, or the eof error will be ignored
+        assertQuoteFix(
+            fixKey = "annotator.missing.closing.quote.fix",
+            before = """
+            name;status
+            "value<caret>;yes
+            # comment
+            """.trimIndent(),
+            after = """
+            name;status
+            "value;yes"
+            # comment
+            """.trimIndent(),
+        )
+    }
+
+    @Test
+    fun testMissingQuotes_closingFix_atEndOfRow() {
+        // NOTE 3.0.2 `# comment` here is required, or the eof error will be ignored
+        assertQuoteFix(
+            fixKey = "annotator.missing.closing.quote.fix",
+            before = """
+            name;status
+            "value;yes<caret>
+            # comment
+            """.trimIndent(),
+            after = """
+            name;status
+            "value;yes"
+            # comment
+            """.trimIndent(),
+        )
     }
 
     // endregion
+
+    private fun assertNoQuoteFixesAtCaret(text: String) {
+        myFixture.configureByText("annotator_missing_quotes.test.csv", text)
+        val available = myFixture.availableIntentions
+        assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.opening.quote.fix") })
+        assertFalse(available.any { it.text == ChronicleBundle.message("annotator.missing.closing.quote.fix") })
+    }
+
+    private fun assertQuoteFix(fixKey: String, before: String, after: String) {
+        myFixture.configureByText("annotator_missing_quotes.test.csv", before)
+        val intention = myFixture.findSingleIntention(ChronicleBundle.message(fixKey))
+        myFixture.launchAction(intention)
+        myFixture.checkResult(after)
+    }
 }
