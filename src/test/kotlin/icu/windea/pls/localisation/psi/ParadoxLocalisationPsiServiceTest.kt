@@ -72,4 +72,47 @@ class ParadoxLocalisationPsiServiceTest : BasePlatformTestCase(), ChronicleTestS
     }
 
     // endregion
+
+    // region isLocalisationLocaleLike
+
+    @Test
+    fun isLocalisationLocaleLike_localeToken() {
+        myFixture.configureByText(
+            "test.yml",
+            """
+            <caret>l_english:
+             KEY:0 "Value"
+            """.trimIndent()
+        )
+        val element = myFixture.findElementAtCaret()!!
+        assertTrue(ParadoxLocalisationPsiService.isLocalisationLocaleLike(element))
+    }
+
+    @Test
+    fun isLocalisationLocaleLike_propertyKeyAtLineStart() {
+        myFixture.configureByText(
+            "test.yml",
+            """
+            l_english:
+            <caret>KEY:0 "Value"
+            """.trimIndent()
+        )
+        val element = myFixture.findElementAtCaret()!!
+        assertTrue(ParadoxLocalisationPsiService.isLocalisationLocaleLike(element))
+    }
+
+    @Test
+    fun isLocalisationLocaleLike_indentedPropertyKey() {
+        myFixture.configureByText(
+            "test.yml",
+            """
+            l_english:
+             <caret>KEY:0 "Value"
+            """.trimIndent()
+        )
+        val element = myFixture.findElementAtCaret()!!
+        assertFalse(ParadoxLocalisationPsiService.isLocalisationLocaleLike(element))
+    }
+
+    // endregion
 }

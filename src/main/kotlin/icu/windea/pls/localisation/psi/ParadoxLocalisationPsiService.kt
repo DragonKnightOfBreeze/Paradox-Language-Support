@@ -45,7 +45,7 @@ object ParadoxLocalisationPsiService {
                     if (nextElementType != ParadoxLocalisationElementTypes.COLON && nextElementType != TokenType.WHITE_SPACE) return false
                     val nextNextElement = nextElement.nextSibling
                     if (nextNextElement != null) {
-                        val nextNextElementType = nextElement.elementType
+                        val nextNextElementType = nextNextElement.elementType
                         if (nextNextElementType != TokenType.WHITE_SPACE) return false
                     }
                 }

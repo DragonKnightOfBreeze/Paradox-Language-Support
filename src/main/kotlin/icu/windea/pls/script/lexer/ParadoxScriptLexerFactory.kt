@@ -3,7 +3,6 @@ package icu.windea.pls.script.lexer
 import com.intellij.lexer.LayeredLexer
 import com.intellij.openapi.project.Project
 import com.intellij.psi.tree.IElementType
-import icu.windea.pls.cwt.lexer.CwtStringLiteralLexer
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.script.psi.ParadoxScriptElementTypes.*
 
@@ -45,7 +44,7 @@ object ParadoxScriptLexerFactory {
 
     @JvmStatic
     fun registerLiteralLexer(lexer: LayeredLexer) {
-        lexer.registerSelfStoppingLayer(CwtStringLiteralLexer(PROPERTY_KEY_TOKEN), propertyKeyTokens, emptyTokens)
-        lexer.registerSelfStoppingLayer(CwtStringLiteralLexer(STRING_TOKEN), stringTokens, emptyTokens)
+        lexer.registerSelfStoppingLayer(ParadoxScriptStringLiteralLexer(PROPERTY_KEY_TOKEN), propertyKeyTokens, emptyTokens)
+        lexer.registerSelfStoppingLayer(ParadoxScriptStringLiteralLexer(STRING_TOKEN), stringTokens, emptyTokens)
     }
 }

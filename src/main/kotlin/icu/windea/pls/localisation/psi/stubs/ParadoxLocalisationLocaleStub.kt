@@ -23,7 +23,7 @@ sealed interface ParadoxLocalisationLocaleStub : ParadoxLocaleAwareStub<ParadoxL
         override fun getParentStub() = super.getParentStub() as? ParadoxLocalisationPropertyListStub
 
         override fun toString(): String {
-            return "ParadoxLocalisationPropertyListStub(locale=$locale, gameType=$gameType)"
+            return "ParadoxLocalisationLocaleStub(locale=$locale, gameType=$gameType)"
         }
     }
 

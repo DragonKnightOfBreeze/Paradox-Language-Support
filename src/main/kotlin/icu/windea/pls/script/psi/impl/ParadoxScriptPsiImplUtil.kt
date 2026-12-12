@@ -809,7 +809,7 @@ object ParadoxScriptPsiImplUtil {
                         append(it.name)
                         false
                     }
-                    it.elementType == NOT_EQUAL_SIGN -> {
+                    it.elementType == NOT_SIGN -> {
                         append("!")
                         true
                     }

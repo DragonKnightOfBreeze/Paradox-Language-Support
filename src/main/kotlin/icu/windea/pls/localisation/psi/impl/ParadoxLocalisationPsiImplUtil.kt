@@ -448,9 +448,9 @@ object ParadoxLocalisationPsiImplUtil {
         val expression = element.conceptName?.presentableText
         val withText = element.conceptString != null
         return if (withText) {
-            ChronicleStrings.localisationConceptCommandFolder(expression.orEmpty().truncate(limit))
-        } else {
             ChronicleStrings.localisationConceptCommandFolderWithText(expression.orEmpty().truncate(limit))
+        } else {
+            ChronicleStrings.localisationConceptCommandFolder(expression.orEmpty().truncate(limit))
         }
     }
 
