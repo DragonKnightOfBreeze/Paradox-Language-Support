@@ -136,7 +136,7 @@
 
 ### Phase 5：高性价比离线补测
 
-- [ ] **`model/` 零测试破冰**：为 `model/` 中 21 个含核心解析/匹配/转换逻辑的文件补齐纯单元测试（重点涵盖 `model/expressions/`、`model/paths/`、`model/scope/ParadoxScopeResolver`、`ReferenceLinkType`、`ParadoxGameType`、`ParadoxFileGroup`、`constraints/` 与 `type/` 解析器）。
+- [x] **`model/` 零测试破冰**：为 `model/` 中 21 个含核心解析/匹配/转换逻辑的文件补齐纯单元测试（重点涵盖 `model/expressions/`、`model/paths/`、`model/scope/ParadoxScopeResolver`、`ReferenceLinkType`、`ParadoxGameType`、`ParadoxFileGroup`、`constraints/` 与 `type/` 解析器）。
 - [ ] **`base/` 纯逻辑补齐**：新增 `ChronicleHelpProviderTest`、`ChronicleJsonServiceTest`（验证内置 JSON5 资源加载反序列化）及 `ChronicleSettings` / `ChronicleProfilesSettings` 纯状态计算单测。
 - [ ] **`ai/` 离线核心补齐**：补齐 `provider/dialects/`（`OpenAi`、`Qwen`、`DeepSeek` 等）、`AiProviderSupport`、`AiSettingsOperations`（`fetchModels` / `testConnection` 故障链路）、`AiCredentialManager` 优先链、`AiTokenEstimator`、`AiErrorParser`、`*StreamDecoder` 边缘、`AiHttpTransport` 与 `LocalisationAiManager` 异常/断流分支及 `AiContextManager` / `audit/` 幂等边界。
 - [ ] **`images/` 与 `integrations/` 离线核心补齐**：补齐 `images/dds/info/` 二进制头解析纯单测、`integrations/lints/` 离线解析与校验（含 `TigerLintResult`、`TigerLintToolUtil` 与剥离出的 `TigerLintToolProvider` 校验含 `Eu5`/`Hoi4`）、`ImageRenderService` / `ImageService` / `ImageToolService` 守卫与并发合并分支及 `TranslationToolService` 离线单测。
