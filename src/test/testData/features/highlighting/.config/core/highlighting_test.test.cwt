@@ -1,0 +1,115 @@
+types = {
+    type[test_item] = {
+        path = "common/test_items"
+        path_extension = .txt
+        name_field = "item_name"
+    }
+    type[test_effect] = {
+        path = "common/test_effects"
+        path_extension = .txt
+    }
+    type[game_concept] = {
+        path = "common/game_concepts"
+        path_extension = .txt
+    }
+    type[sprite] = {
+        path = "interface"
+        path_extension = .gfx
+        skip_root_key = spriteTypes
+        name_field = name
+    }
+    type[define] = {
+        type_per_file = yes
+        path = "common/defines"
+        path_extension = .txt
+    }
+    type[scripted_effect] = {
+        path = "common/scripted_effects"
+        path_extension = .txt
+    }
+}
+
+macro[inline_script] = filepath[common/inline_scripts/,.txt]
+
+macro[inline_script] = {
+    ## cardinality = 1..1
+    script = filepath[common/inline_scripts/,.txt]
+    ## cardinality = 0..inf
+    $parameter = $parameter_value
+}
+
+macro[definition_injection] = {
+    modes = { inject replace try_inject try_replace }
+    lenient_modes = { try_inject try_replace }
+    replace_modes = { replace try_replace }
+    create_modes = { }
+}
+
+scripted_effect = {
+    ## cardinality = 0..inf
+    item_ref = <test_item>
+}
+
+localisation_links = {
+    test_static_scope = {
+        type = scope
+        input_scopes = { any }
+        output_scope = any
+    }
+}
+
+enums = {
+    enum[test_kind] = {
+        alpha
+        beta
+    }
+    complex_enum[test_complex_enum] = {
+        path = "common/test_enums"
+        path_extension = .txt
+        start_from_root = yes
+        name = {
+            enum_name
+        }
+    }
+}
+
+test_item = {
+    ## cardinality = 0..1
+    item_name = scalar
+    ## cardinality = 0..1
+    kind = enum[test_kind]
+    ## cardinality = 0..1
+    ref = <test_item>
+    ## cardinality = 0..1
+    complex_ref = enum[test_complex_enum]
+    ## cardinality = 0..1
+    scope_ref = scope_field
+    ## cardinality = 0..inf
+    ## tag
+    tagged_opt = yes
+}
+
+test_effect = {
+    ## cardinality = 0..1
+    ## tag
+    optimize_memory
+    ## cardinality = 0..inf
+    item_ref = <test_item>
+}
+
+localisation_commands = {
+    GetName = { any }
+}
+
+rows = {
+    row[test_csv_row] = {
+        path = "common/test_csv"
+        type = key
+        columns = {
+            id = scalar
+            item = <test_item>
+            kind = enum[test_kind]
+            complex_val = enum[test_complex_enum]
+        }
+    }
+}

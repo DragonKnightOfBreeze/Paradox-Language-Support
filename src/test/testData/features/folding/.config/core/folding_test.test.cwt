@@ -1,0 +1,51 @@
+types = {
+    type[test_effect] = {
+        path = "common/test_effects"
+        path_extension = .txt
+    }
+}
+
+test_effect = {
+    ## cardinality = 0..inf
+    set_variable = {
+        which = value_set[variable]
+        value = float
+    }
+    ## cardinality = 0..inf
+    change_variable = {
+        which = value_set[variable]
+        value = float
+    }
+    ## cardinality = 0..inf
+    add_variable = {
+        which = value_set[variable]
+        value = float
+    }
+    ## cardinality = 0..inf
+    subtract_variable = {
+        which = value_set[variable]
+        value = float
+    }
+    ## cardinality = 0..inf
+    multiply_variable = {
+        which = value_set[variable]
+        value = float
+    }
+    ## cardinality = 0..inf
+    divide_variable = {
+        which = value_set[variable]
+        value = float
+    }
+    ## cardinality = 0..inf
+    modulo_variable = {
+        which = value_set[variable]
+        value = float
+    }
+    ## cardinality = 0..inf
+    round_variable_to_closest = {
+        which = value_set[variable]
+        value = float
+    }
+    ## cardinality = 0..inf
+    plain_prop = float
+}
