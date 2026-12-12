@@ -19,16 +19,6 @@ interface ParadoxLocalisationPsiCodeInjectors {
     @FieldCache("getName", cleanUp = "subtreeChanged")
     class ForProperty : CodeInjectorBase()
 
-    /** @see icu.windea.pls.localisation.psi.ParadoxLocalisationPropertyKey */
-    @InjectionTarget("icu.windea.pls.localisation.psi.impl.ParadoxLocalisationPropertyKeyImpl", pluginId = "icu.windea.pls")
-    @FieldCache("getText", cleanUp = "subtreeChanged")
-    class ForPropertyKey : CodeInjectorBase()
-
-    /** @see icu.windea.pls.localisation.psi.ParadoxLocalisationPropertyValue */
-    @InjectionTarget("icu.windea.pls.localisation.psi.impl.ParadoxLocalisationPropertyValueImpl", pluginId = "icu.windea.pls")
-    // @FieldCache("getText", cleanUp = "subtreeChanged")
-    class ForPropertyValue : CodeInjectorBase()
-
     /** @see icu.windea.pls.localisation.psi.ParadoxLocalisationParameter */
     @InjectionTarget("icu.windea.pls.localisation.psi.impl.ParadoxLocalisationParameterImpl", pluginId = "icu.windea.pls")
     @FieldCache("getText", cleanUp = "subtreeChanged")
