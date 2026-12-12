@@ -32,6 +32,8 @@ class ChangeDefinitionInjectionModeIntentionTest : BasePlatformTestCase(), Chron
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Available Cases
+
     @Test
     fun testAvailable_onInjectPrefix() {
         val intentionName = ChronicleIntentionBundle.message("intention.changeDefinitionInjectionMode")
@@ -58,6 +60,10 @@ class ChangeDefinitionInjectionModeIntentionTest : BasePlatformTestCase(), Chron
         val intention = myFixture.findSingleIntention(intentionName)
         assertNotNull(intention)
     }
+
+    // endregion
+
+    // region Not Available Cases
 
     @Test
     fun testNotAvailable_onEquals() {
@@ -95,6 +101,10 @@ class ChangeDefinitionInjectionModeIntentionTest : BasePlatformTestCase(), Chron
         assertFalse(available.any { it.text == intentionName })
     }
 
+    // endregion
+
+    // region Other Injection Modes
+
     @Test
     fun testAvailable_onReplaceMode() {
         val intentionName = ChronicleIntentionBundle.message("intention.changeDefinitionInjectionMode")
@@ -121,4 +131,6 @@ class ChangeDefinitionInjectionModeIntentionTest : BasePlatformTestCase(), Chron
         val intention = myFixture.findSingleIntention(intentionName)
         assertNotNull(intention)
     }
+
+    // endregion
 }

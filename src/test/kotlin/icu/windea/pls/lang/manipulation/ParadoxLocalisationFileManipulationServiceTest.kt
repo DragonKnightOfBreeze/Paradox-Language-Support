@@ -27,22 +27,30 @@ class ParadoxLocalisationFileManipulationServiceTest : BasePlatformTestCase(), C
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region localisations
+
     @Test
-    fun localisations() {
+    fun localisations_fromFile() {
         myFixture.configureByFile("features/walking/walking_test_1.test.yml")
         val file = myFixture.file as ParadoxLocalisationFile
-        run {
-            val sequence = ParadoxLocalisationFileManipulationService.localisations(file)
-            Assert.assertEquals(5, sequence.toList().size)
-        }
-        run {
-            val sequence = ParadoxLocalisationFileManipulationService.localisations(file.propertyLists[0])
-            Assert.assertEquals(2, sequence.toList().size)
-        }
-        run {
-            val sequence = ParadoxLocalisationFileManipulationService.localisations(file.propertyLists[1])
-            Assert.assertEquals(3, sequence.toList().size)
-        }
+        val sequence = ParadoxLocalisationFileManipulationService.localisations(file)
+        Assert.assertEquals(5, sequence.toList().size)
+    }
+
+    @Test
+    fun localisations_fromFirstPropertyList() {
+        myFixture.configureByFile("features/walking/walking_test_1.test.yml")
+        val file = myFixture.file as ParadoxLocalisationFile
+        val sequence = ParadoxLocalisationFileManipulationService.localisations(file.propertyLists[0])
+        Assert.assertEquals(2, sequence.toList().size)
+    }
+
+    @Test
+    fun localisations_fromSecondPropertyList() {
+        myFixture.configureByFile("features/walking/walking_test_1.test.yml")
+        val file = myFixture.file as ParadoxLocalisationFile
+        val sequence = ParadoxLocalisationFileManipulationService.localisations(file.propertyLists[1])
+        Assert.assertEquals(3, sequence.toList().size)
     }
 
     @Test
@@ -55,6 +63,10 @@ class ParadoxLocalisationFileManipulationServiceTest : BasePlatformTestCase(), C
             .toList()
         Assert.assertEquals(listOf("K5", "K4", "K3", "K2", "K1"), names)
     }
+
+    // endregion
+
+    // region selectedLocalisations
 
     @Test
     fun selectedLocalisations_caretInLocale() {
@@ -102,4 +114,6 @@ class ParadoxLocalisationFileManipulationServiceTest : BasePlatformTestCase(), C
         val names = ParadoxLocalisationFileManipulationService.selectedLocalisations(editor, file).map { it.name }.toList()
         Assert.assertEquals(listOf("K3", "K4", "K5"), names)
     }
+
+    // endregion
 }

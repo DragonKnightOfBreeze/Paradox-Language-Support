@@ -32,6 +32,8 @@ class IncorrectSyntaxInspectionTest : BasePlatformTestCase(), ChronicleTestScope
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Comparison Operators
+
     @Test
     fun comparisonOperator() {
         // 比较运算符，值不可表示数值 - 应触发警告
@@ -110,6 +112,10 @@ class IncorrectSyntaxInspectionTest : BasePlatformTestCase(), ChronicleTestScope
             settings.checkComparisonOperators = false
         }
     }
+
+    // endregion
+
+    // region Safe Assign Operators
 
     @Test
     fun safeAssignOperator() {
@@ -214,4 +220,6 @@ class IncorrectSyntaxInspectionTest : BasePlatformTestCase(), ChronicleTestScope
         """.trimIndent())
         myFixture.checkHighlighting()
     }
+
+    // endregion
 }

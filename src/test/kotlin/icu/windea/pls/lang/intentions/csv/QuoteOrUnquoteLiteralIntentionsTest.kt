@@ -25,6 +25,8 @@ class QuoteOrUnquoteLiteralIntentionsTest : BasePlatformTestCase(), ChronicleTes
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region QuoteLiteralIntention
+
     @Test
     fun testQuoteLiteral_basic() {
         val intentionName = ChronicleIntentionBundle.message("intention.quoteLiteral")
@@ -68,6 +70,10 @@ class QuoteOrUnquoteLiteralIntentionsTest : BasePlatformTestCase(), ChronicleTes
         val available = myFixture.availableIntentions
         assertFalse(available.any { it.text == intentionName })
     }
+
+    // endregion
+
+    // region UnquoteLiteralIntention
 
     @Test
     fun testUnquoteLiteral_basic() {
@@ -122,4 +128,6 @@ class QuoteOrUnquoteLiteralIntentionsTest : BasePlatformTestCase(), ChronicleTes
         val available = myFixture.availableIntentions
         assertFalse(available.any { it.text == intentionName })
     }
+
+    // endregion
 }

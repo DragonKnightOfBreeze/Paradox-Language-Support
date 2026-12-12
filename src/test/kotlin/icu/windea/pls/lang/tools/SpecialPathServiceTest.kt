@@ -1,149 +1,216 @@
 package icu.windea.pls.lang.tools
 
+import com.intellij.openapi.util.SystemInfo
+import icu.windea.pls.core.util.io.clean
 import icu.windea.pls.lang.analysis.ParadoxGameManager
 import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.test.ChronicleAssume
 import icu.windea.pls.test.ParallelMethodRunner
+import org.junit.Assert
+import org.junit.Rule
 import org.junit.Test
+import org.junit.experimental.runners.Enclosed
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import java.nio.file.Path
+import java.nio.file.Files
 import kotlin.io.path.isDirectory
-import kotlin.io.path.isRegularFile
 
 /**
  * @see SpecialPathService
+ * @see SpecialPathServiceImpl
  */
-@RunWith(ParallelMethodRunner::class)
+@RunWith(Enclosed::class)
 class SpecialPathServiceTest {
-    private val service = SpecialPathServiceImpl()
-    private val gameTypes = ParadoxGameType.getAllSpecific()
+    class UnitTests {
+        @Rule
+        @JvmField
+        val tempFolder = TemporaryFolder()
 
-    // 测试用模组信息：UI Overhaul Dynamic
-    private val testModName = "UI Overhaul Dynamic"
-    private val testModSteamId = "1623423360"
-    // private val testModLocalPath = "${System.getProperty("user.home")}/Documents/Paradox Interactive/Stellaris/mod/ugc_${testModSteamId}.mod"
-    // private val testModWorkshopPath = "D:/Program Files/Steam/steamapps/workshop/content/281990/$testModSteamId"
+        // region libraryfolders.vdf 与路径解析
 
-    // region 辅助方法
+        @Test
+        fun resolveLibraryFolders_parsesAndDeduplicatesVdfEntries() {
+            val steamRoot = tempFolder.newFolder("steam").toPath().clean()
+            val extraLib = tempFolder.newFolder("extra_library").toPath().clean()
+            val vdfDir = steamRoot.resolve("steamapps")
+            Files.createDirectories(vdfDir)
+            val escapedRoot = steamRoot.toString().replace("\\", "\\\\")
+            val escapedExtra = extraLib.toString().replace("\\", "\\\\")
+            Files.writeString(
+                vdfDir.resolve("libraryfolders.vdf"),
+                """
+                "libraryfolders"
+                {
+                    "0"
+                    {
+                        "path"		"$escapedRoot"
+                    }
+                    "1"
+                    {
+                        "path"		"$escapedExtra"
+                    }
+                }
+                """.trimIndent(),
+            )
 
-    /**
-     * 打印路径条目，格式化输出名称、辅助 ID、路径，以及本地存在性。
-     */
-    private fun printPathEntry(label: String, id: String?, path: Any?, existsStr: String) {
-        val idPart = if (id != null) " [$id]" else ""
-        println("  $label$idPart: $path  ($existsStr)")
-    }
+            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString(), steamPath = steamRoot)
+            val libraries = service.resolveLibraryFolders(steamRoot)
 
-    private fun existsStr(path: Path?): String {
-        if (path == null) return "null"
-        return when {
-            path.isRegularFile() -> "file, exists"
-            path.isDirectory() -> "directory, exists"
-            else -> "not exists"
+            Assert.assertEquals(listOf(steamRoot, extraLib), libraries)
         }
-    }
 
-    // endregion
+        @Test
+        fun resolveLibraryFolders_missingVdf_returnsMainSteamPathOnly() {
+            val steamRoot = tempFolder.newFolder("steam_no_vdf").toPath().clean()
+            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString(), steamPath = steamRoot)
 
-    // region Steam 路径
+            val libraries = service.resolveLibraryFolders(steamRoot)
 
-    @Test
-    fun getSteamPath() {
-        println("=== Steam Path ===")
-        val path = service.getSteamPath()
-        printPathEntry("Steam", null, path, existsStr(path))
-    }
-
-    @Test
-    fun getSteamGamePath() {
-        println("=== Steam Game Paths ===")
-        for (gameType in gameTypes) {
-            val path = service.getSteamGamePath(gameType.steamId, gameType.title)
-            printPathEntry(gameType.title, gameType.id, path, existsStr(path))
+            Assert.assertEquals(listOf(steamRoot), libraries)
         }
-    }
 
-    @Test
-    fun getSteamGameWorkshopPath() {
-        println("=== Steam Game Workshop Paths ===")
-        for (gameType in gameTypes) {
-            val path = service.getSteamGameWorkshopPath(gameType.steamId)
-            printPathEntry(gameType.title, gameType.id, path, existsStr(path))
+        @Test
+        fun getSteamGamePath_findsGameInSecondaryVdfLibrary() {
+            val steamRoot = tempFolder.newFolder("steam").toPath().clean()
+            val extraLib = tempFolder.newFolder("library_b").toPath().clean()
+            val gameDir = extraLib.resolve("steamapps").resolve("common").resolve("Stellaris")
+            Files.createDirectories(gameDir)
+            val vdfDir = steamRoot.resolve("steamapps")
+            Files.createDirectories(vdfDir)
+            Files.writeString(
+                vdfDir.resolve("libraryfolders.vdf"),
+                "\"libraryfolders\"\n{\n\t\"1\"\n\t{\n\t\t\"path\"\t\t\"${extraLib.toString().replace("\\", "\\\\")}\"\n\t}\n}\n",
+            )
+
+            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString(), steamPath = steamRoot)
+
+            Assert.assertEquals(gameDir, service.getSteamGamePath("281990", "Stellaris"))
+            Assert.assertNull(service.getSteamGamePath("", "Stellaris"))
+            Assert.assertNull(service.getSteamGamePath("281990", ""))
         }
-    }
 
-    // endregion
+        @Test
+        fun getSteamGameWorkshopPath_findsWorkshopInVdfLibrary() {
+            val steamRoot = tempFolder.newFolder("steam").toPath().clean()
+            val workshopDir = steamRoot.resolve("steamapps").resolve("workshop").resolve("content").resolve("281990")
+            Files.createDirectories(workshopDir)
 
-    // region 游戏数据路径
+            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString(), steamPath = steamRoot)
 
-    @Test
-    fun getGameDataPath() {
-        println("=== Game Data Paths ===")
-        for (gameType in gameTypes) {
-            val path = service.getGameDataPath(gameType)
-            printPathEntry(gameType.title, gameType.id, path, existsStr(path))
+            Assert.assertEquals(workshopDir, service.getSteamGameWorkshopPath("281990"))
+            Assert.assertNull(service.getSteamGameWorkshopPath(""))
         }
-    }
 
-    @Test
-    fun getGameModDirectory() {
-        println("=== Game Mod Directories (gameData/mod) ===")
-        for (gameType in gameTypes) {
-            val gameDataPath = service.getGameDataPath(gameType)
-            val path = gameDataPath?.resolve("mod")
-            printPathEntry(gameType.title, gameType.id, path, existsStr(path))
-        }
-    }
+        // endregion
 
-    @Test
-    fun getGameSaveGames() {
-        println("=== Game Save Games Directories (gameData/save games) ===")
-        for (gameType in gameTypes) {
-            val gameDataPath = service.getGameDataPath(gameType)
-            val path = gameDataPath?.resolve("save games")
-            printPathEntry(gameType.title, gameType.id, path, existsStr(path))
-        }
-    }
+        // region 游戏数据路径
 
-    @Test
-    fun getGameLogs() {
-        println("=== Game Log Directories (gameData/logs) ===")
-        for (gameType in gameTypes) {
-            val gameDataPath = service.getGameDataPath(gameType)
-            val path = gameDataPath?.resolve("logs")
-            printPathEntry(gameType.title, gameType.id, path, existsStr(path))
-        }
-    }
+        @Test
+        fun getGameDataPath_resolvesExpectedDirectoryUnderUserHome() {
+            val fakeHome = tempFolder.newFolder("home").toPath().clean()
+            val service = SpecialPathServiceImpl(userHome = fakeHome.toString())
 
-    // endregion
-
-    // region 游戏可执行文件路径
-
-    @Test
-    fun getGameExecutablePath() {
-        println("=== Game Executable Paths ===")
-        for (gameType in gameTypes) {
-            val rootPath = service.getSteamGamePath(gameType.steamId, gameType.title)
-            if (rootPath == null) {
-                printPathEntry(gameType.title, gameType.id, null, "null (Steam game path not found)")
-                continue
+            for (gameType in ParadoxGameType.getAllSpecific()) {
+                val expected = if (SystemInfo.isWindows) {
+                    fakeHome.resolve("Documents").resolve("Paradox Interactive").resolve(gameType.title).clean()
+                } else {
+                    fakeHome.resolve(".local").resolve("share").resolve("Paradox Interactive").resolve(gameType.title).clean()
+                }
+                Assert.assertEquals(expected, service.getGameDataPath(gameType))
             }
-            val path = ParadoxGameManager.getExecutablePath(gameType, rootPath)
-            printPathEntry(gameType.title, gameType.id, path, existsStr(path))
         }
+
+        @Test
+        fun getGameDataPath_linux_prefersExistingCandidateDirectory() {
+            if (SystemInfo.isWindows) return
+
+            val fakeHome = tempFolder.newFolder("home_linux").toPath().clean()
+            val documentsDir = fakeHome.resolve("Documents").resolve("Paradox Interactive").resolve("Stellaris").clean()
+            Files.createDirectories(documentsDir)
+            val service = SpecialPathServiceImpl(userHome = fakeHome.toString())
+
+            Assert.assertEquals(documentsDir, service.getGameDataPath(ParadoxGameType.Stellaris))
+        }
+
+        @Test
+        fun getGameDataPath_coreGameType_throwsUnsupportedOperationException() {
+            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString())
+            Assert.assertThrows(UnsupportedOperationException::class.java) {
+                service.getGameDataPath(ParadoxGameType.Core)
+            }
+        }
+
+        // endregion
     }
 
-    // endregion
+    @RunWith(ParallelMethodRunner::class)
+    class LocalEnvTests {
+        private val service = SpecialPathServiceImpl()
+        private val gameTypes = ParadoxGameType.getAllSpecific()
 
-    // region 模组路径（UI Overhaul Dynamic）
+        // region Steam 与游戏数据路径（本地环境）
 
-    @Test
-    fun getModWorkshopPath() {
-        println("=== Mod Workshop Path: $testModName ===")
-        val path = service.getSteamGameWorkshopPath(ParadoxGameType.Stellaris.steamId)
-        val modPath = path?.resolve(testModSteamId)
-        printPathEntry(testModName, testModSteamId, modPath, existsStr(modPath))
-        // 本地路径不存在不断言失败
+        @Test
+        fun getSteamPath_localEnv() {
+            ChronicleAssume.includeLocalEnv()
+
+            val path = service.getSteamPath()
+            if (path != null) {
+                Assert.assertTrue(path.isAbsolute)
+            }
+        }
+
+        @Test
+        fun getSteamGamePath_localEnv() {
+            ChronicleAssume.includeLocalEnv()
+
+            for (gameType in gameTypes) {
+                val path = service.getSteamGamePath(gameType.steamId, gameType.title)
+                if (path != null) {
+                    Assert.assertTrue(path.isAbsolute)
+                    Assert.assertTrue(path.isDirectory())
+                }
+            }
+        }
+
+        @Test
+        fun getSteamGameWorkshopPath_localEnv() {
+            ChronicleAssume.includeLocalEnv()
+
+            for (gameType in gameTypes) {
+                val path = service.getSteamGameWorkshopPath(gameType.steamId)
+                if (path != null) {
+                    Assert.assertTrue(path.isAbsolute)
+                    Assert.assertTrue(path.isDirectory())
+                }
+            }
+        }
+
+        @Test
+        fun getGameDataPath_localEnv() {
+            ChronicleAssume.includeLocalEnv()
+
+            for (gameType in gameTypes) {
+                val path = service.getGameDataPath(gameType)
+                Assert.assertNotNull(path)
+                Assert.assertTrue(path!!.isAbsolute)
+                Assert.assertEquals(gameType.title, path.fileName.toString())
+            }
+        }
+
+        @Test
+        fun getGameExecutablePath_localEnv() {
+            ChronicleAssume.includeLocalEnv()
+
+            for (gameType in gameTypes) {
+                val rootPath = service.getSteamGamePath(gameType.steamId, gameType.title) ?: continue
+                val exePath = ParadoxGameManager.getExecutablePath(gameType, rootPath)
+                if (exePath != null) {
+                    Assert.assertTrue(exePath.startsWith(rootPath))
+                }
+            }
+        }
+
+        // endregion
     }
-
-    // endregion
 }

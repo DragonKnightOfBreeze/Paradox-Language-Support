@@ -40,6 +40,8 @@ class ParadoxLocalisationTextQuickDocRendererTest : BasePlatformTestCase(), Chro
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Plain Text and Escaping
+
     @Test
     fun text() {
         assertResult("Value", "Value")
@@ -82,6 +84,10 @@ class ParadoxLocalisationTextQuickDocRendererTest : BasePlatformTestCase(), Chro
         assertResult("Scripted variable: 1", "Scripted variable: $@var$")
         assertResult("Scripted variable: <code>$@unresolved$</code>", "Scripted variable: $@unresolved$")
     }
+
+    // endregion
+
+    // region Empty Markers and Color Styling
 
     @Test
     fun parameter_empty() {
@@ -145,6 +151,10 @@ class ParadoxLocalisationTextQuickDocRendererTest : BasePlatformTestCase(), Chro
             assertResult("Colorful text: ", "Colorful text: §R§!")
         }
     }
+
+    // endregion
+
+    // region Parameters, Commands, and Concepts
 
     @Test
     fun parameter_withColorful_true() {
@@ -238,6 +248,10 @@ class ParadoxLocalisationTextQuickDocRendererTest : BasePlatformTestCase(), Chro
         Assert.assertFalse(r.contains("file:///"))
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun configureMarkedFile(@TestDataFile testDataPath: String, path: String = testDataPath.removePrefix("features/renderers/")): String {
         markFileInfo(gameType, path)
         myFixture.configureByFile(testDataPath)
@@ -275,4 +289,6 @@ class ParadoxLocalisationTextQuickDocRendererTest : BasePlatformTestCase(), Chro
         Assert.assertTrue(result.contains(expectContains))
         assertion(result)
     }
+
+    // endregion
 }

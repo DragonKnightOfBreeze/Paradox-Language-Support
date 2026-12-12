@@ -29,6 +29,8 @@ class ParadoxInlineMathExpressionEvaluatorWithSvTest : BasePlatformTestCase(), C
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Scripted Variable Resolution
+
     @Test
     fun simpleWithSv() {
         markFileInfo(ParadoxGameType.Stellaris, "common/evaluator_simple_with_sv.test.txt")
@@ -100,6 +102,10 @@ class ParadoxInlineMathExpressionEvaluatorWithSvTest : BasePlatformTestCase(), C
         assertResult(IllegalArgumentException::class.java) { evaluator.evaluate(map.getValue("k1")) }
     }
 
+    // endregion
+
+    // region Nested Inline Math with Scripted Variables
+
     @Test
     fun inlineMathValueWithSv() {
         markFileInfo(ParadoxGameType.Stellaris, "common/evaluator_sv_inline_math_basic.test.txt")
@@ -149,6 +155,10 @@ class ParadoxInlineMathExpressionEvaluatorWithSvTest : BasePlatformTestCase(), C
         assertResult(IllegalArgumentException::class.java) { evaluator.evaluate(map.getValue("k1")) }
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun toInlineMathMap(file: ParadoxScriptFile): Map<String, ParadoxScriptInlineMath> {
         return file.properties().toList()
             .associateBy({ it.name }, { it.propertyValue })
@@ -162,4 +172,6 @@ class ParadoxInlineMathExpressionEvaluatorWithSvTest : BasePlatformTestCase(), C
     private fun assertResult(expect: Class<out Throwable>, expression: () -> MathResult) {
         Assert.assertThrows(expect) { expression() }
     }
+
+    // endregion
 }

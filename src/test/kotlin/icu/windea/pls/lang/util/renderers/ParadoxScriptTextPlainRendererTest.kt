@@ -34,6 +34,8 @@ class ParadoxScriptTextPlainRendererTest : BasePlatformTestCase(), ChronicleTest
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Conditionals and Scripted Variables
+
     @Test
     fun conditional_inBlock_fullExample_fromRendererTest() {
         assertResult(
@@ -65,6 +67,10 @@ class ParadoxScriptTextPlainRendererTest : BasePlatformTestCase(), ChronicleTest
             multiline = false
         }
     }
+
+    // endregion
+
+    // region Basic Properties and Separators
 
     @Test
     fun emptyFile() {
@@ -127,6 +133,10 @@ class ParadoxScriptTextPlainRendererTest : BasePlatformTestCase(), ChronicleTest
             multiline = false
         }
     }
+
+    // endregion
+
+    // region Blocks and Indentation
 
     @Test
     fun block_multiline_default() {
@@ -213,6 +223,10 @@ class ParadoxScriptTextPlainRendererTest : BasePlatformTestCase(), ChronicleTest
         }
     }
 
+    // endregion
+
+    // region Conditionals, Scripted Variables, and Inline Scripts
+
     @Test
     fun conditional_disabled_shouldSkipConditionalBlockMembers() {
         assertResult("", "[[!PARAM] a = 1 ]") {
@@ -287,6 +301,10 @@ class ParadoxScriptTextPlainRendererTest : BasePlatformTestCase(), ChronicleTest
         }
     }
 
+    // endregion
+
+    // region Helpers
+
     private inline fun assertResult(expect: String, input: String, configure: ParadoxScriptTextPlainRenderSettings.() -> Unit = {}) {
         val id = counter.getAndIncrement()
         markFileInfo(gameType, "common/renderer_test_$id.txt")
@@ -296,4 +314,6 @@ class ParadoxScriptTextPlainRendererTest : BasePlatformTestCase(), ChronicleTest
         val result = renderer.render(file)
         Assert.assertEquals(expect, result)
     }
+
+    // endregion
 }
