@@ -34,7 +34,10 @@ class ChronicleDataPathServiceTest {
         Assert.assertTrue(service.path.isDirectory())
         Assert.assertTrue(service.imagesPath.isDirectory())
         Assert.assertTrue(service.imagesTempPath.isDirectory())
+        Assert.assertTrue(service.imagesToolCachePath.isDirectory())
+        Assert.assertEquals("_tool", service.imagesToolCachePath.fileName.toString())
         Assert.assertTrue(service.lintResultsPath.isDirectory())
+        Assert.assertEquals("lint-results", service.lintResultsPath.fileName.toString())
         Assert.assertTrue(service.aiAuditPath.isDirectory())
         Assert.assertEquals("ai-audit", service.aiAuditPath.fileName.toString())
         Assert.assertTrue(service.externalToolsPath.isDirectory())
@@ -46,5 +49,13 @@ class ChronicleDataPathServiceTest {
         Assert.assertEquals("texconv.exe", texconvExePath.fileName.toString())
         Assert.assertEquals("external-tools", texconvExePath.parent?.name)
         Assert.assertTrue(texconvExePath.parent!!.isDirectory())
+    }
+
+    @Test
+    fun ensureTexconvExePath_extractsBundledExecutable() {
+        service.ensureTexconvExePath()
+        val texconvExePath = service.texconvExePath
+        Assert.assertTrue(java.nio.file.Files.isRegularFile(texconvExePath))
+        Assert.assertTrue(java.nio.file.Files.size(texconvExePath) > 0)
     }
 }
