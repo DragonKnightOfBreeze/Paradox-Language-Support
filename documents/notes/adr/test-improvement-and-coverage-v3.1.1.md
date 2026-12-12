@@ -90,7 +90,7 @@
 
 决定采用**独立只读归档分支方案**：
 
-1. 将当前包含 `src/test/unused/` 与 `src/test/kotlin/icu/windea/pls/misc/` 的快照切出为独立分支 `archive/unused-tests` 并推送到远程仓库保留（如有需要可在该分支统一归拢至 `src/test/unused/`）。
+1. 将包含 `src/test/unused/` 与已归拢进 `src/test/unused/icu/windea/pls/misc/` 的快照切出为独立分支 `archive/unused-tests`（基线提交 `3f63023735`）并推送到远程仓库保留。
 2. 该归档分支定位为只读历史快照，后续不向主干或开发分支合并。
 3. 在 `dev/3.1.1-dev` 及后续活跃分支中直接删除 `src/test/unused/` 与 `src/test/kotlin/icu/windea/pls/misc/` 两个目录。
 
@@ -103,7 +103,7 @@
 - [x] `inject` 试水调研与冗余 PSI 代码注入器（`ForPropertyKey`、`ForPropertyValue`）移除（`6e73550641`、`ecc97be030`）。
 - [x] 完成第 1 部分其余 5 组只读覆盖度调研并更新 `reports.md` 索引（`c797653cd6`）。
 - [x] 修订 [testing.md](../guidelines/testing.md) 与 `AGENTS.md`，创建并索引本 ADR。
-- [ ] 切出并推送只读快照分支 `archive/unused-tests`，随后在 `dev/3.1.1-dev` 删除 `src/test/unused/` 与 `src/test/kotlin/icu/windea/pls/misc/`，并在本 ADR 记录快照基线 commit。
+- [x] 切出并推送只读快照分支 `archive/unused-tests`（`3f63023735`），随后在 `dev/3.1.1-dev` 删除 `src/test/unused/` 与 `src/test/kotlin/icu/windea/pls/misc/`，并在本 ADR 记录快照基线 commit。
 
 ### Phase 1：拼写错误修正
 
@@ -158,3 +158,4 @@
 ## 6. 修订记录
 
 - `2026-12-12`：创建本 ADR；汇总第 1 部分全部 6 组只读测试覆盖度调研基线，确立 `testing.md` 与 `AGENTS.md` 四项规范校准、“一对多”理性例外与矩阵测试分层策略、以及 `misc/` 与 `unused/` 归档至 `archive/unused-tests` 的清理方案，并排出 Phase 0–7 梯度执行清单。
+- `2026-12-12`：完成 `archive/unused-tests`（`3f63023735`）归档与远端推送，并在 `dev/3.1.1-dev` 清理 `src/test/unused/` 与 `src/test/kotlin/icu/windea/pls/misc/`，Phase 0 全部完成。
