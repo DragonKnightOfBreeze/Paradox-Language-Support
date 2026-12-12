@@ -16,6 +16,7 @@ import icu.windea.pls.ai.provider.providers.OllamaProvider
 import icu.windea.pls.ai.provider.providers.OpenAiProvider
 import icu.windea.pls.ai.transport.AiHttpTransport
 import icu.windea.pls.core.data.JsonService
+import icu.windea.pls.test.collectMatrixFailures
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -29,10 +30,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert
 import org.junit.Test
-import org.junit.experimental.runners.Enclosed
-import org.junit.runner.RunWith
-import org.junit.runners.JUnit4
-import org.junit.runners.Parameterized
 import java.net.InetSocketAddress
 import java.util.concurrent.Executors
 
@@ -54,11 +51,8 @@ import java.util.concurrent.Executors
  * @see GeminiModelDialect
  * @see QwenModelDialect
  */
-@RunWith(Enclosed::class)
 class AiProviderRequestsAndModelsTest {
-    @RunWith(JUnit4::class)
-    class UnitTests {
-        // region Presets & API Key Resolution
+    // region Presets & API Key Resolution
 
         @Test
         fun presets_coverMajorProtocolsAndMetadata() {
@@ -500,136 +494,132 @@ class AiProviderRequestsAndModelsTest {
         }
 
         // endregion
-    }
 
-    @RunWith(Parameterized::class)
-    class ThinkingRequestMatrixTests(
-        @Suppress("unused") private val label: String,
-        private val providerOptions: AiProviderOptions,
-        private val modelId: String,
-        private val thinkingLevel: AiThinkingLevel,
-        private val verifier: (JsonObject) -> Unit,
-    ) {
-        @Test
-        fun buildChatRequest_appliesConservativeThinking() {
-            val chatReq = AiChatRequest(messages = listOf(AiMessage(AiRole.USER, "hi")))
-            val provider = AiProviderRegistry.get(providerOptions.protocol)
-            val modelOptions = AiModelOptions(id = modelId, thinkingLevel = thinkingLevel)
-            val bodyJson = JsonService.read<JsonObject>(provider.buildChatRequest(providerOptions, modelOptions, chatReq).body!!)
-            verifier(bodyJson)
-        }
+    // region Thinking Request Matrix
 
-        companion object {
-            private val gProvider = AiProviderPresets.GOOGLE.toOptions(apiKey = "AIza-test")
-            private val openAiProvider = AiProviderPresets.OPENAI.toOptions(apiKey = "sk-test")
-            private val deepSeekProvider = AiProviderPresets.DEEPSEEK.toOptions(apiKey = "sk-ds")
-            private val aihubmixProvider = AiProviderPresets.AIHUBMIX.toOptions(apiKey = "sk-hub")
-            private val relayProvider = AiProviderOptions(id = "relay", protocol = AiProtocol.OPENAI, baseUrl = "https://example.invalid/v1", apiKey = "sk-x")
-            private val antProvider = AiProviderPresets.ANTHROPIC.toOptions(apiKey = "sk-ant")
-            private val ollamaProvider = AiProviderPresets.OLLAMA.toOptions()
+    @Test
+    fun buildChatRequest_appliesConservativeThinking() {
+        data class Case(
+            val label: String,
+            val providerOptions: AiProviderOptions,
+            val modelId: String,
+            val thinkingLevel: AiThinkingLevel = AiThinkingLevel.AUTO,
+            val verifier: (JsonObject) -> Unit,
+        )
 
-            private fun case(
-                label: String,
-                provider: AiProviderOptions,
-                modelId: String,
-                thinkingLevel: AiThinkingLevel = AiThinkingLevel.AUTO,
-                verifier: (JsonObject) -> Unit,
-            ): Array<Any?> = arrayOf(label, provider, modelId, thinkingLevel, verifier)
+        val gProvider = AiProviderPresets.GOOGLE.toOptions(apiKey = "AIza-test")
+        val openAiProvider = AiProviderPresets.OPENAI.toOptions(apiKey = "sk-test")
+        val deepSeekProvider = AiProviderPresets.DEEPSEEK.toOptions(apiKey = "sk-ds")
+        val aihubmixProvider = AiProviderPresets.AIHUBMIX.toOptions(apiKey = "sk-hub")
+        val relayProvider = AiProviderOptions(id = "relay", protocol = AiProtocol.OPENAI, baseUrl = "https://example.invalid/v1", apiKey = "sk-x")
+        val antProvider = AiProviderPresets.ANTHROPIC.toOptions(apiKey = "sk-ant")
+        val ollamaProvider = AiProviderPresets.OLLAMA.toOptions()
 
-            @JvmStatic
-            @Parameterized.Parameters(name = "{0}")
-            fun data(): Collection<Array<Any?>> = listOf(
-                case("google_gemini-2.5-flash_default", gProvider, "gemini-2.5-flash") { json ->
-                    Assert.assertEquals(0, json["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject["thinkingBudget"]!!.jsonPrimitive.intOrNull)
-                },
-                case("google_gemini-2.5-pro_default", gProvider, "gemini-2.5-pro") { json ->
-                    Assert.assertEquals(128, json["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject["thinkingBudget"]!!.jsonPrimitive.intOrNull)
-                },
-                case("google_gemini-3.0-flash_default", gProvider, "gemini-3.0-flash") { json ->
-                    val tc = json["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject
-                    Assert.assertEquals("minimal", tc["thinkingLevel"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertFalse(tc.containsKey("thinkingBudget"))
-                },
-                case("google_gemini-3.8-flash_auto", gProvider, "gemini-3.8-flash") { json ->
-                    val tc = json["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject
-                    Assert.assertEquals("low", tc["thinkingLevel"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertFalse(tc.containsKey("thinkingBudget"))
-                },
-                case("google_gemini-3.8-flash_none", gProvider, "gemini-3.8-flash", AiThinkingLevel.NONE) { json ->
-                    Assert.assertEquals("low", json["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject["thinkingLevel"]!!.jsonPrimitive.contentOrNull)
-                },
-                case("google_gemini-2.0-flash_none", gProvider, "gemini-2.0-flash") { json ->
-                    Assert.assertNull(json["generationConfig"])
-                },
-                case("openai_gpt-5-mini_default", openAiProvider, "gpt-5-mini") { json ->
-                    Assert.assertEquals("low", json["reasoning_effort"]?.jsonPrimitive?.contentOrNull)
-                },
-                case("deepseek_reasoner_auto", deepSeekProvider, "deepseek-reasoner") { json ->
-                    Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertEquals("low", json["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
-                },
-                case("deepseek_reasoner_none", deepSeekProvider, "deepseek-reasoner", AiThinkingLevel.NONE) { json ->
-                    Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertEquals("low", json["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
-                },
-                case("deepseek_reasoner_high", deepSeekProvider, "deepseek-reasoner", AiThinkingLevel.HIGH) { json ->
-                    Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertEquals("high", json["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
-                },
-                case("deepseek_flash_auto", deepSeekProvider, "deepseek-flash") { json ->
-                    Assert.assertEquals("disabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertFalse(json.containsKey("reasoning_effort"))
-                },
-                case("deepseek_flash_low", deepSeekProvider, "deepseek-flash", AiThinkingLevel.LOW) { json ->
-                    Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertEquals("low", json["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
-                },
-                case("deepseek_flash_high", deepSeekProvider, "deepseek-flash", AiThinkingLevel.HIGH) { json ->
-                    Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertEquals("high", json["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
-                },
-                case("aihubmix_deepseek-v4.1-flash_auto", aihubmixProvider, "deepseek-v4.1-flash") { json ->
-                    Assert.assertEquals("disabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertFalse(json.containsKey("reasoning_effort"))
-                },
-                case("aihubmix_deepseek-v4.1-flash_none", aihubmixProvider, "deepseek-v4.1-flash", AiThinkingLevel.NONE) { json ->
-                    Assert.assertEquals("disabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertFalse(json.containsKey("reasoning_effort"))
-                },
-                case("aihubmix_deepseek-v4.1-flash_high", aihubmixProvider, "deepseek-v4.1-flash", AiThinkingLevel.HIGH) { json ->
-                    Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertEquals("high", json["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
-                },
-                case("relay_o3-mini_auto", relayProvider, "o3-mini") { json ->
-                    Assert.assertFalse(json.containsKey("reasoning_effort"))
-                },
-                case("relay_o3-mini_high", relayProvider, "o3-mini", AiThinkingLevel.HIGH) { json ->
-                    Assert.assertEquals("high", json["reasoning_effort"]?.jsonPrimitive?.contentOrNull)
-                },
-                case("anthropic_claude-haiku-4-5_auto", antProvider, "claude-haiku-4-5") { json ->
-                    Assert.assertEquals("disabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
-                },
-                case("anthropic_claude-sonnet-4-6_adaptive", antProvider, "claude-sonnet-4-6") { json ->
-                    Assert.assertEquals("adaptive", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertEquals("low", json["output_config"]!!.jsonObject["effort"]!!.jsonPrimitive.contentOrNull)
-                },
-                case("anthropic_claude-haiku-4-5_high", antProvider, "claude-haiku-4-5", AiThinkingLevel.HIGH) { json ->
-                    Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
-                    Assert.assertEquals(8192, json["thinking"]!!.jsonObject["budget_tokens"]!!.jsonPrimitive.intOrNull)
-                },
-                case("ollama_qwen3_auto", ollamaProvider, "qwen3:8b") { json ->
-                    Assert.assertEquals(false, json["think"]!!.jsonPrimitive.booleanOrNull)
-                },
-                case("ollama_qwen3_high", ollamaProvider, "qwen3:8b", AiThinkingLevel.HIGH) { json ->
-                    Assert.assertEquals(true, json["think"]!!.jsonPrimitive.booleanOrNull)
-                },
-                case("ollama_gpt-oss_auto", ollamaProvider, "gpt-oss:20b") { json ->
-                    Assert.assertEquals("low", json["think"]!!.jsonPrimitive.contentOrNull)
-                },
-                case("ollama_qwen2.5_plain", ollamaProvider, "qwen2.5:7b") { json ->
-                    Assert.assertFalse(json.containsKey("think"))
-                },
-            )
+        val cases = listOf(
+            Case("google_gemini-2.5-flash_default", gProvider, "gemini-2.5-flash") { json ->
+                Assert.assertEquals(0, json["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject["thinkingBudget"]!!.jsonPrimitive.intOrNull)
+            },
+            Case("google_gemini-2.5-pro_default", gProvider, "gemini-2.5-pro") { json ->
+                Assert.assertEquals(128, json["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject["thinkingBudget"]!!.jsonPrimitive.intOrNull)
+            },
+            Case("google_gemini-3.0-flash_default", gProvider, "gemini-3.0-flash") { json ->
+                val tc = json["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject
+                Assert.assertEquals("minimal", tc["thinkingLevel"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertFalse(tc.containsKey("thinkingBudget"))
+            },
+            Case("google_gemini-3.8-flash_auto", gProvider, "gemini-3.8-flash") { json ->
+                val tc = json["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject
+                Assert.assertEquals("low", tc["thinkingLevel"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertFalse(tc.containsKey("thinkingBudget"))
+            },
+            Case("google_gemini-3.8-flash_none", gProvider, "gemini-3.8-flash", AiThinkingLevel.NONE) { json ->
+                Assert.assertEquals("low", json["generationConfig"]!!.jsonObject["thinkingConfig"]!!.jsonObject["thinkingLevel"]!!.jsonPrimitive.contentOrNull)
+            },
+            Case("google_gemini-2.0-flash_none", gProvider, "gemini-2.0-flash") { json ->
+                Assert.assertNull(json["generationConfig"])
+            },
+            Case("openai_gpt-5-mini_default", openAiProvider, "gpt-5-mini") { json ->
+                Assert.assertEquals("low", json["reasoning_effort"]?.jsonPrimitive?.contentOrNull)
+            },
+            Case("deepseek_reasoner_auto", deepSeekProvider, "deepseek-reasoner") { json ->
+                Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertEquals("low", json["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
+            },
+            Case("deepseek_reasoner_none", deepSeekProvider, "deepseek-reasoner", AiThinkingLevel.NONE) { json ->
+                Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertEquals("low", json["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
+            },
+            Case("deepseek_reasoner_high", deepSeekProvider, "deepseek-reasoner", AiThinkingLevel.HIGH) { json ->
+                Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertEquals("high", json["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
+            },
+            Case("deepseek_flash_auto", deepSeekProvider, "deepseek-flash") { json ->
+                Assert.assertEquals("disabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertFalse(json.containsKey("reasoning_effort"))
+            },
+            Case("deepseek_flash_low", deepSeekProvider, "deepseek-flash", AiThinkingLevel.LOW) { json ->
+                Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertEquals("low", json["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
+            },
+            Case("deepseek_flash_high", deepSeekProvider, "deepseek-flash", AiThinkingLevel.HIGH) { json ->
+                Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertEquals("high", json["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
+            },
+            Case("aihubmix_deepseek-v4.1-flash_auto", aihubmixProvider, "deepseek-v4.1-flash") { json ->
+                Assert.assertEquals("disabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertFalse(json.containsKey("reasoning_effort"))
+            },
+            Case("aihubmix_deepseek-v4.1-flash_none", aihubmixProvider, "deepseek-v4.1-flash", AiThinkingLevel.NONE) { json ->
+                Assert.assertEquals("disabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertFalse(json.containsKey("reasoning_effort"))
+            },
+            Case("aihubmix_deepseek-v4.1-flash_high", aihubmixProvider, "deepseek-v4.1-flash", AiThinkingLevel.HIGH) { json ->
+                Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertEquals("high", json["reasoning_effort"]!!.jsonPrimitive.contentOrNull)
+            },
+            Case("relay_o3-mini_auto", relayProvider, "o3-mini") { json ->
+                Assert.assertFalse(json.containsKey("reasoning_effort"))
+            },
+            Case("relay_o3-mini_high", relayProvider, "o3-mini", AiThinkingLevel.HIGH) { json ->
+                Assert.assertEquals("high", json["reasoning_effort"]?.jsonPrimitive?.contentOrNull)
+            },
+            Case("anthropic_claude-haiku-4-5_auto", antProvider, "claude-haiku-4-5") { json ->
+                Assert.assertEquals("disabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+            },
+            Case("anthropic_claude-sonnet-4-6_adaptive", antProvider, "claude-sonnet-4-6") { json ->
+                Assert.assertEquals("adaptive", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertEquals("low", json["output_config"]!!.jsonObject["effort"]!!.jsonPrimitive.contentOrNull)
+            },
+            Case("anthropic_claude-haiku-4-5_high", antProvider, "claude-haiku-4-5", AiThinkingLevel.HIGH) { json ->
+                Assert.assertEquals("enabled", json["thinking"]!!.jsonObject["type"]!!.jsonPrimitive.contentOrNull)
+                Assert.assertEquals(8192, json["thinking"]!!.jsonObject["budget_tokens"]!!.jsonPrimitive.intOrNull)
+            },
+            Case("ollama_qwen3_auto", ollamaProvider, "qwen3:8b") { json ->
+                Assert.assertEquals(false, json["think"]!!.jsonPrimitive.booleanOrNull)
+            },
+            Case("ollama_qwen3_high", ollamaProvider, "qwen3:8b", AiThinkingLevel.HIGH) { json ->
+                Assert.assertEquals(true, json["think"]!!.jsonPrimitive.booleanOrNull)
+            },
+            Case("ollama_gpt-oss_auto", ollamaProvider, "gpt-oss:20b") { json ->
+                Assert.assertEquals("low", json["think"]!!.jsonPrimitive.contentOrNull)
+            },
+            Case("ollama_qwen2.5_plain", ollamaProvider, "qwen2.5:7b") { json ->
+                Assert.assertFalse(json.containsKey("think"))
+            },
+        )
+
+        collectMatrixFailures("Thinking request matrix") {
+            for (case in cases) {
+                runCase(case.label) {
+                    val chatReq = AiChatRequest(messages = listOf(AiMessage(AiRole.USER, "hi")))
+                    val provider = AiProviderRegistry.get(case.providerOptions.protocol)
+                    val modelOptions = AiModelOptions(id = case.modelId, thinkingLevel = case.thinkingLevel)
+                    val bodyJson = JsonService.read<JsonObject>(provider.buildChatRequest(case.providerOptions, modelOptions, chatReq).body!!)
+                    case.verifier(bodyJson)
+                }
+            }
         }
     }
+
+    // endregion
 }

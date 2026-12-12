@@ -1,77 +1,73 @@
 package icu.windea.pls.lang.util
 
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.Assert
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.junit.runners.Parameterized
 
 /**
  * @see ParadoxLocalisationManager
  */
-@RunWith(Parameterized::class)
-class ParadoxLocalisationManagerTest(
-    private val text: String,
-    private val checkEscape: Boolean,
-    private val expected: Boolean,
-) {
-    companion object {
-        @JvmStatic
-        @Parameterized.Parameters(name = "{index}: isRichLocalisationText(\"{0}\", checkEscape={1}) -> {2}")
-        fun data(): List<Array<Any>> = listOf(
-            // checkEscape = true
-            arrayOf("", true, false),
-            arrayOf(" ", true, false),
-            arrayOf("abc", true, false),
-            arrayOf("abc[", true, true),
-            arrayOf("abc[[", true, true),
-            arrayOf("abc\\[", true, true),
-            arrayOf("abc]", true, false),
-            arrayOf("abc$", true, true),
-            arrayOf("abc\\$", true, false),
-            arrayOf("abc§", true, true),
-            arrayOf("abc\\§", true, false),
-            arrayOf("abc£", true, true),
-            arrayOf("abc\\£", true, false),
-            arrayOf("abc#", true, true),
-            arrayOf("abc\\#", true, false),
-            arrayOf("abc@", true, true),
-            arrayOf("abc\\@", true, false),
-            arrayOf("abc|||def", true, true),
-            arrayOf("abc|def", true, true),
-            arrayOf("abc\\|def", true, false),
-            arrayOf("abc&!t", true, true),
-            arrayOf("abc&t", true, true),
-            arrayOf("abc\\&t", true, false),
-
-            // checkEscape = false
-            arrayOf("", false, false),
-            arrayOf(" ", false, false),
-            arrayOf("abc", false, false),
-            arrayOf("abc[", false, true),
-            arrayOf("abc[[", false, true),
-            arrayOf("abc\\[", false, true),
-            arrayOf("abc]", false, false),
-            arrayOf("abc$", false, true),
-            arrayOf("abc\\$", false, true),
-            arrayOf("abc§", false, true),
-            arrayOf("abc\\§", false, true),
-            arrayOf("abc£", false, true),
-            arrayOf("abc\\£", false, true),
-            arrayOf("abc#", false, true),
-            arrayOf("abc\\#", false, true),
-            arrayOf("abc@", false, true),
-            arrayOf("abc\\@", false, true),
-            arrayOf("abc|||def", false, true),
-            arrayOf("abc|def", false, true),
-            arrayOf("abc\\|def", false, true),
-            arrayOf("abc&!t", false, true),
-            arrayOf("abc&t", false, true),
-            arrayOf("abc\\&t", false, true),
-        )
-    }
-
+class ParadoxLocalisationManagerTest {
     @Test
     fun isRichLocalisationText() {
-        Assert.assertEquals(expected, ParadoxLocalisationManager.isRichLocalisationText(text, checkEscape = checkEscape))
+        val cases = listOf(
+            // checkEscape = true
+            Triple("", true, false),
+            Triple(" ", true, false),
+            Triple("abc", true, false),
+            Triple("abc[", true, true),
+            Triple("abc[[", true, true),
+            Triple("abc\\[", true, true),
+            Triple("abc]", true, false),
+            Triple("abc$", true, true),
+            Triple("abc\\$", true, false),
+            Triple("abc§", true, true),
+            Triple("abc\\§", true, false),
+            Triple("abc£", true, true),
+            Triple("abc\\£", true, false),
+            Triple("abc#", true, true),
+            Triple("abc\\#", true, false),
+            Triple("abc@", true, true),
+            Triple("abc\\@", true, false),
+            Triple("abc|||def", true, true),
+            Triple("abc|def", true, true),
+            Triple("abc\\|def", true, false),
+            Triple("abc&!t", true, true),
+            Triple("abc&t", true, true),
+            Triple("abc\\&t", true, false),
+
+            // checkEscape = false
+            Triple("", false, false),
+            Triple(" ", false, false),
+            Triple("abc", false, false),
+            Triple("abc[", false, true),
+            Triple("abc[[", false, true),
+            Triple("abc\\[", false, true),
+            Triple("abc]", false, false),
+            Triple("abc$", false, true),
+            Triple("abc\\$", false, true),
+            Triple("abc§", false, true),
+            Triple("abc\\§", false, true),
+            Triple("abc£", false, true),
+            Triple("abc\\£", false, true),
+            Triple("abc#", false, true),
+            Triple("abc\\#", false, true),
+            Triple("abc@", false, true),
+            Triple("abc\\@", false, true),
+            Triple("abc|||def", false, true),
+            Triple("abc|def", false, true),
+            Triple("abc\\|def", false, true),
+            Triple("abc&!t", false, true),
+            Triple("abc&t", false, true),
+            Triple("abc\\&t", false, true),
+        )
+
+        collectMatrixFailures("isRichLocalisationText matrix") {
+            for ((text, checkEscape, expected) in cases) {
+                runCase("checkEscape=$checkEscape: \"$text\"") {
+                    Assert.assertEquals(expected, ParadoxLocalisationManager.isRichLocalisationText(text, checkEscape = checkEscape))
+                }
+            }
+        }
     }
 }

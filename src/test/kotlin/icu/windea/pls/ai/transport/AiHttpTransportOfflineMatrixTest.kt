@@ -13,6 +13,7 @@ import icu.windea.pls.ai.provider.AiModelOptions
 import icu.windea.pls.ai.provider.AiProtocol
 import icu.windea.pls.ai.provider.AiProviderOptions
 import icu.windea.pls.ai.provider.AiProviderRegistry
+import icu.windea.pls.test.collectMatrixFailures
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -21,10 +22,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert
 import org.junit.Test
-import org.junit.experimental.runners.Enclosed
-import org.junit.runner.RunWith
-import org.junit.runners.JUnit4
-import org.junit.runners.Parameterized
 import java.net.InetSocketAddress
 import java.net.URI
 import java.util.concurrent.CopyOnWriteArrayList
@@ -40,128 +37,117 @@ import java.util.concurrent.atomic.AtomicInteger
  * @see AiErrorParser
  * @see AiProviderRegistry
  */
-@RunWith(Enclosed::class)
 class AiHttpTransportOfflineMatrixTest {
-    // region Parameterized Matrix Suites
+    // region Matrix Suites
 
-    @RunWith(Parameterized::class)
-    class ProtocolDatasetMatrixTests(
-        private val label: String,
-        private val protocol: AiProtocol,
-        private val id: String,
-        private val inputLine: String,
-        private val expectedOutput: String,
-    ) {
-        @Test
-        fun offlineMatrix_roundTripsStreamAndRequestBody() {
-            val capturedBodies = CopyOnWriteArrayList<String>()
-            val capturedPaths = CopyOnWriteArrayList<String>()
+    @Test
+    fun offlineMatrix_roundTripsStreamAndRequestBody() {
+        val protocols = listOf(AiProtocol.OPENAI, AiProtocol.ANTHROPIC, AiProtocol.GOOGLE, AiProtocol.OLLAMA)
+        val datasets = listOf(
+            Triple("plain", "greeting:0 \"Hello\"", "greeting:0 \"你好\""),
+            Triple("rich-text", "tooltip:0 \"§YWarning§!: \$VALUE\$\"", "tooltip:0 \"§Y警告§!：\$VALUE\$\""),
+        )
 
-            withServer({ exchange ->
-                val pathWithQuery = buildString {
-                    append(exchange.requestURI.path)
-                    exchange.requestURI.rawQuery?.let { append('?').append(it) }
-                }
-                capturedPaths += pathWithQuery
-                val reqBody = exchange.requestBody.bufferedReader(Charsets.UTF_8).readText()
+        collectMatrixFailures("Protocol x dataset offline matrix") {
+            for (protocol in protocols) {
+                for ((id, inputLine, expectedOutput) in datasets) {
+                    val label = "${protocol.name} x $id"
+                    runCase(label) {
+                        val capturedBodies = CopyOnWriteArrayList<String>()
+                        val capturedPaths = CopyOnWriteArrayList<String>()
 
-                when {
-                    exchange.requestMethod == "GET" -> respondJson(exchange, 200, modelsPayloadFor(protocol))
-                    pathWithQuery.endsWith("/api/show") -> respondJson(exchange, 200, """{"capabilities":["completion"]}""")
-                    else -> {
-                        if (reqBody.isNotEmpty()) capturedBodies += reqBody
-                        respondStream(exchange, protocol, expectedOutput)
-                    }
-                }
-            }) { baseUrl ->
-                val provider = AiProviderRegistry.get(protocol)
-                val providerOptions = AiProviderOptions(
-                    id = "matrix-${protocol.name.lowercase()}",
-                    protocol = protocol,
-                    baseUrl = baseUrl,
-                    apiKey = "sk-matrix-$id",
-                )
+                        withServer({ exchange ->
+                            val pathWithQuery = buildString {
+                                append(exchange.requestURI.path)
+                                exchange.requestURI.rawQuery?.let { append('?').append(it) }
+                            }
+                            capturedPaths += pathWithQuery
+                            val reqBody = exchange.requestBody.bufferedReader(Charsets.UTF_8).readText()
 
-                runBlocking {
-                    val models = provider.listModels(providerOptions, fastTransport)
-                    Assert.assertTrue(models.isNotEmpty())
+                            when {
+                                exchange.requestMethod == "GET" -> respondJson(exchange, 200, modelsPayloadFor(protocol))
+                                pathWithQuery.endsWith("/api/show") -> respondJson(exchange, 200, """{"capabilities":["completion"]}""")
+                                else -> {
+                                    if (reqBody.isNotEmpty()) capturedBodies += reqBody
+                                    respondStream(exchange, protocol, expectedOutput)
+                                }
+                            }
+                        }) { baseUrl ->
+                            val provider = AiProviderRegistry.get(protocol)
+                            val providerOptions = AiProviderOptions(
+                                id = "matrix-${protocol.name.lowercase()}",
+                                protocol = protocol,
+                                baseUrl = baseUrl,
+                                apiKey = "sk-matrix-$id",
+                            )
 
-                    val modelOptions = AiModelOptions(id = models.first().id)
-                    val request = AiChatRequest(
-                        systemPrompt = "Translate Paradox localisation faithfully.",
-                        messages = listOf(AiMessage(AiRole.USER, inputLine)),
-                    )
-                    val chunks = provider.streamChat(providerOptions, modelOptions, request, fastTransport).toList()
+                            runBlocking {
+                                val models = provider.listModels(providerOptions, fastTransport)
+                                Assert.assertTrue(models.isNotEmpty())
 
-                    val text = chunks.filterIsInstance<AiStreamChunk.TextDelta>().joinToString("") { it.text }
-                    Assert.assertEquals("Matrix failed for $label", expectedOutput, text)
-                    Assert.assertTrue(
-                        "Expected Finish(STOP) for $label, got $chunks",
-                        chunks.any { it is AiStreamChunk.Finish && it.reason == AiFinishReason.STOP },
-                    )
-                }
+                                val modelOptions = AiModelOptions(id = models.first().id)
+                                val request = AiChatRequest(
+                                    systemPrompt = "Translate Paradox localisation faithfully.",
+                                    messages = listOf(AiMessage(AiRole.USER, inputLine)),
+                                )
+                                val chunks = provider.streamChat(providerOptions, modelOptions, request, fastTransport).toList()
 
-                Assert.assertTrue(capturedPaths.isNotEmpty())
-                Assert.assertEquals(1, capturedBodies.size)
-                Assert.assertTrue(capturedBodies[0].contains(escapeJson(inputLine)))
-            }
-        }
+                                val text = chunks.filterIsInstance<AiStreamChunk.TextDelta>().joinToString("") { it.text }
+                                Assert.assertEquals("Matrix failed for $label", expectedOutput, text)
+                                Assert.assertTrue(
+                                    "Expected Finish(STOP) for $label, got $chunks",
+                                    chunks.any { it is AiStreamChunk.Finish && it.reason == AiFinishReason.STOP },
+                                )
+                            }
 
-        companion object {
-            @JvmStatic
-            @Parameterized.Parameters(name = "{0}")
-            fun data(): Collection<Array<Any>> {
-                val protocols = listOf(AiProtocol.OPENAI, AiProtocol.ANTHROPIC, AiProtocol.GOOGLE, AiProtocol.OLLAMA)
-                val datasets = listOf(
-                    Triple("plain", "greeting:0 \"Hello\"", "greeting:0 \"你好\""),
-                    Triple("rich-text", "tooltip:0 \"§YWarning§!: \$VALUE\$\"", "tooltip:0 \"§Y警告§!：\$VALUE\$\""),
-                )
-                return protocols.flatMap { protocol ->
-                    datasets.map { (id, inputLine, expectedOutput) ->
-                        arrayOf("${protocol.name} x $id", protocol, id, inputLine, expectedOutput)
+                            Assert.assertTrue(capturedPaths.isNotEmpty())
+                            Assert.assertEquals(1, capturedBodies.size)
+                            Assert.assertTrue(capturedBodies[0].contains(escapeJson(inputLine)))
+                        }
                     }
                 }
             }
         }
     }
 
-    @RunWith(Parameterized::class)
-    class NonRetryableHttpErrorTests(
-        private val label: String,
-        private val status: Int,
-        private val responseBody: String,
-        private val expectedErrorClass: Class<out AiError>,
-        private val expectedMessage: String?,
-    ) {
-        @Test
-        fun nonRetryableError_doesNotRetryAndClassifiesError() {
-            val attempts = AtomicInteger(0)
-            withServer({ exchange ->
-                attempts.incrementAndGet()
-                respondJson(exchange, status, responseBody)
-            }) { baseUrl ->
-                val req = AiHttpRequest(uri = URI.create("$baseUrl/test"), method = "GET")
-                val ex = runCatching { runBlocking { fastTransport.executeText(req) } }.exceptionOrNull()
-                Assert.assertTrue("Expected AiHttpException for $label", ex is AiHttpException)
-                val httpEx = ex as AiHttpException
-                Assert.assertEquals(status, httpEx.statusCode)
-                Assert.assertFalse(httpEx.isRetryable)
-                Assert.assertTrue(expectedErrorClass.isInstance(httpEx.error))
-                if (expectedMessage != null) Assert.assertEquals(expectedMessage, httpEx.error.message)
-                Assert.assertEquals(1, attempts.get())
-            }
-        }
+    @Test
+    fun nonRetryableError_doesNotRetryAndClassifiesError() {
+        data class Case(
+            val label: String,
+            val status: Int,
+            val responseBody: String,
+            val expectedErrorClass: Class<out AiError>,
+            val expectedMessage: String? = null,
+        )
 
-        companion object {
-            @JvmStatic
-            @Parameterized.Parameters(name = "{0}")
-            fun data(): Collection<Array<Any?>> = listOf(
-                arrayOf("401 Authentication", 401, """{"error":{"message":"Invalid API key","code":"invalid_api_key"}}""", AiError.Authentication::class.java, "Invalid API key"),
-                arrayOf("403 Authentication", 403, """{"error":{"message":"Invalid API key","code":"invalid_api_key"}}""", AiError.Authentication::class.java, "Invalid API key"),
-                arrayOf("402 QuotaExceeded", 402, """{"error":{"message":"Insufficient balance"}}""", AiError.QuotaExceeded::class.java, null),
-                arrayOf("400 InvalidRequest", 400, """{"error":{"message":"This model's maximum context length is 8192 tokens"}}""", AiError.InvalidRequest::class.java, null),
-                arrayOf("400 ContentPolicy", 400, """{"detail":[{"msg":"Blocked by content_policy check"}]}""", AiError.ContentPolicy::class.java, null),
-            )
+        val cases = listOf(
+            Case("401 Authentication", 401, """{"error":{"message":"Invalid API key","code":"invalid_api_key"}}""", AiError.Authentication::class.java, "Invalid API key"),
+            Case("403 Authentication", 403, """{"error":{"message":"Invalid API key","code":"invalid_api_key"}}""", AiError.Authentication::class.java, "Invalid API key"),
+            Case("402 QuotaExceeded", 402, """{"error":{"message":"Insufficient balance"}}""", AiError.QuotaExceeded::class.java),
+            Case("400 InvalidRequest", 400, """{"error":{"message":"This model's maximum context length is 8192 tokens"}}""", AiError.InvalidRequest::class.java),
+            Case("400 ContentPolicy", 400, """{"detail":[{"msg":"Blocked by content_policy check"}]}""", AiError.ContentPolicy::class.java),
+        )
+
+        collectMatrixFailures("Non-retryable HTTP error matrix") {
+            for (case in cases) {
+                runCase(case.label) {
+                    val attempts = AtomicInteger(0)
+                    withServer({ exchange ->
+                        attempts.incrementAndGet()
+                        respondJson(exchange, case.status, case.responseBody)
+                    }) { baseUrl ->
+                        val req = AiHttpRequest(uri = URI.create("$baseUrl/test"), method = "GET")
+                        val ex = runCatching { runBlocking { fastTransport.executeText(req) } }.exceptionOrNull()
+                        Assert.assertTrue("Expected AiHttpException for ${case.label}", ex is AiHttpException)
+                        val httpEx = ex as AiHttpException
+                        Assert.assertEquals(case.status, httpEx.statusCode)
+                        Assert.assertFalse(httpEx.isRetryable)
+                        Assert.assertTrue(case.expectedErrorClass.isInstance(httpEx.error))
+                        if (case.expectedMessage != null) Assert.assertEquals(case.expectedMessage, httpEx.error.message)
+                        Assert.assertEquals(1, attempts.get())
+                    }
+                }
+            }
         }
     }
 
@@ -169,10 +155,8 @@ class AiHttpTransportOfflineMatrixTest {
 
     // region Transport & Cancellation Tests
 
-    @RunWith(JUnit4::class)
-    class UnitTests {
-        @Test
-        fun retryableErrors_429And503_recoverWithinRetryBudget() {
+    @Test
+    fun retryableErrors_429And503_recoverWithinRetryBudget() {
             val attempts = AtomicInteger(0)
             withServer({ exchange ->
                 val count = attempts.incrementAndGet()
@@ -271,7 +255,6 @@ class AiHttpTransportOfflineMatrixTest {
                 Assert.assertEquals(1, attempts.get())
             }
         }
-    }
 
     // endregion
 

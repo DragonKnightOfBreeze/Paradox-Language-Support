@@ -1,57 +1,50 @@
 package icu.windea.pls.config.configExpression
 
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.junit.experimental.runners.Enclosed
-import org.junit.runner.RunWith
-import org.junit.runners.JUnit4
-import org.junit.runners.Parameterized
 
 /**
  * @see CwtCardinalityExpression
  */
-@RunWith(Enclosed::class)
 class CwtCardinalityExpressionTest {
-    @RunWith(Parameterized::class)
-    class ResolveMatrixTests(
-        private val expression: String,
-        private val expectedMin: Int,
-        private val expectedMax: Int?,
-        private val expectedLenientMin: Boolean,
-        private val expectedLenientMax: Boolean,
-    ) {
-        @Test
-        fun resolve_parsesMinMaxAndLenientFlags() {
-            val e = CwtCardinalityExpression.resolve(expression)
-            assertEquals(expression, e.expressionString)
-            assertEquals(expectedMin, e.min)
-            assertEquals(expectedMax, e.max)
-            assertEquals(expectedLenientMin, e.lenientMin)
-            assertEquals(expectedLenientMax, e.lenientMax)
-            assertEquals(expression, e.toString())
-        }
+    @Test
+    fun resolve_parsesMinMaxAndLenientFlags() {
+        data class Case(
+            val expression: String,
+            val expectedMin: Int,
+            val expectedMax: Int?,
+            val expectedLenientMin: Boolean,
+            val expectedLenientMax: Boolean,
+        )
 
-        companion object {
-            @JvmStatic
-            @Parameterized.Parameters(name = "{0}")
-            fun data(): Collection<Array<Any?>> = listOf(
-                arrayOf("", 0, null, false, false),
-                arrayOf("0..1", 0, 1, false, false),
-                arrayOf("0..inf", 0, null, false, false),
-                arrayOf("~1..10", 1, 10, true, false),
-                arrayOf("1..~10", 1, 10, false, true),
-                arrayOf("~1..~inf", 1, null, true, true),
-            )
+        val cases = listOf(
+            Case("", 0, null, false, false),
+            Case("0..1", 0, 1, false, false),
+            Case("0..inf", 0, null, false, false),
+            Case("~1..10", 1, 10, true, false),
+            Case("1..~10", 1, 10, false, true),
+            Case("~1..~inf", 1, null, true, true),
+        )
+        collectMatrixFailures("CwtCardinalityExpression resolve matrix") {
+            for (case in cases) {
+                runCase(case.expression.ifEmpty { "<empty>" }) {
+                    val e = CwtCardinalityExpression.resolve(case.expression)
+                    assertEquals(case.expression, e.expressionString)
+                    assertEquals(case.expectedMin, e.min)
+                    assertEquals(case.expectedMax, e.max)
+                    assertEquals(case.expectedLenientMin, e.lenientMin)
+                    assertEquals(case.expectedLenientMax, e.lenientMax)
+                    assertEquals(case.expression, e.toString())
+                }
+            }
         }
     }
 
-    @RunWith(JUnit4::class)
-    class UnitTests {
-        @Test
-        fun resolve_emptyExpressionReturnsCachedSingleton() {
-            val first = CwtCardinalityExpression.resolve("")
-            val second = CwtCardinalityExpression.resolve("")
-            assertEquals(first, second)
-        }
+    @Test
+    fun resolve_emptyExpressionReturnsCachedSingleton() {
+        val first = CwtCardinalityExpression.resolve("")
+        val second = CwtCardinalityExpression.resolve("")
+        assertEquals(first, second)
     }
 }

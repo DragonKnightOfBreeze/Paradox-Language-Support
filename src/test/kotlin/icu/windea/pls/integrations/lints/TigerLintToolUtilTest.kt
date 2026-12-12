@@ -3,12 +3,12 @@ package icu.windea.pls.integrations.lints
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.integrations.lints.TigerLintResult.Confidence
 import icu.windea.pls.integrations.lints.TigerLintResult.Severity
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.Assert
 import org.junit.Test
 import org.junit.experimental.runners.Enclosed
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
-import org.junit.runners.Parameterized
 
 /**
  * @see TigerLintToolUtil
@@ -16,37 +16,34 @@ import org.junit.runners.Parameterized
  */
 @RunWith(Enclosed::class)
 class TigerLintToolUtilTest {
-    @RunWith(Parameterized::class)
-    class DefaultSeverityMatrixTests(
-        private val confidence: Confidence,
-        private val severity: Severity,
-        private val expected: LintHighlightSeverity,
-    ) {
+    @RunWith(JUnit4::class)
+    class UnitTests {
         @Test
         fun getDefaultHighlightSeverity_matchesExpectedMapping() {
-            Assert.assertEquals(expected, TigerLintToolUtil.getDefaultHighlightSeverity(confidence, severity))
-        }
-
-        companion object {
-            @JvmStatic
-            @Parameterized.Parameters(name = "{0} x {1} -> {2}")
-            fun data(): Collection<Array<Any>> = listOf(
-                arrayOf(Confidence.WEAK, Severity.TIPS, LintHighlightSeverity.INFORMATION),
-                arrayOf(Confidence.REASONABLE, Severity.TIPS, LintHighlightSeverity.INFORMATION),
-                arrayOf(Confidence.STRONG, Severity.TIPS, LintHighlightSeverity.WEAK_WARNING),
-                arrayOf(Confidence.WEAK, Severity.UNTIDY, LintHighlightSeverity.WEAK_WARNING),
-                arrayOf(Confidence.REASONABLE, Severity.UNTIDY, LintHighlightSeverity.WEAK_WARNING),
-                arrayOf(Confidence.STRONG, Severity.UNTIDY, LintHighlightSeverity.WARNING),
-                arrayOf(Confidence.WEAK, Severity.WARNING, LintHighlightSeverity.WARNING),
-                arrayOf(Confidence.REASONABLE, Severity.WARNING, LintHighlightSeverity.WARNING),
-                arrayOf(Confidence.STRONG, Severity.WARNING, LintHighlightSeverity.WARNING),
-                arrayOf(Confidence.WEAK, Severity.ERROR, LintHighlightSeverity.ERROR),
-                arrayOf(Confidence.REASONABLE, Severity.ERROR, LintHighlightSeverity.ERROR),
-                arrayOf(Confidence.STRONG, Severity.ERROR, LintHighlightSeverity.ERROR),
-                arrayOf(Confidence.WEAK, Severity.FATAL, LintHighlightSeverity.ERROR),
-                arrayOf(Confidence.REASONABLE, Severity.FATAL, LintHighlightSeverity.ERROR),
-                arrayOf(Confidence.STRONG, Severity.FATAL, LintHighlightSeverity.ERROR),
+            val cases = listOf(
+                Triple(Confidence.WEAK, Severity.TIPS, LintHighlightSeverity.INFORMATION),
+                Triple(Confidence.REASONABLE, Severity.TIPS, LintHighlightSeverity.INFORMATION),
+                Triple(Confidence.STRONG, Severity.TIPS, LintHighlightSeverity.WEAK_WARNING),
+                Triple(Confidence.WEAK, Severity.UNTIDY, LintHighlightSeverity.WEAK_WARNING),
+                Triple(Confidence.REASONABLE, Severity.UNTIDY, LintHighlightSeverity.WEAK_WARNING),
+                Triple(Confidence.STRONG, Severity.UNTIDY, LintHighlightSeverity.WARNING),
+                Triple(Confidence.WEAK, Severity.WARNING, LintHighlightSeverity.WARNING),
+                Triple(Confidence.REASONABLE, Severity.WARNING, LintHighlightSeverity.WARNING),
+                Triple(Confidence.STRONG, Severity.WARNING, LintHighlightSeverity.WARNING),
+                Triple(Confidence.WEAK, Severity.ERROR, LintHighlightSeverity.ERROR),
+                Triple(Confidence.REASONABLE, Severity.ERROR, LintHighlightSeverity.ERROR),
+                Triple(Confidence.STRONG, Severity.ERROR, LintHighlightSeverity.ERROR),
+                Triple(Confidence.WEAK, Severity.FATAL, LintHighlightSeverity.ERROR),
+                Triple(Confidence.REASONABLE, Severity.FATAL, LintHighlightSeverity.ERROR),
+                Triple(Confidence.STRONG, Severity.FATAL, LintHighlightSeverity.ERROR),
             )
+            collectMatrixFailures("Default highlight severity matrix") {
+                for ((confidence, severity, expected) in cases) {
+                    runCase("$confidence x $severity -> $expected") {
+                        Assert.assertEquals(expected, TigerLintToolUtil.getDefaultHighlightSeverity(confidence, severity))
+                    }
+                }
+            }
         }
     }
 
