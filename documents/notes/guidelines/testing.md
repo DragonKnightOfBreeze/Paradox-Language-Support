@@ -13,10 +13,18 @@
 
 ### 约定
 
-- 若测试类存在明确的目标类或目标方法，应在测试类的 KDoc 中以 `@see TestTarget` 标出。
+- **测试粒度原则**：测试方法（`@Test`）与测试点应遵循**一对一**或**多对一**原则，避免将多个互不相关的独立测试点塞入同一个方法（例如通过多段 `run { ... }` 堆叠）。以下少数情况允许作为理性例外：同一输入上的对称可逆原语往返校验，以及采用参数化或聚合断言的受控矩阵测试。
+- **目标类标注（`@see`）**：仅当测试类对应明确的单一或少数几个具名类、接口或对象时，才应在测试类 KDoc 中以 `@see TestTarget` 标出。面向 Kotlin 顶层扩展函数文件（例如 `...ExtensionsTest`）或跨多文件整合的基础测试套件不强制要求 `@see`，且不应在 KDoc 中写 `@see SomeExtensions.kt`（避免触发未解析符号检查警告），可在 KDoc 正文用文字说明目标文件或包名。
 - 用例较多或可按模块切分时，使用 `// region ... // endregion` 注释分组。
 - 在必要时补充简短的行内注释，说明测试边界、细节或预期结果。
 - 预期通过的测试优先使用默认/警告级别日志（`--warn`）运行，仅在失败排查时切换更详细的日志级别。
+
+### 矩阵测试约定
+
+面对“多配置/多协议/多游戏类型 × 多测试数据”的组合矩阵测试，按所依赖的测试底座采取分层策略：
+
+- **纯单元测试矩阵**：不依赖 IntelliJ 平台夹具时，优先使用 JUnit4 `@RunWith(Parameterized::class)`（若存在多个维度或普通测试混排，外层配合 `@RunWith(Enclosed::class)`），由测试运行器按行独立展示与执行每一组参数。
+- **重夹具平台测试矩阵**：依赖 `BasePlatformTestCase`（JUnit3 `TestCase` 体系，不直接兼容 `@RunWith(Parameterized::class)`）且夹具初始化开销较高时，允许保留单方法矩阵循环，但应当采用**延迟统一报错（失败收集器）**模式记录每个失败项的组合维度与定位信息并在末尾聚合抛出，避免首个维度失败后屏蔽其余维度的反馈。延迟报错等通用辅助工具统一置于 `icu.windea.pls.test` 下（无需加 `Chronicle` 前缀，也无需混入 `ChronicleTestScope`）。
 
 ### 相关命令
 
@@ -32,7 +40,8 @@
 
 平台测试用于验证语法、语义、语言构造、语言功能等依赖 IntelliJ Platform API 的各方面行为。
 
-- 测试类通常直接继承自 `BasePlatformTestCase`，并混入 `ChronicleTestScope` 接口（`class XxxTest : BasePlatformTestCase(), ChronicleTestScope`）。仅少数特定测试族使用更窄的抽象基类（如 `ParadoxComplexExpressionTest`）或继承自 `UsefulTestCase` 的其他子类。
+- 测试类通常直接继承自 `BasePlatformTestCase`，并在确实需要时按需混入 `ChronicleTestScope` 接口（`class XxxTest : BasePlatformTestCase(), ChronicleTestScope`）。仅少数特定测试族使用更窄的抽象基类（如 `ParadoxComplexExpressionTest`）或继承自 `UsefulTestCase` 的其他子类。
+- 纯语法、词法或基础编辑器行为的 CWT 语言测试（输入扩展名本身即为 `.cwt`，且无需注入根/文件信息或初始化规则分组时），通常不需要混入 `ChronicleTestScope`。
 - 简单场景优先使用 `myFixture.configureByText(fileName, text)`，更为清晰直观。
 - 复杂场景或多文件场景使用 `myFixture.configureByFile(filePath)` 或 `myFixture.copyFileToProject(...)`。
 
@@ -51,7 +60,7 @@
 
 ## 测试作用域（`ChronicleTestScope`）
 
-插件是规则驱动的，许多语义功能依赖于 CWT 规则分组与模拟的“游戏/模组上下文”。`icu.windea.pls.test.ChronicleTestScope` 提供了一组声明式作用域方法，使平台测试具备确定性：
+插件是规则驱动的，许多语义功能依赖于 CWT 规则分组与模拟的“游戏/模组上下文”。`icu.windea.pls.test.ChronicleTestScope` 提供了一组声明式作用域方法，按需混入以使依赖游戏上下文或规则的平台测试具备确定性（纯 CWT 语法测试或无上下文依赖的纯工具单测无需混入）：
 
 - `findElementAtCaret()` / `findReferenceAtCaret()`：`CodeInsightTestFixture` 扩展方法，用于基于光标位置的元素与引用查询。
 - `addAdditionalAllowedRoots(...)`：将额外的文件系统根目录加入 VFS 访问白名单（例如 `ParadoxModImporterTest` 访问本地游戏目录）。

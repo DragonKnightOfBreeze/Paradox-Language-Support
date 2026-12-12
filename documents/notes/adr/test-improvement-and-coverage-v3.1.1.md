@@ -1,0 +1,160 @@
+# 测试体系治理、规范校准与覆盖率提升规划（v3.1.1）
+
+> - 模块：测试与全仓覆盖度治理
+> - 版本：`v3.1.1`
+> - 日期：`2026-12-12`
+> - 状态：进行中（第 1 部分调研与规范底座已收敛，待分批进入实施阶段）
+> - 标签：`testing` / `coverage` / `guidelines` / `refactoring` / `v3.1.1`
+> - 现行规范：[testing.md](../guidelines/testing.md)
+> - 调研基线：[core / base / model](../reports/report-test-coverage-core-base-model-3.1.1.md)、[inject](../reports/report-test-coverage-inject-3.1.1.md)、[config](../reports/report-test-coverage-config-3.1.1.md)、[语言基础设施](../reports/report-test-coverage-languages-3.1.1.md)、[images / extensions / integrations](../reports/report-test-coverage-extensions-integrations-3.1.1.md)、[ai](../reports/report-test-coverage-ai-3.1.1.md)
+
+---
+
+## 1. 动机与目的
+
+随着 `Paradox Chronicle` 源码规模增长至约 27.2 万行（`src/main` 约 19.7 万行、`src/test` 约 7.2 万行 / 443 个测试文件），既有测试体系逐步暴露出几类积累性问题：
+
+- **覆盖分布不均与局部盲区**：纯工具层（`core/`）与最新重构的 `ai/` 覆盖较为密集，而 `model/`（106 文件）、`config/` 匹配与选项元数据、`inject/` 运行期注入验证、`images/dds/info/` 及部分语言编辑器特性仍存在大面积零测试或假绿风险。
+- **测试粒度与夹具规范参差**：部分早期测试将多组互不相关的 `run { ... }` 场景塞入单个 `@Test`（一对多），部分纯单测误继承 `BasePlatformTestCase`，另有一些测试存在依赖执行顺序、直连宿主机路径或 `if (!hasEp()) return` 静默跳过隐患。
+- **既有死代码与规范尺度偏差**：`src/test/unused/` 与 `src/test/kotlin/icu/windea/pls/misc/` 混杂着早期的实验碎片，干扰测试检索与统计；同时 `testing.md` 对 `@see`、`ChronicleTestScope` 与组合矩阵测试的边界说明不够明确，容易导致机械化拆测或过度包装。
+
+本 ADR 旨在：
+
+1. 建立分三部分渐进推进的测试覆盖率盘点与补充总蓝图，将每轮只读调研与实际执行解耦并集中跟踪进度。
+2. 结合第 1 部分 6 份覆盖度报告暴露的真实缺陷与误报，核校并更新现行测试规范。
+3. 将第 1 部分发现的拼写错误、错位问题、严重缺陷、测试隐患、高性价比补测及 `ai` 测试夹具改进按梯度编排为可落地执行的任务清单。
+
+---
+
+## 2. 任务范围与总体方法
+
+### 2.1 三阶段总体划分
+
+- **第 1 部分（`lang` 以外模块，本轮主力范围）**：覆盖根级 `Chronicle*.kt`、`core`、`base`、`model`、`inject`、`config`、`cwt`、`script`、`localisation`、`csv`、`images`、`extensions`、`integrations` 与 `ai`。
+- **第 2 部分（`lang` 较简单子系统，后续评估）**：聚焦 `icu.windea.pls.lang` 中边界清晰的动作（`actions`）、意向动作（`intentions`）与大部分代码检查（`inspections`）。
+- **第 3 部分（`lang` 较复杂子系统，后续评估）**：聚焦补全（`completion`）、规则匹配与上下文（`resolve` / `configContext`）、索引与搜索（`index` / `search`）及复杂表达式体系。
+
+### 2.2 明确排除与控制边界
+
+- **`ep/` 模块**：不单独为 `icu.windea.pls.ep` 编写脱离调用链的空泛测试，优先通过实际调用点与扩展实现所在模块的集成测试覆盖。
+- **`tools/` 模块**：当前规则生成器存在较多历史缺陷，暂不纳入本轮补测范围，留待后续专题集中改造。
+- **`expression/` 根包**：目前仅作占位保留，核心复杂表达式位于 `lang.resolve.complexExpression`，留待后续重构及第 3 部分跟进。
+- **受控测试数据边界**：涉及特定预设展示树（如 `src/test/testData/chronicle/`）及相关核心特性夹具的增删改由维护者把控，常规补测或重构不得擅自改动其内容。
+
+### 2.3 工作流方法
+
+每个阶段严格按以下闭环推进：
+
+1. **只读调研与快照归档**：分模块开展静态语义检索与逐文件盘点，输出只读覆盖度调研报告至 `documents/notes/reports/`。
+2. **评审核校与梯度排期**：结合报告识别规范偏差、生产缺陷与 ROI 分层，沉淀或更新本 ADR 任务清单。
+3. **分批实施与定向验证**：按优先级小步修复、重构与补测，每批完成后运行定向 `./gradlew test --tests ... --no-daemon --console=plain` 验证通过并独立提交，随进度勾选本 ADR 任务列表。
+
+---
+
+## 3. 现状概述（第 1 部分盘点基线）
+
+第 1 部分全部 6 组只读覆盖度调研已于 `2026-12-12` 完成并归档至 `documents/notes/reports/`（[reports.md](../reports.md)）：
+
+| 调研分组 | 生产规模 | 现有测试规模 | 核心现状与关键发现 |
+| --- | --- | --- | --- |
+| `core` / `base` / `model` / 根级 | 357 `.kt` | 113 测试类（1,141 `@Test`）+ `misc/` 6 类 | `core/` 可测逻辑覆盖超 85%，留有 `math/evaluateOrNull`、`accessor/`、`psi/PsiService` 与 `DocumentationBuilder` 等缺口；`base/` 缺 `settings`、`help`、`data` 专项单测；`model/` 零专项测试（21 含逻辑文件空白，85 纯载体无需测）；发现包落位错位 3 处及 `ChronicleSqliteServiceTest` 过重继承。 |
+| `inject`（已先期试水清理） | 39 `.kt`（41 `<codeInjector>`） | 7 测试类（33 `@Test`） | 已直接移除未使用的 `ForPropertyKey` 与 `ForPropertyValue` PSI 注入器；41 个注入器仅 1 个有专用测试，且单元测试模式下未触发 `CodeInjectorLifecycleListener` 导致下游未实测字节码注入。 |
+| `config` | 144 `.kt`（51 载体 / 93 逻辑） | 24 专项类（300 `@Test`） | 直接覆盖 18/93（~19.4%）；`option/` 与 `scopes/` 零直接测试；`CwtConfigMatchService`、`CwtConfigInlineService`、`CwtConfigManipulationService` 合并矩阵与 3 个属性评估器空白；`CwtTemplateExpressionTest` 存在 11 处 `if (!hasEp()) return` 假绿守卫。 |
+| `cwt` / `script` / `localisation` / `csv` | 338 手工文件（含 `.bnf`/`.flex`） | 37 直接类（442 活跃 `@Test` + 2 注释死测试） | 编辑器侧 `wordSelection`/`Mover`/`QuoteHandler`/`EnterHandler`/`BraceMatcher`/`StructureView`/`ElementFactory` 与 `ParadoxLocalisationSmartEnterProcessor`/`ParadoxCsvHighlightingAnnotator` 空白；静态审计直接抓出 9 处 P0/P1 生产缺陷及 `cwt.editor.worldSelection` 包名拼写错误。 |
+| `images` / `extensions` / `integrations` | 143 `.kt`（34 载体 / 16 高 UI 胶水） | 29 测试类（225 `@Test`） | 46 个离线可测逻辑文件空白，集中于 `images/dds/info/`、`integrations/lints/` 离线解析与校验（含 `Eu5`/`Hoi4`）、`ImageRenderService`/`ImageService`/`ImageToolService` 并发守卫、`extensions/markdown/` 遗漏点与 `extensions/diagram/` 模型；`ImageToolProviderExternalTest` 误将内置策略锁进外部工具门控、`ImageFormatConversionTest` 缺 `ImageContext.init()`。 |
+| `ai` | 99 `.kt`（33 载体 / 12 高 UI 胶水） | 14 测试类（94 `@Test`）+ 23 夹具 | 离线盲区集中在 `dialects/`、`AiSettingsOperations` 与 `AiCredentialManager`、`AiTokenEstimator`/`AiErrorParser`/`*StreamDecoder` 及传输/管理器故障分支；`HOI4_LOCALISATION` 描述符与语料（图标特征）不同步；`stellaris_localisation/` 待扩充同文件多分组混排样本并清理 `wilderness` 旧夹具。 |
+
+---
+
+## 4. 测试规范核校与关键决策
+
+### 4.1 现行测试规范修订与报告误判核校
+
+基于调研过程中暴露的尺度偏差，同步修订 [testing.md](../guidelines/testing.md) 与 `AGENTS.md`，并对既有快照报告中的个案误判作如下明确核校：
+
+1. **`@see <testTarget>` 仅约束具名类型目标**：仅当测试类对应明确的单个或少数几个具名类、接口或对象时在 KDoc 中标 `@see`。针对 Kotlin 顶层函数文件（如 `...ExtensionsTest`）或跨多文件整合的基础套件豁免强制 `@see`，且禁止写 `@see SomeExtensions.kt`（IDE 代码检查会报未解析符号警告）。
+2. **CWT 语法级测试无需混入 `ChronicleTestScope`**：`ChronicleTestScope` 仅按需混入用于文件/根信息注入或初始化 `CwtConfigGroup`。对于输入扩展名为 `.cwt` 且不加载规则分组的纯语法、词法或基础编辑器测试，无需混入 `ChronicleTestScope`。据此**正式核校 [report-test-coverage-languages-3.1.1.md](../reports/report-test-coverage-languages-3.1.1.md) 第 3.3 节**：该报告将 `CwtParsingTest`、`CwtUnwrappersTest`、`CwtCommenterTest`、`CwtFoldingBuilderTest`、`CwtFormatterTest` 列为“缺失 `ChronicleTestScope`”属于规范口径误判，实施阶段不为其强行混入 `ChronicleTestScope`。
+3. **“一对多”测试的理性例外边界**：常规测试仍坚守“测试方法与测试点一对一或多对一”，重点拆解由多段 `run { ... }` 堆砌或混杂不相关职责的方法；同时允许两类理性例外——同一输入上的对称可逆原语往返校验，以及下文规范的受控矩阵测试。
+
+### 4.2 矩阵测试分层策略与辅助设计
+
+针对“配置 / 协议 / 游戏类型 × 数据集”的矩阵测试，依据是否依赖 IntelliJ 平台夹具采取分层策略：
+
+- **纯单元测试矩阵**：不依赖 `BasePlatformTestCase` 时，优先改造为 JUnit4 `@RunWith(Parameterized::class)`（多维度或与普通测试共存时外层套用 `@RunWith(Enclosed::class)`），使每个参数组合在运行器中独立展示、独立失败、互不阻塞。
+- **重夹具平台测试矩阵**：由于 `BasePlatformTestCase` 基于 JUnit3 `TestCase` 生命周期且项目夹具启动开销较高，保留单方法矩阵循环，但引入**延迟统一报错（失败收集器）**模式记录每次失败的维度标识、定位信息与错误原因并在结尾统一抛出。
+- **辅助位置与命名边界**：延迟统一报错等矩阵辅助工具直接放在 `icu.windea.pls.test` 包下，定位为通用轻量测试工具，不加 `Chronicle` 前缀，也不并入 `ChronicleTestScope`。
+
+### 4.3 `misc/` 与 `unused/` 历史测试的归档清理方案
+
+经核查，仓库内目前同时存在 `src/test/unused/`（14 个早期废弃/暂存文件）与 `src/test/kotlin/icu/windea/pls/misc/`（6 个技术实验与原型文件：`ByteBuddyTest1/2`、`ColorConversionTest`、`FastTypeCheckTest`、`LambdaTest`、`SortedSetTest`）。这类文件虽有一定历史参考价值，但长期不参与维护或脱离主线语义，不应继续留在日常开发分支并干扰测试覆盖统计。
+
+决定采用**独立只读归档分支方案**：
+
+1. 将当前包含 `src/test/unused/` 与 `src/test/kotlin/icu/windea/pls/misc/` 的快照切出为独立分支 `archive/unused-tests` 并推送到远程仓库保留（如有需要可在该分支统一归拢至 `src/test/unused/`）。
+2. 该归档分支定位为只读历史快照，后续不向主干或开发分支合并。
+3. 在 `dev/3.1.1-dev` 及后续活跃分支中直接删除 `src/test/unused/` 与 `src/test/kotlin/icu/windea/pls/misc/` 两个目录。
+
+---
+
+## 5. 任务计划草稿与待办清单
+
+### Phase 0：调研基线、规范底座与历史代码清理
+
+- [x] `inject` 试水调研与冗余 PSI 代码注入器（`ForPropertyKey`、`ForPropertyValue`）移除（`6e73550641`、`ecc97be030`）。
+- [x] 完成第 1 部分其余 5 组只读覆盖度调研并更新 `reports.md` 索引（`c797653cd6`）。
+- [x] 修订 [testing.md](../guidelines/testing.md) 与 `AGENTS.md`，创建并索引本 ADR。
+- [ ] 切出并推送只读快照分支 `archive/unused-tests`，随后在 `dev/3.1.1-dev` 删除 `src/test/unused/` 与 `src/test/kotlin/icu/windea/pls/misc/`，并在本 ADR 记录快照基线 commit。
+
+### Phase 1：拼写错误修正
+
+- [ ] 将 `src/main/kotlin/icu/windea/pls/cwt/editor/worldSelection/` 包名及 5 个实现类声明重构为 `icu.windea.pls.cwt.editor.wordSelection`，同步更新 `src/main/resources/META-INF/chronicle-cwt.xml` 注册与相关注释/引用。
+- [ ] 全仓复核 `script`、`localisation`、`csv` 同类包名、注册项及测试类 KDoc 笔误（如 `ParadoxCsvUnwrappersTest` 错写为 CWT 的 KDoc），一并修正。
+
+### Phase 2：错位问题修正
+
+- [ ] 修正测试包落位错位：将 `core/DelegatedIconTest` 与 `core/UiExtensionsTest` 迁至 `core/ui/`，将 `core/op/OptionProviderTest` 对齐至 `core/options/`。
+- [ ] 修正基类与门控错位：移除 `base/io/ChronicleSqliteServiceTest` 的 `BasePlatformTestCase` 继承改为纯单测；将 `ImageToolProviderExternalTest` 中 `ChronicleAssume.includeExternalTools()` 从 `@Before` 类级门控下沉至外部工具方法（或迁移内置策略用例）；将四门语言 `*CommenterTest` 中的静态常量/纯文本检查从 `BasePlatformTestCase` 剥离。
+- [ ] 修正 `@see` 目标错位（如 `AiSettingsTest`、`CwtConfigInjectionTest`、`CwtConfigSelectDslTest` 等明确具名目标类的误标或遗漏；豁免 `...ExtensionsTest` 类）。
+
+### Phase 3：明显/严重的 BUG 与生产缺陷修复
+
+- [ ] 修复 `ParadoxCsvElementFactory.createColumn` 自身无限递归缺陷并补充创建单测。
+- [ ] 修复 `ParadoxCsvRowRemover.removeLineEnd` 对目标行自身误删改缺陷，同步补全 `ParadoxCsvUnwrappersTest.testRowRemover_trailingSpaces` 真实含尾随空格的夹具与空行删除用例。
+- [ ] 修复 `CwtImplementationTextSelectioner` 与 `ParadoxScriptImplementationTextSelectioner` 中 `getTextEndOffset` 误调 `getTextStartOffset` 缺陷，并补充对应范围测试。
+- [ ] 修复 `ParadoxScriptElementFactory` 两处工厂实现错误（`createScriptedVariableValueFromText` 与 `createProperty` 多写 `$`）并补充工厂构建测试。
+- [ ] 核对游戏语义预期后统一 `ParadoxLocalisationPsiImplUtil` 与 `ParadoxLocalisationFoldingBuilder` 对概念命令文本占位符的条件分支，并补充对应折叠测试。
+- [ ] 修复 `ParadoxLocalisationPsiService` 第 48 行 `nextElement` 类型误检、`ParadoxLocalisationLocaleStub.toString()` 类名笔误、`ParadoxScriptConditionalExpression.getPresentableText` `NOT_SIGN` 判别误写与 `ParadoxScriptTokenSets` `SAFE_ASSIGN_SIGN` 重复条目。
+- [ ] 核查并处理 `StellarisTechTreeDiagramSettings` 第 98 行 `retainSettings` 疑似误用及 `CwtConfigMatchService`（如 `CwtLocalisationCommandConfig` 匹配路径）与 `CwtTypeConfigAttributesEvaluator` 空结果比较隐患。
+
+### Phase 4：高优先级测试隐患消除与矩阵基础设施
+
+- [ ] 移除 `CwtTemplateExpressionTest` 中 11 处 `if (!hasEp()) return` 静默假绿守卫，改为硬性扩展断言或平台失败暴露。
+- [ ] 为 `ImageFormatConversionTest` `@Before` 补充 `ImageContext.init()`，消除对其他测试运行顺序的隐式耦合。
+- [ ] 修复 `FlowExtensionsTest` 末两个测试方法输入重复问题（`withStartLineBreak` 改为实际测开头换行）；补全 `ImageCacheCleanerTest`（前 3 方法）与 `ExternalToolDownloadServiceTest` 等临时目录前后清理；解耦 `ChronicleDataPathServiceTest` 对宿主机 `~/.windea/chronicle` 的直接读写；清理 `ParadoxScriptSyntaxAnnotatorTest` 与 `StdlibExtensionsTest` 中注释掉的死 `@Test` 代码。
+- [ ] 在 `icu.windea.pls.test` 下实现轻量延迟统一报错（失败收集器）辅助工具，并在重夹具矩阵测试中试点引入。
+
+### Phase 5：高性价比离线补测
+
+- [ ] **`model/` 零测试破冰**：为 `model/` 中 21 个含核心解析/匹配/转换逻辑的文件补齐纯单元测试（重点涵盖 `model/expressions/`、`model/paths/`、`model/scope/ParadoxScopeResolver`、`ReferenceLinkType`、`ParadoxGameType`、`ParadoxFileGroup`、`constraints/` 与 `type/` 解析器）。
+- [ ] **`base/` 纯逻辑补齐**：新增 `ChronicleHelpProviderTest`、`ChronicleJsonServiceTest`（验证内置 JSON5 资源加载反序列化）及 `ChronicleSettings` / `ChronicleProfilesSettings` 纯状态计算单测。
+- [ ] **`ai/` 离线核心补齐**：补齐 `provider/dialects/`（`OpenAi`、`Qwen`、`DeepSeek` 等）、`AiProviderSupport`、`AiSettingsOperations`（`fetchModels` / `testConnection` 故障链路）、`AiCredentialManager` 优先链、`AiTokenEstimator`、`AiErrorParser`、`*StreamDecoder` 边缘、`AiHttpTransport` 与 `LocalisationAiManager` 异常/断流分支及 `AiContextManager` / `audit/` 幂等边界。
+- [ ] **`images/` 与 `integrations/` 离线核心补齐**：补齐 `images/dds/info/` 二进制头解析纯单测、`integrations/lints/` 离线解析与校验（含 `TigerLintResult`、`TigerLintToolUtil` 与剥离出的 `TigerLintToolProvider` 校验含 `Eu5`/`Hoi4`）、`ImageRenderService` / `ImageService` / `ImageToolService` 守卫与并发合并分支及 `TranslationToolService` 离线单测。
+- [ ] **`core/` 与 `config/` 高优先级补测**：补齐 `core/math/` 遗漏的 `evaluateOrNull` 与评估异常边界、`core/accessor/` 容错吞错与类型不匹配边界、`core/match/MatchService`、`core/psi/PsiService` 前半部分 API 与 `PsiFileService`、`DocumentationBuilderTest`；补齐 `config/` 中 `CwtConfigMatchService`、`CwtOptionMetadataService` / `CwtOptionMetadataResolutionScope`、`CwtConfigManipulationService` 合并矩阵与 `CwtConfigInlineService` 及其余 3 个属性评估器。
+
+### Phase 6：`ai` 模块测试数据改进与重构
+
+- [ ] 删除 `src/test/testData/ai/wilderness_l_simp_chinese_stellaris.test.yml`，移除 `AiTestDatasets.STELLARIS_WILDERNESS` 及 `LocalisationAiContextTest` 对其键名的内联耦合依赖。
+- [ ] 重构 `src/test/testData/ai/stellaris_localisation/` 主文件，扩充至 24–30 条并采用“同文件内 4 分组混排”结构（连续前缀聚合组、点分命名空间级联解析组、多类型混排与孤立前缀组、长文本与转义边界及无译文锚点组），补齐对应 `.txt` / `.cwt` 支撑与第三语言参考文件。
+- [ ] 核对并修正 `AiTestDatasets.HOI4_LOCALISATION.expectedRichTextFeatures` 与测试语料实际富文本特征的同步偏差。
+
+### Phase 7：其余中低优先级事项与规范收口
+
+- [ ] **第 1 部分中低优先级补测**：按投入产出比补全语言编辑器基础能力（`ParadoxLocalisationSmartEnterProcessor`、`ParadoxCsvHighlightingAnnotator`、四门语言 `wordSelection` / `QuoteHandler` / `EnterHandler` / `BraceMatcher` / `StructureView` / `ParsingTestCase` 语法快照盲区）、`configGroup/` 生命周期与 `delegated/` 复杂解析器、`extensions/markdown/` 遗漏点与 `extensions/diagram/` 可测数据模型。
+- [ ] **既有测试结构规范化**：按核校后的规范，分批拆分显著“一对多”测试（优先 `PsiServiceTest`、`*SyntaxAnnotatorTest`、`*CommenterTest`、`ChronicleGitServiceTest`、`AiProviderRequestsAndModelsTest`、`AiSettingsTest` 等），为长测试类补全 `// region ... // endregion` 与缺失的有效 `@see` 标注，并按分层策略改造既有矩阵测试。
+- [ ] **后续第 2、第 3 部分调研与推进（占位）**：待第 1 部分主力目标阶段性告一段落后，依序开展第 2 部分（`lang` 动作/意向/检查）与第 3 部分（`lang` 补全/匹配/索引/复杂表达式）的只读调研、报告快照与补测执行。
+
+---
+
+## 6. 修订记录
+
+- `2026-12-12`：创建本 ADR；汇总第 1 部分全部 6 组只读测试覆盖度调研基线，确立 `testing.md` 与 `AGENTS.md` 四项规范校准、“一对多”理性例外与矩阵测试分层策略、以及 `misc/` 与 `unused/` 归档至 `archive/unused-tests` 的清理方案，并排出 Phase 0–7 梯度执行清单。
