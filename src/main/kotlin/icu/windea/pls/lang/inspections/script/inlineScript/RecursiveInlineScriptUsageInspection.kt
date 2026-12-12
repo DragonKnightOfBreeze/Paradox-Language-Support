@@ -30,6 +30,7 @@ class RecursiveInlineScriptUsageInspection : InlineScriptInspectionBase() {
 
         val inlineScriptExpression = ParadoxInlineScriptManager.getInlineScriptExpression(file) ?: return
         val configContext = ParadoxConfigManager.getConfigContext(file) ?: return
+        configContext.getConfigs()
         if (configContext.inlineScriptHasRecursion != true) return
 
         val description = ChronicleInspectionBundle.message("script.recursiveInlineScriptUsage.desc", inlineScriptExpression)

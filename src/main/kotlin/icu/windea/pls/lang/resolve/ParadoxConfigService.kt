@@ -46,6 +46,7 @@ import icu.windea.pls.csv.psi.ParadoxCsvFile
 import icu.windea.pls.csv.psi.ParadoxCsvPsiService
 import icu.windea.pls.ep.resolve.config.CwtConfigContextProvider
 import icu.windea.pls.ep.resolve.config.CwtDeclarationConfigContextProvider
+import icu.windea.pls.ep.resolve.config.CwtInlineScriptFileConfigContextProvider
 import icu.windea.pls.ep.resolve.config.CwtOverriddenConfigProvider
 import icu.windea.pls.ep.resolve.config.CwtRelatedConfigProvider
 import icu.windea.pls.lang.ParadoxThreadContext
@@ -199,7 +200,19 @@ object ParadoxConfigService {
                     if (resolvingStack.isEmpty()) ParadoxThreadContext.resolvingConfigContextStack.remove()
                 }
             }
-        } ?: return emptyList() // unexpected recursion, return empty list
+        } ?: run {
+            val inlineScriptExpression = context.inlineScriptExpression
+            if (inlineScriptExpression != null) {
+                val resolvingStack = ParadoxThreadContext.resolvingConfigContextStack.get()
+                resolvingStack?.forEach {
+                    if (it.provider is CwtInlineScriptFileConfigContextProvider && it.inlineScriptExpression == inlineScriptExpression) {
+                        it.inlineScriptHasRecursion = true
+                    }
+                }
+                context.inlineScriptHasRecursion = true
+            }
+            return emptyList() // unexpected recursion, return empty list
+        }
         if (context.dynamic) {
             // NOTE 2.1.1 store dynamic result into in-config-context cache
             val dynamicCacheKey = options.toHashString(forMatched = false).optimized() // optimized to optimize memory

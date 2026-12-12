@@ -11,9 +11,9 @@ import icu.windea.pls.lang.definitionInfo
 import icu.windea.pls.lang.fixes.navigation.NavigateToRecursionsFix
 import icu.windea.pls.lang.inspections.ChronicleInspectionBundle
 import icu.windea.pls.lang.psi.ParadoxPsiFileMatchService
-import icu.windea.pls.lang.psi.ParadoxPsiMatchService
 import icu.windea.pls.lang.util.ParadoxRecursionManager
 import icu.windea.pls.script.psi.ParadoxScriptProperty
+import icu.windea.pls.script.psi.ParadoxScriptPropertyKey
 import icu.windea.pls.script.psi.ParadoxScriptScriptedVariable
 import icu.windea.pls.script.psi.ParadoxScriptVisitor
 
@@ -66,7 +66,7 @@ class UnsupportedRecursionInspection : LocalInspectionTool(), DumbAware {
         if (definitionInfo.type != "scripted_trigger" && definitionInfo.type != "scripted_effect") return
 
         val recursions = mutableSetOf<PsiElement>()
-        ParadoxRecursionManager.checkDefinition(element, recursions) { _, re -> ParadoxPsiMatchService.isDefinitionCall(element, re) }
+        ParadoxRecursionManager.checkDefinition(element, recursions) { _, re -> re is ParadoxScriptPropertyKey }
         if (recursions.isEmpty()) return
         val description = when {
             definitionInfo.type == "scripted_trigger" -> ChronicleInspectionBundle.message("script.unsupportedRecursion.desc.2")

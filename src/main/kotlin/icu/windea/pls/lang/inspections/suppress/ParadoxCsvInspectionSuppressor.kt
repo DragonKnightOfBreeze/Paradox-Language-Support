@@ -8,9 +8,9 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import icu.windea.pls.core.collections.toArray
 import icu.windea.pls.core.inspections.SuppressionService
+import icu.windea.pls.csv.ParadoxCsvLanguage
+import icu.windea.pls.csv.psi.ParadoxCsvFile
 import icu.windea.pls.lang.inspections.ChronicleInspectionBundle
-import icu.windea.pls.localisation.ParadoxLocalisationLanguage
-import icu.windea.pls.localisation.psi.ParadoxLocalisationFile
 import icu.windea.pls.model.constants.ChronicleConstants
 
 /**
@@ -38,7 +38,7 @@ class ParadoxCsvInspectionSuppressor : InspectionSuppressor {
     private class SuppressForFileFix(
         private val toolId: String,
         private val fileName: String
-    ) : ParadoxSuppressByCommentFix(toolId, ParadoxLocalisationFile::class.java) {
+    ) : ParadoxSuppressByCommentFix(toolId, ParadoxCsvFile::class.java) {
         override fun getText(): String {
             return when (toolId) {
                 SuppressionUtil.ALL -> ChronicleInspectionBundle.message("suppress.for.file.all", fileName)
@@ -49,7 +49,7 @@ class ParadoxCsvInspectionSuppressor : InspectionSuppressor {
         override fun createSuppression(project: Project, element: PsiElement, container: PsiElement) {
             if (container !is PsiFile) return
             val text = ChronicleConstants.suppressInspectionsTagName + " " + myID
-            val comment = SuppressionUtil.createComment(project, text, ParadoxLocalisationLanguage)
+            val comment = SuppressionUtil.createComment(project, text, ParadoxCsvLanguage)
             container.addAfter(comment, null)
         }
     }

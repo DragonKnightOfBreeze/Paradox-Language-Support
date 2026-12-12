@@ -147,7 +147,9 @@ object ParadoxInlineScriptService {
             val containerMemberElement = p.parentOfType<ParadoxScriptMember>() ?: return@p true
             val usageContextConfigs = ParadoxConfigManager.getContextConfigs(containerMemberElement).orNull() ?: return@p true
             // merge
-            val r = result.mergeValue(usageContextConfigs) { v1, v2 -> CwtConfigManipulationService.mergeConfigs(v1, v2) }.also {
+            val r = result.mergeValue(usageContextConfigs) { v1, v2 ->
+                CwtConfigManipulationService.mergeConfigs(v1, v2).takeUnless { CwtConfigManipulationService.skipMergedConfigs(it) }
+            }.also {
                 if (it) return@also
                 context.inlineScriptHasConflict = true
                 result.set(null)

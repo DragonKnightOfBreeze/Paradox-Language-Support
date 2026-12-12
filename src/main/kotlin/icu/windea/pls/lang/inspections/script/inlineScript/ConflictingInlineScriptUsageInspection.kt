@@ -33,6 +33,7 @@ class ConflictingInlineScriptUsageInspection : InlineScriptInspectionBase() {
 
         val inlineScriptExpression = ParadoxInlineScriptManager.getInlineScriptExpression(file) ?: return
         val configContext = ParadoxConfigManager.getConfigContext(file) ?: return
+        configContext.getConfigs()
         if (configContext.inlineScriptHasConflict != true) return
 
         val description = ChronicleInspectionBundle.message("script.conflictingInlineScriptUsage.desc", inlineScriptExpression)
