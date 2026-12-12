@@ -347,6 +347,38 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
     }
 
     @Test
+    fun renderImage_concurrentSameTargetPath_succeedsAndWritesValidFile_test() {
+        val source = root.resolve("concurrent-render-source.png")
+        val target = root.resolve("concurrent-render-target.png")
+        target.deleteIfExists()
+        writeImage(source, 200, 200)
+
+        val request = ImageDescriptor(source, target)
+        val service = ImageRenderService.getInstance()
+        val threadCount = 8
+        val startLatch = CountDownLatch(1)
+        val executor = Executors.newFixedThreadPool(threadCount)
+        try {
+            val futures = (1..threadCount).map {
+                executor.submit<Path> {
+                    startLatch.await()
+                    service.renderImage(request)
+                }
+            }
+            startLatch.countDown()
+            val results = futures.map { it.get(30, TimeUnit.SECONDS) }
+            Assert.assertTrue(results.all { it == target })
+            Assert.assertTrue(ImageIoService.isValidImageFile(target, "png"))
+            val partFileCount = Files.list(root).use { stream ->
+                stream.filter { it.fileName.toString().endsWith(".part") }.count()
+            }
+            Assert.assertEquals(0L, partFileCount)
+        } finally {
+            executor.shutdownNow()
+        }
+    }
+
+    @Test
     fun requestImageRender_test() {
         val dir = root
         val source = dir.resolve("request-source.png")
