@@ -7,7 +7,9 @@ import icu.windea.pls.lang.tools.SpecialPathService
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.model.paths.ParadoxPath
 import icu.windea.pls.test.ChronicleAssume
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.Assert
+import org.junit.Assume
 import org.junit.Test
 import org.junit.experimental.runners.Enclosed
 import org.junit.runner.RunWith
@@ -102,14 +104,19 @@ class ParadoxAnalysisServiceTest {
         fun getRootMetadata_localEnv() {
             ChronicleAssume.includeLocalEnv()
             val service = SpecialPathService.getInstance()
+            var checked = 0
 
-            for (gameType in ParadoxGameType.getAllSpecific()) {
-                val rootPath = service.getSteamGamePath(gameType.steamId, gameType.title) ?: continue
-                if (!rootPath.isDirectory()) continue
-
-                val rootMetadata = ParadoxAnalysisService.getRootMetadata(rootPath)
-                Assert.assertNotNull("Root metadata for ${gameType.title}: (unknown)", rootMetadata)
+            collectMatrixFailures("getRootMetadata localEnv matrix") {
+                for (gameType in ParadoxGameType.getAllSpecific()) {
+                    val rootPath = service.getSteamGamePath(gameType.steamId, gameType.title)?.takeIf { it.isDirectory() } ?: continue
+                    checked++
+                    runCase(gameType.id) {
+                        val rootMetadata = ParadoxAnalysisService.getRootMetadata(rootPath)
+                        Assert.assertNotNull("Root metadata for ${gameType.title} [${gameType.id}] at $rootPath: (unknown)", rootMetadata)
+                    }
+                }
             }
+            Assume.assumeTrue("No installed Paradox game found in local environment", checked > 0)
         }
 
         private fun checkIgnoredFile(path: String, entry: String = ""): Boolean {

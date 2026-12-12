@@ -8,6 +8,7 @@ import icu.windea.pls.core.util.tupleOf
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleAssume
 import icu.windea.pls.test.ParallelMethodRunner
+import icu.windea.pls.test.collectMatrixFailures
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert
 import org.junit.Test
@@ -26,79 +27,115 @@ class SpecialUrlServiceTest {
     class OfflineTests {
         private val service = SpecialUrlServiceImpl()
         private val gameTypes = ParadoxGameType.getAllSpecific()
-        private val testWorkshopItemId = "1623423360"
+
+        // 测试用模组信息：UI Overhaul Dynamic
+        // Steam 创意工坊 steamId 与本地 mod 路径
+        private val testModName = "UI Overhaul Dynamic"
+        private val testModSteamId = "1623423360"
+        // private val testModLocalPath = "${System.getProperty("user.home")}/Documents/Paradox Interactive/Stellaris/mod/ugc_${testModSteamId}.mod"
+        // private val testModWorkshopPath = "D:/Program Files/Steam/steamapps/workshop/content/281990/$testModSteamId"
 
         // region Steam 与 SteamDB URL 拼接
 
         @Test
         fun getSteamGameStoreUrl() {
-            for (gameType in gameTypes) {
-                Assert.assertEquals(
-                    "https://store.steampowered.com/app/${gameType.steamId}/",
-                    service.getSteamGameStoreUrl(gameType.steamId),
-                )
+            collectMatrixFailures("getSteamGameStoreUrl matrix") {
+                for (gameType in gameTypes) {
+                    runCase(gameType.id) {
+                        Assert.assertEquals(
+                            "https://store.steampowered.com/app/${gameType.steamId}/",
+                            service.getSteamGameStoreUrl(gameType.steamId),
+                        )
+                    }
+                }
             }
         }
 
         @Test
         fun getSteamGameWorkshopUrl() {
-            for (gameType in gameTypes) {
-                Assert.assertEquals(
-                    "https://steamcommunity.com/app/${gameType.steamId}/workshop/",
-                    service.getSteamGameWorkshopUrl(gameType.steamId),
-                )
+            collectMatrixFailures("getSteamGameWorkshopUrl matrix") {
+                for (gameType in gameTypes) {
+                    runCase(gameType.id) {
+                        Assert.assertEquals(
+                            "https://steamcommunity.com/app/${gameType.steamId}/workshop/",
+                            service.getSteamGameWorkshopUrl(gameType.steamId),
+                        )
+                    }
+                }
             }
         }
 
         @Test
         fun getSteamWorkshopUrl() {
             Assert.assertEquals(
-                "https://steamcommunity.com/sharedfiles/filedetails/?id=$testWorkshopItemId",
-                service.getSteamWorkshopUrl(testWorkshopItemId),
+                "Workshop URL mismatch for $testModName [$testModSteamId]",
+                "https://steamcommunity.com/sharedfiles/filedetails/?id=$testModSteamId",
+                service.getSteamWorkshopUrl(testModSteamId),
             )
         }
 
         @Test
         fun getSteamGameStoreUrlInSteam() {
-            for (gameType in gameTypes) {
-                val url = service.getSteamGameStoreUrlInSteam(gameType.steamId)
-                Assert.assertEquals("steam://store/${gameType.steamId}", url)
-                Assert.assertTrue(service.isSteamUrl(url))
+            collectMatrixFailures("getSteamGameStoreUrlInSteam matrix") {
+                for (gameType in gameTypes) {
+                    runCase(gameType.id) {
+                        val url = service.getSteamGameStoreUrlInSteam(gameType.steamId)
+                        Assert.assertEquals("steam://store/${gameType.steamId}", url)
+                        Assert.assertTrue(service.isSteamUrl(url))
+                    }
+                }
             }
         }
 
         @Test
         fun getSteamGameWorkshopUrlInSteam() {
-            for (gameType in gameTypes) {
-                val url = service.getSteamGameWorkshopUrlInSteam(gameType.steamId)
-                Assert.assertEquals("steam://openurl/https://steamcommunity.com/app/${gameType.steamId}/workshop/", url)
-                Assert.assertTrue(service.isSteamUrl(url))
+            collectMatrixFailures("getSteamGameWorkshopUrlInSteam matrix") {
+                for (gameType in gameTypes) {
+                    runCase(gameType.id) {
+                        val url = service.getSteamGameWorkshopUrlInSteam(gameType.steamId)
+                        Assert.assertEquals("steam://openurl/https://steamcommunity.com/app/${gameType.steamId}/workshop/", url)
+                        Assert.assertTrue(service.isSteamUrl(url))
+                    }
+                }
             }
         }
 
         @Test
         fun getSteamWorkshopUrlInSteam() {
-            val url = service.getSteamWorkshopUrlInSteam(testWorkshopItemId)
-            Assert.assertEquals("steam://openurl/https://steamcommunity.com/sharedfiles/filedetails/?id=$testWorkshopItemId", url)
+            val url = service.getSteamWorkshopUrlInSteam(testModSteamId)
+            Assert.assertEquals(
+                "Steam workshop URL mismatch for $testModName [$testModSteamId]",
+                "steam://openurl/https://steamcommunity.com/sharedfiles/filedetails/?id=$testModSteamId",
+                url,
+            )
             Assert.assertTrue(service.isSteamUrl(url))
         }
 
         @Test
         fun getSteamGameLaunchUrl() {
-            for (gameType in gameTypes) {
-                val url = service.getSteamGameLaunchUrl(gameType.steamId)
-                Assert.assertEquals("steam://launch/${gameType.steamId}", url)
-                Assert.assertTrue(service.isSteamUrl(url))
+            collectMatrixFailures("getSteamGameLaunchUrl matrix") {
+                for (gameType in gameTypes) {
+                    runCase(gameType.id) {
+                        val url = service.getSteamGameLaunchUrl(gameType.steamId)
+                        Assert.assertEquals("steam://launch/${gameType.steamId}", url)
+                        Assert.assertTrue(service.isSteamUrl(url))
+                    }
+                }
             }
         }
 
         @Test
         fun getSteamDbAppUrl() {
-            for (gameType in gameTypes) {
-                Assert.assertEquals(
-                    "https://steamdb.info/app/${gameType.steamId}/",
-                    service.getSteamDbAppUrl(gameType.steamId),
-                )
+            // SteamDB 对自动化请求返回 403，此处仅校验离线拼接；打印与说明见 SpecialUrlServicePrintTest
+            collectMatrixFailures("getSteamDbAppUrl matrix") {
+                for (gameType in gameTypes) {
+                    runCase(gameType.id) {
+                        Assert.assertEquals(
+                            "https://steamdb.info/app/${gameType.steamId}/",
+                            service.getSteamDbAppUrl(gameType.steamId),
+                        )
+                    }
+                }
             }
         }
 
@@ -108,20 +145,29 @@ class SpecialUrlServiceTest {
 
         @Test
         fun getParadoxModsGameUrl() {
-            for (gameType in gameTypes) {
-                val gameId = gameType.gameId.takeIf { it.isNotEmpty() } ?: continue
-                Assert.assertEquals(
-                    "https://mods.paradoxplaza.com/games/$gameId",
-                    service.getParadoxModsGameUrl(gameId),
-                )
+            collectMatrixFailures("getParadoxModsGameUrl matrix") {
+                for (gameType in gameTypes) {
+                    val gameId = gameType.gameId.takeIf { it.isNotEmpty() } ?: continue
+                    runCase(gameType.id) {
+                        Assert.assertEquals(
+                            "https://mods.paradoxplaza.com/games/$gameId",
+                            service.getParadoxModsGameUrl(gameId),
+                        )
+                    }
+                }
             }
         }
 
         @Test
         fun getParadoxModsModUrl() {
+            // 使用 UI Overhaul Dynamic 的 Paradox Mods ID（同 steamId 均为数字 ID，此处用 steamId 演示格式）
+            // 实际 Paradox Mods 模组 ID 通常与 Steam remoteId 不同；此条目演示 URL 格式的拼接
+            val pdxModId = "4519" // 一个已知存在于 Paradox Mods 的模组 ID（来自之前验证）
+            val pdxModName = "anime road to 56"
             Assert.assertEquals(
-                "https://mods.paradoxplaza.com/mods/4519",
-                service.getParadoxModsModUrl("4519"),
+                "Paradox Mods URL mismatch for $pdxModName [$pdxModId]",
+                "https://mods.paradoxplaza.com/mods/$pdxModId",
+                service.getParadoxModsModUrl(pdxModId),
             )
         }
 
@@ -136,25 +182,37 @@ class SpecialUrlServiceTest {
                 ParadoxGameType.Ir to "https://forum.paradoxplaza.com/forum/forums/imperator-rome.1008/",
                 ParadoxGameType.Vic3 to "https://forum.paradoxplaza.com/forum/forums/victoria-3.1095/",
             )
-            for ((gameType, expectedUrl) in expected) {
-                Assert.assertEquals(expectedUrl, service.getGameForumUrl(gameType))
-            }
-            Assert.assertThrows(UnsupportedOperationException::class.java) {
-                service.getGameForumUrl(ParadoxGameType.Core)
+            collectMatrixFailures("getGameForumUrl matrix") {
+                for ((gameType, expectedUrl) in expected) {
+                    runCase(gameType.id) {
+                        Assert.assertEquals(expectedUrl, service.getGameForumUrl(gameType))
+                    }
+                }
+                runCase(ParadoxGameType.Core.id) {
+                    Assert.assertThrows(UnsupportedOperationException::class.java) {
+                        service.getGameForumUrl(ParadoxGameType.Core)
+                    }
+                }
             }
         }
 
         @Test
         fun getGameWikiUrl() {
-            for (gameType in gameTypes) {
-                val expected = when (gameType) {
-                    ParadoxGameType.Ir -> "https://imperator.paradoxwikis.com"
-                    else -> "https://${gameType.id}.paradoxwikis.com"
+            collectMatrixFailures("getGameWikiUrl matrix") {
+                for (gameType in gameTypes) {
+                    runCase(gameType.id) {
+                        val expected = when (gameType) {
+                            ParadoxGameType.Ir -> "https://imperator.paradoxwikis.com"
+                            else -> "https://${gameType.id}.paradoxwikis.com"
+                        }
+                        Assert.assertEquals(expected, service.getGameWikiUrl(gameType))
+                    }
                 }
-                Assert.assertEquals(expected, service.getGameWikiUrl(gameType))
-            }
-            Assert.assertThrows(UnsupportedOperationException::class.java) {
-                service.getGameWikiUrl(ParadoxGameType.Core)
+                runCase(ParadoxGameType.Core.id) {
+                    Assert.assertThrows(UnsupportedOperationException::class.java) {
+                        service.getGameWikiUrl(ParadoxGameType.Core)
+                    }
+                }
             }
         }
 
@@ -190,19 +248,23 @@ class SpecialUrlServiceTest {
                 "steam://openurl/https://steamcommunity.com/sharedfiles/filedetails/?id=1623423360",
                 "steam://launch/281990",
             )
-            for (url in urls) {
-                val commandLine = service.createSystemCommandLine(url)
-                if (SystemInfo.isWindows) {
-                    Assert.assertNotNull(commandLine)
-                    Assert.assertEquals(CommandLineUtil.getWinShellName(), commandLine!!.exePath)
-                    Assert.assertTrue(commandLine.parametersList.list.containsAll(listOf("/c", "start", url)))
-                } else if (SystemInfo.isMac) {
-                    Assert.assertNotNull(commandLine)
-                    Assert.assertEquals(ExecUtil.openCommandPath, commandLine!!.exePath)
-                    Assert.assertEquals(listOf(url), commandLine.parametersList.list)
-                } else if (commandLine != null) {
-                    Assert.assertEquals("xdg-open", commandLine.exePath)
-                    Assert.assertEquals(listOf(url), commandLine.parametersList.list)
+            collectMatrixFailures("createSystemCommandLine matrix") {
+                for (url in urls) {
+                    runCase(url) {
+                        val commandLine = service.createSystemCommandLine(url)
+                        if (SystemInfo.isWindows) {
+                            Assert.assertNotNull(commandLine)
+                            Assert.assertEquals(CommandLineUtil.getWinShellName(), commandLine!!.exePath)
+                            Assert.assertTrue(commandLine.parametersList.list.containsAll(listOf("/c", "start", url)))
+                        } else if (SystemInfo.isMac) {
+                            Assert.assertNotNull(commandLine)
+                            Assert.assertEquals(ExecUtil.openCommandPath, commandLine!!.exePath)
+                            Assert.assertEquals(listOf(url), commandLine.parametersList.list)
+                        } else if (commandLine != null) {
+                            Assert.assertEquals("xdg-open", commandLine.exePath)
+                            Assert.assertEquals(listOf(url), commandLine.parametersList.list)
+                        }
+                    }
                 }
             }
         }
@@ -214,12 +276,24 @@ class SpecialUrlServiceTest {
     class RemoteTests {
         private val service = SpecialUrlServiceImpl()
         private val gameTypes = ParadoxGameType.getAllSpecific()
-        private val testWorkshopItemId = "1623423360"
+
+        // 测试用模组信息：UI Overhaul Dynamic
+        // Steam 创意工坊 steamId 与本地 mod 路径
+        private val testModName = "UI Overhaul Dynamic"
+        private val testModSteamId = "1623423360"
+        // private val testModLocalPath = "${System.getProperty("user.home")}/Documents/Paradox Interactive/Stellaris/mod/ugc_${testModSteamId}.mod"
+        // private val testModWorkshopPath = "D:/Program Files/Steam/steamapps/workshop/content/281990/$testModSteamId"
 
         // region 辅助方法
 
+        /**
+         * 检查 HTTP(S) URL 的响应状态码。
+         * steam:// 协议链接跳过检查（无法通过 HTTP 校验）。
+         *
+         * @return HTTP 状态码；若请求失败或协议被跳过返回负值
+         */
         private fun checkUrl(url: String): Int {
-            if (service.isSteamUrl(url)) return -1
+            if (service.isSteamUrl(url)) return -1 // steam:// 协议，跳过
             var conn: HttpURLConnection? = null
             return try {
                 conn = URI(url).toURL().openConnection() as HttpURLConnection
@@ -243,6 +317,11 @@ class SpecialUrlServiceTest {
         private companion object {
             /**
              * 可容忍的 HTTP 状态码：站点可达，但对自动化请求进行了拦截或限流。
+             *
+             * - `403`：拒绝访问，可能由 WAF/反爬策略触发。
+             * - `427`：Paradox Wikis 对自动化请求返回的非标准反爬状态码。
+             * - `429`：请求过多。
+             * - `503`：服务暂时不可用，可能包含反爬挑战。
              */
             private val toleratedStatusCodes = setOf(403, 427, 429, 503)
         }
@@ -255,53 +334,61 @@ class SpecialUrlServiceTest {
         fun steamGameStoreUrl_reachable() {
             ChronicleAssume.includeRemote()
 
-            val failed = mutableListOf<String>()
-            val tuple = runBlocking {
+            val results = runBlocking {
                 gameTypes.mapConcurrent { gameType ->
                     val url = service.getSteamGameStoreUrl(gameType.steamId)
                     val code = checkUrl(url)
                     tupleOf(gameType, url, code)
                 }
             }
-            for ((gameType, url, code) in tuple) {
-                if (!checkAccessibleOrTolerated(code)) failed += "${gameType.id}: $url (HTTP $code)"
+            collectMatrixFailures("Steam game store URLs reachability matrix") {
+                for ((gameType, url, code) in results) {
+                    runCase(gameType.id) {
+                        Assert.assertTrue("URL is inaccessible: $url (HTTP $code)", checkAccessibleOrTolerated(code))
+                    }
+                }
             }
-            if (failed.isNotEmpty()) Assert.fail("Some Steam game store URLs are inaccessible:\n${failed.joinToString("\n")}")
         }
 
         @Test
         fun steamGameWorkshopUrl_reachable() {
             ChronicleAssume.includeRemote()
 
-            val failed = mutableListOf<String>()
-            val tuple = runBlocking {
+            val results = runBlocking {
                 gameTypes.mapConcurrent { gameType ->
                     val url = service.getSteamGameWorkshopUrl(gameType.steamId)
                     val code = checkUrl(url)
                     tupleOf(gameType, url, code)
                 }
             }
-            for ((gameType, url, code) in tuple) {
-                if (!checkAccessibleOrTolerated(code)) failed += "${gameType.id}: $url (HTTP $code)"
+            collectMatrixFailures("Steam game workshop URLs reachability matrix") {
+                for ((gameType, url, code) in results) {
+                    runCase(gameType.id) {
+                        Assert.assertTrue("URL is inaccessible: $url (HTTP $code)", checkAccessibleOrTolerated(code))
+                    }
+                }
             }
-            if (failed.isNotEmpty()) Assert.fail("Some Steam game workshop URLs are inaccessible:\n${failed.joinToString("\n")}")
         }
 
         @Test
         fun steamWorkshopUrl_reachable() {
             ChronicleAssume.includeRemote()
 
-            val url = service.getSteamWorkshopUrl(testWorkshopItemId)
+            val url = service.getSteamWorkshopUrl(testModSteamId)
             val code = checkUrl(url)
-            Assert.assertTrue("Steam workshop item URL is inaccessible: $url (HTTP $code)", checkAccessibleOrTolerated(code))
+            Assert.assertTrue(
+                "Steam workshop item URL is inaccessible for $testModName [$testModSteamId]: $url (HTTP $code)",
+                checkAccessibleOrTolerated(code),
+            )
         }
+
+        // SteamDB 对自动化请求返回 403，远端打印与说明见 SpecialUrlServicePrintTest
 
         @Test
         fun paradoxModsGameUrl_reachable() {
             ChronicleAssume.includeRemote()
 
-            val failed = mutableListOf<String>()
-            val tuple = runBlocking {
+            val results = runBlocking {
                 gameTypes.mapConcurrent { gameType ->
                     val gameId = gameType.gameId.takeIf { it.isNotEmpty() } ?: return@mapConcurrent null
                     val url = service.getParadoxModsGameUrl(gameId)
@@ -309,55 +396,69 @@ class SpecialUrlServiceTest {
                     tupleOf(gameType, url, code)
                 }.filterNotNull()
             }
-            for ((gameType, url, code) in tuple) {
-                if (!checkAccessibleOrTolerated(code)) failed += "${gameType.id}: $url (HTTP $code)"
+            collectMatrixFailures("Paradox Mods game URLs reachability matrix") {
+                for ((gameType, url, code) in results) {
+                    runCase(gameType.id) {
+                        Assert.assertTrue("URL is inaccessible: $url (HTTP $code)", checkAccessibleOrTolerated(code))
+                    }
+                }
             }
-            if (failed.isNotEmpty()) Assert.fail("Some Paradox Mods game URLs are inaccessible:\n${failed.joinToString("\n")}")
         }
 
         @Test
         fun paradoxModsModUrl_reachable() {
             ChronicleAssume.includeRemote()
 
-            val url = service.getParadoxModsModUrl("4519")
+            // 使用 UI Overhaul Dynamic 的 Paradox Mods ID（同 steamId 均为数字 ID，此处用 steamId 演示格式）
+            // 实际 Paradox Mods 模组 ID 通常与 Steam remoteId 不同；此条目演示 URL 格式的可访问性
+            val pdxModId = "4519" // 一个已知存在于 Paradox Mods 的模组 ID（来自之前验证）
+            val pdxModName = "anime road to 56"
+            val url = service.getParadoxModsModUrl(pdxModId)
             val code = checkUrl(url)
-            Assert.assertTrue("Paradox Mods mod URL is inaccessible: $url (HTTP $code)", checkAccessibleOrTolerated(code))
+            Assert.assertTrue(
+                "Paradox Mods mod URL is inaccessible for $pdxModName [$pdxModId]: $url (HTTP $code)",
+                checkAccessibleOrTolerated(code),
+            )
         }
 
         @Test
         fun gameForumUrl_reachable() {
             ChronicleAssume.includeRemote()
 
-            val failed = mutableListOf<String>()
-            val tuple = runBlocking {
+            val results = runBlocking {
                 gameTypes.mapConcurrent { gameType ->
                     val url = service.getGameForumUrl(gameType) ?: return@mapConcurrent null
                     val code = checkUrl(url)
                     tupleOf(gameType, url, code)
                 }.filterNotNull()
             }
-            for ((gameType, url, code) in tuple) {
-                if (!checkAccessibleOrTolerated(code)) failed += "${gameType.id}: $url (HTTP $code)"
+            collectMatrixFailures("Game forum URLs reachability matrix") {
+                for ((gameType, url, code) in results) {
+                    runCase(gameType.id) {
+                        Assert.assertTrue("URL is inaccessible: $url (HTTP $code)", checkAccessibleOrTolerated(code))
+                    }
+                }
             }
-            if (failed.isNotEmpty()) Assert.fail("Some game forum URLs are inaccessible:\n${failed.joinToString("\n")}")
         }
 
         @Test
         fun gameWikiUrl_reachable() {
             ChronicleAssume.includeRemote()
 
-            val failed = mutableListOf<String>()
-            val tuple = runBlocking {
+            val results = runBlocking {
                 gameTypes.mapConcurrent { gameType ->
                     val url = service.getGameWikiUrl(gameType)
                     val code = checkUrl(url)
                     tupleOf(gameType, url, code)
                 }
             }
-            for ((gameType, url, code) in tuple) {
-                if (!checkAccessibleOrTolerated(code)) failed += "${gameType.id}: $url (HTTP $code)"
+            collectMatrixFailures("Game wiki URLs reachability matrix") {
+                for ((gameType, url, code) in results) {
+                    runCase(gameType.id) {
+                        Assert.assertTrue("URL is inaccessible: $url (HTTP $code)", checkAccessibleOrTolerated(code))
+                    }
+                }
             }
-            if (failed.isNotEmpty()) Assert.fail("Some game wiki URLs are inaccessible:\n${failed.joinToString("\n")}")
         }
 
         // endregion

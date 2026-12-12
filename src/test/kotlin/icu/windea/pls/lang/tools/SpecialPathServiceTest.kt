@@ -6,7 +6,9 @@ import icu.windea.pls.lang.analysis.ParadoxGameManager
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleAssume
 import icu.windea.pls.test.ParallelMethodRunner
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.Assert
+import org.junit.Assume
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.runners.Enclosed
@@ -110,13 +112,17 @@ class SpecialPathServiceTest {
             val fakeHome = tempFolder.newFolder("home").toPath().clean()
             val service = SpecialPathServiceImpl(userHome = fakeHome.toString())
 
-            for (gameType in ParadoxGameType.getAllSpecific()) {
-                val expected = if (SystemInfo.isWindows) {
-                    fakeHome.resolve("Documents").resolve("Paradox Interactive").resolve(gameType.title).clean()
-                } else {
-                    fakeHome.resolve(".local").resolve("share").resolve("Paradox Interactive").resolve(gameType.title).clean()
+            collectMatrixFailures("getGameDataPath matrix") {
+                for (gameType in ParadoxGameType.getAllSpecific()) {
+                    runCase(gameType.id) {
+                        val expected = if (SystemInfo.isWindows) {
+                            fakeHome.resolve("Documents").resolve("Paradox Interactive").resolve(gameType.title).clean()
+                        } else {
+                            fakeHome.resolve(".local").resolve("share").resolve("Paradox Interactive").resolve(gameType.title).clean()
+                        }
+                        Assert.assertEquals(expected, service.getGameDataPath(gameType))
+                    }
                 }
-                Assert.assertEquals(expected, service.getGameDataPath(gameType))
             }
         }
 
@@ -148,6 +154,12 @@ class SpecialPathServiceTest {
         private val service = SpecialPathServiceImpl()
         private val gameTypes = ParadoxGameType.getAllSpecific()
 
+        // 测试用模组信息：UI Overhaul Dynamic
+        private val testModName = "UI Overhaul Dynamic"
+        private val testModSteamId = "1623423360"
+        // private val testModLocalPath = "${System.getProperty("user.home")}/Documents/Paradox Interactive/Stellaris/mod/ugc_${testModSteamId}.mod"
+        // private val testModWorkshopPath = "D:/Program Files/Steam/steamapps/workshop/content/281990/$testModSteamId"
+
         // region Steam 与游戏数据路径（本地环境）
 
         @Test
@@ -156,7 +168,7 @@ class SpecialPathServiceTest {
 
             val path = service.getSteamPath()
             if (path != null) {
-                Assert.assertTrue(path.isAbsolute)
+                Assert.assertTrue("Expected absolute Steam path: $path", path.isAbsolute)
             }
         }
 
@@ -164,11 +176,15 @@ class SpecialPathServiceTest {
         fun getSteamGamePath_localEnv() {
             ChronicleAssume.includeLocalEnv()
 
-            for (gameType in gameTypes) {
-                val path = service.getSteamGamePath(gameType.steamId, gameType.title)
-                if (path != null) {
-                    Assert.assertTrue(path.isAbsolute)
-                    Assert.assertTrue(path.isDirectory())
+            collectMatrixFailures("getSteamGamePath localEnv matrix") {
+                for (gameType in gameTypes) {
+                    runCase(gameType.id) {
+                        val path = service.getSteamGamePath(gameType.steamId, gameType.title)
+                        if (path != null) {
+                            Assert.assertTrue("Expected absolute game path for ${gameType.id}: $path", path.isAbsolute)
+                            Assert.assertTrue("Expected directory for ${gameType.id}: $path", path.isDirectory())
+                        }
+                    }
                 }
             }
         }
@@ -177,11 +193,15 @@ class SpecialPathServiceTest {
         fun getSteamGameWorkshopPath_localEnv() {
             ChronicleAssume.includeLocalEnv()
 
-            for (gameType in gameTypes) {
-                val path = service.getSteamGameWorkshopPath(gameType.steamId)
-                if (path != null) {
-                    Assert.assertTrue(path.isAbsolute)
-                    Assert.assertTrue(path.isDirectory())
+            collectMatrixFailures("getSteamGameWorkshopPath localEnv matrix") {
+                for (gameType in gameTypes) {
+                    runCase(gameType.id) {
+                        val path = service.getSteamGameWorkshopPath(gameType.steamId)
+                        if (path != null) {
+                            Assert.assertTrue("Expected absolute workshop path for ${gameType.id}: $path", path.isAbsolute)
+                            Assert.assertTrue("Expected directory for ${gameType.id}: $path", path.isDirectory())
+                        }
+                    }
                 }
             }
         }
@@ -190,24 +210,47 @@ class SpecialPathServiceTest {
         fun getGameDataPath_localEnv() {
             ChronicleAssume.includeLocalEnv()
 
-            for (gameType in gameTypes) {
-                val path = service.getGameDataPath(gameType)
-                Assert.assertNotNull(path)
-                Assert.assertTrue(path!!.isAbsolute)
-                Assert.assertEquals(gameType.title, path.fileName.toString())
+            collectMatrixFailures("getGameDataPath localEnv matrix") {
+                for (gameType in gameTypes) {
+                    runCase(gameType.id) {
+                        val path = service.getGameDataPath(gameType)
+                        Assert.assertNotNull("Expected non-null game data path for ${gameType.id}", path)
+                        Assert.assertTrue("Expected absolute game data path for ${gameType.id}: $path", path!!.isAbsolute)
+                        Assert.assertEquals(gameType.title, path.fileName.toString())
+                    }
+                }
             }
         }
 
         @Test
         fun getGameExecutablePath_localEnv() {
             ChronicleAssume.includeLocalEnv()
+            var checked = 0
 
-            for (gameType in gameTypes) {
-                val rootPath = service.getSteamGamePath(gameType.steamId, gameType.title) ?: continue
-                val exePath = ParadoxGameManager.getExecutablePath(gameType, rootPath)
-                if (exePath != null) {
-                    Assert.assertTrue(exePath.startsWith(rootPath))
+            collectMatrixFailures("getGameExecutablePath localEnv matrix") {
+                for (gameType in gameTypes) {
+                    val rootPath = service.getSteamGamePath(gameType.steamId, gameType.title)?.takeIf { it.isDirectory() } ?: continue
+                    checked++
+                    runCase(gameType.id) {
+                        val exePath = ParadoxGameManager.getExecutablePath(gameType, rootPath)
+                        if (exePath != null) {
+                            Assert.assertTrue("Expected $exePath to be under $rootPath", exePath.startsWith(rootPath))
+                        }
+                    }
                 }
+            }
+            Assume.assumeTrue("No installed Paradox game found in local environment", checked > 0)
+        }
+
+        @Test
+        fun getModWorkshopPath_localEnv() {
+            ChronicleAssume.includeLocalEnv()
+
+            val path = service.getSteamGameWorkshopPath(ParadoxGameType.Stellaris.steamId)
+            val modPath = path?.resolve(testModSteamId)
+            // 本地路径不存在不断言失败
+            if (modPath != null) {
+                Assert.assertTrue("Expected absolute mod workshop path for $testModName [$testModSteamId]: $modPath", modPath.isAbsolute)
             }
         }
 
