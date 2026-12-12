@@ -1,0 +1,98 @@
+package icu.windea.pls.lang.inspections.script.common
+
+import com.intellij.testFramework.IndexingTestUtil
+import com.intellij.testFramework.TestDataPath
+import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import icu.windea.pls.lang.inspections.ChronicleInspectionBundle
+import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.test.ChronicleTestScope
+import icu.windea.pls.test.dsl.configureByText
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.JUnit4
+
+/**
+ * @see UnsupportedRecursionInspection
+ */
+@RunWith(JUnit4::class)
+@TestDataPath("\$CONTENT_ROOT/testData")
+class UnsupportedRecursionInspectionTest : BasePlatformTestCase(), ChronicleTestScope {
+    override fun getTestDataPath() = "src/test/testData"
+
+    @Before
+    fun doSetUp() {
+        markIntegrationTest()
+        markRootDirectory("features/inspections")
+        markConfigDirectory("features/inspections/.config")
+        initInjectedConfigGroups(project, ParadoxGameType.Stellaris)
+        myFixture.enableInspections(UnsupportedRecursionInspection::class.java)
+    }
+
+    @After
+    fun doTearDown() = clearIntegrationTest()
+
+    @Test
+    fun nonRecursive_noWarning() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_variables/00_vars.txt")
+        myFixture.configureByText("00_vars.txt") {
+            """
+            @a = 1
+            @b = @[ a + 1 ]
+            """.trimIndent()
+        }
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+        myFixture.checkHighlighting()
+    }
+
+    @Test
+    fun recursiveScriptedVariable_reportsWarning() {
+        val m1 = ChronicleInspectionBundle.message("script.unsupportedRecursion.desc.1")
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_variables/00_vars.txt")
+        myFixture.configureByText("00_vars.txt") {
+            """
+            ${warning(m1)}@a${warningEnd()} = @[ b ]
+            ${warning(m1)}@b${warningEnd()} = @[ a ]
+            """.trimIndent()
+        }
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+        myFixture.checkHighlighting()
+
+        val fixName = ChronicleInspectionBundle.message("fix.navigateTo.recursions.name")
+        assertTrue(myFixture.getAllQuickFixes().any { it.text == fixName })
+    }
+
+    @Test
+    fun recursiveScriptedTrigger_reportsWarning() {
+        val m2 = ChronicleInspectionBundle.message("script.unsupportedRecursion.desc.2")
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_triggers/00_triggers.txt")
+        myFixture.configureByText("00_triggers.txt") {
+            """
+            ${warning(m2)}trigger_a${warningEnd()} = {
+                trigger_b = yes
+            }
+            ${warning(m2)}trigger_b${warningEnd()} = {
+                trigger_a = yes
+            }
+            """.trimIndent()
+        }
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+        myFixture.checkHighlighting()
+    }
+
+    @Test
+    fun recursiveScriptedEffect_reportsWarning() {
+        val m3 = ChronicleInspectionBundle.message("script.unsupportedRecursion.desc.3")
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_effects/00_effects.txt")
+        myFixture.configureByText("00_effects.txt") {
+            """
+            ${warning(m3)}effect_a${warningEnd()} = {
+                effect_a = yes
+            }
+            """.trimIndent()
+        }
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+        myFixture.checkHighlighting()
+    }
+}

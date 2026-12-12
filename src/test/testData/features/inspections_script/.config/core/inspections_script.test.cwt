@@ -1,0 +1,104 @@
+types = {
+    type[test_image_item] = {
+        path = "common/test_image_items"
+        path_extension = .txt
+        images = {
+            ## required
+            req_img = "gfx/test/$.dds"
+            ## primary
+            icon = "gfx/test/$_icon.dds"
+            ## optional
+            opt_img = "gfx/test/$_opt.dds"
+        }
+    }
+
+    type[test_image_prop_item] = {
+        path = "common/test_image_prop_items"
+        path_extension = .txt
+        images = {
+            ## required
+            icon = icon
+            ## primary
+            sprite = "GFX_$"
+        }
+    }
+
+    type[test_complex_exp] = {
+        path = "common/test_complex_exps"
+        path_extension = .txt
+    }
+
+    ## push_scope = country
+    type[test_scope_item] = {
+        path = "common/test_scope_items"
+        path_extension = .txt
+    }
+
+    type[test_mech] = {
+        path = "common/test_mechs"
+        path_extension = .txt
+    }
+}
+
+test_image_item = {
+    ## cardinality = 0..inf
+    mod_ref = <modifier>
+}
+
+test_image_prop_item = {
+    ## cardinality = 0..1
+    icon = <test_image_item>
+}
+
+test_complex_exp = {
+    ## cardinality = 0..1
+    scope_field_prop = scope_field
+    ## cardinality = 0..1
+    value_field_prop = value_field
+    ## cardinality = 0..1
+    variable_field_prop = variable_field
+    ## cardinality = 0..1
+    dynamic_value_prop = value[test_dyn_val]
+    ## cardinality = 0..1
+    script_value_prop = $script_value_reference
+    ## cardinality = 0..1
+    define_ref_prop = $define_reference
+    ## cardinality = 0..1
+    array_define_ref_prop = $array_define_reference
+    ## cardinality = 0..1
+    tags_prop = $tags[test_tag]
+    ## cardinality = 0..1
+    db_obj_prop = $database_object
+    ## cardinality = 0..1
+    name_format_prop = name_format[empire]
+}
+
+test_scope_item = {
+    ## scopes = { fleet }
+    ## cardinality = 0..inf
+    fleet_only = bool
+    ## scopes = { country }
+    ## cardinality = 0..inf
+    country_only = bool
+    ## cardinality = 0..inf
+    alias_name[effect] = alias_match_left[effect]
+    ## cardinality = 0..inf
+    scope_field = {
+        alias_name[effect] = alias_match_left[effect]
+    }
+}
+
+test_mech = {
+    ## cardinality = 0..inf
+    hp = int
+}
+
+modifiers = {
+    pop_happiness = Pops
+}
+
+## scopes = { fleet }
+alias[effect:test_fleet_effect] = bool
+
+## scopes = { country }
+alias[effect:test_country_effect] = bool
