@@ -1,0 +1,187 @@
+types = {
+    type[test_img_item] = {
+        path = "common/test_img_items"
+        path_extension = .txt
+        images = {
+            ## required
+            req_img = "gfx/req/$.dds"
+            ## primary
+            pri_img = "gfx/pri/$.dds"
+            ## optional
+            opt_img = "gfx/opt/$.dds"
+        }
+    }
+    type[test_def_block] = {
+        path = "common/test_defs"
+        path_extension = .txt
+        subtype[special] = {
+            is_special = yes
+        }
+        localisation = {
+            name = "$"
+        }
+    }
+    type[test_def_scalar] = {
+        path = "common/test_scalar_defs"
+        path_extension = .txt
+    }
+    type[test_color_item] = {
+        path = "common/test_colors"
+        path_extension = .txt
+    }
+    type[test_effect] = {
+        path = "common/test_effects"
+        path_extension = .txt
+    }
+    type[test_obj] = {
+        path = "common/test_objs"
+        path_extension = .txt
+    }
+    type[test_name_format] = {
+        path = "common/name_formats"
+        path_extension = .txt
+    }
+    type[test_name_parts_list] = {
+        path = "common/name_parts"
+        path_extension = .txt
+    }
+    type[scripted_effect] = {
+        path = "common/scripted_effects"
+        path_extension = .txt
+    }
+}
+
+macro[inline_script] = filepath[common/inline_scripts/,.txt]
+
+macro[inline_script] = {
+    ## cardinality = 1..1
+    script = filepath[common/inline_scripts/,.txt]
+    ## cardinality = 0..inf
+    $parameter = $parameter_value
+}
+
+scripted_effect = {
+    ## cardinality = 0..inf
+    alias_name[effect] = alias_match_left[effect]
+}
+
+alias[effect:<scripted_effect>] = bool
+
+alias[effect:<scripted_effect>] = {
+    ## cardinality = 0..inf
+    $parameter = $parameter_value
+}
+
+alias[effect:set_flag] = value_set[test_flag]
+
+enums = {
+    enum[test_kind] = {
+        alpha
+        beta
+    }
+    complex_enum[test_complex_enum] = {
+        path = "common/test_enums"
+        path_extension = .txt
+        start_from_root = yes
+        name = {
+            enum_name
+        }
+    }
+}
+
+links = {
+    test_scope_link = {
+        type = scope
+        from_argument = yes
+        prefix = test_scope:
+        data_source = scope_field
+        data_source = <test_obj>
+        input_scopes = { any }
+        output_scope = any
+    }
+}
+
+localisation_links = {
+    test_loc_link = {
+        type = scope
+        from_argument = yes
+        prefix = test_loc_scope:
+        data_source = scope_field
+        input_scopes = { any }
+        output_scope = any
+    }
+}
+
+localisation_commands = {
+    GetName = { any }
+}
+
+modifiers = {
+    pop_happiness = Pops
+    test_img_<test_img_item>_bonus = test_img_item
+}
+
+test_img_item = {
+    ## cardinality = 0..inf
+    mod_ref = <modifier>
+    ## cardinality = 0..inf
+    plain_ref = scalar
+}
+
+test_def_block = {
+    ## cardinality = 0..1
+    is_special = bool
+    ## cardinality = 0..1
+    kind = enum[test_kind]
+    ## cardinality = 0..1
+    complex_ref = enum[test_complex_enum]
+    ## cardinality = 0..inf
+    set_flag = value_set[test_flag]
+    ## cardinality = 0..inf
+    has_flag = value[test_flag]
+}
+
+test_def_scalar = bool
+
+test_color_item = {
+    ## cardinality = 0..inf
+    color_field_prop = color_field
+    ## cardinality = 0..inf
+    ## color_type = rgb
+    block_rgb = {
+        ## cardinality = 3..4
+        int[0..255]
+    }
+    ## cardinality = 0..inf
+    ## color_type = hsv
+    block_hsv = {
+        ## cardinality = 3..3
+        float
+    }
+    ## cardinality = 0..inf
+    ## color_type = hsv360
+    block_hsv360 = {
+        ## cardinality = 3..3
+        int[0..360]
+    }
+    ## cardinality = 0..inf
+    ## color_type = hex
+    hex_prop = scalar
+}
+
+test_effect = {
+    ## cardinality = 0..inf
+    scope_prop = scope_field
+    ## cardinality = 0..inf
+    plain_prop = scalar
+    ## cardinality = 0..inf
+    set_variable = {
+        which = value_set[variable]
+        value = float
+    }
+}
+
+test_name_format = {
+    ## cardinality = 0..inf
+    format = name_format[test]
+}
