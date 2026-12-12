@@ -3,7 +3,6 @@ package icu.windea.pls.config.configExpression
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.config.CwtDataTypes
-import icu.windea.pls.ep.config.configExpression.CwtDataExpressionSupport
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,12 +14,6 @@ import org.junit.runners.JUnit4
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")
 class CwtTemplateExpressionTest : BasePlatformTestCase() {
-    private fun hasEp(): Boolean = try {
-        CwtDataExpressionSupport.EP_NAME.extensionList.isNotEmpty()
-    } catch (_: Throwable) {
-        false
-    }
-
     @Test
     fun testResolveEmpty() {
         val e = CwtTemplateExpression.resolveEmpty()
@@ -33,7 +26,6 @@ class CwtTemplateExpressionTest : BasePlatformTestCase() {
 
     @Test
     fun testResolveConstant_returnsEmptyExpression() {
-        if (!hasEp()) return
         val s = "hello"
         val e = CwtTemplateExpression.resolve(s)
         assertEquals("", e.expressionString)
@@ -43,7 +35,6 @@ class CwtTemplateExpressionTest : BasePlatformTestCase() {
 
     @Test
     fun testResolveDynamic_withoutBlanks_producesSnippets() {
-        if (!hasEp()) return
         val s = "a_value[foo]_b" // uses RuleBased dynamic rule: value[...]
         val e = CwtTemplateExpression.resolve(s)
         assertEquals(s, e.expressionString)
@@ -68,7 +59,6 @@ class CwtTemplateExpressionTest : BasePlatformTestCase() {
 
     @Test
     fun testResolveDynamic_atStart_and_atEnd() {
-        if (!hasEp()) return
         val s1 = "value[foo]_b"
         val e1 = CwtTemplateExpression.resolve(s1)
         assertEquals(2, e1.snippetExpressions.size)
@@ -90,7 +80,6 @@ class CwtTemplateExpressionTest : BasePlatformTestCase() {
 
     @Test
     fun testResolveDynamic_adjacentSegments() {
-        if (!hasEp()) return
         val s = "a_value[foo]value[bar]_b"
         val e = CwtTemplateExpression.resolve(s)
         assertEquals(s, e.expressionString)
@@ -110,7 +99,6 @@ class CwtTemplateExpressionTest : BasePlatformTestCase() {
 
     @Test
     fun testResolveDynamic_multipleInMiddle() {
-        if (!hasEp()) return
         val s = "foo_value[bar]_value[baz]_qux"
         val e = CwtTemplateExpression.resolve(s)
         assertEquals(5, e.snippetExpressions.size)
@@ -141,7 +129,6 @@ class CwtTemplateExpressionTest : BasePlatformTestCase() {
 
     @Test
     fun testResolve_cachingDifferentInputs() {
-        if (!hasEp()) return
         val e1 = CwtTemplateExpression.resolve("a_value[foo]_b")
         val e2 = CwtTemplateExpression.resolve("a_value[bar]_b")
         assertNotEquals(e1, e2)
@@ -149,7 +136,6 @@ class CwtTemplateExpressionTest : BasePlatformTestCase() {
 
     @Test
     fun testResolveDynamic_definitionAngleBrackets() {
-        if (!hasEp()) return
         val s = "job_<foo>_add" // uses DynamicRule: <...>
         val e = CwtTemplateExpression.resolve(s)
         assertEquals(s, e.expressionString)
@@ -167,7 +153,6 @@ class CwtTemplateExpressionTest : BasePlatformTestCase() {
 
     @Test
     fun testResolveDynamic_iconWithGamePrefixStripped() {
-        if (!hasEp()) return
         val s = "a_icon[game/ui/icon.dds]_b" // Core resolver removes game/ prefix
         val e = CwtTemplateExpression.resolve(s)
         assertEquals(3, e.snippetExpressions.size)
@@ -184,7 +169,6 @@ class CwtTemplateExpressionTest : BasePlatformTestCase() {
 
     @Test
     fun testResolveDynamic_scopeAnyValueNull() {
-        if (!hasEp()) return
         val s = "a_scope[any]_b" // scope[any] -> value should be null
         val e = CwtTemplateExpression.resolve(s)
         assertEquals(3, e.snippetExpressions.size)
@@ -195,7 +179,6 @@ class CwtTemplateExpressionTest : BasePlatformTestCase() {
 
     @Test
     fun testResolveDynamic_enumAndValueMix() {
-        if (!hasEp()) return
         val s = "x_enum[PLANET_CLASS]_value[foo]_y"
         val e = CwtTemplateExpression.resolve(s)
         assertEquals(5, e.snippetExpressions.size)
@@ -217,7 +200,6 @@ class CwtTemplateExpressionTest : BasePlatformTestCase() {
 
     @Test
     fun testResolve_singleDynamicOnly_returnsEmptyExpression() {
-        if (!hasEp()) return
         val s = "value[foo]"
         val e = CwtTemplateExpression.resolve(s)
         assertEquals("", e.expressionString)

@@ -10,6 +10,7 @@ import icu.windea.pls.core.util.io.ImageIoService
 import icu.windea.pls.core.util.io.deleteQuietly
 import icu.windea.pls.model.policies.ImageRenderFailurePolicy
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -45,6 +46,12 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         ImageContext.init()
         // 避免应用级服务的内存缓存跨测试互相影响
         ImageRenderService.getInstance().invalidateMemoryCache()
+    }
+
+    @After
+    fun doTearDown() {
+        ImageRenderService.getInstance().invalidateMemoryCache()
+        root.deleteQuietly(recursive = true)
     }
 
 

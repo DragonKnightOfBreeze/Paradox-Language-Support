@@ -17,10 +17,12 @@ import kotlin.random.Random
  */
 @Suppress("unused")
 class SimilarityMatchServiceBenchmarkTest {
+    private var originalRecordCacheStats = false
+
     @Before
     fun doSetUp() {
         // 确保启用需要的能力项
-        System.setProperty("chronicle.recordCacheStat.marker", ChronicleCapabilities.General.recordCacheStats.toString())
+        originalRecordCacheStats = ChronicleCapabilities.General.recordCacheStats
         ChronicleCapabilities.General.recordCacheStats = true
 
         // 尽量清理缓存，避免不同测试方法之间的相互影响（统计不会被重置，后续取增量）
@@ -29,8 +31,8 @@ class SimilarityMatchServiceBenchmarkTest {
 
     @After
     fun doTearDown() {
-        ChronicleCapabilities.General.recordCacheStats = System.getProperty("chronicle.recordCacheStat.marker").toBoolean()
-        System.clearProperty("chronicle.recordCacheStat.marker")
+        cache().invalidateAll()
+        ChronicleCapabilities.General.recordCacheStats = originalRecordCacheStats
     }
 
     /**

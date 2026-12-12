@@ -1,7 +1,12 @@
 package icu.windea.pls.base.io
 
+import icu.windea.pls.core.util.io.deleteQuietly
+import org.junit.After
 import org.junit.Assert
+import org.junit.Before
 import org.junit.Test
+import java.nio.file.Path
+import kotlin.io.path.absolutePathString
 import kotlin.io.path.isDirectory
 import kotlin.io.path.name
 
@@ -10,7 +15,19 @@ import kotlin.io.path.name
  * @see ChronicleDataPathServiceImpl
  */
 class ChronicleDataPathServiceTest {
-    private val service = ChronicleDataPathServiceImpl()
+    private val tempUserHome = Path.of("build", "tmp", "chronicle-data-path-service-test").toAbsolutePath().normalize()
+    private lateinit var service: ChronicleDataPathServiceImpl
+
+    @Before
+    fun doSetUp() {
+        tempUserHome.deleteQuietly(recursive = true)
+        service = ChronicleDataPathServiceImpl(tempUserHome.absolutePathString())
+    }
+
+    @After
+    fun doTearDown() {
+        tempUserHome.deleteQuietly(recursive = true)
+    }
 
     @Test
     fun checkDirectories() {

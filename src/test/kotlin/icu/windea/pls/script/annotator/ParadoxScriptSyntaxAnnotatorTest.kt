@@ -90,19 +90,7 @@ class ParadoxScriptSyntaxAnnotatorTest : BasePlatformTestCase(), ChronicleTestSc
         myFixture.checkHighlighting()
     }
 
-    // NOTE 3.0.2 unavailable: no recovery before eof since strings can be multiline
-    // @Test
-    // fun testMissingQuotes_closing_errors() {
-    //     // NOTE 3.0.2 `# comment` here is required, or the eof error will be ignored
-    //     myFixture.configureByText("annotator_missing_quotes.test.txt") {
-    //         val m = ChronicleBundle.message("annotator.missing.closing.quote.message")
-    //         """
-    //         "value${error(m)}${errorEnd()}
-    //         # comment
-    //         """.trimIndent()
-    //     }
-    //     myFixture.checkHighlighting()
-    // }
+    // NOTE 3.0.2 closing-quote error/fix tests are unavailable: no recovery before eof since strings can be multiline
 
     @Test
     fun testMissingQuotes_opening_fixes() {
@@ -118,23 +106,6 @@ class ParadoxScriptSyntaxAnnotatorTest : BasePlatformTestCase(), ChronicleTestSc
             # comment
         """.trimIndent())
     }
-
-    // NOTE 3.0.2 unavailable: no recovery before eof since strings can be multiline
-    // @Test
-    // fun testMissingQuotes_closing_fixes() {
-    //     // NOTE 3.0.2 `# comment` here is required, or the eof error will be ignored
-    //     myFixture.configureByText("annotator_missing_quotes.test.txt", """
-    //         "value<caret>
-    //         # comment
-    //     """.trimIndent())
-    //     val fixName = ChronicleBundle.message("annotator.missing.closing.quote.fix")
-    //     val intention = myFixture.findSingleIntention(fixName)
-    //     myFixture.launchAction(intention)
-    //     myFixture.checkResult("""
-    //         "value"
-    //         # comment
-    //     """.trimIndent())
-    // }
 
     // endregion
 

@@ -61,7 +61,7 @@ class FlowExtensionsTest {
 
     @Test
     fun toLineFlow_multipleLinesInOneChunk_withStartLineBreak_test() = runBlocking {
-        assertEquals(listOf("a", "b", "c"), listOf("a\nb\nc\n").asFlow().toLineFlow().toList())
+        assertEquals(listOf("", "a", "b", "c"), listOf("\na\nb\nc").asFlow().toLineFlow().toList())
     }
 
     @Test
