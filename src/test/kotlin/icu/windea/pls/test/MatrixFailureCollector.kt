@@ -7,11 +7,12 @@ import kotlin.coroutines.cancellation.CancellationException
 /**
  * 矩阵测试的延迟统一报错辅助工具。
  *
- * 用于在重夹具平台测试（例如按数据集、提供商或格式组合展开的矩阵测试）中收集全部失败单元格，
- * 在整轮矩阵执行完毕后统一汇总抛出，避免首个失败中断后续组合并隐藏其他回归问题。
+ * 作为全仓参数化、多组合及多游戏类型（[icu.windea.pls.model.ParadoxGameType]）遍历矩阵测试的统一方案，
+ * 无论纯单元测试还是平台集成测试均使用本工具收集全部失败单元格，并在整轮矩阵执行完毕后统一汇总抛出，
+ * 避免首个失败中断后续组合并隐藏其他回归问题。
  *
- * 仅建议用于夹具初始化开销显著、无法直接迁移为 JUnit4 `Parameterized` 的矩阵测试；
- * 轻量纯单元测试应优先使用 JUnit4 `Parameterized`。
+ * 注意：在遍历本地已安装游戏等环境相关循环中，前置整体门控（如 [ChronicleAssume.includeLocalEnv]）应置于外层；
+ * 单款未安装或不适用的游戏应直接跳过并按需计数，避免在 [runCase] 内直接抛出 `AssumptionViolatedException` 中断后续游戏。
  */
 class MatrixFailureCollector(
     private val title: String = "Matrix assertions failed",

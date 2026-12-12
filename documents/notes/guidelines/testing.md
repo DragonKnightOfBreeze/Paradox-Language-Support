@@ -21,10 +21,12 @@
 
 ### 矩阵测试约定
 
-面对“多配置/多协议/多游戏类型 × 多测试数据”的组合矩阵测试，按所依赖的测试底座采取分层策略：
+面对“多配置/多协议/多游戏类型 × 多测试数据”的组合矩阵与参数化遍历测试，无论纯单元测试还是依赖 `BasePlatformTestCase` 的平台集成测试，全仓统一采用**延迟统一报错（失败收集器）**模式（不使用 JUnit4 `@RunWith(Parameterized::class)`）：
 
-- **纯单元测试矩阵**：不依赖 IntelliJ 平台夹具时，优先使用 JUnit4 `@RunWith(Parameterized::class)`（若存在多个维度或普通测试混排，外层配合 `@RunWith(Enclosed::class)`），由测试运行器按行独立展示与执行每一组参数。
-- **重夹具平台测试矩阵**：依赖 `BasePlatformTestCase`（JUnit3 `TestCase` 体系，不直接兼容 `@RunWith(Parameterized::class)`）且夹具初始化开销较高时，允许保留单方法矩阵循环，但应当采用**延迟统一报错（失败收集器）**模式记录每个失败项的组合维度与定位信息并在末尾聚合抛出，避免首个维度失败后屏蔽其余维度的反馈。延迟报错等通用辅助工具统一置于 `icu.windea.pls.test` 下（无需加 `Chronicle` 前缀，也无需混入 `ChronicleTestScope`）。
+- 使用 `icu.windea.pls.test` 下的 `MatrixFailureCollector`（`collectMatrixFailures`）包裹矩阵遍历，通过 `runCase(caseName) { ... }` 为每个参数组合或 `ParadoxGameType` 赋予清晰的 `caseName` 标识，并在失败信息中附带关键上下文（如 `gameType.id`、URL、HTTP 状态码或输入标签），在整轮结束后聚合抛出，避免首个维度失败后屏蔽其余维度的反馈。
+- 对于纯单元测试（无 `BasePlatformTestCase` 夹具），不再需要仅为配合 `Parameterized` 而引入 `@RunWith(Enclosed::class)`，仅在确实需要区分无夹具单测与 `BasePlatformTestCase` 平台测试、或纯逻辑离线组与门控环境组时保留 `Enclosed`。
+- 在遍历本地游戏目录等受限环境循环中，前置整体门控（如 `ChronicleAssume.includeLocalEnv()`、`ChronicleAssume.includeRemote()`）应当置于 `collectMatrixFailures` 外层；单款未安装或不适用的游戏应直接跳过并累计有效检查数，避免在 `runCase` 内直接抛出 `AssumptionViolatedException` 中断后续游戏，仅当没有任何特定游戏可用时在循环外统一提示或跳过。
+- `MatrixFailureCollector` 等通用辅助工具统一置于 `icu.windea.pls.test` 下（无需加 `Chronicle` 前缀，也无需混入 `ChronicleTestScope`）。
 
 ### 相关命令
 
@@ -134,6 +136,14 @@
 - `ChronicleInspectionBasedSnapshotTest`：在 `chronicle/` 全部文件上运行插件注册的所有 `LocalInspectionTool`，断言无非预期警告或错误。
 - `ChronicleAnnotatedSnapshotTest`：使用 `ParadoxScriptTextAnnotatedRenderer` / `ParadoxCsvTextAnnotatedRenderer` 渲染文件，并与 `chronicle/.annotated/**/*.annotated.*` 对拍。
 
+### 诊断打印测试（`*PrintTest`）
+
+部分面向本地路径探测、远端 URL 状态拨测、游戏元数据或可执行文件解析的诊断输出，旨在供维护者人工检视全量条目状态，与常规离线/门控断言测试存在定位差异：
+
+- 专用于格式化打印本地路径、远端 URL 可达性状态或已安装游戏元数据诊断信息的测试，应独立拆分为以 `*PrintTest` 命名的测试类（例如 `SpecialPathServicePrintTest`、`SpecialUrlServicePrintTest`、`ParadoxAnalysisServicePrintTest`、`ParadoxGameManagerPrintTest`）。
+- 常规 `*Test` 类专注于确定性断言，不混杂大段诊断 `println` 输出，并在断言失败消息中附带 `gameType.id`、目标路径、URL 或 HTTP 状态码等详细上下文（配合 `collectMatrixFailures`）。
+- `*PrintTest` 同样遵循常规测试类的 `@see` 标注、`// region ... // endregion` 分组与 `ChronicleAssume` 门控约定（本地路径/元数据探测受 `ChronicleAssume.includeLocalEnv()` 门控，远端 HTTP 探测受 `ChronicleAssume.includeRemote()` 门控）。
+
 ### 受限测试（`ChronicleAssume`）
 
 部分依赖 AI、网络、本地游戏环境或外部工具的测试默认处于跳过状态，通过 `icu.windea.pls.test.ChronicleAssume`（内部调用 `org.junit.Assume.assumeTrue(...)`，未启用时报告为 *skipped* 而非 *failed*）与 `icu.windea.pls.ChronicleCapabilities.Test` 读取的系统属性控制：
@@ -141,8 +151,8 @@
 | `ChronicleAssume` 方法 | 系统属性 | 类别 |
 | :--- | :--- | :--- |
 | `includeAi()` | `chronicle.test.include.ai` | 依赖 AI 服务的测试 |
-| `includeRemote()` | `chronicle.test.include.remote` | 需要访问远程网络的测试（如 `SpecialUrlServiceTest`） |
-| `includeLocalEnv()` | `chronicle.test.include.local.env` | 依赖真实本地游戏/模组目录的测试（如 `ParadoxModImporterTest`） |
+| `includeRemote()` | `chronicle.test.include.remote` | 需要访问远程网络的测试（如 `SpecialUrlServiceTest`、`SpecialUrlServicePrintTest`） |
+| `includeLocalEnv()` | `chronicle.test.include.local.env` | 依赖真实本地游戏/模组目录的测试（如 `ParadoxModImporterTest`、`SpecialPathServicePrintTest`） |
 | `includeConfigGenerator()` | `chronicle.test.include.config.generator` | 规则生成器测试（依赖本地游戏目录） |
 | `includeExternalTools()` | `chronicle.test.include.external.tools` | 外部工具测试（需要下载可执行文件） |
 
