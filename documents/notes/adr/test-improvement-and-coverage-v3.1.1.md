@@ -107,14 +107,15 @@
 
 ### Phase 1：拼写错误修正
 
-- [ ] 将 `src/main/kotlin/icu/windea/pls/cwt/editor/worldSelection/` 包名及 5 个实现类声明重构为 `icu.windea.pls.cwt.editor.wordSelection`，同步更新 `src/main/resources/META-INF/chronicle-cwt.xml` 注册与相关注释/引用。
-- [ ] 全仓复核 `script`、`localisation`、`csv` 同类包名、注册项及测试类 KDoc 笔误（如 `ParadoxCsvUnwrappersTest` 错写为 CWT 的 KDoc），一并修正。
+- [x] 将 `src/main/kotlin/icu/windea/pls/cwt/editor/worldSelection/` 包名及 5 个实现类声明重构为 `icu.windea.pls.cwt.editor.wordSelection`，同步更新 `src/main/resources/META-INF/chronicle-cwt.xml` 注册与相关注释/引用（`a338306232`）。
+- [x] 全仓复核 `script`、`localisation`、`csv` 同类包名、注册项及测试类 KDoc 笔误（如 `ParadoxCsvUnwrappersTest` 错写为 CWT 的 KDoc），并顺带修正 `ChronicleDataPathService.lintResultsPath` KDoc 路径笔误（`lintResults` -> `lint-results`），均已修正（`a338306232`、`bd0c5c053c`）。
 
 ### Phase 2：错位问题修正
 
-- [ ] 修正测试包落位错位：将 `core/DelegatedIconTest` 与 `core/UiExtensionsTest` 迁至 `core/ui/`，将 `core/op/OptionProviderTest` 对齐至 `core/options/`。
-- [ ] 修正基类与门控错位：移除 `base/io/ChronicleSqliteServiceTest` 的 `BasePlatformTestCase` 继承改为纯单测；将 `ImageToolProviderExternalTest` 中 `ChronicleAssume.includeExternalTools()` 从 `@Before` 类级门控下沉至外部工具方法（或迁移内置策略用例）；将四门语言 `*CommenterTest` 中的静态常量/纯文本检查从 `BasePlatformTestCase` 剥离。
-- [ ] 修正 `@see` 目标错位（如 `AiSettingsTest`、`CwtConfigInjectionTest`、`CwtConfigSelectDslTest` 等明确具名目标类的误标或遗漏；豁免 `...ExtensionsTest` 类）。
+- [x] 修正测试包落位错位：将 `core/DelegatedIconTest` 与 `core/UiExtensionsTest` 迁至 `core/ui/`，将 `core/op/OptionProviderTest` 对齐至 `core/options/`（`e1ee23bfde`）。
+- [x] 修正基类与门控错位：移除 `base/io/ChronicleSqliteServiceTest` 的 `BasePlatformTestCase` 继承改为纯单测；将 `ImageToolProviderExternalTest` 中 `ChronicleAssume.includeExternalTools()` 从 `@Before` 类级门控下沉至外部工具方法并移除重复的内置策略用例；将四门语言 `*CommenterTest` 改组为 `@RunWith(Enclosed::class)` 并剥离静态常量/纯文本检查至无平台夹具的 `UnitTests`（`56550c14cf`）。
+- [x] 修正风格与路径约定不一致：统一 `ChronicleIcons.Nodes` 中 `DefinitionGroup`、`ShaderEffect`、`MeshLocator` 的前导 `/` 路径风格，并将全仓 9 处 `@TestDataPath("/testData")` 统一为 `@TestDataPath("\$CONTENT_ROOT/testData")`（`bd0c5c053c`）。
+- [x] 修正 `@see` 目标错位与遗漏以及区域分组错位：对照 `testing.md` 规范修正或补全 `core`/`base`/`inject`/`config`/语言模块/`images`/`extensions/markdown`/`ai` 中明确具名目标测试类的 `@see` 标注（如 `AiSettingsTest`、`CwtConfigInjectionTest`、`CwtConfigSelectDslTest`、`ImageMetadataServiceTest`、`ImageRenderServiceTest`、`ImageServiceTest`、`ImageFormatConversionTest`、`MarkdownInlineCodeReferenceProviderTest`、`CodeInjectorsTest`、`*ParsingTest`、`*FoldingBuilderTest` 等；豁免 `...ExtensionsTest` 类），并修正 `AiProviderRequestsAndModelsTest` 中 `// region AiModelSelector Heuristics` 错位（`a952619b67`）。
 
 ### Phase 3：明显/严重的 BUG 与生产缺陷修复
 
@@ -159,3 +160,4 @@
 
 - `2026-12-12`：创建本 ADR；汇总第 1 部分全部 6 组只读测试覆盖度调研基线，确立 `testing.md` 与 `AGENTS.md` 四项规范校准、“一对多”理性例外与矩阵测试分层策略、以及 `misc/` 与 `unused/` 归档至 `archive/unused-tests` 的清理方案，并排出 Phase 0–7 梯度执行清单。
 - `2026-12-12`：完成 `archive/unused-tests`（`3f63023735`）归档与远端推送，并在 `dev/3.1.1-dev` 清理 `src/test/unused/` 与 `src/test/kotlin/icu/windea/pls/misc/`，Phase 0 全部完成。
+- `2026-12-12`：完成 Phase 1 拼写错误修正（`a338306232`）与 Phase 2 错位问题治理（`e1ee23bfde`、`56550c14cf`、`bd0c5c053c`、`a952619b67`），额外核查并统一了 `ChronicleIcons` 前导 `/` 路径、`ChronicleDataPathService` KDoc 路径笔误、9 处 `@TestDataPath` 写法、`AiProviderRequestsAndModelsTest` 区域错位及 6 份覆盖度报告中其余具名测试类的 `@see` 标注，定向测试均验证通过。
