@@ -1,0 +1,87 @@
+package icu.windea.pls.test
+
+import org.junit.AssumptionViolatedException
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.coroutines.cancellation.CancellationException
+
+/**
+ * 矩阵测试的延迟统一报错辅助工具。
+ *
+ * 用于在重夹具平台测试（例如按数据集、提供商或格式组合展开的矩阵测试）中收集全部失败单元格，
+ * 在整轮矩阵执行完毕后统一汇总抛出，避免首个失败中断后续组合并隐藏其他回归问题。
+ *
+ * 仅建议用于夹具初始化开销显著、无法直接迁移为 JUnit4 `Parameterized` 的矩阵测试；
+ * 轻量纯单元测试应优先使用 JUnit4 `Parameterized`。
+ */
+class MatrixFailureCollector(
+    private val title: String = "Matrix assertions failed",
+) {
+    private val failures = CopyOnWriteArrayList<Entry>()
+
+    /**
+     * 单个矩阵单元格的失败记录。
+     */
+    data class Entry(
+        val caseName: String,
+        val error: Throwable,
+    )
+
+    /**
+     * 记录单个矩阵单元格的失败异常。
+     */
+    fun record(caseName: String, error: Throwable) {
+        failures += Entry(caseName, error)
+    }
+
+    /**
+     * 执行单个矩阵单元格的断言逻辑，捕获断言失败与常规异常并按 [caseName] 记录。
+     *
+     * 协程取消与 JUnit 前置假设跳过（[AssumptionViolatedException]）会直接向上传播，不会被当作失败收集。
+     */
+    inline fun runCase(caseName: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: AssumptionViolatedException) {
+            throw e
+        } catch (e: AssertionError) {
+            record(caseName, e)
+        } catch (e: Exception) {
+            record(caseName, e)
+        }
+    }
+
+    /**
+     * 如果已收集到任何失败记录，则汇总全部单元格名称与失败详情后抛出 [AssertionError]。
+     */
+    fun verify() {
+        if (failures.isEmpty()) return
+        val summary = buildString {
+            append(title)
+            append(" (").append(failures.size).append(" case(s) failed):")
+            for ((index, entry) in failures.withIndex()) {
+                append('\n')
+                append(index + 1).append(". [").append(entry.caseName).append("] ")
+                val detail = entry.error.message?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() }
+                    ?: entry.error::class.java.simpleName
+                append(entry.error::class.java.simpleName).append(": ").append(detail)
+            }
+        }
+        val assertionError = AssertionError(summary)
+        failures.forEach { assertionError.addSuppressed(it.error) }
+        throw assertionError
+    }
+}
+
+/**
+ * 在作用域内收集矩阵测试各个单元格的失败，并在结束时调用 [MatrixFailureCollector.verify] 统一报错。
+ */
+inline fun collectMatrixFailures(
+    title: String = "Matrix assertions failed",
+    block: MatrixFailureCollector.() -> Unit,
+) {
+    val collector = MatrixFailureCollector(title)
+    collector.block()
+    collector.verify()
+}
