@@ -20,6 +20,8 @@
 - [报告：测试覆盖度 - 语言基础设施模块（v3.1.1）](reports/report-test-coverage-languages-3.1.1.md)
 - [报告：测试覆盖度 - `images` / `extensions` / `integrations`（v3.1.1）](reports/report-test-coverage-extensions-integrations-3.1.1.md)
 - [报告：测试覆盖度 - `icu.windea.pls.ai`（v3.1.1）](reports/report-test-coverage-ai-3.1.1.md)
+- [报告：测试覆盖度 - `lang` 模块第 2 部分（v3.1.1）](reports/report-test-coverage-lang-part2-3.1.1.md)
+- [报告：测试覆盖度 - `lang` 模块第 3 部分（v3.1.1）](reports/report-test-coverage-lang-part3-3.1.1.md)
 - [报告：PSI 接口架构与语言抽象调研（v3.1.0）](reports/report-psi-architecture-3.1.0.md)
 - [报告：复杂表达式体系调研（v3.1.0）](reports/report-complex-expressions-3.1.0.md)
 - [报告：作用域系统与上下文推导调研（v3.1.0）](reports/report-scope-system-3.1.0.md)
