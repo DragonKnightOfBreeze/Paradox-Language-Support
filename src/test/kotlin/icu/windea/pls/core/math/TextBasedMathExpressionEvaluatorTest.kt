@@ -47,6 +47,46 @@ class TextBasedMathExpressionEvaluatorTest {
         assertEvaluate(expect, source)
     }
 
+    @Test
+    fun evaluate_blankTextFails() {
+        assertEvaluateFailed(IllegalStateException::class.java, "   ")
+    }
+
+    @Test
+    fun evaluate_divisionByZeroFails() {
+        assertEvaluateFailed(ArithmeticException::class.java, "1 / 0")
+    }
+
+    @Test
+    fun evaluate_mismatchedParenthesesFails() {
+        assertEvaluateFailed(IllegalStateException::class.java, "(1 + 2")
+    }
+
+    @Test
+    fun evaluate_missingOperandFails() {
+        assertEvaluateFailed(IllegalStateException::class.java, "1 +")
+    }
+
+    @Test
+    fun evaluateOrNull_returnsResultForValidText() {
+        Assert.assertEquals(MathResult.from(3), TextBasedMathExpressionEvaluator().evaluateOrNull("1 + 2"))
+    }
+
+    @Test
+    fun evaluateOrNull_returnsNullForBlankText() {
+        Assert.assertNull(TextBasedMathExpressionEvaluator().evaluateOrNull("  "))
+    }
+
+    @Test
+    fun evaluateOrNull_returnsNullForUnscannableText() {
+        Assert.assertNull(TextBasedMathExpressionEvaluator().evaluateOrNull("2.2 + 3.3 = ?"))
+    }
+
+    @Test
+    fun evaluateOrNull_returnsNullForArithmeticFailure() {
+        Assert.assertNull(TextBasedMathExpressionEvaluator().evaluateOrNull("1 % 0"))
+    }
+
     private fun assertEvaluate(expect: MathResult, source: String) {
         Assert.assertEquals(expect, TextBasedMathExpressionEvaluator().evaluate(source))
     }
