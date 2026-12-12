@@ -156,7 +156,7 @@ object CwtOptionMetadataService : CwtOptionMetadataResolutionScope {
         when (flag) {
             "required" -> optionMetadata.required = true
             "primary" -> optionMetadata.primary = true
-            "inherit" -> optionMetadata.primary = true
+            "inherit" -> optionMetadata.inherit = true
             "tag" -> optionMetadata.tag = true
             "case_insensitive" -> optionMetadata.caseInsensitive = true
             "per_definition" -> optionMetadata.perDefinition = true

@@ -120,7 +120,7 @@ object CwtConfigMatchService {
                 val source = configGroup.locales
                 source.processValue(id) { processor.process(it as T) }
             }
-            CwtLocalisationCommandConfig -> {
+            CwtLocalisationCommandConfig::class.java -> {
                 val source = configGroup.localisationCommands
                 source.processValue(id) { processor.process(it as T) }
             }

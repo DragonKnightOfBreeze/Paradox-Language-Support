@@ -208,7 +208,7 @@ private object CwtLinkConfigResolver : CwtConfigResolutionScope {
 
     @Suppress("SameParameterValue")
     private fun doResolve(linkConfig: CwtLinkConfig, isLocalisationLink: Boolean): CwtLinkConfig {
-        return linkConfig.apply {
+        return linkConfig.run {
             CwtLinkConfigImpl(
                 config, name, type, fromData, fromArgument, argumentSeparator,
                 prefix, dataSources, inputScopes, outputScope,
