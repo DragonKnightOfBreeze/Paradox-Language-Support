@@ -16,6 +16,7 @@ import icu.windea.pls.lang.psi.ParadoxPsiMatchService
 import icu.windea.pls.lang.util.ParadoxRecursionManager
 import icu.windea.pls.script.ParadoxScriptLanguage
 import icu.windea.pls.script.psi.ParadoxScriptProperty
+import icu.windea.pls.script.psi.ParadoxScriptPropertyKey
 
 class ParadoxScriptedEffectInlineActionHandler : InlineActionHandler() {
     override fun getActionName(element: PsiElement?) = ChronicleBundle.message("title.inline.scriptedEffect")
@@ -49,7 +50,7 @@ class ParadoxScriptedEffectInlineActionHandler : InlineActionHandler() {
         }
 
 
-        val isRecursive = ParadoxRecursionManager.checkDefinition(element) { _, re -> ParadoxPsiMatchService.isDefinitionCall(element, re) }
+        val isRecursive = ParadoxRecursionManager.checkDefinition(element) { _, re -> re is ParadoxScriptPropertyKey }
         if (isRecursive) {
             val message = ChronicleBundle.message("refactoring.scriptedEffect.recursive", getRefactoringName())
             CommonRefactoringUtil.showErrorHint(project, editor, message, getRefactoringName(), null)
