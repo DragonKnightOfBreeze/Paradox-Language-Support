@@ -9,6 +9,7 @@ import com.intellij.util.indexing.IdFilter
 import icu.windea.pls.base.settings.ChronicleSettings
 import icu.windea.pls.config.CwtConfigType
 import icu.windea.pls.config.CwtConfigTypes
+import icu.windea.pls.config.util.CwtConfigManager
 import icu.windea.pls.core.getCurrentProject
 import icu.windea.pls.core.process
 import icu.windea.pls.core.util.ReadWriteAccess
@@ -26,7 +27,7 @@ class CwtConfigSymbolChooseByNameContributor : ChooseByNameContributorEx {
     private fun getTypes(): Set<String> = buildSet {
         val settings = ChronicleSettings.getInstance().state.navigation
         if (settings.seForTypeConfigs) add(CwtConfigTypes.Type.id)
-        if (settings.seForComplexEnumConfigs) add(CwtConfigTypes.ComplexEnum.id)
+        if (settings.seForComplexEnumConfigs) add(CwtConfigTypes.Enum.id) // `complex_enum` 与 `enum` 共用 `enum` 索引键
         if (settings.seForTriggerConfigs) add(CwtConfigTypes.Trigger.id)
         if (settings.seForEffectConfigs) add(CwtConfigTypes.Effect.id)
     }
@@ -38,6 +39,10 @@ class CwtConfigSymbolChooseByNameContributor : ChooseByNameContributorEx {
         val gameType = ParadoxAnalysisManager.getSelectedGameType(project)
         CwtConfigSymbolSearch.search(null, types, gameType, project, scope).process p@{
             if (it.readWriteAccess != ReadWriteAccess.Write) return@p true // declarations only
+            if (it.type == CwtConfigTypes.Enum.id) {
+                val element = it.element ?: return@p true
+                if (CwtConfigManager.getConfigType(element) != CwtConfigTypes.ComplexEnum) return@p true
+            }
             val name = it.name
             processor.process(name)
         }
@@ -53,8 +58,13 @@ class CwtConfigSymbolChooseByNameContributor : ChooseByNameContributorEx {
         CwtConfigSymbolSearch.search(nameToSearch, types, gameType, project, scope).process p@{
             if (it.readWriteAccess != ReadWriteAccess.Write) return@p true // declarations only
             val name = it.name
-            val configType = CwtConfigType.entries.get(it.type) ?: return@p true
             val element = it.element ?: return@p true
+            val configType = if (it.type == CwtConfigTypes.Enum.id) {
+                if (CwtConfigManager.getConfigType(element) != CwtConfigTypes.ComplexEnum) return@p true
+                CwtConfigTypes.ComplexEnum
+            } else {
+                CwtConfigType.entries.get(it.type) ?: return@p true
+            }
             val navigationElement = CwtConfigNavigationElement(element, name, configType) // show correct name and icon in navigation view
             processor.process(navigationElement)
         }
