@@ -66,16 +66,46 @@ class Issue459Test : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun testEpCache_isInitializedLazily() {
-        // Accessing `CACHE` triggers the companion object's `<clinit>`.
-        // The cache must still be uninitialized here; otherwise it was eagerly computed from `init { ... }`.
-        val cache = CwtRelatedConfigProvider.CACHE
+        // `<clinit>` is only attempted once per JVM, and other tests in the same fork may already
+        // have loaded the target first (e.g. `GotoRelatedConfigsHandlerTest` initializes the cache
+        // via `ParadoxConfigService`). Reload the interface and its companion in an isolated loader
+        // so the initial `<clinit>` can be observed deterministically regardless of test order.
+        val targetName = CwtRelatedConfigProvider::class.java.name
+        val companionName = "$targetName\$INSTANCE"
+        val loader = IsolatedClassLoader(javaClass.classLoader, setOf(targetName, companionName))
+        val targetClass = Class.forName(targetName, true, loader)
+
+        // The cache must still be uninitialized after `<clinit>`; otherwise it was eagerly computed from `init { ... }`.
+        val cache = targetClass.getField("CACHE").get(null) as LazyValue<*>
         Assert.assertFalse("EP cache must not be computed during <clinit>", cache.isInitialized())
 
         // The first query lazily initializes the cache.
-        val providers = CwtRelatedConfigProvider.getAll()
+        val companion = targetClass.getField("INSTANCE").get(null)!!
+        val providers = companion.javaClass.getMethod("getAll").invoke(companion) as List<*>
         Assert.assertTrue(cache.isInitialized())
         Assert.assertFalse("Expected registered related config providers", providers.isEmpty())
     }
 
     // endregion
+
+    /**
+     * 仅对指定的一组类采用“父加载器优先”以外的子优先加载，使其 `<clinit>`（及伴生对象构造）可在测试中重新执行一次。
+     * 其余类型（平台类、插件工具类等）仍委托父加载器，从而复用真实的扩展点与 `LazyValue`。
+     */
+    private class IsolatedClassLoader(
+        parent: ClassLoader,
+        private val childFirstClassNames: Set<String>,
+    ) : ClassLoader(parent) {
+        override fun loadClass(name: String, resolve: Boolean): Class<*> {
+            if (name !in childFirstClassNames) return super.loadClass(name, resolve)
+            synchronized(getClassLoadingLock(name)) {
+                findLoadedClass(name)?.let { return it }
+                val bytes = this.parent!!.getResourceAsStream(name.replace('.', '/') + ".class")?.use { it.readBytes() }
+                    ?: throw ClassNotFoundException(name)
+                val clazz = defineClass(name, bytes, 0, bytes.size)
+                if (resolve) resolveClass(clazz)
+                return clazz
+            }
+        }
+    }
 }
