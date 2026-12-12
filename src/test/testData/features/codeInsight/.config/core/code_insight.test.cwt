@@ -1,0 +1,27 @@
+types = {
+    type[test_loc_item] = {
+        path = "common/test_loc_items"
+        path_extension = .txt
+        localisation = {
+            ## primary
+            name = "$"
+            ## optional
+            desc = "$_desc"
+        }
+    }
+}
+
+test_loc_item = {
+    ## cardinality = 0..inf
+    title = localisation
+    ## cardinality = 0..inf
+    synced_title = localisation_synced
+    ## cardinality = 0..inf
+    mod_ref = <modifier>
+    ## cardinality = 0..inf
+    alias_name[modifier] = alias_match_left[modifier]
+}
+
+modifiers = {
+    pop_happiness = Pops
+}
