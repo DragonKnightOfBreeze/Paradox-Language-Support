@@ -13,7 +13,7 @@ import org.junit.runners.JUnit4
  * @see CwtConfigResolverService
  */
 @RunWith(JUnit4::class)
-@TestDataPath("/testData")
+@TestDataPath("\$CONTENT_ROOT/testData")
 class CwtConfigResolverServiceTest : BasePlatformTestCase() {
     override fun getTestDataPath() = "src/test/testData"
 

@@ -18,7 +18,7 @@ import java.nio.file.Path
  * @see CwtConfigFileService
  */
 @RunWith(JUnit4::class)
-@TestDataPath("/testData")
+@TestDataPath("\$CONTENT_ROOT/testData")
 class CwtConfigFileServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     override fun getTestDataPath() = "src/test/testData"
 

@@ -18,7 +18,7 @@ import org.junit.runners.JUnit4
  * @see ParadoxScopeMatchService
  */
 @RunWith(JUnit4::class)
-@TestDataPath("/testData")
+@TestDataPath("\$CONTENT_ROOT/testData")
 class ParadoxScopeMatchServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     override fun getTestDataPath() = "src/test/testData"
 

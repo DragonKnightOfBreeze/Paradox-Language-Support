@@ -18,7 +18,7 @@ import kotlin.test.assertNotEquals
  * @see CwtPsiService
  */
 @RunWith(JUnit4::class)
-@TestDataPath("/testData")
+@TestDataPath("\$CONTENT_ROOT/testData")
 class CwtPsiServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     override fun getTestDataPath() = "src/test/testData"
 

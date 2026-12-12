@@ -18,7 +18,7 @@ interface ChronicleDataPathService {
     val imagesTempPath: Path
     /** `~/.windea/chronicle/images/_tool` */
     val imagesToolCachePath: Path
-    /** `~/.windea/chronicle/lintResults` */
+    /** `~/.windea/chronicle/lint-results` */
     val lintResultsPath: Path
     /** `~/.windea/chronicle/external-tools` */
     val externalToolsPath: Path

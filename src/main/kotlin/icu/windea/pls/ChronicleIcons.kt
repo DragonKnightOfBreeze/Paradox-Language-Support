@@ -58,7 +58,7 @@ object ChronicleIcons {
         @JvmField val Column = AllIcons.Nodes.DataColumn
 
         @JvmField val Type = getIcon("/icons/nodes/semantic/type.svg")
-        @JvmField val DefinitionGroup = getIcon("icons/nodes/semantic/definitionGroup.svg")
+        @JvmField val DefinitionGroup = getIcon("/icons/nodes/semantic/definitionGroup.svg")
         @JvmField val Definition = getIcon("/icons/nodes/semantic/definition.svg")
         @JvmField val DefinitionSnippet = getIcon("/icons/nodes/semantic/definitionSnippet.svg")
         @JvmField val LocalisationGroup = getIcon("/icons/nodes/semantic/localisationGroup.svg")
@@ -92,8 +92,8 @@ object ChronicleIcons {
         @JvmField val Event = getIcon("/icons/nodes/semantic/event.svg")
 
         @JvmField val PathReference = AllIcons.FileTypes.Any_type
-        @JvmField val ShaderEffect = getIcon("icons/nodes/semantic/shaderEffect.svg")
-        @JvmField val MeshLocator = getIcon("icons/nodes/semantic/meshLocator.svg")
+        @JvmField val ShaderEffect = getIcon("/icons/nodes/semantic/shaderEffect.svg")
+        @JvmField val MeshLocator = getIcon("/icons/nodes/semantic/meshLocator.svg")
 
         @JvmStatic
         fun Definition(type: String?) = when (type) {

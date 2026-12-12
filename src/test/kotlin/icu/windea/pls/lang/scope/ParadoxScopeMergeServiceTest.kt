@@ -18,7 +18,7 @@ import org.junit.runners.JUnit4
  * @see ParadoxScopeMergeService
  */
 @RunWith(JUnit4::class)
-@TestDataPath("/testData")
+@TestDataPath("\$CONTENT_ROOT/testData")
 class ParadoxScopeMergeServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     override fun getTestDataPath() = "src/test/testData"
 

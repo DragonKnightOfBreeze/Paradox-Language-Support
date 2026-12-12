@@ -24,7 +24,7 @@ import org.junit.runners.JUnit4
  * @see ChronicleTestScope
  */
 @RunWith(JUnit4::class)
-@TestDataPath("/testData")
+@TestDataPath("\$CONTENT_ROOT/testData")
 class ChronicleHelloWorldTest : BasePlatformTestCase(), ChronicleTestScope {
     override fun getTestDataPath() = "src/test/testData"
 
