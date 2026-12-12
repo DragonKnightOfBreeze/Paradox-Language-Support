@@ -32,47 +32,68 @@ class ParadoxSelectDslSemanticTest : BasePlatformTestCase(), ChronicleTestScope 
     @After
     fun doTearDown() = clearIntegrationTest()
 
-    @Test
-    fun nameElement_and_nameFieldElement_variants() {
+    private fun configureDefinition(text: String = "k1 = { name = foo other = bar }"): ParadoxScriptProperty {
         markFileInfo(ParadoxGameType.Stellaris, "common/test_semantic_name_1.txt")
-        myFixture.configureByText(
-            "test_semantic_name_1.txt",
-            "k1 = { name = foo other = bar }"
-        )
-
+        myFixture.configureByText("test_semantic_name_1.txt", text)
         val file = myFixture.file as ParadoxScriptFile
         val k1 = selectScope { file.queryBy("k1").asProperty().one() }
         assertNotNull(k1)
-        val definition = k1!!
+        return k1!!
+    }
 
+    // region Name Element & Name Field
+
+    @Test
+    fun nameElement_nullField() {
+        val definition = configureDefinition()
         val nameElementNull = selectScope { definition.nameElement(null) }
         assertNotNull(nameElementNull)
         assertEquals("k1", nameElementNull!!.text)
-
-        val nameFieldNull = selectScope { definition.nameFieldElement(null) }
-        assertNull(nameFieldNull)
-
-        val nameFieldEmpty = selectScope { definition.nameFieldElement("") }
-        assertNull(nameFieldEmpty)
-
-        val nameFieldDash = selectScope { definition.nameFieldElement("-") }
-        assertNotNull(nameFieldDash)
-        assertTrue(nameFieldDash is ParadoxScriptBlock)
-
-        val nameFieldName = selectScope { definition.nameFieldElement("name") }
-        assertNotNull(nameFieldName)
-        assertEquals("foo", nameFieldName!!.value)
-
-        val nameElementName = selectScope { definition.nameElement("name") }
-        assertNotNull(nameElementName)
-        assertEquals("foo", (nameElementName as? ParadoxScriptProperty)?.value ?: nameElementName!!.text)
-
-        val nameFieldNotExists = selectScope { definition.nameFieldElement("not_exists") }
-        assertNull(nameFieldNotExists)
     }
 
     @Test
-    fun inline_simple() {
+    fun nameElement_namedField() {
+        val definition = configureDefinition()
+        val nameElementName = selectScope { definition.nameElement("name") }
+        assertNotNull(nameElementName)
+        assertEquals("foo", (nameElementName as? ParadoxScriptProperty)?.value ?: nameElementName!!.text)
+    }
+
+    @Test
+    fun nameFieldElement_nullOrEmpty() {
+        val definition = configureDefinition()
+        assertNull(selectScope { definition.nameFieldElement(null) })
+        assertNull(selectScope { definition.nameFieldElement("") })
+    }
+
+    @Test
+    fun nameFieldElement_dash() {
+        val definition = configureDefinition()
+        val nameFieldDash = selectScope { definition.nameFieldElement("-") }
+        assertNotNull(nameFieldDash)
+        assertTrue(nameFieldDash is ParadoxScriptBlock)
+    }
+
+    @Test
+    fun nameFieldElement_namedField() {
+        val definition = configureDefinition()
+        val nameFieldName = selectScope { definition.nameFieldElement("name") }
+        assertNotNull(nameFieldName)
+        assertEquals("foo", nameFieldName!!.value)
+    }
+
+    @Test
+    fun nameFieldElement_missingField() {
+        val definition = configureDefinition()
+        assertNull(selectScope { definition.nameFieldElement("not_exists") })
+    }
+
+    // endregion
+
+    // region Inline Script
+
+    @Test
+    fun inline_simpleValueUsage() {
         markFileInfo(ParadoxGameType.Stellaris, "common/inline_scripts/test/inline_script.txt")
         myFixture.configureByText("inline_script.txt", "k0 = v0")
 
@@ -83,6 +104,12 @@ class ParadoxSelectDslSemanticTest : BasePlatformTestCase(), ChronicleTestScope 
         assertNotNull(usage1)
         val inlined1 = selectScope { file1.queryBy("k0", inline = true).asProperty().one() }
         assertNotNull(inlined1)
+    }
+
+    @Test
+    fun inline_blockUsage() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/inline_scripts/test/inline_script.txt")
+        myFixture.configureByText("inline_script.txt", "k0 = v0")
 
         markFileInfo(ParadoxGameType.Stellaris, "common/test_2.txt")
         myFixture.configureByText("test_2.txt", "inline_script = { script = test/inline_script PARAM = var }")
@@ -286,4 +313,6 @@ class ParadoxSelectDslSemanticTest : BasePlatformTestCase(), ChronicleTestScope 
         assertEquals(1, ka.size)
         assertEquals(1, kb.size)
     }
+
+    // endregion
 }

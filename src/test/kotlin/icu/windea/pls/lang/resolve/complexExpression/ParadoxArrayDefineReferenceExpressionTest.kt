@@ -35,6 +35,8 @@ class ParadoxArrayDefineReferenceExpressionTest : ParadoxComplexExpressionTest()
         return markIncomplete(incomplete) { ParadoxArrayDefineReferenceExpression.resolve(text, null, configGroup) }
     }
 
+    // region Basic & Index Node
+
     @Test
     fun basic_test() {
         val s = "Namespace|Name|0"
@@ -60,6 +62,10 @@ class ParadoxArrayDefineReferenceExpressionTest : ParadoxComplexExpressionTest()
         assertTrue(indexNode is ParadoxStringLiteralNode)
         assertEquals("foo", indexNode!!.text)
     }
+
+    // endregion
+
+    // region Edge & Incomplete Cases
 
     @Test
     fun missingPipe_test() {
@@ -169,4 +175,6 @@ class ParadoxArrayDefineReferenceExpressionTest : ParadoxComplexExpressionTest()
         }
         exp.check(dsl)
     }
+
+    // endregion
 }

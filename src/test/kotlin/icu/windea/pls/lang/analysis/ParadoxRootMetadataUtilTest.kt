@@ -18,6 +18,8 @@ import kotlin.io.path.toPath
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")
 class ParadoxRootMetadataUtilTest : BasePlatformTestCase() {
+    // region Root Metadata Parsers
+
     @Test
     fun getLauncherSettingsJsonInfo() {
         val url = "/analysis/launcher-settings.test.json".toClasspathUrl()
@@ -52,4 +54,6 @@ class ParadoxRootMetadataUtilTest : BasePlatformTestCase() {
         Assert.assertNotNull(info.tags.orNull())
         Assert.assertNotNull(info.supportedVersion?.orNull())
     }
+
+    // endregion
 }

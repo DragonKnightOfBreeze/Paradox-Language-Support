@@ -36,6 +36,8 @@ class ParadoxNameFormatExpressionTest : ParadoxComplexExpressionTest() {
         return markIncomplete(incomplete) { ParadoxNameFormatExpression.resolve(text, null, configGroup, config) }
     }
 
+    // region Basic
+
     @Test
     fun basic_empire1_test() {
         val s = "{<eater_adj> {<patron_noun>}}"
@@ -150,7 +152,10 @@ class ParadoxNameFormatExpressionTest : ParadoxComplexExpressionTest() {
         exp.check(dsl)
     }
 
-    // Strict DSL checks — ensure Marker vs ErrorToken are strictly distinguished
+    // endregion
+
+    // region Strict DSL Checks
+    // ensure Marker vs ErrorToken are strictly distinguished
 
     @Test
     fun strict_braces_empty_test() {
@@ -590,4 +595,6 @@ class ParadoxNameFormatExpressionTest : ParadoxComplexExpressionTest() {
         }
         exp.check(dsl)
     }
+
+    // endregion
 }

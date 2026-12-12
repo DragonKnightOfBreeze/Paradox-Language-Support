@@ -27,7 +27,8 @@ class ParadoxScopeMergeServiceTest : BasePlatformTestCase(), ChronicleTestScope 
         markIntegrationTest()
         markRootDirectory("chronicle")
         markConfigDirectory("features/scope/.config")
-        initInjectedConfigGroups(project, ParadoxGameType.Stellaris) // on demand
+        // `features/scope/.config` 不含 `vic3` 目录，仅注入初始化可保证 `Vic3` 以空自定义作用域模型隔离前序测试缓存
+        initInjectedConfigGroups(project, ParadoxGameType.Stellaris, ParadoxGameType.Vic3) // on demand
     }
 
     @After

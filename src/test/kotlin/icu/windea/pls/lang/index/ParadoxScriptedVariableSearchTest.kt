@@ -62,28 +62,23 @@ class ParadoxScriptedVariableSearchTest : BasePlatformTestCase(), ChronicleTestS
     }
 
     @Test
-    fun test_Local_withOverride() {
+    fun test_Local_findFirst() {
         configureMarkedFile("features/index/common/test/local_vars.test.txt")
 
-        run {
-            val element = myFixture.file.findElementAt(myFixture.caretOffset)!!
-            val selector = ParadoxScriptedVariableSearch.selector(project, element)
-            val result = ParadoxScriptedVariableSearch.searchLocal(null, selector).findFirst()
-            Assert.assertEquals("0", result?.value)
-        }
-        // NOTE 无法通过 - 使用 `find()` 进行查询时，不会在同文件中适用后续覆盖（这是在解析引用级别处理的）
-        // run {
-        //     val element = myFixture.file.findElementAt(myFixture.caretOffset)!!
-        //     val selector = ParadoxScriptedVariableSearch.selector(project, element)
-        //     val result = ParadoxScriptedVariableSearch.searchLocal(null, selector).find()
-        //     Assert.assertEquals("1", result?.value)
-        // }
-        run {
-            val element = myFixture.file.findElementAt(myFixture.caretOffset)!!
-            val selector = ParadoxScriptedVariableSearch.selector(project, element)
-            val result = ParadoxScriptedVariableSearch.searchLocal(null, selector).findAll().lastOrNull()
-            Assert.assertEquals("1", result?.value)
-        }
+        val element = myFixture.file.findElementAt(myFixture.caretOffset)!!
+        val selector = ParadoxScriptedVariableSearch.selector(project, element)
+        val result = ParadoxScriptedVariableSearch.searchLocal(null, selector).findFirst()
+        Assert.assertEquals("0", result?.value)
+    }
+
+    @Test
+    fun test_Local_findAll() {
+        configureMarkedFile("features/index/common/test/local_vars.test.txt")
+
+        val element = myFixture.file.findElementAt(myFixture.caretOffset)!!
+        val selector = ParadoxScriptedVariableSearch.selector(project, element)
+        val result = ParadoxScriptedVariableSearch.searchLocal(null, selector).findAll().lastOrNull()
+        Assert.assertEquals("1", result?.value)
     }
 
     // endregion

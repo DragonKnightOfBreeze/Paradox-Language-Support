@@ -36,6 +36,8 @@ class ParadoxValueFieldExpressionTest : ParadoxComplexExpressionTest(), Chronicl
         return markIncomplete(incomplete) { ParadoxValueFieldExpression.resolve(text, null, configGroup) }
     }
 
+    // region Basic & Nested
+
     @Test
     fun testTrigger() {
         val s = "trigger:some_trigger"
@@ -222,6 +224,10 @@ class ParadoxValueFieldExpressionTest : ParadoxComplexExpressionTest(), Chronicl
         }
         exp.check(dsl)
     }
+
+    // endregion
+
+    // region Arguments
 
     @Test
     fun forArgument_test() {
@@ -512,6 +518,10 @@ class ParadoxValueFieldExpressionTest : ParadoxComplexExpressionTest(), Chronicl
         exp.check(dsl)
     }
 
+    // endregion
+
+    // region Nested Dynamic Value
+
     @Test
     fun nestedDynamicValueExpression_simple_test() {
         val s = "this.event_target:target"
@@ -683,4 +693,6 @@ class ParadoxValueFieldExpressionTest : ParadoxComplexExpressionTest(), Chronicl
         }
         exp.check(dsl)
     }
+
+    // endregion
 }

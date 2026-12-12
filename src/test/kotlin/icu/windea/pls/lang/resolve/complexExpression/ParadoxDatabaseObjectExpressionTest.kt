@@ -34,6 +34,8 @@ class ParadoxDatabaseObjectExpressionTest : ParadoxComplexExpressionTest() {
         return markIncomplete(incomplete) { ParadoxDatabaseObjectExpression.resolve(text, null, configGroup) }
     }
 
+    // region Basic & Empty
+
     @Test
     fun basic_twoSegments_test() {
         val s = "civic:some_civic"
@@ -93,4 +95,6 @@ class ParadoxDatabaseObjectExpressionTest : ParadoxComplexExpressionTest() {
         }
         exp.check(dsl)
     }
+
+    // endregion
 }

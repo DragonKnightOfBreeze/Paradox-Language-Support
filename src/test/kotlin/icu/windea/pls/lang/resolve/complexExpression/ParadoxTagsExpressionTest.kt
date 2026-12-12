@@ -37,6 +37,8 @@ class ParadoxTagsExpressionTest : ParadoxComplexExpressionTest() {
         return markIncomplete(incomplete) { ParadoxTagsExpression.resolve(text, null, configGroup, config) }
     }
 
+    // region Basic & Negated
+
     @Test
     fun basic_test() {
         val s = "tag1,tag2"
@@ -201,6 +203,10 @@ class ParadoxTagsExpressionTest : ParadoxComplexExpressionTest() {
         exp.check(dsl)
     }
 
+    // endregion
+
+    // region Edge & Incomplete Cases
+
     @Test
     fun empty_test() {
         Assert.assertNull(resolve("", ParadoxGameType.Stellaris, incomplete = false))
@@ -254,4 +260,6 @@ class ParadoxTagsExpressionTest : ParadoxComplexExpressionTest() {
         }
         exp.check(dsl)
     }
+
+    // endregion
 }

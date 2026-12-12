@@ -35,6 +35,8 @@ class ParadoxVariableFieldExpressionTest : ParadoxComplexExpressionTest(), Chron
         return markIncomplete(incomplete) { ParadoxVariableFieldExpression.resolve(text, null, configGroup) }
     }
 
+    // region Basic
+
     @Test
     fun basic_chain_test() {
         val s = "root.owner.some_variable"
@@ -73,6 +75,10 @@ class ParadoxVariableFieldExpressionTest : ParadoxComplexExpressionTest(), Chron
         }
         exp.check(dsl)
     }
+
+    // endregion
+
+    // region Nested Dynamic Value
 
     @Test
     fun nestedDynamicValueExpression_simple_test() {
@@ -216,4 +222,6 @@ class ParadoxVariableFieldExpressionTest : ParadoxComplexExpressionTest(), Chron
         }
         exp.check(dsl)
     }
+
+    // endregion
 }

@@ -10,6 +10,7 @@ import icu.windea.pls.images.ImageDescriptor
 import icu.windea.pls.images.ImageRenderService
 import icu.windea.pls.model.policies.ImageRenderFailurePolicy
 import icu.windea.pls.test.ChronicleTestScope
+import org.junit.After
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -38,6 +39,13 @@ class ParadoxImageServiceTest : BasePlatformTestCase(), ChronicleTestScope {
         addAdditionalAllowedRoots(Path.of("src", "test", "testData"))
     }
 
+    @After
+    fun doTearDown() {
+        root.deleteQuietly(recursive = true)
+    }
+
+    // region isImageFile
+
     @Test
     fun isImageFile_test() {
         val imagePath = Path.of("src/test/testData/images/mod_unknown.png")
@@ -49,6 +57,10 @@ class ParadoxImageServiceTest : BasePlatformTestCase(), ChronicleTestScope {
         val textFile = VfsUtil.findFileByIoFile(textPath.toFile(), true) ?: error("Cannot find file: $textPath")
         Assert.assertFalse(ParadoxImageService.isImageFile(textFile))
     }
+
+    // endregion
+
+    // region resolveByFile
 
     @Test
     fun resolveByFile_png_test() {
@@ -114,6 +126,10 @@ class ParadoxImageServiceTest : BasePlatformTestCase(), ChronicleTestScope {
 
     private fun findFile(path: Path) = VfsUtil.findFileByIoFile(path.toFile(), true) ?: error("Cannot find file: $path")
 
+    // endregion
+
+    // region resolveUrl
+
     @Test
     fun resolveUrl_noRenderRequired_test() {
         val source = root.resolve("no-render.png")
@@ -170,6 +186,8 @@ class ParadoxImageServiceTest : BasePlatformTestCase(), ChronicleTestScope {
         Assert.assertEquals(ImageRenderService.getInstance().getPlaceholderImagePath().absolutePathString(), url)
         Assert.assertTrue(Files.isRegularFile(ImageRenderService.getInstance().getPlaceholderImagePath()))
     }
+
+    // endregion
 
     private fun createBrokenRequest(name: String): ImageDescriptor {
         val source = root.resolve("$name-source.png")

@@ -37,6 +37,8 @@ class ParadoxDynamicValueExpressionTest : ParadoxComplexExpressionTest() {
         return markIncomplete(incomplete) { ParadoxDynamicValueExpression.resolve(text, null, configGroup, configs) }
     }
 
+    // region Basic
+
     @Test
     fun basic_withoutScopeSuffix_test() {
         val s = "some_variable"
@@ -80,6 +82,10 @@ class ParadoxDynamicValueExpressionTest : ParadoxComplexExpressionTest() {
         exp.check(dsl)
     }
 
+    // endregion
+
+    // region Incomplete & Empty
+
     @Test
     fun incomplete_withFollowingAt_test() {
         val s = "some_variable@"
@@ -120,4 +126,6 @@ class ParadoxDynamicValueExpressionTest : ParadoxComplexExpressionTest() {
         }
         exp.check(dsl)
     }
+
+    // endregion
 }
