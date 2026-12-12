@@ -75,7 +75,7 @@ object ParadoxConditionalStatementManipulationService {
      * # before
      * [[PARAM] PARAM = $PARAM$ ]
      *
-     * # before
+     * # after
      * PARAM = $PARAM|no$
      * ```
      */
@@ -100,7 +100,7 @@ object ParadoxConditionalStatementManipulationService {
      * # before
      * PARAM = $PARAM|no$
      *
-     * # before
+     * # after
      * [[PARAM] PARAM = $PARAM$ ]
      * ```
      */

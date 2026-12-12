@@ -216,7 +216,7 @@ object ParadoxScopeCallStatementManipulationService {
      * 判断 [element] 是否可以转换为链式形式。
      *
      * 说明：
-     * - [element] 必须是嵌套形式。参见 [isSafeForm]。
+     * - [element] 必须是嵌套形式。参见 [isNestedForm]。
      *
      * @see ParadoxLinkedExpression
      */

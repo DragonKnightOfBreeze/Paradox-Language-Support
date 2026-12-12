@@ -20,8 +20,8 @@ import icu.windea.pls.localisation.ParadoxLocalisationLanguage
 import icu.windea.pls.model.policies.ParadoxLocalisationGenerationStrategy as LocalisationGenerationStrategy
 
 object ParadoxLocalisationGenerationService {
-    val fileLocaleKey = createKey<CwtLocaleConfig>("chronicle.localiation.generation.file.locale")
-    val fileTooltipKey = createKey<String>("chronicle.localiation.generation.file.tooltip")
+    val fileLocaleKey = createKey<CwtLocaleConfig>("chronicle.localisation.generation.file.locale")
+    val fileTooltipKey = createKey<String>("chronicle.localisation.generation.file.tooltip")
 
     fun createContext(file: PsiFile, locale: CwtLocaleConfig, tooltip: String?, elements: List<ParadoxLocalisationGenerationElement.Item>): ParadoxLocalisationGenerationContext {
         val newChildren = mutableListOf<ParadoxLocalisationGenerationContext>()

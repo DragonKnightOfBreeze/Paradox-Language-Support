@@ -17,7 +17,7 @@ import org.junit.runners.JUnit4
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")
-class ParadoxDefinitionInfoHintsProviderTest : DeclarativeInlayHintsProviderTestCase(), ChronicleTestScope {
+class ParadoxDefinitionReferenceInfoHintsProviderTest : DeclarativeInlayHintsProviderTestCase(), ChronicleTestScope {
     override fun getTestDataPath() = "src/test/testData"
 
     @Before
