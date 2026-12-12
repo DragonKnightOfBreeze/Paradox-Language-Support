@@ -1,0 +1,36 @@
+l_simp_chinese:
+ # === Group 1: Contiguous Prefix Aggregation & Neighbor Window ===
+ coruscant_intro:0 "银河共和国星区简报"
+ coruscant_senate_name:0 "银河议会"
+ coruscant_senate_plural:0 "银河议会诸席"
+ coruscant_senate_desc:0 "§L在科洛桑的议会大厅中，来自数千星系的代表围绕[Root.GetName]与['concept_galactic_senate', 议会宪章]展开辩论。§!"
+ coruscant_senate_tt:0 "§Y警告§!：位于[Root.GetName]的$COUNT|G$名特使可产生£unity£['concept_galactic_senate', 凝聚力]。"
+ coruscant_senate_effects:0 "提升议会外交影响力并稳定核心星区。"
+ coruscant_senate_warning:0 "议会否决权尚未生效。"
+
+ # === Group 2: Dotted Namespaces & Cascade Parameter / Concept Resolution ===
+ outer_rim.1.title:0 "来自$outer_rim_relay_hop1|G$的全息通讯"
+ outer_rim.1.desc:0 "在['alias_kyber_resonance', 共鸣]与['concept_jedi_archive']生效期间，凯伯配额达到$@kyber_quota$单位，并伴随$UNRESOLVED_RUNTIME$。"
+ outer_rim.1.a:0 "保持全部超空间中继在线。"
+ outer_rim.1.b:0 "派遣$outer_rim_envoy_title$前往[Root.GetName]核查。"
+ outer_rim.2.title:0 "外环星域的边境警报"
+ outer_rim.2.desc:0 "参考['concept_kyber_attunement']记录，前哨站报告$outer_rim_cycle_a$与$outer_rim_self_loop$异常波动。"
+ outer_rim.2.a:0 "封锁科洛桑外围航道。"
+
+ # === Group 3: Multi-Type Interleaving & Heterogeneous Prefixes ===
+ trait_force_sensitive:0 "原力敏感"
+ edict_hyperspace_patrol:0 "超空间巡逻法令"
+ building_jedi_temple:0 "绝地圣殿"
+ job_padawan_scholar:0 "绝地学徒"
+ ap_guardians_of_peace:0 "银河和平守护者"
+ kamino_cloning_alert:0 "卡米诺克隆设施报告：$COUNT|G$批新兵即将就绪。"
+ trait_force_sensitive_desc:0 "§L少数个体能够感知原力的细微波动，从而在星海危机中预见先机。§!"
+ building_jedi_temple_desc:0 "在科洛桑圣殿高塔中研习原力之道与银河史册。"
+
+ # === Group 4: Long Text, Escape Boundaries, Non-Processable & Memory Anchors ===
+ job_padawan_scholar_desc:0 "协助绝地大师整理['concept_jedi_archive']并维护超空间信标。"
+ edict_hyperspace_patrol_desc:0 "法令备注：跨越[Root.GetHomeWorldName]保留\"超空间航标日志\"。共和国巡逻舰队将持续监控外环星域的跃迁信标、归档衰减的绝地全息密电、协调各个边境星系的超空间航道封锁线、同步银河议会舰队补给清单，并在不中断科洛桑行星护盾维护工程的情况下核验各星区驻防密令与星际补给线通行密钥，确保前哨站在任何星区动荡期间维持稳定联络与紧急避险秩序，同时向议会防御委员会呈交季度巡检报告。"
+ holocron_archive_log:0 "全息记录：\"星图坐标已封存\"。\n第二行：请将[Root.GetName]的加密回执转交绝地最高议会。"
+ beskar_icon_only_marker:0 "£alloys£$BESKAR_YIELD$"
+ naboo_diplomatic_note:0 "纳布使团已核对['concept_galactic_senate']条文，等待最终批复。"
+ coruscant_outro:0 "传输结束。"

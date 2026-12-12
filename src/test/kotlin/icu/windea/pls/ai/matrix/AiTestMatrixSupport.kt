@@ -99,53 +99,57 @@ object AiTestDatasets {
         gameType = ParadoxGameType.Stellaris,
         supportFiles = listOf(
             DatasetFileSpec(
-                sourceRelPath = "ai/stellaris_localisation/common/scripted_variables/ai_test_variables.txt",
-                projectRelPath = "common/scripted_variables/ai_test_variables.txt",
+                sourceRelPath = "ai/stellaris_localisation/common/scripted_variables/coruscant_variables.txt",
+                projectRelPath = "common/scripted_variables/coruscant_variables.txt",
             ),
             DatasetFileSpec(
-                sourceRelPath = "ai/stellaris_localisation/common/game_concepts/ai_test_concepts.txt",
-                projectRelPath = "common/game_concepts/ai_test_concepts.txt",
+                sourceRelPath = "ai/stellaris_localisation/common/game_concepts/coruscant_concepts.txt",
+                projectRelPath = "common/game_concepts/coruscant_concepts.txt",
             ),
             DatasetFileSpec(
-                sourceRelPath = "ai/stellaris_localisation/common/traits/ai_test_traits.txt",
-                projectRelPath = "common/traits/ai_test_traits.txt",
+                sourceRelPath = "ai/stellaris_localisation/common/traits/coruscant_traits.txt",
+                projectRelPath = "common/traits/coruscant_traits.txt",
             ),
             DatasetFileSpec(
-                sourceRelPath = "ai/stellaris_localisation/common/edicts/ai_test_edicts.txt",
-                projectRelPath = "common/edicts/ai_test_edicts.txt",
+                sourceRelPath = "ai/stellaris_localisation/common/edicts/coruscant_edicts.txt",
+                projectRelPath = "common/edicts/coruscant_edicts.txt",
             ),
             DatasetFileSpec(
-                sourceRelPath = "ai/stellaris_localisation/common/buildings/ai_test_buildings.txt",
-                projectRelPath = "common/buildings/ai_test_buildings.txt",
+                sourceRelPath = "ai/stellaris_localisation/common/buildings/coruscant_buildings.txt",
+                projectRelPath = "common/buildings/coruscant_buildings.txt",
             ),
             DatasetFileSpec(
-                sourceRelPath = "ai/stellaris_localisation/common/pop_jobs/ai_test_jobs.txt",
-                projectRelPath = "common/pop_jobs/ai_test_jobs.txt",
+                sourceRelPath = "ai/stellaris_localisation/common/pop_jobs/coruscant_jobs.txt",
+                projectRelPath = "common/pop_jobs/coruscant_jobs.txt",
             ),
             DatasetFileSpec(
-                sourceRelPath = "ai/stellaris_localisation/common/ascension_perks/ai_test_perks.txt",
-                projectRelPath = "common/ascension_perks/ai_test_perks.txt",
+                sourceRelPath = "ai/stellaris_localisation/common/ascension_perks/coruscant_perks.txt",
+                projectRelPath = "common/ascension_perks/coruscant_perks.txt",
             ),
             DatasetFileSpec(
-                sourceRelPath = "ai/stellaris_localisation/events/ai_test_events.txt",
-                projectRelPath = "events/ai_test_events.txt",
+                sourceRelPath = "ai/stellaris_localisation/events/outer_rim_events.txt",
+                projectRelPath = "events/outer_rim_events.txt",
             ),
             DatasetFileSpec(
-                sourceRelPath = "ai/stellaris_localisation/localisation/english/ai_fixture_references_l_english.yml",
-                projectRelPath = "localisation/english/ai_fixture_references_l_english.yml",
+                sourceRelPath = "ai/stellaris_localisation/localisation/english/outer_rim_references_l_english.yml",
+                projectRelPath = "localisation/english/outer_rim_references_l_english.yml",
             ),
             DatasetFileSpec(
-                sourceRelPath = "ai/stellaris_localisation/localisation/simp_chinese/ai_fixture_references_l_simp_chinese.yml",
-                projectRelPath = "localisation/simp_chinese/ai_fixture_references_l_simp_chinese.yml",
+                sourceRelPath = "ai/stellaris_localisation/localisation/simp_chinese/outer_rim_references_l_simp_chinese.yml",
+                projectRelPath = "localisation/simp_chinese/outer_rim_references_l_simp_chinese.yml",
             ),
             DatasetFileSpec(
-                sourceRelPath = "ai/stellaris_localisation/localisation/english/ai_fixture_l_english.yml",
-                projectRelPath = "localisation/english/ai_fixture_l_english.yml",
+                sourceRelPath = "ai/stellaris_localisation/localisation/english/outer_rim_l_english.yml",
+                projectRelPath = "localisation/english/outer_rim_l_english.yml",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/stellaris_localisation/localisation/japanese/outer_rim_l_japanese.yml",
+                projectRelPath = "localisation/japanese/outer_rim_l_japanese.yml",
             ),
         ),
         targetFile = DatasetFileSpec(
-            sourceRelPath = "ai/stellaris_localisation/localisation/simp_chinese/ai_fixture_l_simp_chinese.yml",
-            projectRelPath = "localisation/simp_chinese/ai_fixture_l_simp_chinese.yml",
+            sourceRelPath = "ai/stellaris_localisation/localisation/simp_chinese/outer_rim_l_simp_chinese.yml",
+            projectRelPath = "localisation/simp_chinese/outer_rim_l_simp_chinese.yml",
         ),
         operation = LocalisationAiOperation.TRANSLATE,
         targetLocaleId = ParadoxLocaleManager.ID_FALLBACK,
@@ -188,6 +192,7 @@ object AiTestDatasets {
         expectedRichTextFeatures = setOf(
             LocalisationAiRichTextFeature.PARAMETER,
             LocalisationAiRichTextFeature.COMMAND,
+            LocalisationAiRichTextFeature.ICON,
         ),
     )
 
@@ -221,31 +226,10 @@ object AiTestDatasets {
         ),
     )
 
-    val STELLARIS_WILDERNESS = LocalisationAiTestDataset(
-        id = "stellaris-wilderness",
-        rootRelPath = "ai",
-        configRelPath = null,
-        gameType = ParadoxGameType.Stellaris,
-        supportFiles = emptyList(),
-        targetFile = DatasetFileSpec(
-            sourceRelPath = "ai/wilderness_l_simp_chinese_stellaris.test.yml",
-            projectRelPath = "localisation/simp_chinese/wilderness_l_simp_chinese.yml",
-        ),
-        operation = LocalisationAiOperation.TRANSLATE,
-        targetLocaleId = ParadoxLocaleManager.ID_FALLBACK,
-        sampleLimit = 4,
-        expectedRichTextFeatures = setOf(
-            LocalisationAiRichTextFeature.COLORFUL_TEXT,
-            LocalisationAiRichTextFeature.ICON,
-            LocalisationAiRichTextFeature.CONCEPT_COMMAND,
-        ),
-    )
-
     val all: List<LocalisationAiTestDataset> = listOf(
         STELLARIS_LOCALISATION,
         HOI4_LOCALISATION,
         VIC3_LOCALISATION,
-        STELLARIS_WILDERNESS,
     )
 }
 

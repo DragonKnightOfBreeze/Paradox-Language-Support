@@ -6,7 +6,10 @@ import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.ai.context.AiContextManager
 import icu.windea.pls.ai.localisation.context.contributors.LocalisationConceptResolutionContextContributor
+import icu.windea.pls.ai.localisation.context.contributors.LocalisationKeyNamespaceContextContributor
+import icu.windea.pls.ai.localisation.context.contributors.LocalisationMemoryContextContributor
 import icu.windea.pls.ai.localisation.context.contributors.LocalisationMetadataContextContributor
+import icu.windea.pls.ai.localisation.context.contributors.LocalisationNeighborContextContributor
 import icu.windea.pls.ai.localisation.context.contributors.LocalisationOtherLocaleContextContributor
 import icu.windea.pls.ai.localisation.context.contributors.LocalisationParameterResolutionContextContributor
 import icu.windea.pls.ai.localisation.context.contributors.LocalisationRichTextSyntaxContextContributor
@@ -41,6 +44,14 @@ import java.nio.file.Path
  *
  * @see LocalisationAiContextContributorRegistry
  * @see AiContextManager
+ * @see LocalisationMetadataContextContributor
+ * @see LocalisationKeyNamespaceContextContributor
+ * @see LocalisationNeighborContextContributor
+ * @see LocalisationMemoryContextContributor
+ * @see LocalisationOtherLocaleContextContributor
+ * @see LocalisationParameterResolutionContextContributor
+ * @see LocalisationConceptResolutionContextContributor
+ * @see LocalisationRichTextSyntaxContextContributor
  */
 @RunWith(JUnit4::class)
 @TestDataPath($$"$CONTENT_ROOT/testData")
@@ -57,17 +68,65 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
         clearIntegrationTest()
     }
 
+    // region Metadata, Namespace, Neighbor & Memory Contributors
+
     @Test
-    fun collect_metadataNamespacesNeighborsAndMemory() {
-        markFileInfo(ParadoxGameType.Stellaris, "localisation/simp_chinese/wilderness_l_simp_chinese.yml")
+    fun collect_metadataIncludesFilePathAndLocalesWhenInjected() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/simp_chinese/sector_brief_l_simp_chinese.yml")
         val psiFile = myFixture.configureByText(
-            "wilderness_l_simp_chinese.yml",
+            "sector_brief_l_simp_chinese.yml",
+            """
+            l_simp_chinese:
+             sector_survey: "星区勘测"
+            """.trimIndent(),
+        ) as ParadoxLocalisationFile
+
+        val contexts = runSmartReadAction {
+            ParadoxLocalisationFileManipulationService.localisations(psiFile)
+                .map { ParadoxLocalisationManipulationContext.create(it) }
+                .toList()
+        }
+        val result = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = psiFile,
+                    allContexts = contexts,
+                    batchContexts = contexts,
+                    targetLocale = CwtLocaleConfig.resolveFallback(),
+                    options = LocalisationAiContextOptions(
+                        includeKeyNamespaceHints = false,
+                        includeNeighborEntries = false,
+                        includeOtherLocaleReferences = false,
+                        includeRichTextSyntaxNotes = false,
+                        includeSyntheticMemory = false,
+                        includeParameterResolutions = false,
+                        includeConceptResolutions = false,
+                    ),
+                ),
+                contributors = listOf(LocalisationMetadataContextContributor.DEFAULT),
+            )
+        }
+
+        val metadataText = result.formatSections(LocalisationAiContextSections.METADATA)
+        Assert.assertTrue(metadataText.contains("Stellaris (stellaris)"))
+        Assert.assertFalse(metadataText.contains("- Mod:"))
+        Assert.assertTrue(metadataText.contains("localisation/simp_chinese/sector_brief_l_simp_chinese.yml"))
+        Assert.assertTrue(metadataText.contains("- Source locale:"))
+        Assert.assertTrue(metadataText.contains("- Target locale:"))
+    }
+
+    @Test
+    fun collect_keyNamespaceHintsAggregatesPrefixAndSuffixRoles() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/simp_chinese/sector_brief_l_simp_chinese.yml")
+        val psiFile = myFixture.configureByText(
+            "sector_brief_l_simp_chinese.yml",
             """
             l_simp_chinese:
              intro_header: "Intro"
-             origin_wilderness: "生体荒野"
-             origin_wilderness_desc: "荒野描述"
-             origin_wilderness_tt: "提示信息"
+             sector_survey: "星区勘测"
+             sector_survey_desc: "勘测描述"
+             sector_survey_tt: "提示信息"
              outro_footer: "Outro"
             """.trimIndent(),
         ) as ParadoxLocalisationFile
@@ -77,18 +136,7 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
                 .map { ParadoxLocalisationManipulationContext.create(it) }
                 .toList()
         }
-        val batchContexts = allContexts.subList(1, 4) // origin_wilderness*
-        val anchors = listOf(
-            LocalisationAiMemoryAnchor("k_old_1", "Old 1", "旧 1"),
-            LocalisationAiMemoryAnchor("k_old_2", "Old 2", "旧 2"),
-            LocalisationAiMemoryAnchor("k_old_3", "Old 3", "旧 3"),
-        )
-        val options = LocalisationAiContextOptions(
-            neighborWindowSize = 1,
-            maxMemoryAnchors = 2,
-            includeOtherLocaleReferences = false,
-        )
-
+        val batchContexts = allContexts.subList(1, 4) // sector_survey*
         val result = runBlocking {
             AiContextManager.collect(
                 LocalisationAiContextRequest(
@@ -96,30 +144,129 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
                     file = psiFile,
                     allContexts = allContexts,
                     batchContexts = batchContexts,
-                    targetLocale = CwtLocaleConfig.resolveFallback(),
-                    memoryAnchors = anchors,
-                    options = options,
+                    options = LocalisationAiContextOptions(
+                        includeMetadata = false,
+                        includeNeighborEntries = false,
+                        includeOtherLocaleReferences = false,
+                        includeRichTextSyntaxNotes = false,
+                        includeSyntheticMemory = false,
+                        includeParameterResolutions = false,
+                        includeConceptResolutions = false,
+                    ),
                 ),
-                contributors = LocalisationAiContextContributorRegistry.entries,
+                contributors = listOf(LocalisationKeyNamespaceContextContributor.DEFAULT),
             )
         }
 
-        val contextText = result.formatSections(LocalisationAiContextSections.METADATA, LocalisationAiContextSections.CONTEXT, LocalisationAiContextSections.MEMORY)
-        Assert.assertTrue(contextText.contains("Stellaris (stellaris)"))
-        Assert.assertTrue(contextText.contains("localisation/simp_chinese/wilderness_l_simp_chinese.yml"))
-        Assert.assertTrue(contextText.contains("origin_* (3)"))
+        val contextText = result.formatSections(LocalisationAiContextSections.CONTEXT)
+        Assert.assertTrue(contextText.contains("sector_* (3)"))
         Assert.assertTrue(contextText.contains("`_desc`"))
         Assert.assertTrue(contextText.contains("`_tt`"))
+    }
+
+    @Test
+    fun collect_neighborEntriesIncludesWindowAndExcludesBatchKeys() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/simp_chinese/sector_brief_l_simp_chinese.yml")
+        val psiFile = myFixture.configureByText(
+            "sector_brief_l_simp_chinese.yml",
+            """
+            l_simp_chinese:
+             intro_header: "Intro"
+             sector_survey: "星区勘测"
+             sector_survey_desc: "勘测描述"
+             sector_survey_tt: "提示信息"
+             outro_footer: "Outro"
+            """.trimIndent(),
+        ) as ParadoxLocalisationFile
+
+        val allContexts = runSmartReadAction {
+            ParadoxLocalisationFileManipulationService.localisations(psiFile)
+                .map { ParadoxLocalisationManipulationContext.create(it) }
+                .toList()
+        }
+        val batchContexts = allContexts.subList(1, 4) // sector_survey*
+        val result = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = psiFile,
+                    allContexts = allContexts,
+                    batchContexts = batchContexts,
+                    options = LocalisationAiContextOptions(
+                        includeMetadata = false,
+                        includeKeyNamespaceHints = false,
+                        neighborWindowSize = 1,
+                        includeOtherLocaleReferences = false,
+                        includeRichTextSyntaxNotes = false,
+                        includeSyntheticMemory = false,
+                        includeParameterResolutions = false,
+                        includeConceptResolutions = false,
+                    ),
+                ),
+                contributors = listOf(LocalisationNeighborContextContributor.DEFAULT),
+            )
+        }
+
+        val contextText = result.formatSections(LocalisationAiContextSections.CONTEXT)
         Assert.assertTrue(contextText.contains("[before] intro_header: \"Intro\""))
         Assert.assertTrue(contextText.contains("[after] outro_footer: \"Outro\""))
-        Assert.assertFalse(contextText.contains("[before] origin_wilderness"))
-        // 仅保留末尾 maxMemoryAnchors = 2 条锚点
-        Assert.assertFalse(contextText.contains("k_old_1"))
-        Assert.assertTrue(contextText.contains("k_old_2: \"Old 2\" -> \"旧 2\""))
-        Assert.assertTrue(contextText.contains("k_old_3: \"Old 3\" -> \"旧 3\""))
-        // 纯文本批次不应注入任何富文本语法提示
-        Assert.assertEquals("", result.formatSections(LocalisationAiContextSections.SYNTAX_NOTES))
+        Assert.assertFalse(contextText.contains("[before] sector_survey"))
     }
+
+    @Test
+    fun collect_memoryAnchorsRetainsTailWithinLimit() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/simp_chinese/sector_brief_l_simp_chinese.yml")
+        val psiFile = myFixture.configureByText(
+            "sector_brief_l_simp_chinese.yml",
+            """
+            l_simp_chinese:
+             sector_survey: "星区勘测"
+            """.trimIndent(),
+        ) as ParadoxLocalisationFile
+
+        val contexts = runSmartReadAction {
+            ParadoxLocalisationFileManipulationService.localisations(psiFile)
+                .map { ParadoxLocalisationManipulationContext.create(it) }
+                .toList()
+        }
+        val anchors = listOf(
+            LocalisationAiMemoryAnchor("k_old_1", "Old 1", "旧 1"),
+            LocalisationAiMemoryAnchor("k_old_2", "Old 2", "旧 2"),
+            LocalisationAiMemoryAnchor("k_old_3", "Old 3", "旧 3"),
+        )
+        val result = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = psiFile,
+                    allContexts = contexts,
+                    batchContexts = contexts,
+                    memoryAnchors = anchors,
+                    options = LocalisationAiContextOptions(
+                        includeMetadata = false,
+                        includeKeyNamespaceHints = false,
+                        includeNeighborEntries = false,
+                        includeOtherLocaleReferences = false,
+                        includeRichTextSyntaxNotes = false,
+                        maxMemoryAnchors = 2,
+                        includeParameterResolutions = false,
+                        includeConceptResolutions = false,
+                    ),
+                ),
+                contributors = listOf(LocalisationMemoryContextContributor.DEFAULT),
+            )
+        }
+
+        val memoryText = result.formatSections(LocalisationAiContextSections.MEMORY)
+        // 仅保留末尾 maxMemoryAnchors = 2 条锚点
+        Assert.assertFalse(memoryText.contains("k_old_1"))
+        Assert.assertTrue(memoryText.contains("k_old_2: \"Old 2\" -> \"旧 2\""))
+        Assert.assertTrue(memoryText.contains("k_old_3: \"Old 3\" -> \"旧 3\""))
+    }
+
+    // endregion
+
+    // region Other Locale References
 
     @Test
     fun collect_otherLocaleReferencesFromSearch() {
@@ -129,8 +276,8 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
             "ref_l_english.yml",
             """
             l_english:
-             origin_wilderness: "Wilderness"
-             origin_wilderness_desc: "A living biosphere."
+             survey_directive: "Survey Directive"
+             survey_directive_desc: "A planetary survey directive."
             """.trimIndent(),
         )
 
@@ -139,8 +286,8 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
             "ref_l_simp_chinese.yml",
             """
             l_simp_chinese:
-             origin_wilderness: "生体荒野"
-             origin_wilderness_desc: "活体生态圈。"
+             survey_directive: "星区勘测指令"
+             survey_directive_desc: "行星勘测指令说明。"
             """.trimIndent(),
         ) as ParadoxLocalisationFile
 
@@ -173,8 +320,8 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
         }
 
         val contextText = result.formatSections(LocalisationAiContextSections.CONTEXT)
-        Assert.assertTrue(contextText.contains("[l_english] origin_wilderness: \"Wilderness\""))
-        Assert.assertFalse(contextText.contains("origin_wilderness_desc"))
+        Assert.assertTrue(contextText.contains("[l_english] survey_directive: \"Survey Directive\""))
+        Assert.assertFalse(contextText.contains("survey_directive_desc"))
     }
 
     @Test
@@ -295,6 +442,10 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
             settingsState.preferredLocale = oldPreferred
         }
     }
+
+    // endregion
+
+    // region Parameter & Rich Text Syntax Contributors
 
     @Test
     fun collect_parameterResolution_selfReferenceDoesNotLeakTargetLocaleText() {
@@ -669,6 +820,10 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
         }
     }
 
+    // endregion
+
+    // region Concept Resolution & Mod Metadata
+
     @Test
     fun collect_stellarisConceptResolution_aliasAndTooltipOverride() {
         val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.STELLARIS_LOCALISATION)
@@ -678,7 +833,7 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
             "concept_usage_l_english.yml",
             """
             l_english:
-             concept_usage_entry:0 "Via alias ['alias_psionic_resonance', Echo] and override ['concept_neural_archive']."
+             concept_usage_entry:0 "Via alias ['alias_kyber_resonance', Resonance] and override ['concept_jedi_archive']."
             """.trimIndent(),
         ) as ParadoxLocalisationFile
         targetFile.virtualFile.injectFileInfo(loaded.rootInfo, "localisation/english/concept_usage_l_english.yml")
@@ -714,9 +869,9 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
         }
 
         val contextText = result.formatSections(LocalisationAiContextSections.CONTEXT)
-        Assert.assertTrue("Missing alias-resolved concept:\n$contextText", contextText.contains("concept_psionic_echo: \"Psionic Echo\""))
-        Assert.assertTrue("Missing concept_desc:\n$contextText", contextText.contains("concept_psionic_echo_desc:"))
-        Assert.assertTrue("Missing tooltip_override:\n$contextText", contextText.contains("ai_concept_archive_override_tt:"))
+        Assert.assertTrue("Missing alias-resolved concept:\n$contextText", contextText.contains("concept_kyber_attunement: \"Kyber Attunement\""))
+        Assert.assertTrue("Missing concept_desc:\n$contextText", contextText.contains("concept_kyber_attunement_desc:"))
+        Assert.assertTrue("Missing tooltip_override:\n$contextText", contextText.contains("jedi_archive_override_tt:"))
     }
 
     @Test
@@ -823,4 +978,6 @@ class LocalisationAiContextTest : BasePlatformTestCase(), ChronicleTestScope {
         Assert.assertTrue("Missing Mod metadata:\n$metadataText", metadataText.contains("- Mod: Chronicle In-Memory Mod"))
         Assert.assertTrue("Missing Game metadata:\n$metadataText", metadataText.contains("- Game: Stellaris (stellaris)"))
     }
+
+    // endregion
 }

@@ -10,6 +10,8 @@ import icu.windea.pls.ai.localisation.context.LocalisationAiContextOptions
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextRequest
 import icu.windea.pls.ai.localisation.context.LocalisationAiContextSections
 import icu.windea.pls.ai.localisation.context.LocalisationAiMemoryAnchor
+import icu.windea.pls.ai.localisation.context.contributors.LocalisationKeyNamespaceContextContributor
+import icu.windea.pls.ai.localisation.context.contributors.LocalisationRichTextSyntaxContextContributor
 import icu.windea.pls.ai.localisation.model.LocalisationAiOptions
 import icu.windea.pls.core.runSmartReadAction
 import icu.windea.pls.lang.definitionInfo
@@ -44,45 +46,76 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
         clearIntegrationTest()
     }
 
+    // region Stellaris Dataset
+
     @Test
-    fun stellarisDataset_extractsModMetadataDefinitionsCrossLocaleAndAllRichTextSyntax() {
+    fun stellarisDataset_resolvesDefinitionsAndValidatesFixtureIntegrity() {
         val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.STELLARIS_LOCALISATION)
 
-        // 1. 验证 Injected 根信息与 .config/stellaris/ai_test_types.cwt 已生效
         Assert.assertTrue(loaded.rootInfo is ParadoxRootInfo.Injected)
         Assert.assertEquals(ParadoxGameType.Stellaris, loaded.rootInfo.gameType)
 
         runSmartReadAction {
             val selector = ParadoxDefinitionSearch.selector(project, loaded.targetFile)
                 .withSearchScope(GlobalSearchScope.projectScope(project))
-            val traitDef = ParadoxDefinitionSearch.searchElement("trait_psionic_echo", "trait", selector).find()
+            val traitDef = ParadoxDefinitionSearch.searchElement("trait_force_sensitive", "trait", selector).find()
             Assert.assertNotNull("Expected custom CWT trait definition to resolve", traitDef)
             Assert.assertEquals("trait", traitDef?.definitionInfo?.type)
 
-            val edictDef = ParadoxDefinitionSearch.searchElement("neural_archive", "edict", selector).find()
+            val edictDef = ParadoxDefinitionSearch.searchElement("hyperspace_patrol", "edict", selector).find()
             Assert.assertNotNull("Expected custom CWT edict definition to resolve", edictDef)
             Assert.assertEquals("edict", edictDef?.definitionInfo?.type)
 
-            val conceptDef = ParadoxDefinitionSearch.searchElement("concept_neural_archive", "game_concept", selector).find()
-            Assert.assertNotNull("Expected custom CWT game_concept definition to resolve", conceptDef)
+            val senateConceptDef = ParadoxDefinitionSearch.searchElement("concept_galactic_senate", "game_concept", selector).find()
+            Assert.assertNotNull("Expected custom CWT game_concept definition to resolve", senateConceptDef)
 
-            val buildingDef = ParadoxDefinitionSearch.searchElement("building_shroud_conduit", "building", selector).find()
+            val attunementConceptDef = ParadoxDefinitionSearch.searchElement("concept_kyber_attunement", "game_concept", selector).find()
+            Assert.assertNotNull("Expected custom CWT game_concept alias definition to resolve", attunementConceptDef)
+
+            val archiveConceptDef = ParadoxDefinitionSearch.searchElement("concept_jedi_archive", "game_concept", selector).find()
+            Assert.assertNotNull("Expected custom CWT game_concept override definition to resolve", archiveConceptDef)
+
+            val buildingDef = ParadoxDefinitionSearch.searchElement("building_jedi_temple", "building", selector).find()
             Assert.assertNotNull("Expected custom CWT building definition to resolve", buildingDef)
 
-            val jobDef = ParadoxDefinitionSearch.searchElement("chronicle_archivist", "job", selector).find()
+            val jobDef = ParadoxDefinitionSearch.searchElement("padawan_scholar", "job", selector).find()
             Assert.assertNotNull("Expected custom CWT job definition to resolve", jobDef)
 
-            val perkDef = ParadoxDefinitionSearch.searchElement("ap_psionic_echoes", "ascension_perk", selector).find()
+            val perkDef = ParadoxDefinitionSearch.searchElement("ap_guardians_of_peace", "ascension_perk", selector).find()
             Assert.assertNotNull("Expected custom CWT ascension_perk definition to resolve", perkDef)
 
-            val eventDef = ParadoxDefinitionSearch.searchElement("ai_chronicle.1", "event", selector).find()
-            Assert.assertNotNull("Expected custom CWT event definition to resolve", eventDef)
+            val event1Def = ParadoxDefinitionSearch.searchElement("outer_rim.1", "event", selector).find()
+            Assert.assertNotNull("Expected custom CWT event 1 definition to resolve", event1Def)
+
+            val event2Def = ParadoxDefinitionSearch.searchElement("outer_rim.2", "event", selector).find()
+            Assert.assertNotNull("Expected custom CWT event 2 definition to resolve", event2Def)
         }
 
-        // 2. 验证中间批（排除首尾邻近条目）完整提取元信息、命名空间、邻近条目、跨语言参考、参数/概念解析与富文本语法提示
+        // 验证非可处理纯占位符/纯图标条目（beskar_icon_only_marker）会被过滤
+        Assert.assertEquals(28, loaded.allContexts.size)
         val processable = loaded.allProcessableContexts()
-        Assert.assertEquals(9, processable.size)
-        val middleBatch = processable.subList(1, processable.size - 1) // trait_psionic_echo .. ai_chronicle.1.desc
+        Assert.assertEquals(27, processable.size)
+        Assert.assertFalse(processable.any { it.key == "beskar_icon_only_marker" })
+    }
+
+    @Test
+    fun stellarisDataset_collectsMultiGroupContextAndThirdLocaleReferences() {
+        val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.STELLARIS_LOCALISATION)
+        val processable = loaded.allProcessableContexts()
+
+        // 选取 Group 1 核心后缀变体与 Group 2 点分命名空间条目（保留首锚点 coruscant_intro 与尾锚点 coruscant_senate_warning 之外的窗口）
+        val multiGroupBatch = processable.filter { ctx ->
+            ctx.key in setOf(
+                "coruscant_senate_name",
+                "coruscant_senate_plural",
+                "coruscant_senate_desc",
+                "coruscant_senate_tt",
+                "coruscant_senate_effects",
+                "outer_rim.1.title",
+                "outer_rim.1.desc",
+                "outer_rim.2.desc",
+            )
+        }
 
         val contextResult = runBlocking {
             AiContextManager.collect(
@@ -90,11 +123,14 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
                     project = project,
                     file = loaded.targetFile,
                     allContexts = processable,
-                    batchContexts = middleBatch,
+                    batchContexts = multiGroupBatch,
                     targetLocale = loaded.dataset.resolveTargetLocale(),
-                    memoryAnchors = listOf(LocalisationAiMemoryAnchor("ai_fixture_intro", "编年史星区简报", "Chronicle Sector Bulletin")),
+                    memoryAnchors = listOf(
+                        LocalisationAiMemoryAnchor("coruscant_intro", "银河共和国星区简报", "Galactic Republic Sector Bulletin"),
+                    ),
                     options = LocalisationAiContextOptions(
                         neighborWindowSize = 1,
+                        referenceLocales = listOf("l_english", "l_japanese"),
                         maxReferenceEntries = 5,
                         maxMemoryAnchors = 3,
                         maxContextChars = 12_000,
@@ -112,32 +148,114 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
         )
         Assert.assertTrue(contextText.contains("Stellaris (stellaris)"))
         Assert.assertFalse(contextText.contains("- Mod:"))
-        Assert.assertTrue(contextText.contains("localisation/simp_chinese/ai_fixture_l_simp_chinese.yml"))
-        Assert.assertTrue(contextText.contains("trait_*"))
-        Assert.assertTrue(contextText.contains("edict_*"))
+        Assert.assertTrue(contextText.contains("localisation/simp_chinese/outer_rim_l_simp_chinese.yml"))
+        Assert.assertTrue(contextText.contains("coruscant_* (5)"))
+        Assert.assertTrue(contextText.contains("outer_rim.* (3)"))
+        Assert.assertTrue(contextText.contains("`_name`"))
+        Assert.assertTrue(contextText.contains("`_plural`"))
         Assert.assertTrue(contextText.contains("`_desc`"))
         Assert.assertTrue(contextText.contains("`_tt`"))
-        Assert.assertTrue(contextText.contains("[before] ai_fixture_intro:"))
-        Assert.assertTrue(contextText.contains("[after] ai_fixture_outro:"))
+        Assert.assertTrue(contextText.contains("`_effects`"))
+        Assert.assertTrue(contextText.contains("[before] coruscant_intro:"))
+        Assert.assertTrue(contextText.contains("[after] outer_rim.2.a:"))
+        // 严格排除目标语言 l_english，并命中第三语言 l_japanese 的部分核心键参考
+        Assert.assertTrue("Expected third-locale Japanese reference:\n$contextText", contextText.contains("[l_japanese] coruscant_senate_name:"))
+        Assert.assertTrue("Expected third-locale Japanese reference:\n$contextText", contextText.contains("[l_japanese] outer_rim.1.title:"))
         Assert.assertFalse(
-            "Target locale [l_english] must not leak into other-locale references:\n$contextText",
-            contextText.contains("Reference texts in other locales:"),
+            "Target locale entry [l_english] must not leak:\n$contextText",
+            contextText.contains("[l_english] coruscant_senate_name:"),
         )
         Assert.assertFalse(
-            "Target locale entry [l_english] trait_psionic_echo must not leak:\n$contextText",
-            contextText.contains("[l_english] trait_psionic_echo:"),
+            "Keys absent from Japanese reference file must not be fabricated:\n$contextText",
+            contextText.contains("[l_japanese] coruscant_senate_tt:"),
         )
-        Assert.assertTrue(contextText.contains("ai_fixture_intro: \"编年史星区简报\" -> \"Chronicle Sector Bulletin\""))
-        Assert.assertTrue("Missing resolved cascade parameter:\n$contextText", contextText.contains("ai_param_hop1:"))
-        Assert.assertTrue("Missing resolved scripted variable:\n$contextText", contextText.contains("@ai_archive_cap = 250"))
-        Assert.assertTrue("Missing resolved alias concept:\n$contextText", contextText.contains("concept_psionic_echo:"))
-        Assert.assertTrue("Missing resolved concept override:\n$contextText", contextText.contains("ai_concept_archive_override_tt:"))
+        Assert.assertTrue(contextText.contains("coruscant_intro: \"银河共和国星区简报\" -> \"Galactic Republic Sector Bulletin\""))
+        Assert.assertTrue("Missing resolved cascade parameter:\n$contextText", contextText.contains("outer_rim_relay_hop1:"))
+        Assert.assertTrue("Missing resolved scripted variable:\n$contextText", contextText.contains("@kyber_quota = 250"))
+        Assert.assertTrue("Missing resolved alias concept:\n$contextText", contextText.contains("concept_kyber_attunement:"))
+        Assert.assertTrue("Missing resolved concept override:\n$contextText", contextText.contains("jedi_archive_override_tt:"))
 
-        val syntaxIds = contextResult.itemsFor(LocalisationAiContextSections.SYNTAX_NOTES).map { it.id }.toSet()
+        // Group 3 多类型混排与异构前缀组：唯一前缀超过 3 个时过滤单次前缀
+        val group3Batch = processable.filter { ctx ->
+            ctx.key in setOf(
+                "trait_force_sensitive",
+                "edict_hyperspace_patrol",
+                "building_jedi_temple",
+                "job_padawan_scholar",
+                "ap_guardians_of_peace",
+                "kamino_cloning_alert",
+                "trait_force_sensitive_desc",
+                "building_jedi_temple_desc",
+            )
+        }
+        val group3NsResult = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = loaded.targetFile,
+                    allContexts = processable,
+                    batchContexts = group3Batch,
+                    options = LocalisationAiContextOptions(
+                        includeMetadata = false,
+                        includeNeighborEntries = false,
+                        includeOtherLocaleReferences = false,
+                        includeRichTextSyntaxNotes = false,
+                        includeSyntheticMemory = false,
+                        includeParameterResolutions = false,
+                        includeConceptResolutions = false,
+                    ),
+                ),
+                contributors = listOf(LocalisationKeyNamespaceContextContributor.DEFAULT),
+            )
+        }
+        val group3NsText = group3NsResult.formatSections(LocalisationAiContextSections.CONTEXT)
+        Assert.assertTrue(group3NsText.contains("trait_* (2)"))
+        Assert.assertTrue(group3NsText.contains("building_* (2)"))
+        Assert.assertFalse("Single-occurrence prefix must be filtered out:\n$group3NsText", group3NsText.contains("edict_*"))
+        Assert.assertFalse("Single-occurrence prefix must be filtered out:\n$group3NsText", group3NsText.contains("ap_*"))
+        Assert.assertFalse("Single-occurrence prefix must be filtered out:\n$group3NsText", group3NsText.contains("kamino_*"))
+
+        // 全文件批次：触发 MAX_PREFIX_HINTS = 5 截断并检出全部 5 类富文本语法特征
+        val fullFileResult = runBlocking {
+            AiContextManager.collect(
+                LocalisationAiContextRequest(
+                    project = project,
+                    file = loaded.targetFile,
+                    allContexts = processable,
+                    batchContexts = processable,
+                    options = LocalisationAiContextOptions(
+                        includeMetadata = false,
+                        includeNeighborEntries = false,
+                        includeOtherLocaleReferences = false,
+                        includeSyntheticMemory = false,
+                        includeParameterResolutions = false,
+                        includeConceptResolutions = false,
+                    ),
+                ),
+                contributors = listOf(
+                    LocalisationKeyNamespaceContextContributor.DEFAULT,
+                    LocalisationRichTextSyntaxContextContributor.DEFAULT,
+                ),
+            )
+        }
+        val fullNsText = fullFileResult.formatSections(LocalisationAiContextSections.CONTEXT)
+        Assert.assertTrue(fullNsText.contains("coruscant_* (8)"))
+        Assert.assertTrue(fullNsText.contains("outer_rim.* (7)"))
+        Assert.assertTrue(fullNsText.contains("trait_* (2)"))
+        Assert.assertTrue(fullNsText.contains("edict_* (2)"))
+        Assert.assertTrue(fullNsText.contains("building_* (2)"))
+        Assert.assertFalse("6th prefix job_* should be truncated by MAX_PREFIX_HINTS=5:\n$fullNsText", fullNsText.contains("job_*"))
+
+        val syntaxIds = fullFileResult.itemsFor(LocalisationAiContextSections.SYNTAX_NOTES).map { it.id }.toSet()
         val expectedSyntaxIds = loaded.dataset.expectedRichTextFeatures.map { "localisation.syntax.${it.id}" }.toSet()
         Assert.assertEquals(expectedSyntaxIds, syntaxIds)
+    }
 
-        // 3. 验证超长单条（edict_neural_archive_desc）会在小阈值分块策略下独立成块
+    @Test
+    fun stellarisDataset_chunksOversizedEntrySeparately() {
+        val loaded = AiTestMatrixSupport.loadDataset(myFixture, this, AiTestDatasets.STELLARIS_LOCALISATION)
+        val processable = loaded.allProcessableContexts()
+
         val chunks = LocalisationAiManager.chunkContexts(
             processable,
             LocalisationAiOptions(
@@ -146,11 +264,15 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
                 chunkMaxEstimatedTokens = 100,
             ),
         )
-        Assert.assertTrue("Expected multi-chunk split, got ${chunks.size}", chunks.size >= 3)
-        val oversizedChunk = chunks.firstOrNull { chunk -> chunk.any { it.key == "edict_neural_archive_desc" } }
+        Assert.assertTrue("Expected multi-chunk split, got ${chunks.size}", chunks.size >= 7)
+        val oversizedChunk = chunks.firstOrNull { chunk -> chunk.any { it.key == "edict_hyperspace_patrol_desc" } }
         Assert.assertNotNull(oversizedChunk)
-        Assert.assertEquals(listOf("edict_neural_archive_desc"), oversizedChunk!!.map { it.key })
+        Assert.assertEquals(listOf("edict_hyperspace_patrol_desc"), oversizedChunk!!.map { it.key })
     }
+
+    // endregion
+
+    // region HOI4 Dataset
 
     @Test
     fun hoi4Dataset_extractsFocusEventDefinitionsParametersAndRichText() {
@@ -207,9 +329,13 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
         )
 
         val syntaxIds = contextResult.itemsFor(LocalisationAiContextSections.SYNTAX_NOTES).map { it.id }.toSet()
-        Assert.assertTrue("localisation.syntax.parameter" in syntaxIds)
-        Assert.assertTrue("localisation.syntax.command" in syntaxIds)
+        val expectedSyntaxIds = loaded.dataset.expectedRichTextFeatures.map { "localisation.syntax.${it.id}" }.toSet()
+        Assert.assertEquals(expectedSyntaxIds, syntaxIds)
     }
+
+    // endregion
+
+    // region Vic3 Dataset
 
     @Test
     fun vic3Dataset_extractsMetadataConceptsTextFormatsAndParameters() {
@@ -268,4 +394,6 @@ class LocalisationAiDatasetContextTest : BasePlatformTestCase(), ChronicleTestSc
         Assert.assertTrue("localisation.parameter_resolutions" in contextResult.activeContributorIds)
         Assert.assertTrue("localisation.concept_resolutions" in contextResult.activeContributorIds)
     }
+
+    // endregion
 }

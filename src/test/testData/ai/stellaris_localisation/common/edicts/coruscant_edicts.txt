@@ -1,4 +1,4 @@
-neural_archive = {
+hyperspace_patrol = {
     length = 3600
     icon = "GFX_edict_type_policy"
 }

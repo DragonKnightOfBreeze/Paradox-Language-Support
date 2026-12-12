@@ -1,4 +1,4 @@
-ap_psionic_echoes = {
+ap_guardians_of_peace = {
     potential = {
         always = yes
     }

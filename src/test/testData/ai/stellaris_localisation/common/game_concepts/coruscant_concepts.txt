@@ -1,0 +1,10 @@
+concept_galactic_senate = {
+}
+
+concept_kyber_attunement = {
+    alias = { alias_kyber_resonance }
+}
+
+concept_jedi_archive = {
+    tooltip_override = jedi_archive_override_tt
+}

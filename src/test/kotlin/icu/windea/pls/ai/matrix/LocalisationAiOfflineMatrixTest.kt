@@ -66,10 +66,7 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
         operationOverride: LocalisationAiOperation?,
         tagPrefix: String,
     ) {
-        val datasets = when (operationOverride) {
-            LocalisationAiOperation.POLISH -> listOf(AiTestDatasets.STELLARIS_LOCALISATION, AiTestDatasets.HOI4_LOCALISATION, AiTestDatasets.VIC3_LOCALISATION)
-            else -> AiTestDatasets.all
-        }
+        val datasets = AiTestDatasets.all
 
         collectMatrixFailures("Offline AI success matrix (${operationOverride ?: "default"})") {
             for (dataset in datasets) {

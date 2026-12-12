@@ -144,9 +144,9 @@
 
 ### Phase 6：`ai` 模块测试数据改进与重构
 
-- [ ] 删除 `src/test/testData/ai/wilderness_l_simp_chinese_stellaris.test.yml`，移除 `AiTestDatasets.STELLARIS_WILDERNESS` 及 `LocalisationAiContextTest` 对其键名的内联耦合依赖。
-- [ ] 重构 `src/test/testData/ai/stellaris_localisation/` 主文件，扩充至 24–30 条并采用“同文件内 4 分组混排”结构（连续前缀聚合组、点分命名空间级联解析组、多类型混排与孤立前缀组、长文本与转义边界及无译文锚点组），补齐对应 `.txt` / `.cwt` 支撑与第三语言参考文件。
-- [ ] 核对并修正 `AiTestDatasets.HOI4_LOCALISATION.expectedRichTextFeatures` 与测试语料实际富文本特征的同步偏差。
+- [x] 删除 `src/test/testData/ai/wilderness_l_simp_chinese_stellaris.test.yml`，移除 `AiTestDatasets.STELLARIS_WILDERNESS` 及 `LocalisationAiContextTest` 对其键名的内联耦合依赖。
+- [x] 重构 `src/test/testData/ai/stellaris_localisation/` 主文件，扩充至 24–30 条并采用“同文件内 4 分组混排”结构（连续前缀聚合组、点分命名空间级联解析组、多类型混排与孤立前缀组、长文本与转义边界及无译文锚点组），补齐对应 `.txt` / `.cwt` 支撑与第三语言参考文件。
+- [x] 核对并修正 `AiTestDatasets.HOI4_LOCALISATION.expectedRichTextFeatures` 与测试语料实际富文本特征的同步偏差。
 
 ### Phase 7：其余中低优先级事项与规范收口
 
@@ -163,3 +163,4 @@
 - `2026-12-12`：完成 Phase 1 拼写错误修正（`a338306232`）与 Phase 2 错位问题治理（`e1ee23bfde`、`56550c14cf`、`bd0c5c053c`、`a952619b67`），额外核查并统一了 `ChronicleIcons` 前导 `/` 路径、`ChronicleDataPathService` KDoc 路径笔误、9 处 `@TestDataPath` 写法、`AiProviderRequestsAndModelsTest` 区域错位及 6 份覆盖度报告中其余具名测试类的 `@see` 标注，定向测试均验证通过。
 - `2026-12-12`：完成 Phase 3 严重缺陷修复（`8c051fdccf`、`1d266164ed`、`b6b4afa112`、`455abc0027`）与 Phase 4 测试隐患消除及矩阵失败收集器落地（`0421b09550`、`9c4625cdcc`），额外核查并修复了 6 份覆盖度报告指出的 `ParadoxScriptLexerFactory.registerLiteralLexer`、`CwtLinkConfig.doResolve`、`CwtOptionMetadataService`（`inherit`）、`CwtDataTypeSets.Expandable`、`CwtRowConfigAttributesEvaluator` 与 `ImageRenderService.renderImage` 同目标路径并发写缺陷，补充并验证对应定向回归测试、临时目录清理、`ChronicleDataPathServiceImpl` 构造解耦及 `MatrixFailureCollector` 在 `LocalisationAiOfflineMatrixTest` 与 `ImageFormatConversionTest` 的试点接入。
 - `2026-12-12`：完成 Phase 5 高性价比离线补测的五个批次——Batch 5A `model/`（`a89df92bf6`）、Batch 5B `base/`（`ca44a0703e`）、Batch 5C `ai/` 离线核心（`362b1b1cca`）、Batch 5D `images/` 与 `integrations/`（`56703267b9`，并顺带修复 `TigerLintResult.itemGroups` 因同一文件混用不同路径分隔符而被拆分为多个条目的缺陷），以及本提交 Batch 5E `core/` 与 `config/`（补齐 `PsiFileService`、`DocumentationBuilder` 拼接、`MatchService` 匹配入口、`evaluateOrNull` 与评估异常边界、`accessor/` 容错吞错与类型不匹配、`PsiService` 结构视图与边界 API，以及 `CwtConfigMatchService` 路径匹配与 `CwtLocalisationCommandConfig` 分派、`CwtOptionMetadataService` / `CwtOptionMetadataResolutionScope`、`CwtConfigManipulationService` 合并矩阵、`CwtConfigInlineService` 内联模式与其余 3 个属性评估器），定向 `core.*` / `config.*` 测试全绿。
+- `2026-12-12`：完成 Phase 6 `ai` 模块测试数据改进与重构——删除 `src/test/testData/ai/wilderness_l_simp_chinese_stellaris.test.yml`、移除 `AiTestDatasets.STELLARIS_WILDERNESS` 与 `LocalisationAiContextTest` 旧名耦合（并拆解多维度混测用例、补全 `@see` 与 `// region` 分组）；将 `src/test/testData/ai/stellaris_localisation/` 主语料扩充至 28 条同文件 4 分组混排结构（含连续前缀邻近窗口、点分命名空间级联解析、多类型混排与孤立前缀过滤、`MAX_PREFIX_HINTS = 5` 截断、超长单条分块、转义边界与不可处理纯图标占位条目），并补齐对应脚本定义与 `l_japanese` 第三语言局部参考文件；同步补充 `AiTestDatasets.HOI4_LOCALISATION.expectedRichTextFeatures` 中的 `ICON` 特征声明并对齐 `LocalisationAiDatasetContextTest` 断言，全量离线 `icu.windea.pls.ai.*` 测试验证全绿。

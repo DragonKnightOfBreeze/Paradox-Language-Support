@@ -1,0 +1,6 @@
+l_japanese:
+ # Partial third-language references covering selected keys from Group 1 and Group 2
+ coruscant_senate_name:0 "銀河元老院"
+ coruscant_senate_desc:0 "§Lコルサントの元老院大議場では、数千の星系代表が[Root.GetName]と['concept_galactic_senate', 元老院憲章]をめぐって論戦を交わしている。§!"
+ outer_rim.1.title:0 "$outer_rim_relay_hop1|G$からのホログラム通信"
+ outer_rim.1.desc:0 "['alias_kyber_resonance', 共鳴]と['concept_jedi_archive']が有効な間、カイバー配分は$@kyber_quota$単位に達し、$UNRESOLVED_RUNTIME$を伴う。"
