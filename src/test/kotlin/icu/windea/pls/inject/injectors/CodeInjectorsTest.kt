@@ -115,6 +115,8 @@ class CodeInjectorsTest : BasePlatformTestCase() {
         CodeInjectorContext.codeInjectors[codeInjector.id] = codeInjector
     }
 
+    // region BaseCodeInjectorSupport Tests
+
     @Test
     fun baseSupport_before_continueInvocation_test() {
         // Build a target class dynamically so we don't touch any production/platform classes.
@@ -292,6 +294,10 @@ class CodeInjectorsTest : BasePlatformTestCase() {
         assertEquals(1, method.invoke(instance, 1, 2, 3))
     }
 
+    // endregion
+
+    // region Plugin Scope, Field Cache & Optimized Field Tests
+
     @Test
     fun injector_pluginId_notEnabled_skip_test() {
         // If pluginId is specified but the plugin is not enabled, CodeInjectorBase.inject() will skip injection.
@@ -395,4 +401,6 @@ class CodeInjectorsTest : BasePlatformTestCase() {
         val field = clazz.getDeclaredField("value")
         assertEquals(OptimizedFieldNewType::class.java.name, field.type.name)
     }
+
+    // endregion
 }

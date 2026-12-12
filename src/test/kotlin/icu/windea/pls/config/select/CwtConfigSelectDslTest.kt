@@ -37,6 +37,8 @@ class CwtConfigSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Path & Hierarchy Traversal
+
     @Test
     fun byPath_simple() {
         val fileConfig = resolveFileConfig("features/select/select_test_1.test.cwt")
@@ -72,6 +74,10 @@ class CwtConfigSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
         Assert.assertEquals(3, k3Count)
         Assert.assertEquals(3, k4Count)
     }
+
+    // endregion
+
+    // region Member & Key/Value Filters
 
     @Test
     fun members_properties_values_basic() {
@@ -139,6 +145,10 @@ class CwtConfigSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
         }
         Assert.assertEquals(3, k3List.size)
     }
+
+    // endregion
+
+    // region queryBy Queries & Traversal
 
     @Test
     fun queryBy_usePattern_and_emptyPath() {
@@ -258,6 +268,10 @@ class CwtConfigSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
         Assert.assertEquals(3, list2.size) // exclude properties with block-like values
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun resolveFileConfig(path: String): CwtFileConfig {
         myFixture.configureByFile(path)
         val file = myFixture.file as CwtFile
@@ -265,4 +279,6 @@ class CwtConfigSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
         val fileConfig = CwtFileConfig.resolve(file, configGroup, file.name)
         return fileConfig
     }
+
+    // endregion
 }

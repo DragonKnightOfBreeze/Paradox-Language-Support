@@ -63,6 +63,8 @@ class AiAuditTest : BasePlatformTestCase(), ChronicleTestScope {
         tempAuditRoot.toFile().deleteRecursively()
     }
 
+    // region Unit Tests
+
     @Test
     fun auditManager_disabledReturnsNullAndDefaultFormatterUsesTaskAtUuid() {
         val formatted = AiAuditOptions.defaultSessionDirectoryName("localisation/translate", "123e4567-e89b-12d3")
@@ -220,6 +222,10 @@ class AiAuditTest : BasePlatformTestCase(), ChronicleTestScope {
         failingFileSink.onSessionStarted("blocked@001", decodedSession)
     }
 
+    // endregion
+
+    // region End-to-End Pipeline Audit
+
     @Test
     fun localisationExecute_writesFullAuditArtifactsAndCapturesHttpTelemetry() {
         markFileInfo(ParadoxGameType.Stellaris, "localisation/english/audit_e2e_l_english.yml")
@@ -322,4 +328,6 @@ class AiAuditTest : BasePlatformTestCase(), ChronicleTestScope {
             executor.shutdownNow()
         }
     }
+
+    // endregion
 }

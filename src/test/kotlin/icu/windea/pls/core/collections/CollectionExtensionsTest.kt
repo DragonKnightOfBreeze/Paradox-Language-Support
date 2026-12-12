@@ -4,6 +4,8 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CollectionExtensionsTest {
+    // region Collection & Map Basics
+
     @Test
     fun orNull_on_collection_test() {
         assertNull(emptyList<String>().orNull())
@@ -95,6 +97,10 @@ class CollectionExtensionsTest {
         assertFalse(list.process { it < 3 })
         assertTrue(list.process { it <= 3 })
     }
+
+    // endregion
+
+    // region pinned / pinnedLast / chunkedBy
 
     @Test
     fun pinned_and_pinnedLast_test() {
@@ -266,6 +272,10 @@ class CollectionExtensionsTest {
         listOf(1, 2, 3).chunkedBy { if (it == 2) throw IllegalStateException("boom") else false }
     }
 
+    // endregion
+
+    // region Mapping, Filtering & Helpers
+
     @Test
     fun associateByNotNull_test() {
         val list = listOf("a", "bb", "c")
@@ -329,4 +339,6 @@ class CollectionExtensionsTest {
     private fun <T> iterableOf(vararg elements: T): Iterable<T> = object : Iterable<T> {
         override fun iterator(): Iterator<T> = elements.asList().iterator()
     }
+
+    // endregion
 }

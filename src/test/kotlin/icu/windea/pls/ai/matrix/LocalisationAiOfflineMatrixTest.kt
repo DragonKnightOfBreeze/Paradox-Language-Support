@@ -52,6 +52,8 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
         clearIntegrationTest()
     }
 
+    // region Success Matrix
+
     @Test
     fun offlineMatrix_datasetsTimesProviders_successRoundTrip() {
         runOfflineSuccessMatrix(operationOverride = null, tagPrefix = "EN")
@@ -181,6 +183,10 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
         }
     }
 
+    // endregion
+
+    // region Auth Error Matrix
+
     @Test
     fun offlineMatrix_datasetsTimesProviders_invalidApiKeyFailsWithAuthErrorAndRedaction() {
         val fakeKey = AiTestMatrixSupport.INVALID_TEST_API_KEY
@@ -283,4 +289,6 @@ class LocalisationAiOfflineMatrixTest : BasePlatformTestCase(), ChronicleTestSco
             }
         }
     }
+
+    // endregion
 }

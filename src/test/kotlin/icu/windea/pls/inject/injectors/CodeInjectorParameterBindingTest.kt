@@ -75,6 +75,8 @@ class CodeInjectorParameterBindingTest : BasePlatformTestCase() {
         }
     }
 
+    // region Parameter Count & Type Matching
+
     @Test
     fun argsCount_lessThanTarget_test() {
         makeTargetClass(
@@ -325,4 +327,6 @@ class CodeInjectorParameterBindingTest : BasePlatformTestCase() {
         val method = clazz.getMethod("len", Array<Any>::class.java)
         assertEquals(3, method.invoke(instance, arrayOf(1, 2, 3)))
     }
+
+    // endregion
 }

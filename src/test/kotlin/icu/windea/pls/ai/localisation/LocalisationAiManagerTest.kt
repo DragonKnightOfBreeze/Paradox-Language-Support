@@ -75,6 +75,8 @@ class LocalisationAiManagerTest : BasePlatformTestCase(), ChronicleTestScope {
         clearIntegrationTest()
     }
 
+    // region Chunking
+
     @Test
     fun chunkContexts_dualThresholdsAndOversizedSingleEntry() {
         val file = myFixture.configureByText(
@@ -152,6 +154,10 @@ class LocalisationAiManagerTest : BasePlatformTestCase(), ChronicleTestScope {
         Assert.assertEquals(listOf("c1", "c2"), tokenLimited[0].map { it.key })
         Assert.assertEquals(listOf("c3"), tokenLimited[1].map { it.key })
     }
+
+    // endregion
+
+    // region Execution & Manipulation
 
     @Test
     fun execute_multiChunkTranslationWithSyntheticMemoryAndMalformedOutputTolerance() {
@@ -426,6 +432,10 @@ class LocalisationAiManagerTest : BasePlatformTestCase(), ChronicleTestScope {
         )
     }
 
+    // endregion
+
+    // region UI Support & Locale
+
     @Test
     fun uiSupportFormatsProgressTextAndDetailsConsistently() {
         Assert.assertEquals(
@@ -482,6 +492,10 @@ class LocalisationAiManagerTest : BasePlatformTestCase(), ChronicleTestScope {
         Assert.assertEquals("l_english (${english.text})", english.presentableText)
         Assert.assertEquals("l_simp_chinese (${simpChinese.text})", simpChinese.presentableText)
     }
+
+    // endregion
+
+    // region Helpers
 
     private fun extractSystemMessage(payload: JsonObject): String {
         val messages = payload["messages"]?.jsonArray ?: JsonArray(emptyList())
@@ -540,4 +554,6 @@ class LocalisationAiManagerTest : BasePlatformTestCase(), ChronicleTestScope {
             executor.shutdownNow()
         }
     }
+
+    // endregion
 }

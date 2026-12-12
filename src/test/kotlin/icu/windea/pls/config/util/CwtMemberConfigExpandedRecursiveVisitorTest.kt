@@ -44,6 +44,8 @@ class CwtMemberConfigExpandedRecursiveVisitorTest : BasePlatformTestCase(), Chro
         }
     }
 
+    // region Single Alias & Alias Expansion
+
     @Test
     fun testExpandSingleAlias_expandsToDefinedConfig() {
         val file = myFixture.configureByFile("features/config/expandable_visitor_cases.test.cwt") as CwtFile
@@ -583,4 +585,6 @@ class CwtMemberConfigExpandedRecursiveVisitorTest : BasePlatformTestCase(), Chro
         assertTrue(l2Idx < l3Idx)
         assertTrue(l3Idx < propIdx)
     }
+
+    // endregion
 }

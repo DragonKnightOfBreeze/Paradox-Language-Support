@@ -40,6 +40,8 @@ class AiHttpTransportEdgeTest {
         includePlatformProxySettings = false,
     )
 
+    // region Streaming & Retry Edges
+
     @Test
     fun streamChat_doesNotRetryAfterFirstChunkEmitted() {
         val attempts = AtomicInteger(0)
@@ -212,6 +214,10 @@ class AiHttpTransportEdgeTest {
         Assert.assertTrue(transportError.isRetryable)
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun <T> withServer(handler: (HttpExchange) -> Unit, block: (String) -> T): T {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         val executor = Executors.newCachedThreadPool()
@@ -225,4 +231,6 @@ class AiHttpTransportEdgeTest {
             executor.shutdownNow()
         }
     }
+
+    // endregion
 }

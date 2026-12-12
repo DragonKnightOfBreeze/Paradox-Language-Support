@@ -42,6 +42,8 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 @RunWith(Enclosed::class)
 class AiHttpTransportOfflineMatrixTest {
+    // region Parameterized Matrix Suites
+
     @RunWith(Parameterized::class)
     class ProtocolDatasetMatrixTests(
         private val label: String,
@@ -163,6 +165,10 @@ class AiHttpTransportOfflineMatrixTest {
         }
     }
 
+    // endregion
+
+    // region Transport & Cancellation Tests
+
     @RunWith(JUnit4::class)
     class UnitTests {
         @Test
@@ -267,6 +273,10 @@ class AiHttpTransportOfflineMatrixTest {
         }
     }
 
+    // endregion
+
+    // region Helpers
+
     private companion object {
         private val fastTransport = AiHttpTransport(
             defaultMaxRetries = 3,
@@ -353,4 +363,6 @@ class AiHttpTransportOfflineMatrixTest {
                 .replace("\r", "\\r")
         }
     }
+
+    // endregion
 }

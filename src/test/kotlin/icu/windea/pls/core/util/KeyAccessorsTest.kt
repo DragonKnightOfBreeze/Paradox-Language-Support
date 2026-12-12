@@ -23,6 +23,8 @@ class KeyAccessorsTest {
     private var ProcessingContext.contextNullableFactoryValue: String? by Keys.contextNullableFactoryKey
 
 
+    // region UserDataHolder Accessors
+
     @Test
     fun testGetOrPutUserData_keyBased_valueAndNullDefaultAreCached() {
         val obj = Obj()
@@ -176,6 +178,10 @@ class KeyAccessorsTest {
         Assert.assertEquals("d", obj.getOrPutUserData(key))
         Assert.assertNull(obj.getUserData(key))
     }
+
+    // endregion
+
+    // region ProcessingContext & Property Delegates
 
     @Test
     fun testKeyWithDefault_propertyDelegateOnUserDataHolder() {
@@ -344,4 +350,6 @@ class KeyAccessorsTest {
         Assert.assertEquals("cd", context.contextDefaultValue)
         Assert.assertSame(icu.windea.pls.core.EMPTY_OBJECT, context.get(Keys.contextDefaultKey))
     }
+
+    // endregion
 }

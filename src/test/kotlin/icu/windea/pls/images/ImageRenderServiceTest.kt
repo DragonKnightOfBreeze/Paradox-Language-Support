@@ -55,6 +55,8 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
     }
 
 
+    // region Documentation Scaling & Tag Manipulation
+
     @Test
     fun applyImageScaling_textIcon_test() = runBlocking {
         val source = root.resolve("scaling-source.png")
@@ -250,6 +252,10 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         Assert.assertFalse(service.canResolve(root.resolve("missing.png").absolutePathString()))
         Assert.assertFalse(service.canResolve(ImageDescriptor(root.resolve("missing.png"))))
     }
+
+    // endregion
+
+    // region Rendering, Caching & Icon Creation
 
     @Test
     fun renderImage_test() {
@@ -534,6 +540,10 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         }
     }
 
+    // endregion
+
+    // region Render Session & Failure Policies
+
     @Test
     fun renderSession_test() = runBlocking {
         val dir = root
@@ -606,6 +616,10 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         }
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun createBrokenRequest(name: String): ImageDescriptor {
         val dir = root
         val source = dir.resolve("$name-source.png")
@@ -632,4 +646,6 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         val image = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
         ImageIO.write(image, "png", path.toFile())
     }
+
+    // endregion
 }

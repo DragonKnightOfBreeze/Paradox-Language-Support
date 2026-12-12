@@ -8,8 +8,10 @@ import icu.windea.pls.config.CwtConfigTypes
 import icu.windea.pls.cwt.psi.CwtMember
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
+import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
+import org.junit.experimental.runners.Enclosed
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 import java.util.concurrent.atomic.AtomicInteger
@@ -17,29 +19,31 @@ import java.util.concurrent.atomic.AtomicInteger
 /**
  * @see CwtConfigService
  */
-@RunWith(JUnit4::class)
-@TestDataPath("\$CONTENT_ROOT/testData")
-class CwtConfigServiceTest : BasePlatformTestCase(), ChronicleTestScope {
-    override fun getTestDataPath() = "src/test/testData"
+@RunWith(Enclosed::class)
+class CwtConfigServiceTest {
+    @RunWith(JUnit4::class)
+    @TestDataPath("\$CONTENT_ROOT/testData")
+    class PlatformTests : BasePlatformTestCase(), ChronicleTestScope {
+        override fun getTestDataPath() = "src/test/testData"
 
-    @Before
-    fun doSetUp() = markIntegrationTest()
+        @Before
+        fun doSetUp() = markIntegrationTest()
 
-    @After
-    fun doTearDown() = clearIntegrationTest()
+        @After
+        fun doTearDown() = clearIntegrationTest()
 
-    private val counter = AtomicInteger()
+        private val counter = AtomicInteger()
 
-    private fun assertResolveConfigType(text: String, expected: CwtConfigType?) {
-        val name = "resolve_config_type_${counter.getAndIncrement()}.test.cwt"
-        myFixture.configureByText(name, text)
-        val elementAtCaret = myFixture.file.findElementAt(myFixture.caretOffset)
-            ?: error("No element at caret")
-        val member = PsiTreeUtil.getParentOfType(elementAtCaret, CwtMember::class.java, false)
-            ?: error("No CwtMember at caret")
-        val result = CwtConfigService.resolveConfigType(member, myFixture.file)
-        assertEquals(expected, result)
-    }
+        private fun assertResolveConfigType(text: String, expected: CwtConfigType?) {
+            val name = "resolve_config_type_${counter.getAndIncrement()}.test.cwt"
+            myFixture.configureByText(name, text)
+            val elementAtCaret = myFixture.file.findElementAt(myFixture.caretOffset)
+                ?: error("No element at caret")
+            val member = PsiTreeUtil.getParentOfType(elementAtCaret, CwtMember::class.java, false)
+                ?: error("No CwtMember at caret")
+            val result = CwtConfigService.resolveConfigType(member, myFixture.file)
+            assertEquals(expected, result)
+        }
 
     // region resolveConfigType
 
@@ -491,103 +495,102 @@ class CwtConfigServiceTest : BasePlatformTestCase(), ChronicleTestScope {
         assertResolveConfigType(text, null)
     }
 
-    // endregion
-
-    // region getNameByConfigType
-
-    @Test
-    fun testGetNameByConfigType_type() {
-        assertEquals("army", CwtConfigService.getNameByConfigType("type[army]", CwtConfigTypes.Type))
+        // endregion
     }
 
-    @Test
-    fun testGetNameByConfigType_subtype() {
-        assertEquals("has_species", CwtConfigService.getNameByConfigType("subtype[has_species]", CwtConfigTypes.Subtype))
-    }
+    @RunWith(JUnit4::class)
+    class UnitTests {
+        // region getNameByConfigType
 
-    @Test
-    fun testGetNameByConfigType_row() {
-        assertEquals("my_row", CwtConfigService.getNameByConfigType("row[my_row]", CwtConfigTypes.Row))
-    }
+        @Test
+        fun testGetNameByConfigType_type() {
+            Assert.assertEquals("army", CwtConfigService.getNameByConfigType("type[army]", CwtConfigTypes.Type))
+        }
 
-    @Test
-    fun testGetNameByConfigType_enum() {
-        assertEquals("my_enum", CwtConfigService.getNameByConfigType("enum[my_enum]", CwtConfigTypes.Enum))
-    }
+        @Test
+        fun testGetNameByConfigType_subtype() {
+            Assert.assertEquals("has_species", CwtConfigService.getNameByConfigType("subtype[has_species]", CwtConfigTypes.Subtype))
+        }
 
-    @Test
-    fun testGetNameByConfigType_complexEnum() {
-        assertEquals("my_ce", CwtConfigService.getNameByConfigType("complex_enum[my_ce]", CwtConfigTypes.ComplexEnum))
-    }
+        @Test
+        fun testGetNameByConfigType_row() {
+            Assert.assertEquals("my_row", CwtConfigService.getNameByConfigType("row[my_row]", CwtConfigTypes.Row))
+        }
 
-    @Test
-    fun testGetNameByConfigType_union() {
-        assertEquals("loc_or_text", CwtConfigService.getNameByConfigType("union[loc_or_text]", CwtConfigTypes.Union))
-    }
+        @Test
+        fun testGetNameByConfigType_enum() {
+            Assert.assertEquals("my_enum", CwtConfigService.getNameByConfigType("enum[my_enum]", CwtConfigTypes.Enum))
+        }
 
-    @Test
-    fun testGetNameByConfigType_dynamicValueType() {
-        assertEquals("my_value", CwtConfigService.getNameByConfigType("value[my_value]", CwtConfigTypes.DynamicValueType))
-    }
+        @Test
+        fun testGetNameByConfigType_complexEnum() {
+            Assert.assertEquals("my_ce", CwtConfigService.getNameByConfigType("complex_enum[my_ce]", CwtConfigTypes.ComplexEnum))
+        }
 
-    @Test
-    fun testGetNameByConfigType_singleAlias() {
-        assertEquals("my_sa", CwtConfigService.getNameByConfigType("single_alias[my_sa]", CwtConfigTypes.SingleAlias))
-    }
+        @Test
+        fun testGetNameByConfigType_union() {
+            Assert.assertEquals("loc_or_text", CwtConfigService.getNameByConfigType("union[loc_or_text]", CwtConfigTypes.Union))
+        }
 
-    @Test
-    fun testGetNameByConfigType_alias() {
-        assertEquals("my_alias", CwtConfigService.getNameByConfigType("alias[my_alias]", CwtConfigTypes.Alias))
-    }
+        @Test
+        fun testGetNameByConfigType_dynamicValueType() {
+            Assert.assertEquals("my_value", CwtConfigService.getNameByConfigType("value[my_value]", CwtConfigTypes.DynamicValueType))
+        }
 
-    @Test
-    fun testGetNameByConfigType_trigger() {
-        assertEquals("my_trigger", CwtConfigService.getNameByConfigType("alias[trigger:my_trigger]", CwtConfigTypes.Trigger))
-    }
+        @Test
+        fun testGetNameByConfigType_singleAlias() {
+            Assert.assertEquals("my_sa", CwtConfigService.getNameByConfigType("single_alias[my_sa]", CwtConfigTypes.SingleAlias))
+        }
 
-    @Test
-    fun testGetNameByConfigType_effect() {
-        assertEquals("my_effect", CwtConfigService.getNameByConfigType("alias[effect:my_effect]", CwtConfigTypes.Effect))
-    }
+        @Test
+        fun testGetNameByConfigType_alias() {
+            Assert.assertEquals("my_alias", CwtConfigService.getNameByConfigType("alias[my_alias]", CwtConfigTypes.Alias))
+        }
 
-    @Test
-    fun testGetNameByConfigType_modifier_aliasForm() {
-        // alias[modifier:*] 格式
-        assertEquals("my_modifier", CwtConfigService.getNameByConfigType("alias[modifier:my_modifier]", CwtConfigTypes.Modifier))
-    }
+        @Test
+        fun testGetNameByConfigType_trigger() {
+            Assert.assertEquals("my_trigger", CwtConfigService.getNameByConfigType("alias[trigger:my_trigger]", CwtConfigTypes.Trigger))
+        }
 
-    @Test
-    fun testGetNameByConfigType_modifier_plainText() {
-        // 纯文本格式（来自 modifiers/* 或 types/type[*]/modifiers/**）
-        assertEquals("my_modifier", CwtConfigService.getNameByConfigType("my_modifier", CwtConfigTypes.Modifier))
-    }
+        @Test
+        fun testGetNameByConfigType_effect() {
+            Assert.assertEquals("my_effect", CwtConfigService.getNameByConfigType("alias[effect:my_effect]", CwtConfigTypes.Effect))
+        }
 
-    @Test
-    fun testGetNameByConfigType_macro() {
-        assertEquals("my_dir", CwtConfigService.getNameByConfigType("macro[my_dir]", CwtConfigTypes.Macro))
-    }
+        @Test
+        fun testGetNameByConfigType_modifier_aliasForm() {
+            Assert.assertEquals("my_modifier", CwtConfigService.getNameByConfigType("alias[modifier:my_modifier]", CwtConfigTypes.Modifier))
+        }
 
-    @Test
-    fun testGetNameByConfigType_otherType_passthrough() {
-        // 其他类型直接返回原文本
-        assertEquals("my_link", CwtConfigService.getNameByConfigType("my_link", CwtConfigTypes.Link))
-        assertEquals("my_scope", CwtConfigService.getNameByConfigType("my_scope", CwtConfigTypes.Scope))
-        assertEquals("my_locale", CwtConfigService.getNameByConfigType("my_locale", CwtConfigTypes.Locale))
-    }
+        @Test
+        fun testGetNameByConfigType_modifier_plainText() {
+            Assert.assertEquals("my_modifier", CwtConfigService.getNameByConfigType("my_modifier", CwtConfigTypes.Modifier))
+        }
 
-    @Test
-    fun testGetNameByConfigType_wrongPrefix() {
-        // 前缀不匹配时返回 null
-        assertNull(CwtConfigService.getNameByConfigType("wrong[army]", CwtConfigTypes.Type))
-        assertNull(CwtConfigService.getNameByConfigType("type[army]", CwtConfigTypes.Subtype))
-    }
+        @Test
+        fun testGetNameByConfigType_macro() {
+            Assert.assertEquals("my_dir", CwtConfigService.getNameByConfigType("macro[my_dir]", CwtConfigTypes.Macro))
+        }
 
-    @Test
-    fun testGetNameByConfigType_emptyName() {
-        // 空名称返回 null
-        assertNull(CwtConfigService.getNameByConfigType("type[]", CwtConfigTypes.Type))
-        assertNull(CwtConfigService.getNameByConfigType("", CwtConfigTypes.Link))
-    }
+        @Test
+        fun testGetNameByConfigType_otherType_passthrough() {
+            Assert.assertEquals("my_link", CwtConfigService.getNameByConfigType("my_link", CwtConfigTypes.Link))
+            Assert.assertEquals("my_scope", CwtConfigService.getNameByConfigType("my_scope", CwtConfigTypes.Scope))
+            Assert.assertEquals("my_locale", CwtConfigService.getNameByConfigType("my_locale", CwtConfigTypes.Locale))
+        }
 
-    // endregion
+        @Test
+        fun testGetNameByConfigType_wrongPrefix() {
+            Assert.assertNull(CwtConfigService.getNameByConfigType("wrong[army]", CwtConfigTypes.Type))
+            Assert.assertNull(CwtConfigService.getNameByConfigType("type[army]", CwtConfigTypes.Subtype))
+        }
+
+        @Test
+        fun testGetNameByConfigType_emptyName() {
+            Assert.assertNull(CwtConfigService.getNameByConfigType("type[]", CwtConfigTypes.Type))
+            Assert.assertNull(CwtConfigService.getNameByConfigType("", CwtConfigTypes.Link))
+        }
+
+        // endregion
+    }
 }

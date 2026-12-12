@@ -35,6 +35,8 @@ class SimilarityMatchServiceBenchmarkTest {
         ChronicleCapabilities.General.recordCacheStats = originalRecordCacheStats
     }
 
+    // region Benchmark Tests
+
     /**
      * 固定候选 + 固定输入：第二轮应全部命中。
      */
@@ -176,6 +178,10 @@ class SimilarityMatchServiceBenchmarkTest {
         }
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun cache(): Cache<Int, List<SimilarityMatchResult>> {
         val f = SimilarityMatchService::class.java.getDeclaredField("bestMatchesCache")
         f.isAccessible = true
@@ -244,4 +250,6 @@ class SimilarityMatchServiceBenchmarkTest {
         }
         return set.toList()
     }
+
+    // endregion
 }

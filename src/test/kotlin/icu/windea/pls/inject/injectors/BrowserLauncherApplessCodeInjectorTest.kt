@@ -55,6 +55,8 @@ class BrowserLauncherApplessCodeInjectorTest : BasePlatformTestCase(), Chronicle
         CodeInjectorContext.cleanUp()
     }
 
+    // region Helpers
+
     private fun findLoadedClass(classLoader: ClassLoader, className: String): Class<*>? {
         val m = ClassLoader::class.java.getDeclaredMethod("findLoadedClass", String::class.java)
         m.isAccessible = true
@@ -81,6 +83,10 @@ class BrowserLauncherApplessCodeInjectorTest : BasePlatformTestCase(), Chronicle
         BaseCodeInjectorSupport().apply(injector)
         CodeInjectorContext.codeInjectors[injector.id] = injector
     }
+
+    // endregion
+
+    // region Bytecode Injection Tests
 
     @Test
     fun realTarget_resolution_and_bytecode_transformation_test() {
@@ -196,6 +202,10 @@ class BrowserLauncherApplessCodeInjectorTest : BasePlatformTestCase(), Chronicle
         assertEquals(listOf(steamUrl), openedByOriginalField.get(instance))
     }
 
+    // endregion
+
+    // region SpecialUrlService & Link Handling Tests
+
     @Test
     fun specialUrlService_blankAndInvalidBoundaries_test() {
         val service = SpecialUrlServiceImpl()
@@ -243,4 +253,6 @@ class BrowserLauncherApplessCodeInjectorTest : BasePlatformTestCase(), Chronicle
         assertTrue(docHtml.contains("""href="steam://store/281990""""))
         assertTrue(docHtml.contains("""<icon src='ide/external_link_arrow.svg'/>"""))
     }
+
+    // endregion
 }

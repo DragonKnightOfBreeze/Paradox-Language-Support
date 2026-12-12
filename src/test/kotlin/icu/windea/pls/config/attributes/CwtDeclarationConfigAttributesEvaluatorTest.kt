@@ -32,6 +32,8 @@ class CwtDeclarationConfigAttributesEvaluatorTest : BasePlatformTestCase(), Chro
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Direct & Expandable Detection
+
     @Test
     fun testSimpleDeclaration_noInvolvedTypes() {
         val configGroup = ChronicleFacade.getConfigGroup(project, ParadoxGameType.Stellaris)
@@ -174,6 +176,10 @@ class CwtDeclarationConfigAttributesEvaluatorTest : BasePlatformTestCase(), Chro
         Assert.assertTrue(attributes.involveLocalisationParameter)
     }
 
+    // endregion
+
+    // region Recursive Expanding & Subtype Isolation
+
     @Test
     fun testExpandableConfigsWithInvolvedTypes_detectedRecursively() {
         val configGroup = ChronicleFacade.getConfigGroup(project, ParadoxGameType.Stellaris)
@@ -220,6 +226,10 @@ class CwtDeclarationConfigAttributesEvaluatorTest : BasePlatformTestCase(), Chro
         Assert.assertFalse(attributes.involvedSubtypes.contains("with_parameter"))
     }
 
+    // endregion
+
+    // region Optimization & Consistency
+
     @Test
     fun testEmptyAttributesOptimization_returnsSharedInstance() {
         val configGroup = ChronicleFacade.getConfigGroup(project, ParadoxGameType.Stellaris)
@@ -251,4 +261,6 @@ class CwtDeclarationConfigAttributesEvaluatorTest : BasePlatformTestCase(), Chro
         Assert.assertEquals(attributes1.involveParameter, attributes2.involveParameter)
         Assert.assertEquals(attributes1.involveLocalisationParameter, attributes2.involveLocalisationParameter)
     }
+
+    // endregion
 }

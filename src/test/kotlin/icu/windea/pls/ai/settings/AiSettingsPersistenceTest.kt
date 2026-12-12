@@ -34,6 +34,9 @@ import javax.swing.JCheckBox
 @RunWith(JUnit4::class)
 class AiSettingsPersistenceTest : BasePlatformTestCase() {
     override fun runInDispatchThread(): Boolean = false
+
+    // region XML Persistence
+
     @Test
     fun xmlPersistenceRoundTrip_preservesNestedFlatModelsAndDefaults() {
         val original = AiSettings(
@@ -184,6 +187,10 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
         }
     }
 
+    // endregion
+
+    // region State Store & Configurable
+
     @Test
     fun stateStoreSave_configurableAndPreExistingXmlPersistAcrossRestart() {
         val service = AiSettingsService.getInstance()
@@ -273,6 +280,10 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
         }
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun findCheckBox(component: java.awt.Component, text: String): JCheckBox? {
         if (component is JCheckBox && component.text == text) return component
         if (component is java.awt.Container) {
@@ -282,4 +293,6 @@ class AiSettingsPersistenceTest : BasePlatformTestCase() {
         }
         return null
     }
+
+    // endregion
 }

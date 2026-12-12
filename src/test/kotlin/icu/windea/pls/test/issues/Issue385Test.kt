@@ -56,6 +56,8 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Tests
+
     @Test
     fun testInspection_ForModifierNames_ShouldIgnoreCase() {
         enableAllNeededInspections()
@@ -198,6 +200,10 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
         }
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun configureWeaponsAndWeaponTypes() {
         markFileInfo(ParadoxGameType.Stellaris, "common/weapons/00_weapons.txt")
         myFixture.configureByFile("issues/385/common/weapons/00_weapons.txt")
@@ -222,4 +228,6 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
         myFixture.enableInspections(TooManyExpressionInspection::class.java)
         myFixture.enableInspections(ConflictingExpressionInspection::class.java)
     }
+
+    // endregion
 }
