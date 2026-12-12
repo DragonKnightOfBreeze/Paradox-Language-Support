@@ -29,6 +29,7 @@ import icu.windea.pls.core.psi.PsiService
 import icu.windea.pls.core.removeSurroundingOrNull
 import icu.windea.pls.cwt.CwtLanguage
 import icu.windea.pls.cwt.psi.CwtOption
+import icu.windea.pls.cwt.psi.CwtOptionComment
 import icu.windea.pls.cwt.psi.CwtOptionKey
 import icu.windea.pls.cwt.psi.CwtProperty
 import icu.windea.pls.cwt.psi.CwtPropertyKey
@@ -36,7 +37,6 @@ import icu.windea.pls.cwt.psi.CwtPsiService
 import icu.windea.pls.cwt.psi.CwtString
 import icu.windea.pls.cwt.psi.CwtValue
 import icu.windea.pls.cwt.psi.isDataExpression
-import icu.windea.pls.cwt.psi.isOptionValue
 import icu.windea.pls.lang.ParadoxLanguage
 import icu.windea.pls.lang.fileInfo
 import icu.windea.pls.lang.index.constraints.ParadoxLocalisationIndexConstraint
@@ -137,8 +137,8 @@ object CwtDocumentationManager {
     }
 
     private fun DocumentationBuilder.buildForValue(element: CwtValue, originalElement: PsiElement?) {
-        // dispatch for option flags
-        if (element.isOptionValue()) return buildForOptionFlag(element, originalElement)
+        // dispatch for option flags (`## flag`)
+        if (element.parent is CwtOptionComment) return buildForOptionFlag(element, originalElement)
 
         // only for property value or block value
         if (!element.isDataExpression()) return

@@ -143,7 +143,7 @@ object ParadoxLocalisationGenerationService {
                 val locale = ParadoxLocaleManager.getResolvedLocaleConfig(generationSettings.localisationStrategyLocale.orEmpty())
                 val selector = ParadoxLocalisationSearch.selector(context.project, context.context).contextSensitive().locale(locale)
                 val localisation = ParadoxLocalisationSearch.searchNormal(info.name, selector).find()
-                localisation?.propertyValue?.text.orEmpty()
+                localisation?.value.orEmpty()
             }
         }
         return text

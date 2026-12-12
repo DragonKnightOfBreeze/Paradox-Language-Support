@@ -1,5 +1,6 @@
 package icu.windea.pls.lang.inspections.script.common
 
+import com.intellij.codeInspection.LocalInspectionTool
 import com.intellij.codeInspection.ProblemsHolder
 import com.intellij.codeInspection.options.OptPane
 import com.intellij.openapi.progress.ProgressManager
@@ -14,7 +15,6 @@ import icu.windea.pls.lang.inspections.ChronicleInspectionBundle
 import icu.windea.pls.lang.inspections.ParadoxFileInspectionContext
 import icu.windea.pls.lang.inspections.ParadoxFileInspectionService
 import icu.windea.pls.lang.inspections.forAntPatterns
-import icu.windea.pls.lang.inspections.script.inlineScript.InlineScriptInspectionBase
 import icu.windea.pls.lang.psi.ParadoxPsiFileMatchService
 
 /**
@@ -31,7 +31,7 @@ import icu.windea.pls.lang.psi.ParadoxPsiFileMatchService
  * @see CwtTypeConfig
  * @see CwtComplexEnumConfig
  */
-class UnmatchedFileInspection : InlineScriptInspectionBase() {
+class UnmatchedFileInspection : LocalInspectionTool() {
     @JvmField var ignoredFilePaths = ""
 
     override fun getOptionsPane(): OptPane {
