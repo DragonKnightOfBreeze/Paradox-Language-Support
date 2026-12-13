@@ -141,6 +141,7 @@ private object StringSetOptimizer : SetOptimizer<String>() {
     override fun optimize(input: Set<String>): Set<String> {
         if (input.isEmpty()) return applyForEmpty()
         if (input.size > threshold) return input // exceeds the threshold -> return self
+        if (input is Hash) return input // may be case-insensitive or using custom hash -> skip without interning
         if (ignore(input)) return interner.intern(input)
         return interner.intern(apply(input))
     }

@@ -344,6 +344,14 @@ object ParadoxConfigMatchService {
         if (propValue == null) return propertyConfig.optionMetadata.cardinality?.min == 0
 
         when {
+            // 匹配 alias
+            CwtConfigMatchService.isAliasEntry(propertyConfig) -> {
+                return matchesAliasForSubtype(context, definition, property, propertyConfig)
+            }
+            // 匹配 single_alias
+            CwtConfigMatchService.isSingleAliasEntry(propertyConfig) -> {
+                return matchesSingleAliasForSubtype(context, definition, property, propertyConfig)
+            }
             // 匹配布尔值
             propertyConfig.booleanValue != null -> {
                 if (propValue !is ParadoxScriptBoolean || propValue.booleanValue != propertyConfig.booleanValue) return false
@@ -353,14 +361,6 @@ object ParadoxConfigMatchService {
                 val expression = ParadoxExpression.resolve(propValue, context.options)
                 val nextContext = ParadoxExpressionMatchContext(propValue, expression, configGroup, context.options)
                 return ParadoxExpressionMatchService.matchScriptExpression(nextContext, propertyConfig.valueExpression, propertyConfig).get(context.options)
-            }
-            // 匹配 alias
-            CwtConfigMatchService.isAliasEntry(propertyConfig) -> {
-                return matchesAliasForSubtype(context, definition, property, propertyConfig)
-            }
-            // 匹配 single_alias
-            CwtConfigMatchService.isSingleAliasEntry(propertyConfig) -> {
-                return matchesSingleAliasForSubtype(context, definition, property, propertyConfig)
             }
             else -> {
                 if (propertyConfig.configs.orEmpty().isEmpty()) return true
@@ -380,7 +380,7 @@ object ParadoxConfigMatchService {
 
         val occurrences = propertyConfigs.associateByTo(mutableMapOf(), { it.key }, { ParadoxMatchOccurrenceService.evaluate(definition, it) })
         val configGroup = propertyConfigs.first().configGroup
-        val matched = definition.properties(context.inline).all p@{ propertyElement ->
+        val matched = block.properties(context.inline).all p@{ propertyElement ->
             val keyElement = propertyElement.propertyKey
             val expression = ParadoxExpression.resolve(keyElement, context.options)
             val nextContext = ParadoxExpressionMatchContext(keyElement, expression, configGroup, context.options)
