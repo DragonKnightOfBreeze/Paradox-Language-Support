@@ -259,5 +259,18 @@ class OptimizerTest {
         assertSame(input, result)
     }
 
+    @Test
+    fun testStringSetOptimizer_ignoreHash_preservesCaseInsensitiveSetAfterRegularInterning() {
+        val optimizer = OptimizerFactory.forStringSet()
+        val regular = setOf("ci_alpha", "ci_beta")
+        val internedRegular = optimizer.optimize(regular)
+        assertFalse("CI_ALPHA" in internedRegular)
+
+        val caseInsensitive = CaseInsensitiveStringSet().apply { addAll(regular) }
+        val result = optimizer.optimize(caseInsensitive)
+        assertSame(caseInsensitive, result)
+        assertTrue("CI_ALPHA" in result)
+    }
+
     // endregion
 }
