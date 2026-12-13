@@ -196,6 +196,9 @@ class CwtModelConfigGroupPostProcessor : CwtConfigGroupPostProcessor {
                     }
                 }
                 if (c.type.forValue()) {
+                    if (c.name == "variable") {
+                        variable += c
+                    }
                     if (c.prefix == null) {
                         if (c.fromData) {
                             forValueNoPrefixSorted += c

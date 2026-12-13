@@ -56,7 +56,6 @@ object CwtCompletionFactory {
     private val LOOKUP_ELEMENT_CARDINALITY = listOf("0..1", "1..1", "0..inf", "1..inf").map {
         LookupElementBuilder.create(it)
             .withPriority(CwtCompletionPriorities.constant)
-            .withCompletionId()
     }
 
     // endregion
@@ -217,7 +216,7 @@ object CwtCompletionFactory {
 
         private fun isRightQuoted(editor: Editor, caretOffset: Int): Boolean {
             val charsSequence = editor.document.charsSequence
-            return charsSequence.get(caretOffset) == '"' && !charsSequence.isEscapedCharAt(caretOffset)
+            return charsSequence.getOrNull(caretOffset) == '"' && !charsSequence.isEscapedCharAt(caretOffset)
         }
     }
 

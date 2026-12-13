@@ -59,6 +59,7 @@ import icu.windea.pls.script.psi.ParadoxScriptParameter
 import icu.windea.pls.script.psi.ParadoxScriptProperty
 import icu.windea.pls.script.psi.ParadoxScriptPropertyKey
 import icu.windea.pls.script.psi.ParadoxScriptStringExpressionElement
+import icu.windea.pls.script.psi.ParadoxScriptValue
 import java.util.*
 
 @Optimized
@@ -238,7 +239,7 @@ object ParadoxParameterSupportFactory {
                 // infer context config
                 contextConfig = selectConfigScope { config.asProperty()?.parentConfig.asProperty() } ?: return null
                 if (contextConfig.configExpression.type != CwtDataTypes.Definition) return null
-                contextReferenceElement = selectScope { element.queryParentBy("*/*").asProperty() } ?: return null
+                contextReferenceElement = findContextReferenceElementForArgument(element) ?: return null
             }
             // extraArgs: contextConfig
             ParadoxParameterContextReferenceInfo.From.ContextReference -> {
@@ -322,7 +323,7 @@ object ParadoxParameterSupportFactory {
                 // infer inline config
                 val contextConfig = selectConfigScope { config.asProperty()?.parentConfig.asProperty() } ?: return null
                 inlineConfig = contextConfig.inlineConfig?.takeIf { ParadoxInlineScriptManager.isMatched(it.name) } ?: return null
-                contextReferenceElement = selectScope { element.queryParentBy("*/*").asProperty() } ?: return null
+                contextReferenceElement = findContextReferenceElementForArgument(element) ?: return null
             }
             // extraArgs: contextConfig
             ParadoxParameterContextReferenceInfo.From.ContextReference -> {
@@ -387,6 +388,13 @@ object ParadoxParameterSupportFactory {
         )
         info.inlineScriptExpression = inlineScriptExpression
         return info
+    }
+
+    private fun findContextReferenceElementForArgument(element: PsiElement): ParadoxScriptProperty? {
+        return when (element) {
+            is ParadoxScriptValue -> selectScope { element.queryParentBy("*/-").asProperty() } ?: selectScope { element.queryParentBy("*/*").asProperty() }
+            else -> selectScope { element.queryParentBy("*/*").asProperty() }
+        }
     }
 
     fun getContextReferenceInfoForScriptValueReference(element: PsiElement, from: ParadoxParameterContextReferenceInfo.From, vararg extraArgs: Any?): ParadoxParameterContextReferenceInfo? {

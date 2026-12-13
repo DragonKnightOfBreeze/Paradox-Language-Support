@@ -61,7 +61,7 @@ class ParadoxNegatedDynamicValueNode(
                 }
                 run {
                     // expect: dynamic_value
-                    if (current == text.length) return@run
+                    if (current == text.length && !incomplete) return@run
                     start = current
                     current = text.indexOf(start) { it in "()," || it.isWhitespace() }.takeIf { it >= 0 } ?: text.length
                     if (start == current && !incomplete) return@run

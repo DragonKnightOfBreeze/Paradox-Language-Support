@@ -25,6 +25,7 @@ import icu.windea.pls.core.castOrNull
 import icu.windea.pls.core.codeInsight.template.TemplateEditingFinishedListener
 import icu.windea.pls.core.codeInsight.template.buildInlineTemplate
 import icu.windea.pls.core.executeWriteCommand
+import icu.windea.pls.core.isEscapedCharAt
 import icu.windea.pls.core.processChild
 import icu.windea.pls.core.quoteIfNeeded
 import icu.windea.pls.core.text.QuotePatterns
@@ -186,7 +187,7 @@ object ParadoxClauseTemplateCompletionManager {
         val editor = c.editor
         val caretOffset = editor.caretModel.offset
         val charsSequence = editor.document.charsSequence
-        val rightQuoted = charsSequence.get(caretOffset) == '"' && charsSequence.get(caretOffset - 1) != '\\'
+        val rightQuoted = charsSequence.getOrNull(caretOffset) == '"' && !charsSequence.isEscapedCharAt(caretOffset)
         if (rightQuoted) {
             // 在必要时将光标移到右双引号之后
             if (params.isKey != null) editor.caretModel.moveToOffset(caretOffset + 1)

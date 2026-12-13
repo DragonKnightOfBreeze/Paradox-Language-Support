@@ -11,7 +11,7 @@ class AddParenthesesInsertHandler<T : LookupElement> : InsertHandler<T> {
         val editor = context.editor
         val caretOffset = editor.caretModel.offset
         val charsSequence = editor.document.charsSequence
-        val c = charsSequence.get(caretOffset)
+        val c = charsSequence.getOrNull(caretOffset)
         when (c) {
             '(' -> {}
             ')' -> EditorModificationUtil.insertStringAtCaret(editor, "(", false, true, 1)

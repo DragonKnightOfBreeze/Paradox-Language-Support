@@ -59,7 +59,7 @@ object ParadoxExpressionCompletionManager {
         if (configExpression.expressionString.isEmpty()) return
         // 要求匹配作用域
         val nextScopeMatched = isNextScopeMatched(context)
-        if (!nextScopeMatched && !ChronicleSettings.getInstance().state.completion.completeOnlyScopeIsMatched) return
+        if (!nextScopeMatched && ChronicleSettings.getInstance().state.completion.completeOnlyScopeIsMatched) return
         val context = context.copy(scopeMatched = nextScopeMatched)
         ParadoxExpressionService.completeScriptExpression(context, result)
     }

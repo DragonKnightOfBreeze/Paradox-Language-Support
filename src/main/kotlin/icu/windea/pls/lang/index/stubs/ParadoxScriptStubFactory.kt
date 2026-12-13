@@ -85,17 +85,18 @@ object ParadoxScriptStubFactory {
     fun createPropertyStub(tree: LighterAST, node: LighterASTNode, parentStub: StubElement<*>, name: String): ParadoxScriptPropertyStub? {
         val gameType = parentStub.castOrNull<ParadoxStub<*>>()?.gameType ?: return null
         run {
-            if (!ParadoxDefineManager.isDefinesFile(parentStub.psi.containingFile)) return@run
-
-            return when (parentStub) {
+            when (parentStub) {
                 is ParadoxScriptPropertyStub.DefineNamespace -> {
-                    ParadoxScriptPropertyStub.createDefineVariable(parentStub, name)
+                    return ParadoxScriptPropertyStub.createDefineVariable(parentStub, name)
                 }
                 is ParadoxScriptFileStub -> {
+                    // 注意：不能对非文件存根访问 `parentStub.psi`，否则会在绑回 AST 前提前创建/绑定 PSI 并触发 `StubBase.setPsi` 断言失败
+                    val file = parentStub.psi
+                    if (file == null || !ParadoxDefineManager.isDefinesFile(file)) return@run
                     if (node.firstChild(tree, BLOCK) == null) return null
-                    ParadoxScriptPropertyStub.createDefineNamespace(parentStub, name)
+                    return ParadoxScriptPropertyStub.createDefineNamespace(parentStub, name)
                 }
-                else -> null
+                else -> {}
             }
         }
         run {
