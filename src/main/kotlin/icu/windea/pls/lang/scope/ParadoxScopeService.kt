@@ -539,26 +539,33 @@ object ParadoxScopeService {
         when {
             // hidden:event_target:xxx = {...}
             dataType in CwtDataTypeSets.ScopeField -> {
+                val nestedExpression = node.valueNode.nodes.findIsInstanceFast<ParadoxScopeFieldExpression>()
+                if (nestedExpression != null) {
+                    return evaluateScopeContextForExpression(element, nestedExpression, inputScopeContext)
+                }
                 val nestedNode = node.valueNode.nodes.findIsInstanceFast<ParadoxScopeNode>()
                     ?: return ParadoxScopeContext.resolveUnknown(inputScopeContext)
                 return evaluateScopeContextForNode(element, nestedNode, inputScopeContext)
             }
-            // event_target:xxx = {...}
+            // event_target:xxx = {...} or event_target:xxx@root = {...}
             dataType in CwtDataTypeSets.DynamicValue -> {
                 val dynamicValueExpression = node.valueNode.nodes.findIsInstanceFast<ParadoxDynamicValueExpression>()
-                    ?: return ParadoxScopeContext.resolveUnknown(inputScopeContext)
-                val configGroup = dynamicValueExpression.configGroup
-                val dynamicValueNode = dynamicValueExpression.dynamicValueNode
-                val name = dynamicValueNode.text
-                val expressionElement = when (element) {
-                    is ParadoxScriptProperty -> element.propertyKey
-                    is ParadoxScriptValue -> element
-                    else -> null
+                if (dynamicValueExpression != null) {
+                    val configGroup = dynamicValueExpression.configGroup
+                    val dynamicValueNode = dynamicValueExpression.dynamicValueNode
+                    val name = dynamicValueNode.text
+                    val configExpressions = dynamicValueNode.configs.mapNotNullFast { it.configExpression } // delay distinct
+                    val dynamicValueElement = ParadoxDynamicValueManager.resolveDynamicValue(element, name, configExpressions, configGroup)
+                        ?: return ParadoxScopeContext.resolveAny()
+                    return ParadoxScopeManager.getScopeContext(dynamicValueElement, inputScopeContext)
                 }
-                if (expressionElement == null) return ParadoxScopeContext.resolveAny()
-                val configExpressions = dynamicValueNode.configs.mapNotNullFast { it.configExpression } // delay distinct
-                val dynamicValueElement = ParadoxDynamicValueManager.resolveDynamicValue(expressionElement, name, configExpressions, configGroup)
-                if (dynamicValueElement == null) return ParadoxScopeContext.resolveAny()
+                val dataSourceNode = node.valueNode.nodes.findIsInstanceFast<ParadoxDataSourceNode>()
+                    ?: return ParadoxScopeContext.resolveUnknown(inputScopeContext)
+                val configGroup = dataSourceNode.configGroup
+                val name = dataSourceNode.text
+                val configExpressions = dataSourceNode.linkConfigs.mapNotNullFast { it.configExpression } // delay distinct
+                val dynamicValueElement = ParadoxDynamicValueManager.resolveDynamicValue(element, name, configExpressions, configGroup)
+                    ?: return ParadoxScopeContext.resolveAny()
                 return ParadoxScopeManager.getScopeContext(dynamicValueElement, inputScopeContext)
             }
             // unexpected, or other specific situations

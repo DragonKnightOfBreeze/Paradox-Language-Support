@@ -97,7 +97,7 @@ class ParadoxBaseDefinitionInferredScopeContextProvider : ParadoxDefinitionInfer
         return withRecursionGuard({}.javaClass.name) {
             withRecursionCheck("${definitionInfo.name}:${definitionInfo.type}") {
                 val mergedIndexType = ParadoxMergedIndexTypes.ScopeInferrableDefinition
-                ChronicleIndexService.processAllFileDataWithKey(mergedIndexType, project, searchScope, gameType) p@{ _, infos ->
+                ChronicleIndexService.processAllFileDataWithKey(mergedIndexType, project, searchScope, gameType) p@{ file, infos ->
                     infos.forEachFast f@{ info ->
                         ProgressManager.checkCanceled()
                         // TODO 1.0.6+ 这里对应的引用可能属于某个复杂表达式的一部分（目前不需要考虑兼容这种情况）
@@ -105,6 +105,7 @@ class ParadoxBaseDefinitionInferredScopeContextProvider : ParadoxDefinitionInfer
                         if (definitionName != definitionInfo.name) return@f // matches definition name
                         val eventType = info.typeExpression.substringBefore('.')
                         if (eventType != definitionInfo.type) return@f // matches definition type
+                        info.bind(file, project)
                         val definition = info.definitionElement ?: return@f
                         val scopeContext = ParadoxScopeManager.getScopeContext(definition) ?: return@f
                         val map = with(scopeContext) {
@@ -312,13 +313,14 @@ class ParadoxEventInEventInferredScopeContextProvider : ParadoxDefinitionInferre
 
             val toRef = "from".repeat(depth)
             val mergedIndexType = ParadoxMergedIndexTypes.EventInEvent
-            ChronicleIndexService.processAllFileDataWithKey(mergedIndexType, project, searchScope, gameType) p@{ _, infos ->
+            ChronicleIndexService.processAllFileDataWithKey(mergedIndexType, project, searchScope, gameType) p@{ file, infos ->
                 infos.forEachFast f@{ info ->
                     ProgressManager.checkCanceled()
                     val eventName = info.eventName
                     if (eventName != thisEventName) return@f
                     val containingEventName = info.containingEventName
                     withRecursionCheck(containingEventName) {
+                        info.bind(file, project)
                         val scopesElement = info.scopesElement
                         if (scopesElement != null) {
                             // 从 `scopes = { ... }` 中推断
@@ -462,13 +464,14 @@ class ParadoxOnActionInEventInferredScopeContextProvider : ParadoxDefinitionInfe
 
             val toRef = "from".repeat(depth)
             val mergedIndexType = ParadoxMergedIndexTypes.OnActionInEvent
-            ChronicleIndexService.processAllFileDataWithKey(mergedIndexType, project, searchScope, gameType) p@{ _, infos ->
+            ChronicleIndexService.processAllFileDataWithKey(mergedIndexType, project, searchScope, gameType) p@{ file, infos ->
                 infos.forEachFast f@{ info ->
                     ProgressManager.checkCanceled()
                     val onActionName = info.onActionName
                     if (onActionName != thisOnActionName) return@f
                     val containingEventName = info.containingEventName
                     withRecursionCheck(containingEventName) {
+                        info.bind(file, project)
                         val scopesElement = info.scopesElement
                         if (scopesElement != null) {
                             // 从 `scopes = { ... }` 中推断

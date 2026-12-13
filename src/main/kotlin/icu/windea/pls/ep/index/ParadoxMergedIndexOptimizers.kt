@@ -105,19 +105,18 @@ class ParadoxDefinitionBasedMergedIndexOptimizer : ParadoxMergedIndexOptimizer {
     private fun checkInvolvedDeclarationConfig(declarationConfig: CwtDeclarationConfig, builder: ImmutableSet.Builder<ParadoxMergedIndexType<*>>) {
         val attributes = declarationConfig.attributes
         if (attributes === CwtDeclarationConfigAttributes.EMPTY) return
-        when {
-            // see: icu.windea.pls.ep.index.ParadoxDynamicValueMergedIndexSupport
-            attributes.involveDynamicValue -> builder.add(ParadoxMergedIndexTypes.DynamicValue)
-            // see: icu.windea.pls.ep.index.ParadoxParameterMergedIndexSupport
-            attributes.involveParameter -> builder.add(ParadoxMergedIndexTypes.Parameter)
-            // see: icu.windea.pls.ep.index.ParadoxLocalisationParameterMergedIndexSupport
-            attributes.involveLocalisationParameter -> builder.add(ParadoxMergedIndexTypes.LocalisationParameter)
-            // see: icu.windea.pls.ep.index.ParadoxShaderEffectMergedIndexSupport
-            // see: icu.windea.pls.ep.index.ParadoxMeshLocatorMergedIndexSupport
-            attributes.involveExternalReference -> builder.add(ParadoxMergedIndexTypes.ShaderEffect, ParadoxMergedIndexTypes.MeshLocator)
-            // see: icu.windea.pls.ep.index.ParadoxScopeInferrableDefinitionMergedIndexSupport
-            attributes.involveScopeInferrableDefinitionReference -> builder.add(ParadoxMergedIndexTypes.ScopeInferrableDefinition)
-        }
+        // 各项综合属性可同时成立，需要分别检查而非在首个命中分支提前结束
+        // see: icu.windea.pls.ep.index.ParadoxDynamicValueMergedIndexSupport
+        if (attributes.involveDynamicValue) builder.add(ParadoxMergedIndexTypes.DynamicValue)
+        // see: icu.windea.pls.ep.index.ParadoxParameterMergedIndexSupport
+        if (attributes.involveParameter) builder.add(ParadoxMergedIndexTypes.Parameter)
+        // see: icu.windea.pls.ep.index.ParadoxLocalisationParameterMergedIndexSupport
+        if (attributes.involveLocalisationParameter) builder.add(ParadoxMergedIndexTypes.LocalisationParameter)
+        // see: icu.windea.pls.ep.index.ParadoxShaderEffectMergedIndexSupport
+        // see: icu.windea.pls.ep.index.ParadoxMeshLocatorMergedIndexSupport
+        if (attributes.involveExternalReference) builder.add(ParadoxMergedIndexTypes.ShaderEffect, ParadoxMergedIndexTypes.MeshLocator)
+        // see: icu.windea.pls.ep.index.ParadoxScopeInferrableDefinitionMergedIndexSupport
+        if (attributes.involveScopeInferrableDefinitionReference) builder.add(ParadoxMergedIndexTypes.ScopeInferrableDefinition)
     }
 }
 
