@@ -1,0 +1,345 @@
+system_scopes = {
+    This = {}
+    Root = {}
+    Prev = { base = Prev }
+    PrevPrev = { base = Prev }
+    PrevPrevPrev = { base = Prev }
+    PrevPrevPrevPrev = { base = Prev }
+    From = { base = From }
+    FromFrom = { base = From }
+    FromFromFrom = { base = From }
+    FromFromFromFrom = { base = From }
+}
+
+scopes = {
+    Country = {
+        aliases = { country }
+    }
+    Planet = {
+        aliases = { planet }
+        is_subscope_of = carrier
+    }
+    Ship = {
+        aliases = { ship }
+        is_subscope_of = carrier
+    }
+    Carrier = {
+        aliases = { carrier }
+    }
+    Fleet = {
+        aliases = { fleet }
+    }
+    Leader = {
+        aliases = { leader }
+    }
+}
+
+links = {
+    to_fleet = {
+        type = scope
+        input_scopes = { country planet }
+        output_scope = fleet
+    }
+    to_planet = {
+        type = scope
+        input_scopes = { country }
+        output_scope = planet
+    }
+    event_target = {
+        from_data = yes
+        type = scope
+        prefix = event_target:
+        data_source = value[event_target]
+    }
+    hidden = {
+        from_data = yes
+        type = scope
+        prefix = hidden:
+        data_source = scope_field
+    }
+}
+
+localisation_links = {
+    Country = {
+        type = scope
+        input_scopes = { any }
+        output_scope = country
+    }
+    Planet = {
+        type = scope
+        input_scopes = { country }
+        output_scope = planet
+    }
+    event_target = {
+        type = scope
+        from_data = yes
+        prefix = event_target:
+        data_source = value[event_target]
+    }
+}
+
+localisation_promotions = {
+    Country = {
+        fleet
+    }
+}
+
+localisation_commands = {
+    GetCountryName = { country }
+}
+
+enums = {
+    enum[scripted_modifier_category] = {
+        ## modifier_categories = { Planet }
+        planet
+    }
+}
+
+modifier_categories = {
+    Planet = {
+        supported_scopes = { planet }
+    }
+}
+
+types = {
+    type[scripted_modifier] = {
+        path = "common/scripted_modifiers"
+        path_extension = .txt
+    }
+    ## push_scope = country
+    type[scripted_trigger] = {
+        path = "common/scripted_triggers"
+        path_extension = .txt
+    }
+    type[scripted_effect] = {
+        path = "common/scripted_effects"
+        path_extension = .txt
+    }
+    type[on_action] = {
+        path = "common/on_actions"
+        path_extension = .txt
+    }
+    type[event] = {
+        path = "events"
+        path_extension = .txt
+        name_field = "id"
+        ## group = event_type
+        ## type_key_filter = country_event
+        ## push_scope = country
+        subtype[country] = {}
+        ## group = event_type
+        ## type_key_filter = planet_event
+        ## push_scope = planet
+        subtype[planet] = {}
+    }
+    type[scoped_def] = {
+        path = "common/scoped_defs"
+        path_extension = .txt
+        ## replace_scopes = { this = fleet root = fleet }
+        subtype[sub_fleet] = {
+            is_fleet = yes
+        }
+    }
+    type[unscoped_def] = {
+        path = "common/unscoped_defs"
+        path_extension = .txt
+    }
+    type[alias_keys_def] = {
+        path = "common/alias_keys_defs"
+        path_extension = .txt
+    }
+    type[root_alias_def] = {
+        path = "common/root_alias_defs"
+        path_extension = .txt
+    }
+}
+
+scripted_modifier = {
+    ## cardinality = 0..1
+    category = enum[scripted_modifier_category]
+    ## cardinality = 0..1
+    icon = scalar
+}
+
+scripted_trigger = {
+    ## cardinality = 0..inf
+    alias_name[trigger] = alias_match_left[trigger]
+}
+
+scripted_effect = {
+    ## cardinality = 0..inf
+    alias_name[effect] = alias_match_left[effect]
+    ## cardinality = 0..inf
+    alias_name[trigger] = alias_match_left[trigger]
+}
+
+on_action = {
+    ## cardinality = 0..1
+    events = {
+        ## cardinality = 0..inf
+        <event>
+    }
+}
+
+event = {
+    id = scalar
+    ## cardinality = 0..1
+    immediate = {
+        ## cardinality = 0..inf
+        alias_name[effect] = alias_match_left[effect]
+    }
+}
+
+## replace_scopes = { this = planet root = country }
+scoped_def = {
+    ## cardinality = 0..1
+    is_fleet = bool
+    ## cardinality = 0..1
+    ## replace_scopes = { this = ship root = planet }
+    ## push_scope = fleet
+    replaced_and_pushed = {
+        ## cardinality = 0..inf
+        alias_name[effect] = alias_match_left[effect]
+    }
+    ## cardinality = 0..inf
+    scope_field = {
+        ## cardinality = 0..inf
+        alias_name[effect] = alias_match_left[effect]
+    }
+    ## cardinality = 0..inf
+    alias_name[effect] = alias_match_left[effect]
+    ## cardinality = 0..inf
+    alias_name[trigger] = alias_match_left[trigger]
+}
+
+unscoped_def = {
+    ## cardinality = 0..1
+    flag = bool
+    ## cardinality = 0..1
+    nested = {
+        flag = bool
+    }
+}
+
+alias_keys_def = {
+    ## cardinality = 0..inf
+    keys = alias_keys_field[effect]
+}
+
+root_alias_def = {
+    ## cardinality = 0..inf
+    alias_name[effect] = alias_match_left[effect]
+    ## cardinality = 0..inf
+    alias_name[trigger] = alias_match_left[trigger]
+}
+
+definitions = {
+    ## replace_scopes = { this = fleet root = country }
+    ## type = scoped_def
+    ext_scoped_item = scoped_def
+}
+
+on_actions = {
+    ## replace_scopes = { this = country root = country from = ship }
+    ## event_type = country
+    on_test_country_action
+}
+
+dynamic_values = {
+    event_target = {
+        ## replace_scopes = { this = planet root = planet }
+        planet_target
+    }
+}
+
+parameters = {
+    ## context_key = scripted_trigger@param_trigger
+    SCOPE_PARAM = scope[fleet]
+    ## context_key = scripted_trigger@param_trigger
+    ## push_scope = planet
+    PUSH_PARAM = scalar
+}
+
+## push_scope = fleet
+macro[inline_script] = {
+    ## push_scope = planet
+    inline_script = scalar
+}
+
+alias[trigger:<scripted_trigger>] = bool
+
+alias[trigger:<scripted_trigger>] = {
+    ## cardinality = 0..inf
+    $parameter = $parameter_value
+}
+
+## scopes = { any }
+alias[trigger:any_trigger] = bool
+
+## push_scope = fleet
+alias[trigger:fleet_trigger] = bool
+
+## push_scope = fleet
+single_alias[pushed_clause] = {
+    ## cardinality = 0..inf
+    alias_name[effect] = alias_match_left[effect]
+    ## cardinality = 0..inf
+    alias_name[trigger] = alias_match_left[trigger]
+}
+
+## push_scope = planet
+alias[effect:pushed_effect] = single_alias_right[pushed_clause]
+
+## scopes = { country }
+alias[effect:country_effect] = bool
+
+## scopes = { country }
+alias[effect:country_event] = {
+    id = <event.country>
+    ## cardinality = 0..1
+    scopes = {
+        ## cardinality = 0..1
+        from = scope_field
+        ## cardinality = 0..1
+        fromfrom = scope_field
+    }
+}
+
+## scopes = { planet }
+alias[effect:planet_event] = {
+    id = <event.planet>
+    ## cardinality = 0..1
+    scopes = {
+        ## cardinality = 0..1
+        from = scope_field
+        ## cardinality = 0..1
+        fromfrom = scope_field
+    }
+}
+
+## scopes = { country }
+alias[effect:switch] = {
+    trigger = scalar
+    ## cardinality = 0..inf
+    scalar = {
+        ## cardinality = 0..inf
+        alias_name[effect] = alias_match_left[effect]
+    }
+    ## cardinality = 0..1
+    default = {
+        ## cardinality = 0..inf
+        alias_name[effect] = alias_match_left[effect]
+    }
+}
+
+## scopes = { country }
+alias[effect:nested_effect_block] = {
+    ## cardinality = 0..1
+    inner = {
+        ## cardinality = 0..inf
+        alias_name[effect] = alias_match_left[effect]
+    }
+}
+
+## scopes = { country }
+alias[effect:is_country_flag] = bool
