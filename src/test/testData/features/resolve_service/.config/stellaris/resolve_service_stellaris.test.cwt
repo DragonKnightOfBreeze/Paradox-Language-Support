@@ -1,0 +1,233 @@
+types = {
+    type[economic_category] = {
+        path = "common/economic_categories"
+        path_extension = .txt
+        subtype[hidden] = {
+            hidden = yes
+        }
+    }
+    type[resource] = {
+        path = "common/strategic_resources"
+        path_extension = .txt
+    }
+    type[technology] = {
+        path = "common/technology"
+        path_extension = .txt
+        path_strict = yes
+        ## group = technology_attribute
+        subtype[start] = {
+            start_tech = yes
+        }
+        ## group = technology_attribute
+        subtype[rare] = {
+            is_rare = yes
+        }
+    }
+    type[technology_tier] = {
+        path = "common/technology/tier"
+        path_extension = .txt
+    }
+    type[technology_category] = {
+        path = "common/technology/category"
+        path_extension = .txt
+    }
+    type[event] = {
+        name_field = id
+        path = "events"
+        path_extension = .txt
+        ## group = event_attribute
+        subtype[triggered] = {
+            is_triggered_only = yes
+        }
+        ## group = event_attribute
+        subtype[hidden] = {
+            hide_window = yes
+        }
+        ## group = event_type
+        ## type_key_filter = event
+        ## push_scope = any
+        subtype[scopeless] = {}
+        ## group = event_type
+        ## type_key_filter = country_event
+        ## push_scope = country
+        subtype[country] = {}
+        ## group = event_type
+        ## type_key_filter = planet_event
+        ## push_scope = planet
+        subtype[planet] = {}
+    }
+    type[job] = {
+        path = "common/pop_jobs"
+        path_extension = .txt
+    }
+    type[swapped_job] = {
+        path = "common/swapped_jobs"
+        path_extension = .txt
+    }
+    type[scripted_modifier] = {
+        path = "common/scripted_modifiers"
+        path_extension = .txt
+    }
+}
+
+enums = {
+    enum[economic_modifier_category] = {
+        cost
+        produces
+        upkeep
+        logistics
+    }
+    enum[economic_modifier_type] = {
+        mult
+        add
+    }
+    enum[scripted_modifier_category] = {
+        ## modifier_categories = { Ships "AI Economy" }
+        ship
+        ## modifier_categories = { "Economic Units" "AI Economy" }
+        economic_unit
+    }
+    enum[research_area] = {
+        physics
+        society
+        engineering
+    }
+}
+
+macro[inline_script] = filepath[common/inline_scripts/,.txt]
+
+macro[inline_script] = {
+    ## cardinality = 1..1
+    script = filepath[common/inline_scripts/,.txt]
+    ## cardinality = 0..inf
+    $parameter = $parameter_value
+}
+
+economic_category = {
+    ## cardinality = 0..1
+    parent = <economic_category>
+    ## cardinality = 0..1
+    use_for_ai_budget = bool
+    ## cardinality = 0..1
+    modifier_category = enum[scripted_modifier_category]
+    ## cardinality = 0..1
+    hidden = bool
+    ## cardinality = 0..1
+    generate_add_modifiers = {
+        ## cardinality = 0..4
+        enum[economic_modifier_category]
+    }
+    ## cardinality = 0..1
+    generate_mult_modifiers = {
+        ## cardinality = 0..4
+        enum[economic_modifier_category]
+    }
+    ## cardinality = 0..inf
+    triggered_cost_modifier = {
+        key = scalar
+        ## cardinality = 0..1
+        use_parent_icon = yes
+        modifier_types = {
+            ## cardinality = 0..2
+            enum[economic_modifier_type]
+        }
+    }
+    ## cardinality = 0..inf
+    triggered_produces_modifier = {
+        key = scalar
+        ## cardinality = 0..1
+        use_parent_icon = yes
+        modifier_types = {
+            ## cardinality = 0..2
+            enum[economic_modifier_type]
+        }
+    }
+    ## cardinality = 0..inf
+    triggered_upkeep_modifier = {
+        key = scalar
+        ## cardinality = 0..1
+        use_parent_icon = yes
+        modifier_types = {
+            ## cardinality = 0..2
+            enum[economic_modifier_type]
+        }
+    }
+    ## cardinality = 0..inf
+    triggered_logistics_modifier = {
+        key = scalar
+        ## cardinality = 0..1
+        use_parent_icon = yes
+        modifier_types = {
+            ## cardinality = 0..2
+            enum[economic_modifier_type]
+        }
+    }
+}
+
+resource = {
+    ## cardinality = 0..1
+    cost = int
+}
+
+technology_tier = {
+    cost = int
+}
+
+technology_category = {
+    ## cardinality = 0..1
+    icon = filepath
+}
+
+technology = {
+    area = enum[research_area]
+    tier = <technology_tier>
+    category = {
+        ## cardinality = 1..inf
+        <technology_category>
+    }
+    ## cardinality = 0..1
+    start_tech = bool
+    ## cardinality = 0..1
+    is_rare = bool
+    ## cardinality = 0..1
+    prerequisites = {
+        ## cardinality = 0..inf
+        <technology>
+    }
+}
+
+event = {
+    id = scalar
+    ## cardinality = 0..1
+    is_triggered_only = bool
+    ## cardinality = 0..1
+    hide_window = bool
+    ## cardinality = 0..1
+    immediate = {
+        ## cardinality = 0..inf
+        fire_event = <event>
+        ## cardinality = 0..inf
+        country_event = {
+            id = <event.country>
+        }
+        ## cardinality = 0..inf
+        planet_event = {
+            id = <event.planet>
+        }
+    }
+}
+
+job = {
+    ## cardinality = 0..1
+    category = scalar
+}
+
+swapped_job = {
+    ## cardinality = 0..1
+    category = scalar
+}
+
+scripted_modifier = {
+    ## cardinality = 0..1
+    category = enum[scripted_modifier_category]
+}
