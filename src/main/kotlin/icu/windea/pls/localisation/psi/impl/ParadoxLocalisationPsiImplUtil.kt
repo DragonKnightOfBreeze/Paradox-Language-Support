@@ -460,7 +460,7 @@ object ParadoxLocalisationPsiImplUtil {
 
     @JvmStatic
     fun getIdElement(element: ParadoxLocalisationConceptName): PsiElement? {
-        return element.firstChild?.nextSibling?.takeIf { it.elementType == CONCEPT_NAME_TOKEN }?.takeIf { ParadoxLocalisationPsiService.isIdElement(it) }
+        return element.firstChild?.takeIf { it.elementType == CONCEPT_NAME_TOKEN }?.takeIf { ParadoxLocalisationPsiService.isIdElement(it) }
     }
 
     @JvmStatic

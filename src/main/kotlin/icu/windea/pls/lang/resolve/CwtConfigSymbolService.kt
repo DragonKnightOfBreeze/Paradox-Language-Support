@@ -72,7 +72,6 @@ object CwtConfigSymbolService {
         val configType = CwtConfigManager.getConfigType(element)
         run {
             if (configType != null) return@run
-            collectInfosFromSubtypeExpressions(element, infos, gameType, expressionString, offset)
             collectInfosFromTypeExpressions(element, infos, gameType, expressionString, offset)
             collectInfosFromCommonDataExpressions(element, infos, gameType, expressionString, offset)
             collectInfosFromAliasDataExpressions(element, infos, gameType, expressionString, offset)
@@ -89,25 +88,6 @@ object CwtConfigSymbolService {
             val nextOffset = offset + prefix.length + separatorIndex + 1
             collectInfosFromTypeExpressions(element, infos, gameType, e, nextOffset)
             collectInfosFromCommonDataExpressions(element, infos, gameType, e, nextOffset)
-        }
-    }
-
-    private fun collectInfosFromSubtypeExpressions(element: CwtStringExpressionElement, infos: MutableList<CwtConfigSymbolInfo>, gameType: ParadoxGameType, expressionString: String, offset: Int) {
-        // 尝试从 typeExpression 中获取
-        val readWriteAccess = ReadWriteAccess.Read
-        val (prefix, suffix) = CwtConfigTextPatterns.definition
-        val text = expressionString.removeSurroundingOrNull(prefix, suffix) ?: return
-        val expression = ParadoxDefinitionTypeExpression.resolve(text)
-        val keywords = mutableSetOf<String>()
-        keywords += expression.type
-        keywords += expression.subtypes
-        val tuples = text.findKeywordsWithTextRanges(keywords)
-        if (tuples.isEmpty()) return
-        tuples.forEachFast { (keyword, rangeInElement) ->
-            val configType = if (keyword == expression.type) CwtConfigTypes.Type else CwtConfigTypes.Subtype
-            val nextOffset = offset + prefix.length + rangeInElement.startOffset
-            val info = CwtConfigSymbolInfo(keyword, configType.id, readWriteAccess, nextOffset, element.startOffset, gameType)
-            infos += info
         }
     }
 

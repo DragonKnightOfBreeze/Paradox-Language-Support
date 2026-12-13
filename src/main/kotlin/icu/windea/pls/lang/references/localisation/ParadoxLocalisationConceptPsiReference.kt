@@ -24,7 +24,7 @@ class ParadoxLocalisationConceptPsiReference(
         // cannot rename when use alias
         if (element.name != resolve()?.name) throw IncorrectOperationException()
 
-        return element.setName(rangeInElement.replace(element.text, newElementName))
+        return element.setName(newElementName)
     }
 
     // 缓存解析结果以优化性能
