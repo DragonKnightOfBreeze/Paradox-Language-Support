@@ -85,7 +85,7 @@ class ParadoxDefinitionParameterSupport : ParadoxParameterSupport {
     }
 
     override fun getContextInfo(element: ParadoxDefinitionElement): ParadoxParameterContextInfo? {
-        if (isContext(element)) return null // check before walking children recursively
+        if (!isContext(element)) return null // check before walking children recursively
         return ParadoxParameterSupportFactory.getContextInfo(element)
     }
 
@@ -148,7 +148,7 @@ class ParadoxInlineScriptParameterSupport : ParadoxParameterSupport {
     }
 
     override fun getContextInfo(element: ParadoxDefinitionElement): ParadoxParameterContextInfo? {
-        if (isContext(element)) return null // check before walking children recursively
+        if (!isContext(element)) return null // check before walking children recursively
         return ParadoxParameterSupportFactory.getContextInfo(element)
     }
 
