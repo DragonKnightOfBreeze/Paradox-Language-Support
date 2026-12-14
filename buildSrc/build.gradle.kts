@@ -3,11 +3,6 @@ plugins {
     `java-gradle-plugin`
 }
 
-repositories {
-    mavenCentral()
-    gradlePluginPortal()
-}
-
 dependencies {
     // Provides the IntelliJ Markdown parser for build-time markdown-to-HTML conversion
     implementation("org.jetbrains:markdown-jvm:0.7.18") // https://github.com/JetBrains/markdown

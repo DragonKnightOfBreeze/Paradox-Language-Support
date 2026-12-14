@@ -4,6 +4,9 @@ pluginManagement {
     val koverVersion = providers.gradleProperty("koverVersion").get()
 
     repositories {
+        if (providers.environmentVariable("CI").orNull.toBoolean()) {
+            maven("https://maven-central.storage-download.googleapis.com/maven2/")
+        }
         mavenCentral()
         gradlePluginPortal()
     }
