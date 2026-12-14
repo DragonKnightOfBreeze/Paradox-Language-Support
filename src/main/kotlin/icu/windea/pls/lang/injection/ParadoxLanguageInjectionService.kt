@@ -142,7 +142,7 @@ object ParadoxLanguageInjectionService {
         val configs = ParadoxConfigManager.getConfigs(host)
         if (!acceptLocalisationTextInjection(configs)) return
 
-        val rangeInsideHost = TextRange.from(1, text.length - 2) // 不包含括起的双引号
+        val rangeInsideHost = TextRange.create(1, text.length - 1) // 不包含两边括起的双引号
         val injectionInfo = ParadoxLocalisationTextInjectionInfo(rangeInsideHost)
         injectionInfos += injectionInfo
     }

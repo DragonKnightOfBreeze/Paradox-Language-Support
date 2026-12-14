@@ -90,13 +90,12 @@ object ParadoxScriptStubFactory {
                     return ParadoxScriptPropertyStub.createDefineVariable(parentStub, name)
                 }
                 is ParadoxScriptFileStub -> {
-                    // 注意：不能对非文件存根访问 `parentStub.psi`，否则会在绑回 AST 前提前创建/绑定 PSI 并触发 `StubBase.setPsi` 断言失败
+                    // NOTE 3.1.1 不能对非文件存根访问 `parentStub.psi`，否则会在绑回 AST 前提前创建/绑定 PSI 并触发 `StubBase.setPsi` 断言失败
                     val file = parentStub.psi
                     if (file == null || !ParadoxDefineManager.isDefinesFile(file)) return@run
                     if (node.firstChild(tree, BLOCK) == null) return null
                     return ParadoxScriptPropertyStub.createDefineNamespace(parentStub, name)
                 }
-                else -> {}
             }
         }
         run {

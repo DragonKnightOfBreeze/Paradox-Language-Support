@@ -49,6 +49,7 @@ class ParadoxScriptedTriggerInlineActionHandler : InlineActionHandler() {
             return
         }
 
+        // NOTE 3.1.1 为了兼容间接递归检测，需要将 `ParadoxPsiMatchService.isDefinitionCall(element, re)` 改为 `re is ParadoxScriptPropertyKey`
         val isRecursive = ParadoxRecursionManager.checkDefinition(element) { _, re -> re is ParadoxScriptPropertyKey }
         if (isRecursive) {
             val message = ChronicleBundle.message("refactoring.scriptedTrigger.recursive", getRefactoringName())

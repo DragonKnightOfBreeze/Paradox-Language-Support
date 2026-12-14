@@ -60,6 +60,7 @@ class SseParser {
             "event" -> currentEvent = value
             "data" -> dataLines += value
             "id" -> if (!value.contains('\u0000')) currentId = value
+            // TODO [review] 3.1.1 关于 SSE 的规范，应在 ADR 中以及注释中，更加详细地说明一下
             // 非负整数以外（含非法或负值）的 retry 按规范忽略，保留此前已设置的值
             "retry" -> value.toLongOrNull()?.takeIf { it >= 0 }?.let { currentRetry = it }
         }

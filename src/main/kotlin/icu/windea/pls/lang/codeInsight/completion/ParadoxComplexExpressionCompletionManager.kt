@@ -237,15 +237,16 @@ object ParadoxComplexExpressionCompletionManager {
 
     /** @return 是否已经输入了前缀。 */
     private fun completeForScopeNode(context: ParadoxCompletionContext, result: CompletionResultSet, node: ParadoxScopeNode): Boolean {
+        // TODO [review] 3.1.1 这里改为不再传递 `scopeContext` 到 `context`，是可行或者说有意为之的吗？
         var inputPrefix = false
         val dynamicScopeNode = node.castOrNull<ParadoxDynamicScopeNode>()
         val prefixNode = dynamicScopeNode?.prefixNode
         val valueNode = dynamicScopeNode?.valueNode
-        // locate argument node and index (prefer ParadoxLinkValueNode)
+        // locate argument node and index (prefer `ParadoxLinkValueNode`)
         val argumentIndex = valueNode?.getArgumentIndex(context.offsetInExpression) ?: 0
         val currentArgumentNode = valueNode?.argumentNodes?.getOrNull(argumentIndex)
         if (prefixNode != null && valueNode != null && context.offsetInExpression >= valueNode.rangeInExpression.startOffset) {
-            val fromArgument = valueNode.rangeInExpression.startOffset > prefixNode.rangeInExpression.endOffset
+            val fromArgument = fromArgument(prefixNode, valueNode)
             val keywordNode = currentArgumentNode ?: valueNode
             val context = context.copyFromNode(keywordNode).copy(linkArgumentIndex = argumentIndex)
             val result = result.withPrefixMatcher(context.keyword)
@@ -271,12 +272,12 @@ object ParadoxComplexExpressionCompletionManager {
         val fieldNode = node.castOrNull<ParadoxDynamicValueFieldNode>()
         val prefixNode = fieldNode?.prefixNode
         val valueNode = fieldNode?.valueNode
-        // locate argument node and index (prefer ParadoxLinkValueNode)
+        // locate argument node and index (prefer `ParadoxLinkValueNode`)
         val argumentIndex = valueNode?.getArgumentIndex(context.offsetInExpression) ?: 0
         val currentArgumentNode = valueNode?.argumentNodes?.getOrNull(argumentIndex)
         if (prefixNode != null && valueNode != null && context.offsetInExpression >= valueNode.rangeInExpression.startOffset) {
             // 不同于链接节点，这里没有必要切换作用域上下文
-            val fromArgument = valueNode.rangeInExpression.startOffset > prefixNode.rangeInExpression.endOffset
+            val fromArgument = fromArgument(prefixNode, valueNode)
             val keywordNode = currentArgumentNode ?: valueNode
             val context = context.copyFromNode(keywordNode).copy(linkArgumentIndex = argumentIndex)
             val result = result.withPrefixMatcher(context.keyword)
@@ -332,15 +333,16 @@ object ParadoxComplexExpressionCompletionManager {
 
     /** @return 是否已经输入了前缀。 */
     private fun completeForCommandScopeNode(context: ParadoxCompletionContext, result: CompletionResultSet, node: ParadoxCommandScopeNode): Boolean {
+        // TODO [review] 3.1.1 这里改为不再传递 `scopeContext` 到 `context`，是可行或者说有意为之的吗？
         var inputPrefix = false
         val dynamicScopeNode = node.castOrNull<ParadoxDynamicCommandScopeNode>()
         val prefixNode = dynamicScopeNode?.prefixNode
         val valueNode = dynamicScopeNode?.valueNode
-        // locate argument node and index (prefer ParadoxLinkValueNode)
+        // locate argument node and index (prefer `ParadoxLinkValueNode`)
         val argumentIndex = valueNode?.getArgumentIndex(context.offsetInExpression) ?: 0
         val currentArgumentNode = valueNode?.argumentNodes?.getOrNull(argumentIndex)
         if (prefixNode != null && valueNode != null && context.offsetInExpression >= valueNode.rangeInExpression.startOffset) {
-            val fromArgument = valueNode.rangeInExpression.startOffset > prefixNode.rangeInExpression.endOffset
+            val fromArgument = fromArgument(prefixNode, valueNode)
             val keywordNode = currentArgumentNode ?: valueNode
             val context = context.copyFromNode(keywordNode).copy(linkArgumentIndex = argumentIndex)
             val result = result.withPrefixMatcher(context.keyword)
@@ -366,12 +368,12 @@ object ParadoxComplexExpressionCompletionManager {
         val fieldNode = node.castOrNull<ParadoxDynamicCommandFieldNode>()
         val prefixNode = fieldNode?.prefixNode
         val valueNode = fieldNode?.valueNode
-        // locate argument node and index (prefer ParadoxLinkValueNode)
+        // locate argument node and index (prefer `ParadoxLinkValueNode`)
         val argumentIndex = valueNode?.getArgumentIndex(context.offsetInExpression) ?: 0
         val currentArgumentNode = valueNode?.argumentNodes?.getOrNull(argumentIndex)
         if (prefixNode != null && valueNode != null && context.offsetInExpression >= valueNode.rangeInExpression.startOffset) {
             // 不同于链接节点，这里没有必要切换作用域上下文
-            val fromArgument = valueNode.rangeInExpression.startOffset > prefixNode.rangeInExpression.endOffset
+            val fromArgument = fromArgument(prefixNode, valueNode)
             val keywordNode = currentArgumentNode ?: valueNode
             val keywordOffset = keywordNode.rangeInExpression.startOffset
             val keyword = keywordNode.text.substring(0, context.offsetInExpression - keywordOffset)
@@ -700,12 +702,6 @@ object ParadoxComplexExpressionCompletionManager {
         }
     }
 
-    private fun matchLinkPrefix(linkConfig: CwtLinkConfig, prefix: String?, fromArgument: Boolean): Boolean {
-        if (prefix == null) return linkConfig.prefix == null
-        return if (fromArgument) linkConfig.fromArgument && linkConfig.prefixFromArgument == prefix
-        else linkConfig.fromData && linkConfig.prefix == prefix
-    }
-
     private fun completeScopeValue(context: ParadoxCompletionContext, result: CompletionResultSet, prefix: String?, argumentNode: ParadoxComplexExpressionNode?, fromArgument: Boolean = false) {
         // NOTE 2.0.6 这里需要兼容多传参动态链接，支持正确地对其传参进行代码补全
         // NOTE 2.0.6 遇到单引号括起的字面量传参时，应中断代码补全（未来可能会完善这里的逻辑）
@@ -716,12 +712,12 @@ object ParadoxComplexExpressionCompletionManager {
         val linkConfigs = context.configGroup.links.values.filter { it.type.forScope() && matchLinkPrefix(it, prefix, fromArgument) }
             .mapNotNull { CwtLinkConfig.delegatedWith(it, context.linkArgumentIndex) }
             .sortedByPriority({ it.configExpression }, { context.configGroup })
-        val context = context.copy(config = null, configs = linkConfigs)
+        val contextWithLinkConfigs = context.copy(config = null, configs = linkConfigs)
         when (argumentNode) {
-            is ParadoxDynamicValueExpression -> completeDynamicValueExpression(context, result)
-            is ParadoxScopeFieldExpression -> completeScopeFieldExpression(context, result)
-            is ParadoxValueFieldExpression -> completeValueFieldExpression(context, result)
-            else -> completeScriptExpressionFromLinkConfigs(context, result, linkConfigs)
+            is ParadoxDynamicValueExpression -> completeDynamicValueExpression(contextWithLinkConfigs, result)
+            is ParadoxScopeFieldExpression -> completeScopeFieldExpression(contextWithLinkConfigs, result)
+            is ParadoxValueFieldExpression -> completeValueFieldExpression(contextWithLinkConfigs, result)
+            else -> completeScriptExpressionFromLinkConfigs(contextWithLinkConfigs, result, linkConfigs)
         }
     }
 
@@ -774,20 +770,19 @@ object ParadoxComplexExpressionCompletionManager {
         if (argumentNode is ParadoxStringLiteralNode) return
         ProgressManager.checkCanceled()
 
-        val parentConfig = context.config
         val linkConfigs = if (variableOnly) context.configGroup.linkModel.variable
         else context.configGroup.links.values.filter { it.type.forValue() && matchLinkPrefix(it, prefix, fromArgument) }
             .mapNotNull { CwtLinkConfig.delegatedWith(it, context.linkArgumentIndex) }
             .sortedByPriority({ it.configExpression }, { context.configGroup })
-        val context = context.copy(config = null, configs = linkConfigs)
+        val contextWithLinkConfigs = context.copy(config = null, configs = linkConfigs)
         when (argumentNode) {
-            is ParadoxDynamicValueExpression -> completeDynamicValueExpression(context, result)
-            is ParadoxScopeFieldExpression -> completeScopeFieldExpression(context, result)
-            is ParadoxValueFieldExpression -> completeValueFieldExpression(context, result)
-            is ParadoxScriptValueReferenceExpression -> completeScriptValueReferenceExpression(context.copy(config = parentConfig), result)
-            is ParadoxDefineReferenceExpression -> completeDefineReferenceExpression(context, result)
-            is ParadoxArrayDefineReferenceExpression -> completeArrayDefineReferenceExpression(context, result)
-            else -> completeScriptExpressionFromLinkConfigs(context, result, linkConfigs)
+            is ParadoxDynamicValueExpression -> completeDynamicValueExpression(contextWithLinkConfigs, result)
+            is ParadoxScopeFieldExpression -> completeScopeFieldExpression(contextWithLinkConfigs, result)
+            is ParadoxValueFieldExpression -> completeValueFieldExpression(contextWithLinkConfigs, result)
+            is ParadoxScriptValueReferenceExpression -> completeScriptValueReferenceExpression(context, result) // 3.1.1 need to forward original context here
+            is ParadoxDefineReferenceExpression -> completeDefineReferenceExpression(contextWithLinkConfigs, result)
+            is ParadoxArrayDefineReferenceExpression -> completeArrayDefineReferenceExpression(contextWithLinkConfigs, result)
+            else -> completeScriptExpressionFromLinkConfigs(contextWithLinkConfigs, result, linkConfigs)
         }
     }
 
@@ -856,10 +851,10 @@ object ParadoxComplexExpressionCompletionManager {
         val linkConfigs = context.configGroup.localisationLinks.values.filter { it.type.forScope() && matchLinkPrefix(it, prefix, fromArgument) }
             .mapNotNull { CwtLinkConfig.delegatedWith(it, context.linkArgumentIndex) }
             .sortedByPriority({ it.configExpression }, { context.configGroup })
-        val context = context.copy(config = null, configs = linkConfigs)
+        val contextWithLinkConfigs = context.copy(config = null, configs = linkConfigs)
         when (argumentNode) {
-            is ParadoxCommandExpression -> completeCommandExpression(context, result)
-            else -> completeScriptExpressionFromLinkConfigs(context, result, linkConfigs)
+            is ParadoxCommandExpression -> completeCommandExpression(contextWithLinkConfigs, result)
+            else -> completeScriptExpressionFromLinkConfigs(contextWithLinkConfigs, result, linkConfigs)
         }
     }
 
@@ -923,10 +918,10 @@ object ParadoxComplexExpressionCompletionManager {
         val linkConfigs = context.configGroup.localisationLinks.values.filter { it.type.forValue() && matchLinkPrefix(it, prefix, fromArgument) }
             .mapNotNull { CwtLinkConfig.delegatedWith(it, context.linkArgumentIndex) }
             .sortedByPriority({ it.configExpression }, { context.configGroup })
-        val context = context.copy(config = null, configs = linkConfigs)
+        val contextWithLinkConfigs = context.copy(config = null, configs = linkConfigs)
         when (argumentNode) {
-            is ParadoxCommandExpression -> completeCommandExpression(context, result)
-            else -> completeScriptExpressionFromLinkConfigs(context, result, linkConfigs)
+            is ParadoxCommandExpression -> completeCommandExpression(contextWithLinkConfigs, result)
+            else -> completeScriptExpressionFromLinkConfigs(contextWithLinkConfigs, result, linkConfigs)
         }
     }
 
@@ -937,6 +932,18 @@ object ParadoxComplexExpressionCompletionManager {
             val context = context.copy(config = linkConfig)
             ParadoxExpressionCompletionManager.completeScriptExpression(context, result)
         }
+    }
+
+    // TODO [review] [complex-expression-refactor] 考虑提取为公开的工具方法
+    private fun matchLinkPrefix(linkConfig: CwtLinkConfig, prefix: String?, fromArgument: Boolean): Boolean {
+        if (prefix == null) return linkConfig.prefix == null
+        return if (fromArgument) linkConfig.fromArgument && linkConfig.prefixFromArgument == prefix
+        else linkConfig.fromData && linkConfig.prefix == prefix
+    }
+
+    // TODO [review] [complex-expression-refactor] 考虑提取为公开的工具方法
+    private fun fromArgument(prefixNode: ParadoxComplexExpressionNode, valueNode: ParadoxComplexExpressionNode): Boolean {
+        return valueNode.rangeInExpression.startOffset > prefixNode.rangeInExpression.endOffset
     }
 
     private fun completeDefineNamespace(context: ParadoxCompletionContext, result: CompletionResultSet) {

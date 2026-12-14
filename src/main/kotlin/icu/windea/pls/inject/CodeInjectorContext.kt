@@ -10,6 +10,7 @@ import icu.windea.pls.inject.model.InjectMethodInfo
 import javassist.ClassClassPath
 import javassist.ClassPool
 import javassist.CtClass
+import org.jetbrains.annotations.TestOnly
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
 import java.lang.reflect.Parameter
@@ -120,6 +121,7 @@ internal object CodeInjectorContext {
 
     /** 已记录错误的数量，仅供测试断言去重行为。 */
     @Suppress("unused")
+    @TestOnly
     internal fun reportedErrorCount(): Int = reported.size
 
     /**

@@ -364,7 +364,7 @@ class ImageRenderService : Disposable {
         return ProgressManager.getInstance().progressIndicator?.isCanceled == true
     }
 
-    // NOTE [review] 暂无没有必要提取通用扩展方法 `Throwable.isCancellation()`
+    // NOTE [review] 暂无必要提取通用扩展方法 `Throwable.isCancellation()`
     private fun Throwable.isCancellation(): Boolean {
         var current: Throwable? = this
         while (current != null) {

@@ -56,6 +56,7 @@ object CwtCompletionFactory {
     private val LOOKUP_ELEMENT_CARDINALITY = listOf("0..1", "1..1", "0..inf", "1..inf").map {
         LookupElementBuilder.create(it)
             .withPriority(CwtCompletionPriorities.constant)
+        // TODO [review] 3.1.1 为什么要去掉 `.withCompletionId()`？另外生产环境这里似乎不生效，可能需要调试。
     }
 
     // endregion

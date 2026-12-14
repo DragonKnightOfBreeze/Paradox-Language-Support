@@ -66,6 +66,7 @@ class UnsupportedRecursionInspection : LocalInspectionTool(), DumbAware {
         if (definitionInfo.type != "scripted_trigger" && definitionInfo.type != "scripted_effect") return
 
         val recursions = mutableSetOf<PsiElement>()
+        // NOTE 3.1.1 为了兼容间接递归检测，需要将 `ParadoxPsiMatchService.isDefinitionCall(element, re)` 改为 `re is ParadoxScriptPropertyKey`
         ParadoxRecursionManager.checkDefinition(element, recursions) { _, re -> re is ParadoxScriptPropertyKey }
         if (recursions.isEmpty()) return
         val description = when {
