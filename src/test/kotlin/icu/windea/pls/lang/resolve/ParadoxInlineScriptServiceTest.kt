@@ -181,7 +181,7 @@ class ParadoxInlineScriptServiceTest : BasePlatformTestCase(), ChronicleTestScop
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val context = ParadoxConfigManager.getConfigContext(cycleA)!!
-        assertTrue(context.hasInlineScriptRecursion())
+        assertTrue(ParadoxInlineScriptService.hasRecursion(context))
     }
 
     // endregion

@@ -42,7 +42,7 @@ class ParadoxInlineScriptRecursionDetectionTest : BasePlatformTestCase(), Chroni
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val configContext = ParadoxConfigManager.getConfigContext(file)!!
-        assertTrue(configContext.hasInlineScriptRecursion())
+        assertTrue(ParadoxInlineScriptService.hasRecursion(configContext))
     }
 
     @Test
@@ -52,7 +52,7 @@ class ParadoxInlineScriptRecursionDetectionTest : BasePlatformTestCase(), Chroni
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val configContext = ParadoxConfigManager.getConfigContext(file)!!
-        assertFalse(configContext.hasInlineScriptRecursion())
+        assertFalse(ParadoxInlineScriptService.hasRecursion(configContext))
     }
 
     // endregion

@@ -79,7 +79,7 @@ class ParadoxInlineScriptInlineActionHandler : InlineActionHandler() {
 
     private fun performInline(project: Project, editor: Editor?, element: ParadoxScriptFile, reference: PsiReference?) {
         val configContext = ParadoxConfigManager.getConfigContext(element) ?: return // unexpected
-        if (configContext.hasInlineScriptRecursion()) {
+        if (ParadoxInlineScriptService.hasRecursion(configContext)) {
             val message = ChronicleBundle.message("refactoring.inlineScript.recursive", getRefactoringName())
             CommonRefactoringUtil.showErrorHint(project, editor, message, getRefactoringName(), null)
             return

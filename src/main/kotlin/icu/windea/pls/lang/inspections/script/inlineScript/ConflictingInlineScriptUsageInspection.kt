@@ -7,6 +7,7 @@ import com.intellij.psi.PsiFile
 import icu.windea.pls.core.psi.PsiFileOnlyVisitor
 import icu.windea.pls.lang.fixes.GotoInlineScriptUsagesFix
 import icu.windea.pls.lang.inspections.ChronicleInspectionBundle
+import icu.windea.pls.lang.resolve.ParadoxInlineScriptService
 import icu.windea.pls.lang.util.ParadoxConfigManager
 import icu.windea.pls.lang.util.ParadoxInlineScriptManager
 
@@ -32,7 +33,7 @@ class ConflictingInlineScriptUsageInspection : InlineScriptInspectionBase() {
 
         val inlineScriptExpression = ParadoxInlineScriptManager.getInlineScriptExpression(file) ?: return
         val configContext = ParadoxConfigManager.getConfigContext(file) ?: return
-        if (!configContext.hasInlineScriptConflict()) return
+        if (!ParadoxInlineScriptService.hasConflict(configContext)) return
 
         val description = ChronicleInspectionBundle.message("script.conflictingInlineScriptUsage.desc", inlineScriptExpression)
         holder.registerProblem(file, description, GotoInlineScriptUsagesFix(file))

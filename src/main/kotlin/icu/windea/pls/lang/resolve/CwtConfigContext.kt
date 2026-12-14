@@ -68,29 +68,6 @@ interface CwtConfigContext : UserDataHolder {
     fun getConfigs(options: ParadoxMatchOptions? = null): List<CwtMemberConfig<*>>
 
     /**
-     * 是否是（可能存在）递归的内联脚本上下文。
-     *
-     * 说明：递归状态仅会在解析上下文规则时被写入，因此这里会先确保 [getConfigs] 已被执行，
-     * 避免调用方（如内联动作或代码检查）因未触发规则解析而误判为非递归。
-     */
-    fun hasInlineScriptRecursion(): Boolean {
-        if (inlineScriptExpression == null) return false
-        getConfigs()
-        return inlineScriptHasRecursion == true
-    }
-
-    /**
-     * 是否是存在冲突的内联脚本上下文。
-     *
-     * 说明：冲突状态同样仅会在解析上下文规则时被写入，因此这里会先确保 [getConfigs] 已被执行。
-     */
-    fun hasInlineScriptConflict(): Boolean {
-        if (inlineScriptExpression == null) return false
-        getConfigs()
-        return inlineScriptHasConflict == true
-    }
-
-    /**
      * 是否跳过无法解析的表达式的代码检查。
      *
      * @see icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspection

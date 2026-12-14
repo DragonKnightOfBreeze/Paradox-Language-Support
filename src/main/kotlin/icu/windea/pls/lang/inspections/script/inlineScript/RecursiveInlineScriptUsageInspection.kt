@@ -7,6 +7,7 @@ import com.intellij.psi.PsiFile
 import icu.windea.pls.core.psi.PsiFileOnlyVisitor
 import icu.windea.pls.lang.fixes.GotoInlineScriptUsagesFix
 import icu.windea.pls.lang.inspections.ChronicleInspectionBundle
+import icu.windea.pls.lang.resolve.ParadoxInlineScriptService
 import icu.windea.pls.lang.util.ParadoxConfigManager
 import icu.windea.pls.lang.util.ParadoxInlineScriptManager
 
@@ -29,7 +30,7 @@ class RecursiveInlineScriptUsageInspection : InlineScriptInspectionBase() {
 
         val inlineScriptExpression = ParadoxInlineScriptManager.getInlineScriptExpression(file) ?: return
         val configContext = ParadoxConfigManager.getConfigContext(file) ?: return
-        if (!configContext.hasInlineScriptRecursion()) return
+        if (!ParadoxInlineScriptService.hasRecursion(configContext)) return
 
         val description = ChronicleInspectionBundle.message("script.recursiveInlineScriptUsage.desc", inlineScriptExpression)
         holder.registerProblem(file, description, GotoInlineScriptUsagesFix(file))
