@@ -203,7 +203,7 @@
 
 ## 三、既有测试结构规范审计（重点）
 
-依据仓库测试规范（参见 [testing.md](../guidelines/testing.md)），对目标包下全部 29 个既有测试类（共 225 个 `@Test`）逐一核查**测试方法与测试点“一对多”问题**、**`@see TestTarget` 标注**、**`// region ... // endregion` 分组注释**以及**稳定性/夹具选型问题**（目标原则为测试方法与测试点“一对一”或“多对一”）。
+依据仓库测试规范（参见 [testing.md](../guidelines/testing.md)），对目标包下全部 29 个既有测试类（共 225 个 `@Test`）逐一核查**测试方法与测试点“一对多”问题**、**`@see <TestTarget>` 标注**、**`// region ... // endregion` 分组注释**以及**稳定性/夹具选型问题**（目标原则为测试方法与测试点“一对一”或“多对一”）。
 
 ### 3.1 逐类规范审计总表
 
@@ -309,7 +309,7 @@
 
 ### 3.3 `@see`、`// region` 与稳定性核查汇总
 
-- **`@see TestTarget` 标注**：
+- **`@see <TestTarget>` 标注**：
   - 全部 29 个测试类均已提供基础 `@see` 标注，其中 `ImageMetadataServiceTest`（缺 `ImageMetadataReader`）、`ImageRenderServiceTest`（缺 `ImageDescriptor`、`ImageRenderSession`）、`ImageServiceTest`（缺 `DefaultImageSupport`）、`ImageFormatConversionTest`（缺 `ImageService`、`ImageToolService`）及 `MarkdownInlineCodeReferenceProviderTest`（缺 `MarkdownInlineCodeSymbolReference`）建议进一步补全关联目标类。
 - **`// region ... // endregion` 分组注释**：
   - 29 个测试类中**有 18 个完全未用 `// region` 分组**，另有 2 个仅对 `Helpers` 分组（`ConvertImageFormatActionTest` 与多数 `markdown/`、`json/` 头部测试分组规范，而 594 行的 `ImageRenderServiceTest` 等大型测试文件完全未分组，亟需按功能主题分 region）。

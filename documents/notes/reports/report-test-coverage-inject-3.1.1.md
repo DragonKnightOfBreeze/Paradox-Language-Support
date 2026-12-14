@@ -128,7 +128,7 @@
 
 ## 三、既有测试结构规范审计（重点）
 
-依据仓库测试规范（参见 [testing.md](../guidelines/testing.md)），对 `src/test/kotlin/icu/windea/pls/inject/` 下全部 7 个测试类逐一进行规范审计，重点核查**测试方法与测试点“一对多”问题**、**`@see TestTarget` 标注**以及 **`// region ... // endregion` 分组注释**。
+依据仓库测试规范（参见 [testing.md](../guidelines/testing.md)），对 `src/test/kotlin/icu/windea/pls/inject/` 下全部 7 个测试类逐一进行规范审计，重点核查**测试方法与测试点“一对多”问题**、**`@see <TestTarget>` 标注**以及 **`// region ... // endregion` 分组注释**。
 
 ### 3.1 逐类规范审计总表
 
@@ -169,7 +169,7 @@
 
 ### 3.3 `@see` 与 `// region` 规范核查结论
 
-- **`@see TestTarget` 标注**：
+- **`@see <TestTarget>` 标注**：
   - `supports/` 下 3 个测试类均已标注对应 `*Support` 类，建议在 `InlinedDelegateFieldCodeInjectorSupportTest` 中按需补充 `@see InlinedDelegateField` 与 `@see InlinedDelegateFields`。
   - `BrowserLauncherApplessCodeInjectorTest` 已正确标注 `@see BrowserLauncherApplessCodeInjector`。
   - `CodeInjectorsTest`、`CodeInjectorParameterBindingTest`、`CodeInjectorReturnValueTest` 均只笼统标注了 `@see CodeInjector`，未能精确指向实际被测类（`CodeInjectorBase`、`CodeInjectorContext`、`BaseCodeInjectorSupport`、`InjectMethod`、`InjectReturnValue` 等），建议补全。

@@ -108,7 +108,7 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 - Tests use JUnit4 and the IntelliJ Platform test framework (e.g., `BasePlatformTestCase`, `ParsingTestCase`).
 - Mix in `ChronicleTestScope` via interface composition only when file/root injection or config group initialization is needed (pure CWT syntax tests generally do not need it).
 - Follow a one-to-one or many-to-one mapping between `@Test` methods and test points, except for symmetric round-trips and controlled matrix tests (use `MatrixFailureCollector` / `collectMatrixFailures` under `icu.windea.pls.test`).
-- Add `@see TestTarget` in test KDoc only when targeting one or a few named classes or objects, rather than top-level Kotlin extension files.
+- Add `@see <TestTarget>` in test KDoc only when targeting one or a few named classes or objects, rather than top-level Kotlin extension files.
 - Test data lives under `src/test/testData/`. Local test configs inside `.config/` must sit in subdirectories (e.g., `core/`, `stellaris/`), never directly under `.config/`.
 
 ### Common code patterns

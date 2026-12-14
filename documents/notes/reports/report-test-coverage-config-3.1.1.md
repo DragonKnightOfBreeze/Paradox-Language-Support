@@ -337,7 +337,7 @@
 
 ### 3.3 `@see`、`// region` 与稳定性隐患审计结论
 
-- **`@see TestTarget` 标注**：24 个测试类全部存在 `@see`，覆盖质量整体较高；仅以下 3 处建议补全精确目标：
+- **`@see <TestTarget>` 标注**：24 个测试类全部存在 `@see`，覆盖质量整体较高；仅以下 3 处建议补全精确目标：
   - `CwtConfigInjectionTest`：补充 `@see CwtConfigService`、`@see CwtInjectedConfigProvider`（当前仅指向了两个 post-processor EP）。
   - `CwtConfigSelectDslTest`：补充 `@see CwtConfigSelectScope`、`@see CwtConfigSelectScopeImpl`、`@see selectConfigScope`（当前仅指向 `@DslMarker` 注解）。
   - `CwtDeclarationConfigAttributesEvaluatorTest`：可补充 `@see CwtDeclarationConfigAttributes`。

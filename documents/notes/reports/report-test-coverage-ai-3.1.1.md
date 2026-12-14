@@ -177,7 +177,7 @@
 
 ## 三、既有测试结构规范审计（重点）
 
-依据 [testing.md](../guidelines/testing.md)，对 `src/test/kotlin/icu/windea/pls/ai/` 下全部 15 个 `.kt` 文件（14 个测试类 + 1 个支撑文件）进行结构规范审计，重点核查**单个 `@Test` 覆盖多个独立测试点（一对多）**、`@see TestTarget` 标注、`// region ... // endregion` 分组以及测试基类与门控稳定性。
+依据 [testing.md](../guidelines/testing.md)，对 `src/test/kotlin/icu/windea/pls/ai/` 下全部 15 个 `.kt` 文件（14 个测试类 + 1 个支撑文件）进行结构规范审计，重点核查**单个 `@Test` 覆盖多个独立测试点（一对多）**、`@see <TestTarget>` 标注、`// region ... // endregion` 分组以及测试基类与门控稳定性。
 
 ### 3.1 逐类规范审计总表
 
@@ -261,7 +261,7 @@
 
 ### 3.3 `@see`、`// region` 与稳定性核查结论
 
-- **`@see TestTarget` 标注**：
+- **`@see <TestTarget>` 标注**：
   - `AiSettingsTest` 标注 `@see AiSettingsService` 但实际未测该类，遗漏了 `AiSettings` 与 `AiSettingsOperations`；`AiAuditTest` 漏标 `AiAuditSession` 与 `AiAuditOptions`；`LocalisationAiManagerTest` 漏标 `LocalisationAiUiSupport` 与 `LocalisationAiSummary`；`AiProviderRequestsAndModelsTest` 漏标 4 个 `*Provider`、5 个 `*ModelDialect`、`AiProviderSupport` 与 `AiModelDialectSupport`；`AiStreamDecoderTest` 漏标 4 个具体解码器实现；`LocalisationAiDatasetContextTest` 漏标 `HOI4_LOCALISATION` 与 `VIC3_LOCALISATION`。
 - **`// region ... // endregion` 分组注释**：
   - 14 个测试类中仅 `LocalisationAiResultTest`、`LocalisationAiMatrixTest`、`AiHttpTransportOfflineMatrixTest`、`AiStreamDecoderTest` 规范使用了 `// region` 分组；`AiProviderRequestsAndModelsTest` 虽有分组但尾部 4 个方法错放在 `AiModelSelector Heuristics` 区域；其余 **9 个测试类（以及 `AiTestMatrixSupport`）完全缺失 `// region` 分组**（尤其是 826 行的 `LocalisationAiContextTest` 与 541 行的 `LocalisationAiManagerTest`）。
