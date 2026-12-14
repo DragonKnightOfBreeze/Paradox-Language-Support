@@ -143,6 +143,13 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
     }
 
     private fun Panel.configureGeneralGroup() {
+        // comments
+        row {
+            comment(ChronicleAiBundle.message("settings.ai.general.comment.scope"), MAX_LINE_LENGTH_WORD_WRAP)
+        }
+        row {
+            comment(ChronicleAiBundle.message("settings.ai.general.comment.troubleshooting"), MAX_LINE_LENGTH_WORD_WRAP)
+        }
         // enabled
         row {
             checkBox(ChronicleAiBundle.message("settings.ai.general.enable"))
@@ -156,13 +163,6 @@ class AiSettingsConfigurable : BoundConfigurable(ChronicleAiBundle.message("sett
         // defaultModelId
         row(ChronicleAiBundle.message("settings.ai.general.defaultModel")) {
             cell(defaultModelCombo).columns(COLUMNS_LARGE)
-        }
-        // comments
-        row {
-            comment(ChronicleAiBundle.message("settings.ai.general.comment.scope"), MAX_LINE_LENGTH_WORD_WRAP)
-        }
-        row {
-            comment(ChronicleAiBundle.message("settings.ai.general.comment.troubleshooting"), MAX_LINE_LENGTH_WORD_WRAP)
         }
     }
 
