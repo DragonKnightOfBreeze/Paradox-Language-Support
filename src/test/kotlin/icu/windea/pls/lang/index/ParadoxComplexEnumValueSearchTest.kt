@@ -412,44 +412,41 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     // region Grimoires
 
     @Test
-    fun testGrimoires_FromColumn() {
-        markFileInfo(gameType, "common/grimoire_tocs/00_grimoire_tocs.csv")
-        myFixture.configureByFile("features/index/common/grimoire_tocs/00_grimoire_tocs.csv")
+    fun testGrimoireIndexes_FromColumn() {
+        markFileInfo(gameType, "common/grimoires/indexes/00_grimoire_indexes.csv")
+        myFixture.configureByFile("features/index/common/grimoires/indexes/00_grimoire_indexes.csv")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val results = ParadoxComplexEnumValueSearch.search("auther_saber", "magic_name", selector).findAll()
+        val results = ParadoxComplexEnumValueSearch.search("ew1", "grimoire_index_id", selector).findAll()
 
         Assert.assertEquals(1, results.size)
-        Assert.assertEquals("auther_saber", results.single().name)
-        Assert.assertEquals("magic_name", results.single().enumName)
+        Assert.assertEquals("ew1", results.single().name)
+        Assert.assertEquals("grimoire_index_id", results.single().enumName)
     }
 
     @Test
-    fun testGrimoires_FromColumn_FindAll() {
-        markFileInfo(gameType, "common/grimoire_tocs/00_grimoire_tocs.csv")
-        myFixture.configureByFile("features/index/common/grimoire_tocs/00_grimoire_tocs.csv")
+    fun testGrimoireIndexes_FromColumn_FindAll() {
+        markFileInfo(gameType, "common/grimoires/indexes/00_grimoire_indexes.csv")
+        myFixture.configureByFile("features/index/common/grimoires/indexes/00_grimoire_indexes.csv")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val results = ParadoxComplexEnumValueSearch.search(null, "magic_name", selector).findAll()
+        val results = ParadoxComplexEnumValueSearch.search(null, "grimoire_index_id", selector).findAll()
 
         val magicNames = results.map { it.name }.toSet()
         assertNotEmpty(magicNames)
 
         val expected = setOf(
-            "wind_blade",
-            "tornado",
-            "protective_wind",
-            "auther_saber",
-            "lunar_blade",
-            "streaming_stream",
-            "attacking_wind",
-            "shining_spear",
-            "inner_fire",
-            "dragon_dance_at_dusk",
+            "ew1",
+            "ew2",
+            "ee5",
+            "sc3",
+            "sc5",
+            "sr2",
+            "sr5",
         )
         Assert.assertEquals(expected, magicNames)
     }

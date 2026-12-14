@@ -1,0 +1,58 @@
+# 风刃
+grimoire_magic = {
+    name = wind_blade
+    tag = elemental_art
+    tag = attribute_slash
+    tag = type_attack
+}
+
+# 风切
+grimoire_magic = {
+    name = wind_slash
+    tag = elemental_art
+    tag = attribute_slash
+    tag = type_attack
+}
+
+# 爆裂魔法
+grimoire_magic = {
+    name = explosion
+    tag = elemental_art
+    tag = attribute_fire
+    tag = attribute_strike
+    tag = type_attack
+}
+
+# 火蛇魔法
+grimoire_magic = {
+    name = salamander
+    tag = elemental_art
+    tag = attribute_fire
+    tag = type_attack
+}
+
+# 光枪
+grimoire_magic = {
+    name = shining_spear
+    tag = spirit_art
+    tag = attribute_light
+    tag = attribute_thrust
+    tag = type_attack
+}
+
+# 星降
+grimoire_magic = {
+    name = starfall
+    tag = spirit_art
+    tag = attribute_light
+    tag = attribute_strike
+    tag = type_attack
+}
+
+# 治愈术
+grimoire_magic = {
+    name = healing
+    tag = spirit_art
+    tag = type_heal
+    tag = type_protection
+}

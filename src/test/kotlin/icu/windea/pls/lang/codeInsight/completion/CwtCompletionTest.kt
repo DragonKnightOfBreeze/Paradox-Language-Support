@@ -218,6 +218,7 @@ class CwtCompletionTest : BasePlatformTestCase(), ChronicleTestScope {
             """.trimIndent(),
         )
         myFixture.complete(CompletionType.BASIC)
+        // TODO [review] 3.1.1 似乎并不生效，可能需要人工调试来排查
         assertSameElements(myFixture.lookupElementStrings.orEmpty(), "0..1", "1..1", "0..inf", "1..inf")
     }
 

@@ -1,6 +1,13 @@
 types = {
+    ## type_key_filter = grimoire
     type[grimoire] = {
         path = "common/grimoires"
+        path_extension = .txt
+        name_field = name
+    }
+    ## type_key_filter = grimoire_magic
+    type[grimoire_magic] = {
+        path = "common/grimoires/magics"
         path_extension = .txt
         name_field = name
     }
@@ -8,20 +15,27 @@ types = {
 
 grimoire = {
     name = scalar
+    ## cardinality = 0..inf
     tag = value[grimoire_tag]
 }
 
-rows = {
-    row[grimoire_toc] = {
-        path = "common/grimoire_tocs"
+grimoire_magic = {
+    name = scalar
+    ## cardinality = 0..inf
+    tag = value[grimoire_magic_tag]
+}
 
-        # name;level;tag;book
+rows = {
+    row[grimoire_index] = {
+        path = "common/grimoires/indexes"
+
+        # id;book;magic;tag
         columns = {
-            ## declare_complex_enum = magic_name
-            name = scalar
-            level = int
-            tag = value[magic_tag]
+            ## declare_complex_enum = grimoire_index_id
+            id = scalar
             book = <grimoire>
+            magic = <grimoire_magic>
+            tag = value[grimoire_index_tag]
         }
     }
 }

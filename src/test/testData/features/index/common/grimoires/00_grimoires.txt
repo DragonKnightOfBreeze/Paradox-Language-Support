@@ -1,17 +1,33 @@
-# 百科全书
+# 微风之书
 grimoire = {
-    name = encyclopedia
-    tag = spell
+    name = book_of_breeze
+    tag = elemental_art
+    tag = advanced
+    tag = thematic
 }
 
-# 武装之书
+# 爆裂之书
 grimoire = {
-    name = book_of_arms_processed
-    tag = spell_special
+    name = book_of_explosion
+    tag = elemental_art
+    tag = advanced
+    tag = thematic
 }
 
 # 波纹之书
 grimoire = {
     name = book_of_ripples
     tag = spirit_art
+    tag = advanced
+    tag = thematic
+    tag = narrative
+}
+
+# 帷幕之书
+grimoire = {
+    name = book_of_the_curtain
+    tag = spirit_art
+    tag = advanced
+    tag = thematic
+    tag = narrative
 }
