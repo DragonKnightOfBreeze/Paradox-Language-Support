@@ -39,6 +39,7 @@ import icu.windea.pls.config.config.extended.CwtExtendedOnActionConfig
 import icu.windea.pls.config.config.extended.CwtExtendedParameterConfig
 import icu.windea.pls.config.config.extended.CwtExtendedScriptedVariableConfig
 import icu.windea.pls.config.configGroup.CwtConfigGroup
+import icu.windea.pls.core.annotations.Optimized
 import icu.windea.pls.core.collections.orNull
 import icu.windea.pls.core.collections.process
 import icu.windea.pls.core.collections.processFast
@@ -52,21 +53,21 @@ import icu.windea.pls.cwt.psi.CwtProperty
 import icu.windea.pls.model.paths.ParadoxPath
 
 object CwtConfigMatchService {
-    fun isAliasEntry(config: CwtMemberConfig<*>): Boolean {
-        if (config !is CwtPropertyConfig) return false
-        return config.keyExpression.type == CwtDataTypes.AliasName && config.valueExpression.type == CwtDataTypes.AliasMatchLeft
-    }
-
-    fun isSingleAliasEntry(config: CwtMemberConfig<*>): Boolean {
-        return config.valueExpression.type == CwtDataTypes.SingleAliasRight
-    }
-
-    inline fun <reified T : CwtIdMatchableConfig<*>> processMatchedConfigsById(id: String?, configGroup: CwtConfigGroup, processor: Processor<T>): Boolean {
+    inline fun <reified T : CwtIdMatchableConfig<*>> processMatchedConfigsById(
+        id: String?,
+        configGroup: CwtConfigGroup,
+        processor: Processor<T>,
+    ): Boolean {
         return processMatchedConfigsById(id, configGroup, T::class.java, processor)
     }
 
     @Suppress("UNCHECKED_CAST")
-    fun <T : CwtIdMatchableConfig<*>> processMatchedConfigsById(id: String?, configGroup: CwtConfigGroup, type: Class<T>, processor: Processor<T>): Boolean {
+    fun <T : CwtIdMatchableConfig<*>> processMatchedConfigsById(
+        id: String?,
+        configGroup: CwtConfigGroup,
+        type: Class<T>,
+        processor: Processor<T>,
+    ): Boolean {
         val id = id?.trim()?.orNull()
         return when (type) {
             CwtAliasConfig::class.java -> {
@@ -219,12 +220,21 @@ object CwtConfigMatchService {
         }
     }
 
-    inline fun <reified T : CwtFilePathMatchableConfig<*>> processMatchedConfigsByFilePath(filePath: String?, configGroup: CwtConfigGroup, processor: Processor<T>): Boolean {
+    inline fun <reified T : CwtFilePathMatchableConfig<*>> processMatchedConfigsByFilePath(
+        filePath: String?,
+        configGroup: CwtConfigGroup,
+        processor: Processor<T>,
+    ): Boolean {
         return processMatchedConfigsByFilePath(filePath, configGroup, T::class.java, processor)
     }
 
     @Suppress("UNCHECKED_CAST")
-    fun <T : CwtFilePathMatchableConfig<*>> processMatchedConfigsByFilePath(filePath: String?, configGroup: CwtConfigGroup, type: Class<T>, processor: Processor<T>): Boolean {
+    fun <T : CwtFilePathMatchableConfig<*>> processMatchedConfigsByFilePath(
+        filePath: String?,
+        configGroup: CwtConfigGroup,
+        type: Class<T>,
+        processor: Processor<T>,
+    ): Boolean {
         return when (type) {
             CwtComplexEnumConfig::class.java -> {
                 val source = configGroup.complexEnums
@@ -243,7 +253,11 @@ object CwtConfigMatchService {
         }
     }
 
-    fun getConfigToMatchFilePath(configName: String, configType: CwtConfigType, configGroup: CwtConfigGroup): CwtFilePathMatchableConfig<CwtProperty>? {
+    fun getConfigToMatchFilePath(
+        configName: String,
+        configType: CwtConfigType,
+        configGroup: CwtConfigGroup,
+    ): CwtFilePathMatchableConfig<CwtProperty>? {
         return when (configType) {
             CwtConfigTypes.Type -> configGroup.types[configName]
             CwtConfigTypes.ComplexEnum -> configGroup.complexEnums[configName]
@@ -252,11 +266,13 @@ object CwtConfigMatchService {
         }
     }
 
+    @Optimized
     fun matchesFilePath(config: CwtFilePathMatchableConfig<*>, filePath: String?): Boolean {
         if (filePath == null) return true
         return matchesFilePath(config, ParadoxPath.resolve(filePath))
     }
 
+    @Optimized
     fun matchesFilePath(config: CwtFilePathMatchableConfig<*>, filePath: ParadoxPath?): Boolean {
         // 1.4.2 this method should be very fast, so use optimized match logic here, instead of checking `config.filePathPatterns`
 
@@ -284,5 +300,14 @@ object CwtConfigMatchService {
             if (pathFile.isNullOrEmpty() && pathExtension.isNullOrEmpty()) return false
             return true
         }
+    }
+
+    fun isAliasEntry(config: CwtMemberConfig<*>): Boolean {
+        if (config !is CwtPropertyConfig) return false
+        return config.keyExpression.type == CwtDataTypes.AliasName && config.valueExpression.type == CwtDataTypes.AliasMatchLeft
+    }
+
+    fun isSingleAliasEntry(config: CwtMemberConfig<*>): Boolean {
+        return config.valueExpression.type == CwtDataTypes.SingleAliasRight
     }
 }

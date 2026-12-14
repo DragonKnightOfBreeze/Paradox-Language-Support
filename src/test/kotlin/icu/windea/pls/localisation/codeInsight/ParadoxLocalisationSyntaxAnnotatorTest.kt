@@ -1,4 +1,4 @@
-package icu.windea.pls.localisation.annotator
+package icu.windea.pls.localisation.codeInsight
 
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * @see icu.windea.pls.localisation.codeInsight.ParadoxLocalisationSyntaxAnnotator
+ * @see ParadoxLocalisationSyntaxAnnotator
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")

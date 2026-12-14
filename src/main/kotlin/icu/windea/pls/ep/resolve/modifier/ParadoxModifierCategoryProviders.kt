@@ -25,7 +25,7 @@ class ParadoxPredefinedModifierCategoryProvider : ParadoxModifierCategoryProvide
     }
 }
 
-/***
+/**
  * 适用于从模板表达式生成的修正。
  *
  * @see ParadoxTemplateModifierSupport

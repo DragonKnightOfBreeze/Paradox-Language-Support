@@ -14,5 +14,5 @@
 - [x] `icu.windea.pls.cwt.editor.CwtSyntaxHighlighter`
 - [x] `icu.windea.pls.cwt.codeInsight.editorActions.CwtQuoteHandler`
 - [x] `icu.windea.pls.cwt.codeInsight.highlighting.CwtBraceMatcher`
-- [x] `icu.windea.pls.cwt.annotator.CwtSyntaxAnnotator`
-- [x] `icu.windea.pls.cwt.annotator.CwtSyntaxAnnotatorTest`
+- [x] `icu.windea.pls.cwt.codeInsight.CwtSyntaxAnnotator`
+- [x] `icu.windea.pls.cwt.codeInsight.CwtSyntaxAnnotatorTest`

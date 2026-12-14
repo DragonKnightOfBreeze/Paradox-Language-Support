@@ -9,7 +9,7 @@ import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.model.ParadoxLocalisationType
 
 /**
- * 本地化（属性）列表的存根。
+ * 本地化属性列表的存根。
  *
  * @property localisationType 本地化的类型。来自父存根（[ParadoxLocalisationFileStub]）。
  */

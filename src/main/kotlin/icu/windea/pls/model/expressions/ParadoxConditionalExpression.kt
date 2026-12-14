@@ -4,6 +4,7 @@ package icu.windea.pls.model.expressions
 
 import icu.windea.pls.core.annotations.Optimized
 import icu.windea.pls.core.util.values.ReversibleValue
+import icu.windea.pls.script.psi.ParadoxScriptConditionalExpression
 
 /**
  * 条件化块表达式。
@@ -19,7 +20,7 @@ import icu.windea.pls.core.util.values.ReversibleValue
  * !PARAM
  * ```
  *
- * @see icu.windea.pls.script.psi.ParadoxScriptConditionalExpression
+ * @see ParadoxScriptConditionalExpression
  */
 interface ParadoxConditionalExpression {
     val text: String
