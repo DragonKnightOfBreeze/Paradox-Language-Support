@@ -60,9 +60,9 @@ object ParadoxParameterContextService {
                 val parameter = conditionalExpression.conditionalParameter
                 val name = parameter.name
                 val v = argMap[name] ?: return@forEachFast
-                val revert = v.equals("no", true)
+                val invert = v.equals("no", true)
                 val operator = conditionalExpression.children().oneBy(ParadoxScriptElementTypes.NOT_SIGN) == null
-                if ((!revert && operator) || (revert && !operator)) {
+                if ((!invert && operator) || (invert && !operator)) {
                     val start = ParadoxScriptPsiService.findStartElementToExtract(block)
                     val end = ParadoxScriptPsiService.findEndElementToExtract(block)
                     if (start != null && end != null) {
