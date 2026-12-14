@@ -21,6 +21,7 @@ import icu.windea.pls.lang.util.ParadoxTextColorManager
 import icu.windea.pls.model.ParadoxDefinitionInfo
 import icu.windea.pls.model.constants.ParadoxDefinitionTypes
 import icu.windea.pls.model.data.StellarisTechnologyData
+import icu.windea.pls.model.presentation.StellarisTechnologyCardPresentation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.awt.Color
@@ -167,7 +168,7 @@ class StellarisTechnologyCardBuilder(
 
     // TODO [review] [api-refactor] 考虑在后续版本中移除这个方法（包括调用处的代码）
     /**
-     * 为独立场景（[icu.windea.pls.ep.util.presentation.StellarisTechnologyCardPresentation]）保留的无参入口。
+     * 为独立场景（[StellarisTechnologyCardPresentation]）保留的无参入口。
      *
      * 内部先以 [runSmartReadAction] 安全地加载呈现模型，再在后台线程中物化渲染资产，最后组装组件。
      */

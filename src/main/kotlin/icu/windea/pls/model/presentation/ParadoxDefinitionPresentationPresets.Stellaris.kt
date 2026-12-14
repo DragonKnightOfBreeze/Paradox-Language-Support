@@ -1,4 +1,4 @@
-package icu.windea.pls.ep.util.presentation
+package icu.windea.pls.model.presentation
 
 import com.intellij.openapi.diagnostic.thisLogger
 import icu.windea.pls.base.annotations.ForDefinitionType

@@ -4,8 +4,8 @@ import com.intellij.psi.util.parentOfType
 import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import icu.windea.pls.ep.util.presentation.StellarisTechnologyCardPresentation
 import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.model.presentation.StellarisTechnologyCardPresentation
 import icu.windea.pls.script.psi.ParadoxScriptProperty
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After

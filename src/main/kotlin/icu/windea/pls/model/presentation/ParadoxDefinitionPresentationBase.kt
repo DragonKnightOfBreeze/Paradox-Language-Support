@@ -1,4 +1,4 @@
-package icu.windea.pls.ep.util.presentation
+package icu.windea.pls.model.presentation
 
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
 
