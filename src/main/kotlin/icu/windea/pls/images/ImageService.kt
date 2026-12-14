@@ -95,6 +95,7 @@ class ImageService {
         if (!converted) throwException(lastError)
     }
 
+    // TODO [review] 3.1.1 为了聚焦职责，可能应移除这里的文件静默删除逻辑？ - 至少在当前级别（对于调用处，可能应显式采用类似逻辑）
     private fun checkTargetPath(targetPath: Path, preexistingValidTarget: Boolean): Boolean {
         if (targetPath.isRegularFile() && targetPath.fileSize() > 0) return true
         if (!preexistingValidTarget) targetPath.deleteQuietly()

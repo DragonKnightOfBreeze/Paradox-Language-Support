@@ -165,6 +165,7 @@ class StellarisTechnologyCardBuilder(
         return panel
     }
 
+    // TODO [review] [api-refactor] 考虑在后续版本中移除这个方法（包括调用处的代码）
     /**
      * 为独立场景（[icu.windea.pls.ep.util.presentation.StellarisTechnologyCardPresentation]）保留的无参入口。
      *

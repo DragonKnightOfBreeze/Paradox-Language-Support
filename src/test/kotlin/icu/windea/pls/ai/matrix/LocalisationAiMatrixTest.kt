@@ -201,6 +201,10 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
 
     // endregion
 
+    // TODO [review] 3.1.1 应继续补充 vic3 和 hoi4 的测试用例，使之数据量（关联脚本、包含的本地化条目数）与 stellaris 的对齐
+    // TODO [review] 3.1.1 不应默认指定 dataset 参数（为 `AiTestDatasets.STELLARIS_LOCALISATION`）
+    // TODO [review] 3.1.1 应覆盖所有 model x operation x dataset
+
     private fun runValidDatasetTest(
         target: AiProviderMatrixTarget,
         dataset: LocalisationAiTestDataset = AiTestDatasets.STELLARIS_LOCALISATION,

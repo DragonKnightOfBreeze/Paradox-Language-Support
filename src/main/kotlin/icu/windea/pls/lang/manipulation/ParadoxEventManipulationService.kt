@@ -76,14 +76,18 @@ object ParadoxEventManipulationService {
     fun getEventDeclarationFromEventId(element: ParadoxScriptStringExpressionElement, gameType: ParadoxGameType? = selectGameType(element)): ParadoxScriptProperty? {
         // if (element.text.isParameterized()) return null // can be parameterized
         if (gameType == null || gameType == ParadoxGameType.Core) return null
-        val eventConfig = ChronicleFacade.getConfigGroup(element.project, gameType).types[ParadoxDefinitionTypes.event] ?: return null
+        // TODO [review] 3.1.1 因为不会用到 CWT 文件中的 PSI，这里没有必要传入 `project`
+        val configGroup = ChronicleFacade.getConfigGroup(element.project, gameType)
+        val eventConfig = configGroup.types[ParadoxDefinitionTypes.event] ?: return null
         return getEventDeclarationFromEventIdInternal(eventConfig, element)
     }
 
     fun getEventDeclarationCandidateFromEventId(element: ParadoxScriptStringExpressionElement, gameType: ParadoxGameType? = selectGameType(element)): ParadoxScriptMember? {
         // if (element.text.isParameterized()) return null // can be parameterized
         if (gameType == null || gameType == ParadoxGameType.Core) return null
-        val eventConfig = ChronicleFacade.getConfigGroup(element.project, gameType).types[ParadoxDefinitionTypes.event] ?: return null
+        // TODO [review] 3.1.1 因为不会用到 CWT 文件中的 PSI，这里没有必要传入 `project`
+        val configGroup = ChronicleFacade.getConfigGroup(element.project, gameType)
+        val eventConfig = configGroup.types[ParadoxDefinitionTypes.event] ?: return null
         if (eventConfig.nameField == null) {
             // for code completion
             if (element is ParadoxScriptString && element.parent is ParadoxScriptRootBlock) return element

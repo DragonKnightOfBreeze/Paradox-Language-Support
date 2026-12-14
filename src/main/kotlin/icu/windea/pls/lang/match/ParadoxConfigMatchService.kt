@@ -324,6 +324,7 @@ object ParadoxConfigMatchService {
         return null // 需要进一步匹配
     }
 
+    // TODO [review] 3.1.1 除这里以外的 `definition` 参数应该都可以删去（`contextElement` 也可以传其他 PSI）？同时也避免误解？
     private fun matchesDefinitionForSubtype(context: CwtSubtypeConfigMatchContext, definition: ParadoxDefinitionElement, propertyConfig: CwtPropertyConfig): Boolean {
         // 这里不能基于内联后的声明结构，否则可能会导致SOE
         // 也不要基于条件化块表达式中的声明结构

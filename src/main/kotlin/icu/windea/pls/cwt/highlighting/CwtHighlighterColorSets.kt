@@ -1,5 +1,7 @@
 package icu.windea.pls.cwt.highlighting
 
+// TODO [review] 3.1.1 迁移后移除，考虑迁移到 `CwtSyntaxHighlighter.Constants`，其他自定义语言同理
+
 object CwtHighlighterColorSets {
     @JvmField val BRACES = arrayOf(CwtHighlighterColors.BRACES)
     @JvmField val OPERATOR = arrayOf(CwtHighlighterColors.OPERATOR)

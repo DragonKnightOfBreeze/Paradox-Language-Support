@@ -15,6 +15,8 @@ import icu.windea.pls.lang.util.ParadoxNameValidators
 import org.intellij.plugins.markdown.lang.MarkdownElementTypes
 import org.intellij.plugins.markdown.lang.MarkdownTokenTypes
 
+// TODO [review] 3.1.1 移除（以及对应测试）
+
 class MarkdownInlineCodeManager {
     fun getIdentifierText(element: PsiElement): String? {
         if (element.elementType != MarkdownElementTypes.CODE_SPAN) return null

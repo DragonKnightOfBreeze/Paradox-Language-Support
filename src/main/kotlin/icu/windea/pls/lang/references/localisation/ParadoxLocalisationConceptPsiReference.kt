@@ -24,6 +24,7 @@ class ParadoxLocalisationConceptPsiReference(
         // cannot rename when use alias
         if (element.name != resolve()?.name) throw IncorrectOperationException()
 
+        // TODO [review] 3.1.1 可能还是有问题？`newElementName` 可能只是 `databaseObjectExpression` 的一部分？
         return element.setName(newElementName)
     }
 

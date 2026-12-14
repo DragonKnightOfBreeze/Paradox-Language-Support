@@ -72,6 +72,7 @@ object CwtConfigSymbolService {
         val configType = CwtConfigManager.getConfigType(element)
         run {
             if (configType != null) return@run
+            // TODO [review] 3.1.1 需要回退并修复 `collectInfosFromSubtypeExpressions` - `CwtConfigTextPatterns.subtype` + `ParadoxDefinitionSubtypeExpression`
             collectInfosFromTypeExpressions(element, infos, gameType, expressionString, offset)
             collectInfosFromCommonDataExpressions(element, infos, gameType, expressionString, offset)
             collectInfosFromAliasDataExpressions(element, infos, gameType, expressionString, offset)

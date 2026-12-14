@@ -30,6 +30,7 @@ object ParadoxLocalisationPsiService {
      * 判断当前位置应当是一个语言区域（[ParadoxLocalisationLocale]），还是一个属性键（[ParadoxLocalisationPropertyKey]）。
      */
     fun isLocalisationLocaleLike(element: PsiElement): Boolean {
+        // TODO [review] 3.1.1 应该要全部用 `nextLeaf(false)` 来替换 `nextSibling`，以修复条件分支不可达的问题，同时完善行注释
         val elementType = element.elementType
         when {
             elementType == ParadoxLocalisationElementTypes.PROPERTY_KEY_TOKEN -> {

@@ -9,7 +9,7 @@ import icu.windea.pls.integrations.images.ImageToolService
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.file.Path
-import java.util.UUID
+import java.util.*
 import javax.imageio.ImageIO
 
 /**
@@ -47,6 +47,7 @@ class ToolBasedImageSupport : ImageSupport {
     }
 }
 
+// TODO [review] 3.1.1 这处顶级扩展方法不符合偏好，最好保留到实现类中，也许可以复用或新增通用的扩展方法（如 `String.convertPath()`）
 private fun Path.siblingTempPathWithExtension(): Path {
     val name = fileName.toString()
     val dotIndex = name.lastIndexOf('.')

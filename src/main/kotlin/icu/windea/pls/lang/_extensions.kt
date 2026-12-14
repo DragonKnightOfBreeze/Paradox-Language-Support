@@ -75,6 +75,7 @@ inline val ParadoxExpressionElement.complexEnumValueInfo: ParadoxComplexEnumValu
 /** @see ParadoxTagManager.getTagType */
 inline val ParadoxScriptValue.tagType: ParadoxTagType? get() = ParadoxTagManager.getTagType(this)
 
+// TODO [review] [api-refactor] 在后续版本中移除这两个扩展方法,以及部分相关代码
 inline fun <reified T : ParadoxDefinitionData> ParadoxDefinitionElement.getDefinitionData(lenient: Boolean = false): T? = ParadoxDefinitionDataService.get(this, lenient)
 inline fun <reified T : ParadoxDefinitionPresentation> ParadoxDefinitionElement.getDefinitionPresentation(): T? = ParadoxDefinitionPresentationService.get(this)
 

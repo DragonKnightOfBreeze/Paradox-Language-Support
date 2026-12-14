@@ -10,6 +10,8 @@ import com.intellij.psi.tree.IElementType
 import icu.windea.pls.cwt.lexer.CwtLexerFactory
 import icu.windea.pls.cwt.psi.CwtElementTypes.*
 
+// TODO [review] 3.1.1 将 when 改为 map 访问，map 需要静态且 `optimized()`，其他自定义语言同理 - 这能带来微小但确定性的性能优化
+
 /**
  * 提供基础的代码高亮。
  */
