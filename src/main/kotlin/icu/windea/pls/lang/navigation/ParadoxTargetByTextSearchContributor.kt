@@ -24,6 +24,11 @@ import icu.windea.pls.core.navigation.NavigationElement
 import icu.windea.pls.core.process
 import icu.windea.pls.lang.search.ParadoxTargetByTextSearch
 
+// com.intellij.ide.actions.searcheverywhere.SearchEverywhereContributor
+// com.intellij.ide.actions.searcheverywhere.SearchEverywhereContributorFactory
+// com.intellij.find.impl.TextSearchContributor
+// com.intellij.ide.actions.searcheverywhere.CalculatorSEContributor
+
 /**
  * 提供来自本地化文本片段的随处搜索（Search Everywhere）。
  *
@@ -35,11 +40,6 @@ class ParadoxTargetByTextSearchContributor(val event: AnActionEvent) : WeightedS
     PossibleSlowContributor,
     SearchEverywhereExtendedInfoProvider,
     SearchEverywherePreviewProvider {
-
-    // com.intellij.ide.actions.searcheverywhere.SearchEverywhereContributor
-    // com.intellij.ide.actions.searcheverywhere.SearchEverywhereContributorFactory
-    // com.intellij.find.impl.TextSearchContributor
-    // com.intellij.ide.actions.searcheverywhere.CalculatorSEContributor
 
     // 注意这里需要使用 NavigationElement 绕过以下内部检查
     // 位置：com.intellij.ide.impl.DataValidators.isDataValid

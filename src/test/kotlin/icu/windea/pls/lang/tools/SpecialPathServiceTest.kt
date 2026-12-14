@@ -55,7 +55,7 @@ class SpecialPathServiceTest {
                 """.trimIndent(),
             )
 
-            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString(), steamPath = steamRoot)
+            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString(), steamPathOverride = steamRoot)
             val libraries = service.resolveLibraryFolders(steamRoot)
 
             Assert.assertEquals(listOf(steamRoot, extraLib), libraries)
@@ -64,7 +64,7 @@ class SpecialPathServiceTest {
         @Test
         fun resolveLibraryFolders_missingVdf_returnsMainSteamPathOnly() {
             val steamRoot = tempFolder.newFolder("steam_no_vdf").toPath().clean()
-            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString(), steamPath = steamRoot)
+            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString(), steamPathOverride = steamRoot)
 
             val libraries = service.resolveLibraryFolders(steamRoot)
 
@@ -84,7 +84,7 @@ class SpecialPathServiceTest {
                 "\"libraryfolders\"\n{\n\t\"1\"\n\t{\n\t\t\"path\"\t\t\"${extraLib.toString().replace("\\", "\\\\")}\"\n\t}\n}\n",
             )
 
-            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString(), steamPath = steamRoot)
+            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString(), steamPathOverride = steamRoot)
 
             Assert.assertEquals(gameDir, service.getSteamGamePath("281990", "Stellaris"))
             Assert.assertNull(service.getSteamGamePath("", "Stellaris"))
@@ -97,7 +97,7 @@ class SpecialPathServiceTest {
             val workshopDir = steamRoot.resolve("steamapps").resolve("workshop").resolve("content").resolve("281990")
             Files.createDirectories(workshopDir)
 
-            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString(), steamPath = steamRoot)
+            val service = SpecialPathServiceImpl(userHome = tempFolder.root.toString(), steamPathOverride = steamRoot)
 
             Assert.assertEquals(workshopDir, service.getSteamGameWorkshopPath("281990"))
             Assert.assertNull(service.getSteamGameWorkshopPath(""))

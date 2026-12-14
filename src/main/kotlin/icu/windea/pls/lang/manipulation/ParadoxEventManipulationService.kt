@@ -32,12 +32,12 @@ import icu.windea.pls.script.psi.stringValue
 
 object ParadoxEventManipulationService {
     fun getNamespaceFromEventNamespaceDeclaration(element: ParadoxDefinitionElement): String? {
-        if (element !is ParadoxScriptProperty) return null // TODO [inline_definition]
+        if (element !is ParadoxScriptProperty) return null // TODO [inline-definition]
         return element.propertyValue<ParadoxScriptString>()?.stringValue
     }
 
     fun getNamespaceFromEventDeclaration(element: ParadoxDefinitionElement): String? {
-        if (element !is ParadoxScriptProperty) return null // TODO [inline_definition]
+        if (element !is ParadoxScriptProperty) return null // TODO [inline-definition]
         return getName(element).substringBefore('.').orNull() // enough
     }
 
@@ -76,7 +76,7 @@ object ParadoxEventManipulationService {
     fun getEventDeclarationFromEventId(element: ParadoxScriptStringExpressionElement, gameType: ParadoxGameType? = selectGameType(element)): ParadoxScriptProperty? {
         // if (element.text.isParameterized()) return null // can be parameterized
         if (gameType == null || gameType == ParadoxGameType.Core) return null
-        // TODO [review] 3.1.1 因为不会用到 CWT 文件中的 PSI，这里没有必要传入 `project`
+        // TODO [review] 3.1.1 因为不会用到 CWT 文件中的 PSI，这里应当没有必要传入 `project`
         val configGroup = ChronicleFacade.getConfigGroup(element.project, gameType)
         val eventConfig = configGroup.types[ParadoxDefinitionTypes.event] ?: return null
         return getEventDeclarationFromEventIdInternal(eventConfig, element)
@@ -85,7 +85,7 @@ object ParadoxEventManipulationService {
     fun getEventDeclarationCandidateFromEventId(element: ParadoxScriptStringExpressionElement, gameType: ParadoxGameType? = selectGameType(element)): ParadoxScriptMember? {
         // if (element.text.isParameterized()) return null // can be parameterized
         if (gameType == null || gameType == ParadoxGameType.Core) return null
-        // TODO [review] 3.1.1 因为不会用到 CWT 文件中的 PSI，这里没有必要传入 `project`
+        // TODO [review] 3.1.1 因为不会用到 CWT 文件中的 PSI，这里应当没有必要传入 `project`
         val configGroup = ChronicleFacade.getConfigGroup(element.project, gameType)
         val eventConfig = configGroup.types[ParadoxDefinitionTypes.event] ?: return null
         if (eventConfig.nameField == null) {

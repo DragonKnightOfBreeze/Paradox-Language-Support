@@ -16,18 +16,20 @@ import icu.windea.pls.core.util.ReadWriteAccess
 import icu.windea.pls.lang.analysis.ParadoxAnalysisManager
 import icu.windea.pls.lang.search.CwtConfigSymbolSearch
 
+// com.intellij.ide.util.gotoByName.JavaModuleNavigationContributor
+
 /**
  * 用于在 *随处搜索（Search Everywhere）* 中查找规则符号。
  *
  * 进行搜索时会尝试推断当前项目以及当前的游戏类型。
  */
 class CwtConfigSymbolChooseByNameContributor : ChooseByNameContributorEx {
-    // com.intellij.ide.util.gotoByName.CwtConfigSymbolChooseByNameContributor
+    // NOTE 3.1.1 `complex_enum` 与 `enum` 在构建索引时共用 `enum` 索引键，因此查询遍历时需要做特殊处理
 
     private fun getTypes(): Set<String> = buildSet {
         val settings = ChronicleSettings.getInstance().state.navigation
         if (settings.seForTypeConfigs) add(CwtConfigTypes.Type.id)
-        if (settings.seForComplexEnumConfigs) add(CwtConfigTypes.Enum.id) // `complex_enum` 与 `enum` 共用 `enum` 索引键
+        if (settings.seForComplexEnumConfigs) add(CwtConfigTypes.Enum.id)
         if (settings.seForTriggerConfigs) add(CwtConfigTypes.Trigger.id)
         if (settings.seForEffectConfigs) add(CwtConfigTypes.Effect.id)
     }

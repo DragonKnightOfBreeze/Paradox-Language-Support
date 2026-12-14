@@ -17,20 +17,13 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.Path
 import kotlin.io.path.isDirectory
 
-class SpecialPathServiceImpl private constructor(
-    private val userHomeProvider: () -> String,
-    private val steamPathOverride: (() -> Path?)?,
+class SpecialPathServiceImpl @JvmOverloads constructor(
+    userHome: String = System.getProperty("user.home"), // 3.1.1 for tests
+    private val steamPathOverride: Path? = null, // 3.1.1 for tests
 ) : SpecialPathService, Disposable {
-    @Suppress("unused")
-    constructor() : this({ System.getProperty("user.home") }, null)
-
-    internal constructor(
-        userHome: String,
-        steamPath: Path? = null,
-    ) : this({ userHome }, { steamPath })
-
+    private val userHomePath = userHome.toPath()
+    private val emptyPath = "".toPath()
     private val steamPathCache = ConcurrentHashMap<String, Path>()
-    private val emptyPath = Path.of("")
 
     // Steam 的实际安装路径：（通过特定命令获取）
     // Steam 游戏的实际安装路径：（通过特定命令获取）
@@ -51,7 +44,7 @@ class SpecialPathServiceImpl private constructor(
     }
 
     private fun resolveSteamPath(): Path? {
-        steamPathOverride?.let { return it() }
+        steamPathOverride?.let { return it }
         return when {
             SystemInfo.isWindows -> resolveSteamPathFromRegistry()
             else -> resolveSteamPathForLinux()
@@ -74,7 +67,7 @@ class SpecialPathServiceImpl private constructor(
 
     private fun resolveSteamPathForLinux(): Path {
         // 按优先级依次尝试已知的 Steam 安装路径
-        val home = userHomeProvider().toPath()
+        val home = userHomePath
         val candidates = listOf(
             home.resolve(Path(".local", "share", "Steam")),
             home.resolve(Path(".steam", "debian-installation")),
@@ -176,13 +169,13 @@ class SpecialPathServiceImpl private constructor(
     }
 
     private fun resolveGameDataPathForWindows(gameType: ParadoxGameType): Path {
-        val home = userHomeProvider().toPath()
+        val home = userHomePath
         return home.resolve(Path("Documents", "Paradox Interactive", gameType.title)).clean()
     }
 
     private fun resolveGameDataPathForLinux(gameType: ParadoxGameType): Path {
         // 按优先级依次尝试已知的游戏数据目录路径
-        val home = userHomeProvider().toPath()
+        val home = userHomePath
         val candidates = listOf(
             home.resolve(Path(".local", "share", "Paradox Interactive", gameType.title)),
             home.resolve(Path("Documents", "Paradox Interactive", gameType.title)),

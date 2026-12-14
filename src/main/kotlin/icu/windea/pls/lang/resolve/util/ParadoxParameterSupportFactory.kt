@@ -391,6 +391,9 @@ object ParadoxParameterSupportFactory {
     }
 
     private fun findContextReferenceElementForArgument(element: PsiElement): ParadoxScriptProperty? {
+        // TODO [review] 3.1.1 这里的兼容性处理真的是有必要的吗？
+        //  - 基于目前的实际游戏行为，参数值都是属性值（`k = v`），而非直接的值（`k = { v }`）
+        //  - 另外回退为 `return selectScope { element.queryParentBy("*/*").asProperty() }` 后，`ParadoxParameterSupportFactoryTest` 仍然可以通过
         return when (element) {
             is ParadoxScriptValue -> selectScope { element.queryParentBy("*/-").asProperty() } ?: selectScope { element.queryParentBy("*/*").asProperty() }
             else -> selectScope { element.queryParentBy("*/*").asProperty() }

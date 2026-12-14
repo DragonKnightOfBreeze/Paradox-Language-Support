@@ -201,6 +201,9 @@ object ParadoxConfigService {
                 }
             }
         } ?: run {
+            // TODO [review] 3.1.1 在这里进行的递归标记真的是必要的吗？
+            //  - `ParadoxInlineScriptService.getInferredContextConfigsFromUsages` 中同样且已经进行了递归标记
+            //  - 即使必要，应当可以有其他更合适的位置，尽量避免再次检查 `resolvingStack` 和 `is CwtInlineScriptFileConfigContextProvider`
             val inlineScriptExpression = context.inlineScriptExpression
             if (inlineScriptExpression != null) {
                 val resolvingStack = ParadoxThreadContext.resolvingConfigContextStack.get()

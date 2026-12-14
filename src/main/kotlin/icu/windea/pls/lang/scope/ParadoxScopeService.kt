@@ -537,7 +537,7 @@ object ParadoxScopeService {
         val dataType = linkConfig.configExpression?.type
         if (dataType == null) return inputScopeContext
         when {
-            // hidden:event_target:xxx = {...}
+            // `hidden:event_target:xxx = {...}`
             dataType in CwtDataTypeSets.ScopeField -> {
                 val nestedExpression = node.valueNode.nodes.findIsInstanceFast<ParadoxScopeFieldExpression>()
                 if (nestedExpression != null) {
@@ -547,7 +547,7 @@ object ParadoxScopeService {
                     ?: return ParadoxScopeContext.resolveUnknown(inputScopeContext)
                 return evaluateScopeContextForNode(element, nestedNode, inputScopeContext)
             }
-            // event_target:xxx = {...} or event_target:xxx@root = {...}
+            // `event_target:xxx = {...}` or `event_target:xxx@root = {...}`
             dataType in CwtDataTypeSets.DynamicValue -> {
                 val dynamicValueExpression = node.valueNode.nodes.findIsInstanceFast<ParadoxDynamicValueExpression>()
                 if (dynamicValueExpression != null) {

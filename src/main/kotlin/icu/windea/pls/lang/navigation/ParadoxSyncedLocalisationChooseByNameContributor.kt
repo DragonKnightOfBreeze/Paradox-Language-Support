@@ -11,12 +11,12 @@ import icu.windea.pls.base.settings.ChronicleSettings
 import icu.windea.pls.lang.index.ChronicleIndexKeys
 import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
 
+// com.intellij.ide.util.gotoByName.JavaModuleNavigationContributor
+
 /**
  * 用于在 *随处搜索（Search Everywhere）* 中查找同步本地化。
  */
 class ParadoxSyncedLocalisationChooseByNameContributor : ChooseByNameContributorEx {
-    // com.intellij.ide.util.gotoByName.JavaModuleNavigationContributor
-
     private val indexKey = ChronicleIndexKeys.SyncedLocalisationName
 
     private fun isEnabled() = ChronicleSettings.getInstance().state.navigation.seForSyncedLocalisations

@@ -16,12 +16,12 @@ import icu.windea.pls.lang.search.ParadoxDefinitionSearch
 import icu.windea.pls.lang.search.util.withGameType
 import icu.windea.pls.lang.search.util.withSearchScope
 
+// com.intellij.ide.util.gotoByName.JavaModuleNavigationContributor
+
 /**
  * 用于在 *随处搜索（Search Everywhere）* 中查找定义。
  */
 class ParadoxDefinitionChooseByNameContributor : ChooseByNameContributorEx {
-    // com.intellij.ide.util.gotoByName.JavaModuleNavigationContributor
-
     private fun isEnabled() = ChronicleSettings.getInstance().state.navigation.seForDefinitions
 
     override fun processNames(processor: Processor<in String>, scope: GlobalSearchScope, filter: IdFilter?) {
