@@ -1,6 +1,10 @@
 # 测试指南
 
-> 本文档拆自 [开发规范](../guidelines.md)，作为平台测试、集成测试与单元测试的现行活规范；微基准测试规范请见 [benchmarking.md](benchmarking.md)。
+> 本文档拆自 [开发规范](../guidelines.md)，作为平台测试、集成测试与单元测试的现行活规范。
+> 
+> 关于微基准测试的规范，参见 [benchmarking.md](benchmarking.md)。
+> 
+> 注意：AI 代理在执行 Gradle 任务时，应在命令中额外附加 `--no-daemon --console=plain`，并设置一个合理的超时。正文中不再赘述。
 
 ## 概述
 
@@ -30,13 +34,9 @@
 
 ### 相关命令
 
-- 全量测试：`./gradlew test --no-daemon --console=plain`（耗时数十分钟，不推荐日常迭代使用）
-- 针对特定测试类：`./gradlew test --tests "fully.qualified.TestClass" --no-daemon --console=plain`
-- 针对特定关键词：`./gradlew test --tests "*SomeKeyword*" --no-daemon --console=plain`
-
-> 在 Agent Shell 中执行 Gradle 任务时务必附加 `--no-daemon --console=plain` 并设置合理超时，避免长驻 daemon 继承标准输出流导致假挂起。
-
----
+- 全量测试：`./gradlew test`（耗时数十分钟，不推荐日常迭代使用）
+- 针对特定测试类：`./gradlew test --tests "fully.qualified.TestClass"n`
+- 针对特定关键词：`./gradlew test --tests "*SomeKeyword*"`
 
 ## 平台测试
 
@@ -47,8 +47,6 @@
 - 简单场景优先使用 `myFixture.configureByText(fileName, text)`，更为清晰直观。
 - 复杂场景或多文件场景使用 `myFixture.configureByFile(filePath)` 或 `myFixture.copyFileToProject(...)`。
 
----
-
 ## 测试数据约定
 
 - 集成测试 / 平台测试的测试数据统一位于 `src/test/testData/` 目录下。
@@ -58,11 +56,15 @@
 - 对于脚本文件、本地化文件和 CSV 文件，需在 `doSetUp()` 中调用 `markIntegrationTest()`，以允许从文件名推断文件类型和游戏类型。
 - 部分功能测试会在测试数据目录下提供测试专用的 `.config/` 目录（如 `features/index/.config`、`features/inspections/.config`）。**规则文件必须放在 `.config/` 的特定子目录中**（如 `core/`、`stellaris/`），不得直接放在 `.config/` 根目录下。
 
----
+## 测试作用域（`icu.windea.pls.test.ChronicleTestScope`）
 
-## 测试作用域（`ChronicleTestScope`）
+### 概述
 
-插件是规则驱动的，许多语义功能依赖于 CWT 规则分组与模拟的“游戏/模组上下文”。`icu.windea.pls.test.ChronicleTestScope` 提供了一组声明式作用域方法，按需混入以使依赖游戏上下文或规则的平台测试具备确定性（纯 CWT 语法测试或无上下文依赖的纯工具单测无需混入）：
+对于平台测试，`ChronicleTestScope` 中提供了一组实用的作用域方法。其中一部分相对通用的方法用于处理 PSI 和 VFS 等，另一部分领域特定的方法则用于注入上下文信息、处理规则数据等。
+
+插件通过在运行时重载游戏类型以识别特定的游戏/模组文件，许多语义和语言功能也依赖于游戏/模组上下文以及规则数据。因此，进行相关的平台测试时，往往需要按需混入 `ChronicleTestScope`，以使其具备确定性。特别的，纯 CWT 语法测试，或是无上下文依赖于规则数据依赖的纯工具单元测试，通常无需混入。
+
+### 关键作用域方法说明
 
 - `findElementAtCaret()` / `findReferenceAtCaret()`：`CodeInsightTestFixture` 扩展方法，用于基于光标位置的元素与引用查询。
 - `addAdditionalAllowedRoots(...)`：将额外的文件系统根目录加入 VFS 访问白名单（例如 `ParadoxModImporterTest` 访问本地游戏目录）。
@@ -72,29 +74,59 @@
 - `createRootInfo(gameType, gameVersion = null)`：构建注入的根信息，可指定游戏版本以测试版本门控逻辑。
 - `markFileInfo(gameType or rootInfo, path, entry = "", group = null)`：为**后续**配置（如 `myFixture.configureByFile`）的测试数据文件注入文件元信息。传入路径相对于入口目录（而非 `game/` 前缀，参见 `ParadoxGameTypeMetadata`）。
 - `VirtualFile.injectFileInfo(gameType or rootInfo, path, entry = "", group = null)`：直接为**已存在**的 `VirtualFile` 注入文件元信息。
-- `initConfigGroups(project, ...gameTypes)`：为指定的一组游戏类型初始化规则分组（内置 `core` 分组总是会被初始化）。
+- `initConfigGroups(project, ...gameTypes)`：为指定的一组游戏类型初始化规则分组。使用注入的和内置的规则文件。通用的内置规则分组（`core`）总是会被初始化。
+- `initInjectedConfigGroups(project, ...gameTypes)`：为指定的一组游戏类型初始化规则分组。仅使用注入的规则文件。通用的内置规则分组（`core`）总是会被初始化。
 
 ### 实践要点与排错检查
 
 - 需要在 `doSetUp()` 中按需调用 `markRootDirectory()`、`markConfigDirectory()` 和 `initConfigGroups()`，并在测试方法中按需注入文件信息。
 - **二进制夹具注入规范（IDEA 263+）**：从 `263` 基线起，通过 `copyFileToProject(...)` 复制的二进制测试夹具（如 `.dds` 图标文件）在复制过程中不再受待决的 `markFileInfo` 生效；必须改为在返回的 `VirtualFile` 上**直接链式调用 `.injectFileInfo(...)`**（参见 `Issue385Test`）。
 - 注入的文件路径与实际测试文件路径无需对齐，也可直接使用 `myFixture.configureByText(fileName, text)`。
-- 若规则驱动测试意外失败，优先排查是否漏掉了 `markRootDirectory(...)`（部分缓存以根目录为键）、规则文件未放入子目录，或对应的规则分组未初始化。
+- 如果规则驱动测试意外失败，优先排查是否漏掉了 `markRootDirectory(...)`（部分缓存以根目录为键）、规则文件未放入子目录，或对应的规则分组未初始化。
 
-示例参考：`icu.windea.pls.test.chronicle.ChronicleHelloWorldTest`。
+### 参见
 
----
+- `icu.windea.pls.test.ChronicleTestScope`
+- `icu.windea.pls.test.chronicle.ChronicleHelloWorldTest`
 
-## 测试 DSL（`icu.windea.pls.test.dsl`）
+## 测试 DSL
 
-- **`ExpectDsl.kt`**：在 `expectScope { ... }` 中提供扩展函数风格的链式断言，直接返回接收者并在需要时应用 Kotlin Contract 与类型收窄；断言消息 `message` 通常作为最后一个可选参数。
-  - 示例：`expectScope { result.expectNotNull().someMethodForNonNullType() }`、`expectScope { result.expectIs<SomeType>().someMethodForThisType() }`
-- **`HighlightingDsl.kt`**：在 `highlightingScope { ... }` 及 `myFixture.configureByText(fileName) { ... }`、`myFixture.createFile(fileName) { ... }` 中，通过字符串插值构建代码高亮检查文本，比直接维护原始 XML 标记更具可读性与可维护性。
-  - 示例：`myFixture.configureByText("test.txt") { "${error(message)}key${errorEnd} = value" }`
+### 概述
 
-示例参考：`icu.windea.pls.test.chronicle.ChronicleHelloWorldDslTest`。
+对于单元测试和平台测试，`icu.windea.pls.test.dsl` 中提供了一些实用的 DSL，以及对应的作用域方法。
 
----
+### `ExpectDsl`
+
+说明：
+- 可以在 `expectScope { ... }` 中，以扩展函数的格式进行断言。
+- 这些方法直接返回其接收者，并在必要时适用 kotlin Contract 以及更改返回类型。
+- 断言消息 `message` 通常作为最后一个可选的参数。
+
+状态：
+- 目前不强制要求使用。
+
+示例：
+- `expectScope { result.expectNotNull().someMethodForNonNullType() }`
+- `expectScope { result.expectIs<SomeType>().someMethodForThisType() }`
+
+### `HighlightingDsl`
+
+说明：
+- 可以在 `highlightingScope { ... }` 中，通过字符串插值构建代码高亮检查文本。
+- 这种方式相比直接使用原始文本或原始文件，并在其中维护原始 XML 标记，更加可读和可维护。
+- 另外也提供了 `myFixture.configureByText(fileName) { ... }` 和 `myFixture.createFile(fileName) { ... }`。
+
+状态：
+- 目前应偏好使用。
+
+示例：
+- `myFixture.configureByText("test.txt") { "${error(message)}key${errorEnd} = value" }`
+
+### 参见
+
+- `icu.windea.pls.test.dsl` 中的 `ExpectDsl.kt`
+- `icu.windea.pls.test.dsl` 中的 `HighlightingDsl.kt`
+- `icu.windea.pls.test.chronicle.ChronicleHelloWorldDslTest`
 
 ## 专项测试族
 
@@ -103,7 +135,7 @@
 用于验证各自定义语言的词法分析与语法分析是否正确。
 
 - 测试数据输入文件为 `<caseName>.test.<ext>`，期望的 PSI 树快照文件为 `<caseName>.<ext>`（无 `.test.` 段）。
-- 示例：`icu.windea.pls.script.ParadoxScriptParsingTest`。
+- 示例：`icu.windea.pls.script.ParadoxScriptParsingTest`
 
 ### 高亮测试
 
@@ -111,7 +143,8 @@
 
 - 简单场景优先使用 `myFixture.configureByText(fileName) { ... }` 配合 `HighlightingDsl` 与 `myFixture.checkHighlighting(...)`。
 - 复杂场景可在测试数据文件中显式标记高亮预期（如 `<warning descr="...">target</warning>`）。
-- 示例：`icu.windea.pls.script.annotator.ParadoxScriptSyntaxAnnotatorTest`、`icu.windea.pls.lang.inspections.script.common.IncorrectSyntaxInspectionTest`。
+- 示例：`icu.windea.pls.script.codeInsight.ParadoxScriptSyntaxAnnotatorTest`
+- 示例：`icu.windea.pls.lang.inspections.script.common.IncorrectSyntaxInspectionTest`
 
 ### 回归测试
 
@@ -121,9 +154,9 @@
 - 测试数据位于 `src/test/testData/issues/<number>/`（并非强制一一对应，视用例形态而定）。
 - 原则上，带有 `regression` 等回归性质标记的 GitHub Issue 均应补充回归测试并沉淀对应案卷。
 - **回归测试类的 KDoc 规范**（使用英文编写，参考 `Issue430Test`）：
-  - 指向问题的链接文本；
-  - 问题概述；
-  - 原因分析（段落或列表）；
+  - 指向问题的链接文本。
+  - 问题概述。
+  - 原因分析（段落或列表）。
   - 关键代码位置的 `fullQualifiedName` 引用。
 - **测试数据目录 `README.md` 规范**（参考 `src/test/testData/issues/430/README.md`）：
   - 仅包含指向问题的链接文本与对应回归测试类的 `fullQualifiedName` 行内代码引用。
@@ -159,11 +192,5 @@
 传入 `-Dchronicle.test.include.all=true` 可无条件启用以上全部受限测试。例如：
 
 ```bash
-./gradlew test -Dchronicle.test.include.local.env=true --no-daemon --console=plain
+./gradlew test -Dchronicle.test.include.local.env=true
 ```
-
----
-
-## 基准测试
-
-基于 JMH 的微基准测试约定、运行方式及其与 Profiling 的定位边界，参见 [benchmarking.md](benchmarking.md)。
