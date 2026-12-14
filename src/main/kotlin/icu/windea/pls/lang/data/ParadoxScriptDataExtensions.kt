@@ -3,13 +3,13 @@ package icu.windea.pls.lang.data
 import icu.windea.pls.core.EMPTY_OBJECT
 import icu.windea.pls.core.util.createKey
 import icu.windea.pls.core.util.getOrPutUserData
-import icu.windea.pls.ep.util.data.ParadoxDefinitionData
 import icu.windea.pls.lang.psi.booleanValue
 import icu.windea.pls.lang.psi.colorValue
 import icu.windea.pls.lang.psi.floatValue
 import icu.windea.pls.lang.psi.intValue
 import icu.windea.pls.lang.psi.stringValue
 import icu.windea.pls.lang.psi.value
+import icu.windea.pls.model.data.ParadoxDefinitionData
 import java.awt.Color
 import kotlin.reflect.KClass
 import kotlin.reflect.KProperty

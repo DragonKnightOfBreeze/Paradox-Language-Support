@@ -1,8 +1,8 @@
 package icu.windea.pls.lang.data
 
-import icu.windea.pls.ep.util.data.ParadoxDefinitionData
 import icu.windea.pls.ep.util.data.ParadoxDefinitionDataProvider
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
+import icu.windea.pls.model.data.ParadoxDefinitionData
 
 // TODO 3.1.0+ refactor
 

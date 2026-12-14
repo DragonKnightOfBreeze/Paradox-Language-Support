@@ -1,4 +1,4 @@
-package icu.windea.pls.ep.util.data
+package icu.windea.pls.model.data
 
 import icu.windea.pls.lang.data.ParadoxDefinitionDataService
 
@@ -9,7 +9,7 @@ import icu.windea.pls.lang.data.ParadoxDefinitionDataService
  * - 需要尝试解析封装变量。
  * - 尝试兼容需要内联的情况。
  *
- * @see ParadoxDefinitionDataProvider
+ * @see icu.windea.pls.ep.util.data.ParadoxDefinitionDataProvider
  * @see ParadoxDefinitionDataService
  */
 interface ParadoxDefinitionData

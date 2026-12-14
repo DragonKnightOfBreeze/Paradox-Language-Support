@@ -7,6 +7,7 @@ import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.base.settings.ChronicleSettings
+import icu.windea.pls.cwt.psi.CwtProperty
 import icu.windea.pls.lang.psi.ParadoxPsiFileService
 import icu.windea.pls.lang.psi.light.ParadoxComplexEnumValueLightElement
 import icu.windea.pls.lang.psi.light.ParadoxDynamicValueLightElement
@@ -65,7 +66,7 @@ class ParadoxDocumentationTest : BasePlatformTestCase(), ChronicleTestScope {
         assertSame(prop, (target.createPointer().dereference() as ParadoxDocumentationTarget).element)
 
         val cwtFile = myFixture.configureByText("sample.cwt", "types = {}")
-        val cwtProp = cwtFile.findElementAt(0)!!.parentOfType<icu.windea.pls.cwt.psi.CwtProperty>(withSelf = true)!!
+        val cwtProp = cwtFile.findElementAt(0)!!.parentOfType<CwtProperty>(withSelf = true)!!
         assertNull(provider.documentationTarget(cwtProp, cwtProp))
     }
 

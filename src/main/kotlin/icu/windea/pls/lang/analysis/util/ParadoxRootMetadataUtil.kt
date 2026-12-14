@@ -6,11 +6,11 @@ import icu.windea.pls.core.getDefaultProject
 import icu.windea.pls.core.optimized
 import icu.windea.pls.core.orNull
 import icu.windea.pls.core.runSmartReadAction
-import icu.windea.pls.ep.util.data.ParadoxModDescriptorData
 import icu.windea.pls.lang.data.ParadoxScriptDataResolver
 import icu.windea.pls.model.analysis.ParadoxDescriptorModInfo
 import icu.windea.pls.model.analysis.ParadoxLauncherSettingsJsonInfo
 import icu.windea.pls.model.analysis.ParadoxMetadataJsonInfo
+import icu.windea.pls.model.data.ParadoxModDescriptorData
 import icu.windea.pls.script.psi.ParadoxScriptElementFactory
 import java.nio.file.Path
 import kotlin.io.path.inputStream

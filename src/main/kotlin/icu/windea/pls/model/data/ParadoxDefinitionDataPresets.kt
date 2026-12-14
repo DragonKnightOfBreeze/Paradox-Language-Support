@@ -1,6 +1,6 @@
 @file:Suppress("unused")
 
-package icu.windea.pls.ep.util.data
+package icu.windea.pls.model.data
 
 import icu.windea.pls.base.annotations.ForDefinitionType
 import icu.windea.pls.lang.data.ParadoxScriptData

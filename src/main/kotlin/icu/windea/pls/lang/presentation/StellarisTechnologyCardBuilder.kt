@@ -11,7 +11,6 @@ import icu.windea.pls.core.runSmartReadAction
 import icu.windea.pls.core.ui.resize
 import icu.windea.pls.core.ui.toLabel
 import icu.windea.pls.core.ui.withLocation
-import icu.windea.pls.ep.util.data.StellarisTechnologyData
 import icu.windea.pls.images.ImageDescriptor
 import icu.windea.pls.lang.definitionInfo
 import icu.windea.pls.lang.getDefinitionData
@@ -21,6 +20,7 @@ import icu.windea.pls.lang.search.util.contextSensitive
 import icu.windea.pls.lang.util.ParadoxTextColorManager
 import icu.windea.pls.model.ParadoxDefinitionInfo
 import icu.windea.pls.model.constants.ParadoxDefinitionTypes
+import icu.windea.pls.model.data.StellarisTechnologyData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.awt.Color

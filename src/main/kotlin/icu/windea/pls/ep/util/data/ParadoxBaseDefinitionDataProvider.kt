@@ -18,6 +18,8 @@ import icu.windea.pls.lang.data.ParadoxScriptData
 import icu.windea.pls.lang.data.ParadoxScriptDataResolver
 import icu.windea.pls.lang.definitionInfo
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
+import icu.windea.pls.model.data.ParadoxDefinitionData
+import icu.windea.pls.model.data.ParadoxDefinitionDataBase
 
 /**
  * 支持符合以下条件的定义的数据：
@@ -26,7 +28,7 @@ import icu.windea.pls.lang.psi.ParadoxDefinitionElement
  */
 class ParadoxBaseDefinitionDataProvider : ParadoxDefinitionDataProvider {
     private val keyCache = CacheBuilder().build<Class<out ParadoxDefinitionData>, Key<CachedValue<ParadoxDefinitionData>>> {
-        val shortKey = it.name.removePrefix("icu.windea.pls.ep.data.")
+        val shortKey = it.name.removePrefix("icu.windea.pls.model.data.")
         createKey("cached.paradox.definition.data:$shortKey")
     }
 

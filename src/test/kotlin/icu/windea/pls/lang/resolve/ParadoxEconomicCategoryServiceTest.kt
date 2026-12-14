@@ -3,10 +3,10 @@ package icu.windea.pls.lang.resolve
 import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import icu.windea.pls.ep.util.data.StellarisEconomicCategoryData
 import icu.windea.pls.lang.getDefinitionData
 import icu.windea.pls.model.ParadoxEconomicCategoryModifierInfo
 import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.model.data.StellarisEconomicCategoryData
 import icu.windea.pls.script.psi.ParadoxScriptFile
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After

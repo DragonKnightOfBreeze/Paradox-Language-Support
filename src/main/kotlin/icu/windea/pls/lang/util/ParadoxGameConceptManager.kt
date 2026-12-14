@@ -6,7 +6,6 @@ import icu.windea.pls.base.annotations.ForGameType
 import icu.windea.pls.core.collections.findFast
 import icu.windea.pls.core.select.one
 import icu.windea.pls.core.util.Tuple2
-import icu.windea.pls.ep.util.data.StellarisGameConceptData
 import icu.windea.pls.lang.getDefinitionData
 import icu.windea.pls.lang.psi.properties
 import icu.windea.pls.lang.search.ParadoxDefinitionSearch
@@ -17,6 +16,7 @@ import icu.windea.pls.localisation.psi.ParadoxLocalisationConceptString
 import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.model.constants.ParadoxDefinitionTypes
+import icu.windea.pls.model.data.StellarisGameConceptData
 import icu.windea.pls.script.psi.ParadoxScriptProperty
 import icu.windea.pls.script.psi.ParadoxScriptString
 import icu.windea.pls.script.psi.propertyValue

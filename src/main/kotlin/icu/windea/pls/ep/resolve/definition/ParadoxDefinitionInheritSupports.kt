@@ -4,7 +4,6 @@ import icu.windea.pls.base.annotations.ForGameType
 import icu.windea.pls.config.config.CwtSubtypeGroup
 import icu.windea.pls.config.config.delegated.CwtSubtypeConfig
 import icu.windea.pls.core.runWithRecursionGuard
-import icu.windea.pls.ep.util.data.StellarisEventData
 import icu.windea.pls.lang.definitionInfo
 import icu.windea.pls.lang.getDefinitionData
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
@@ -13,6 +12,7 @@ import icu.windea.pls.lang.search.util.contextSensitive
 import icu.windea.pls.lang.select.selectScope
 import icu.windea.pls.model.ParadoxDefinitionInfo
 import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.model.data.StellarisEventData
 import icu.windea.pls.model.expressions.ParadoxDefinitionTypeExpression
 import icu.windea.pls.model.constants.ParadoxDefinitionTypes as T
 
