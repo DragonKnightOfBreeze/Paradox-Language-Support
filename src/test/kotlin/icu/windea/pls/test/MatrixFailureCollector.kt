@@ -1,5 +1,6 @@
 package icu.windea.pls.test
 
+import icu.windea.pls.model.ParadoxGameType
 import org.junit.AssumptionViolatedException
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.coroutines.cancellation.CancellationException
@@ -7,7 +8,7 @@ import kotlin.coroutines.cancellation.CancellationException
 /**
  * 矩阵测试的延迟统一报错辅助工具。
  *
- * 作为全仓参数化、多组合及多游戏类型（[icu.windea.pls.model.ParadoxGameType]）遍历矩阵测试的统一方案，
+ * 作为全仓参数化、多组合及多游戏类型（[ParadoxGameType]）遍历矩阵测试的统一方案，
  * 无论纯单元测试还是平台集成测试均使用本工具收集全部失败单元格，并在整轮矩阵执行完毕后统一汇总抛出，
  * 避免首个失败中断后续组合并隐藏其他回归问题。
  *
