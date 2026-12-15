@@ -155,15 +155,17 @@ object ChronicleAnalysisManager {
 
     /**
      * 重新解析指定的一组文件（重建语法树，之后会自动重建索引、刷新高亮和内嵌提示）。
+     *
+     * 默认会在重新解析前刷新全部文件更改追踪器；如果调用方已经根据更改内容精确更新了相关追踪器，可以将 [refreshModificationTrackers] 设为 `false` 以避免重复刷新。
      */
-    fun reparseFiles(files: Collection<VirtualFile>) {
+    fun reparseFiles(files: Collection<VirtualFile>, refreshModificationTrackers: Boolean = true) {
         if (files.isEmpty()) return
         val coroutineScope = ChronicleFacade.getCoroutineScope()
         coroutineScope.launch {
-            // refresh file trackers
-            refreshFileModificationTrackers()
-            // reparse files
             withContext(Dispatchers.EDT) {
+                // refresh file trackers
+                if (refreshModificationTrackers) refreshFileModificationTrackers()
+                // reparse files
                 FileContentUtilCore.reparseFiles(files)
             }
             // 3.0.5 refresh files

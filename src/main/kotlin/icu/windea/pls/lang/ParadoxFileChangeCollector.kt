@@ -200,8 +200,9 @@ class ParadoxFileChangeCollector : ParadoxAnalysisScope {
             ChronicleAnalysisManager.reparseFiles(files)
         } else if (refreshInlineScripts) {
             // 重新解析所有项目的所有已打开的内联脚本文件
+            // NOTE 相关追踪器已在上方精确更新，无需在重新解析时再次刷新全部追踪器
             val files = ChronicleAnalysisManager.findAllOpenFiles().filter { ParadoxInlineScriptManager.isInlineScriptFile(it) }
-            ChronicleAnalysisManager.reparseFiles(files)
+            ChronicleAnalysisManager.reparseFiles(files, refreshModificationTrackers = false)
         }
     }
 }
