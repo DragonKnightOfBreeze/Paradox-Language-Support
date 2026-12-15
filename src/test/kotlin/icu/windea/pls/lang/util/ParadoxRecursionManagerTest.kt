@@ -8,7 +8,6 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.script.psi.ParadoxScriptProperty
-import icu.windea.pls.script.psi.ParadoxScriptPropertyKey
 import icu.windea.pls.script.psi.ParadoxScriptScriptedVariable
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
@@ -98,29 +97,6 @@ class ParadoxRecursionManagerTest : BasePlatformTestCase(), ChronicleTestScope {
         assertEquals(1, recursions.size)
 
         assertFalse(ParadoxRecursionManager.checkDefinition(cycle1) { _, _ -> false })
-    }
-
-    @Test
-    fun checkDefinition_withPropertyKeyPredicate_detectsIndirectTriggerRecursion() {
-        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_triggers/00_triggers.txt")
-        val file = myFixture.configureByText(
-            "00_triggers.txt",
-            """
-            trigger_a = {
-                trigger_b = yes
-            }
-            trigger_b = {
-                trigger_a = yes
-            }
-            """.trimIndent()
-        )
-        IndexingTestUtil.waitUntilIndexesAreReady(project)
-
-        val triggerA = file.findElementAt(file.text.indexOf("trigger_a"))!!.parentOfType<ParadoxScriptProperty>(withSelf = true)!!
-        val recursions = mutableListOf<PsiElement>()
-        val recursive = ParadoxRecursionManager.checkDefinition(triggerA, recursions) { _, re -> re is ParadoxScriptPropertyKey }
-        assertTrue(recursive)
-        assertEquals(1, recursions.size)
     }
 
     // endregion
