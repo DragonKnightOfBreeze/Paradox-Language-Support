@@ -128,6 +128,14 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 
 ## Agent instructions
 
+### Skills
+
+- `issue-triage` (`.agents/skills/issue-triage/SKILL.md`): triage GitHub issues, CI failures (test flakiness or build regressions), and ad-hoc user feedback.
+- `release` (`.agents/skills/release/SKILL.md`): prepare, verify, and execute pre-releases and stable releases.
+- `grammar-kit-codegen` (`.agents/skills/grammar-kit-codegen/SKILL.md`): regenerate JFlex lexers and Grammar-Kit parsers.
+- `config-sync` (`.agents/skills/config-sync/SKILL.md`): sync built-in CWT config repositories from upstream.
+- `mcp-sync` (`.agents/skills/mcp-sync/SKILL.md`): synchronize project MCP server declarations across agent CLIs.
+
 ### Be smart and lovely
 
 - Keep serious, cautious, and curious.
