@@ -23,10 +23,8 @@ import icu.windea.pls.core.collections.findFast
 import icu.windea.pls.core.collections.findIsInstance
 import icu.windea.pls.core.collections.forEachFast
 import icu.windea.pls.core.createPointer
-import icu.windea.pls.core.orNull
 import icu.windea.pls.core.util.ReadWriteAccess
 import icu.windea.pls.lang.definitionInfo
-import icu.windea.pls.lang.isParameterized
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
 import icu.windea.pls.lang.psi.light.ParadoxParameterLightElement
 import icu.windea.pls.lang.psi.properties
@@ -37,6 +35,7 @@ import icu.windea.pls.lang.resolve.complexExpression.ParadoxValueFieldExpression
 import icu.windea.pls.lang.resolve.complexExpression.nodes.*
 import icu.windea.pls.lang.select.selectScope
 import icu.windea.pls.lang.selectGameType
+import icu.windea.pls.lang.text.ParadoxResolutionTextValidator
 import icu.windea.pls.lang.util.ParadoxConfigManager
 import icu.windea.pls.lang.util.ParadoxInlineScriptManager
 import icu.windea.pls.model.ParadoxParameterContextInfo
@@ -108,10 +107,11 @@ object ParadoxParameterSupportFactory {
         val contextConfig = selectConfigScope { config.asProperty()?.parentConfig.asProperty() } ?: return null
         if (contextConfig.configExpression.type != CwtDataTypes.Definition) return null
         val contextReferenceElement = selectScope { element.queryParentBy("*/*").asProperty() } ?: return null
-        val definitionName = contextReferenceElement.name.orNull() ?: return null
-        if (definitionName.isParameterized()) return null // skip if context name is parameterized
+        val definitionName = contextReferenceElement.name
+        if (!ParadoxResolutionTextValidator.definitionName(definitionName)) return null // skip
         val definitionTypes = contextConfig.configExpression.metadata.value?.split('.') ?: return null
-        val name = element.name.orNull() ?: return null
+        val name = element.name
+        if (!ParadoxResolutionTextValidator.parameterName(name)) return null // skip
         val contextName = definitionName
         val contextIcon = ChronicleIcons.Nodes.Definition(definitionTypes[0])
         val contextKey = "${definitionTypes.joinToString(".")}@${definitionName}"
@@ -134,10 +134,11 @@ object ParadoxParameterSupportFactory {
         val inlineConfig = contextConfig.inlineConfig?.takeIf { ParadoxInlineScriptManager.isMatched(it.name) }
         if (inlineConfig == null) return null
         val contextReferenceElement = selectScope { element.queryParentBy("*/*").asProperty() } ?: return null
-        val argumentName = element.name.orNull()?.takeIf { it != "script" } ?: return null
         val inlineScriptExpression = ParadoxInlineScriptService.getInlineScriptExpressionFromUsageElement(contextReferenceElement) ?: return null
-        val name = argumentName
-        val contextName = inlineScriptExpression.takeIf { !it.isParameterized() } ?: return null
+        if (!ParadoxResolutionTextValidator.inlineScriptExpression(inlineScriptExpression)) return null // skip
+        val name = element.name
+        if (!ParadoxResolutionTextValidator.parameterName(name, forInlineScript = true)) return null // skip
+        val contextName = inlineScriptExpression
         val contextIcon = ChronicleIcons.Nodes.Macro
         val contextKey = "inline_script@$inlineScriptExpression"
         val readWriteAccess = ReadWriteAccess.Write
@@ -160,14 +161,15 @@ object ParadoxParameterSupportFactory {
         val scriptValueReferenceExpression = valueFieldExpression.fieldNode.asDynamic()?.valueNode?.dataSourceNode?.castOrNull<ParadoxScriptValueReferenceExpression>() ?: return null
         val scriptValueNode = scriptValueReferenceExpression.scriptValueNode
         val definitionName = scriptValueNode.text
-        if (definitionName.isParameterized()) return null // skip if context name is parameterized
+        if (!ParadoxResolutionTextValidator.definitionName(definitionName)) return null // skip
         val definitionTypes = listOf(ParadoxDefinitionTypes.scriptValue)
         val argumentNode = scriptValueReferenceExpression.nodes.findFast f@{
             if (it !is ParadoxScriptValueArgumentNameNode) return@f false
             if (it.rangeInExpression != rangeInExpression) return@f false
             true
         } as? ParadoxScriptValueArgumentNameNode ?: return null
-        val name = argumentNode.text.orNull() ?: return null
+        val name = argumentNode.text
+        if (!ParadoxResolutionTextValidator.parameterName(name)) return null // skip
         val contextName = definitionName
         val contextIcon = ChronicleIcons.Nodes.Definition(definitionTypes[0])
         val contextKey = "script_value@${definitionName}"
@@ -269,8 +271,8 @@ object ParadoxParameterSupportFactory {
         val configGroup = contextConfig.configGroup
         val gameType = configGroup.gameType
         val project = configGroup.project
-        val definitionName = contextReferenceElement.name.orNull() ?: return null
-        if (definitionName.isParameterized()) return null // skip if context name is parameterized
+        val definitionName = contextReferenceElement.name
+        if (!ParadoxResolutionTextValidator.definitionName(definitionName)) return null // skip
         val definitionTypes = contextConfig.configExpression.metadata.value?.split('.') ?: return null
         val contextName = definitionName
         val contextIcon = ChronicleIcons.Nodes.Definition(definitionTypes[0])
@@ -281,8 +283,10 @@ object ParadoxParameterSupportFactory {
             if (completionOffset != -1 && completionOffset in it.textRange) return@f
             val k = it.propertyKey
             val v = it.propertyValue
+            val name = k.value
+            if (!ParadoxResolutionTextValidator.parameterName(name)) return@f // skip
             val argument = ParadoxParameterContextReferenceInfo.Argument(
-                k.value,
+                name,
                 argumentValue = v?.value,
                 argumentNameElementPointer = k.createPointer(project),
                 argumentNameRange = k.textRange,
@@ -354,7 +358,8 @@ object ParadoxParameterSupportFactory {
         val gameType = configGroup.gameType
         val project = configGroup.project
         val inlineScriptExpression = ParadoxInlineScriptService.getInlineScriptExpressionFromUsageElement(contextReferenceElement) ?: return null
-        val contextName = inlineScriptExpression.takeIf { !it.isParameterized() } ?: return null
+        if (!ParadoxResolutionTextValidator.inlineScriptExpression(inlineScriptExpression)) return null // skip
+        val contextName = inlineScriptExpression
         val contextIcon = ChronicleIcons.Nodes.Macro
         val contextKey = "inline_script@$inlineScriptExpression"
         val contextNameElement = contextReferenceElement.propertyKey
@@ -363,8 +368,10 @@ object ParadoxParameterSupportFactory {
             if (completionOffset != -1 && completionOffset in p.textRange) return@f
             val k = p.propertyKey
             val v = p.propertyValue
+            val name = k.value
+            if (!ParadoxResolutionTextValidator.parameterName(name, forInlineScript = true)) return@f // skip
             val argument = ParadoxParameterContextReferenceInfo.Argument(
-                argumentName = k.value.orNull()?.takeIf { it != "script" } ?: return@f,
+                argumentName = name,
                 argumentValue = v?.value,
                 argumentNameElementPointer = k.createPointer(project),
                 argumentNameRange = k.textRange,
@@ -457,7 +464,7 @@ object ParadoxParameterSupportFactory {
         val scriptValueReferenceExpression = valueFieldExpression.fieldNode.asDynamic()?.valueNode?.dataSourceNode?.castOrNull<ParadoxScriptValueReferenceExpression>() ?: return null
         val scriptValueNode = scriptValueReferenceExpression.scriptValueNode
         val definitionName = scriptValueNode.text
-        if (definitionName.isParameterized()) return null // skip if context name is parameterized
+        if (!ParadoxResolutionTextValidator.definitionName(definitionName)) return null // skip
         val definitionTypes = listOf(ParadoxDefinitionTypes.scriptValue)
         val contextName = definitionName
         val contextIcon = ChronicleIcons.Nodes.Definition(definitionTypes[0])
@@ -472,8 +479,10 @@ object ParadoxParameterSupportFactory {
         val pointer = expressionElement.createPointer(project)
         scriptValueReferenceExpression.argumentNodes.forEachFast f@{ (nameNode, valueNode) ->
             if (completionOffset != -1 && completionOffset in nameNode.rangeInExpression.shiftRight(startOffset)) return@f
+            val name = nameNode.text
+            if (!ParadoxResolutionTextValidator.parameterName(name)) return@f // skip
             val argument = ParadoxParameterContextReferenceInfo.Argument(
-                argumentName = nameNode.text,
+                argumentName = name,
                 argumentValue = valueNode?.text,
                 argumentNameElementPointer = pointer,
                 argumentNameRange = nameNode.rangeInExpression.shiftRight(startOffset),

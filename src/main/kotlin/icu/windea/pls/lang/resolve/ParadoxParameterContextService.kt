@@ -13,7 +13,7 @@ import icu.windea.pls.core.unquote
 import icu.windea.pls.core.util.Tuple2
 import icu.windea.pls.core.util.tupleOf
 import icu.windea.pls.lang.psi.properties
-import icu.windea.pls.lang.util.ParadoxNameValidators
+import icu.windea.pls.lang.text.ParadoxTextValidator
 import icu.windea.pls.script.psi.ParadoxScriptBlock
 import icu.windea.pls.script.psi.ParadoxScriptConditionalBlock
 import icu.windea.pls.script.psi.ParadoxScriptElementTypes
@@ -26,7 +26,7 @@ object ParadoxParameterContextService {
         return buildList {
             for (p in element.properties()) {
                 val k = p.propertyKey.name.orNull() ?: continue
-                if (!ParadoxNameValidators.checkParameterName(k)) continue
+                if (!ParadoxTextValidator.parameterName(k)) continue
                 val v = p.propertyValue?.text ?: continue
                 this += tupleOf(k, v)
             }

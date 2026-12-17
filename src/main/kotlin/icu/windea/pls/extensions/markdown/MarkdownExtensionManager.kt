@@ -31,8 +31,8 @@ import icu.windea.pls.lang.search.util.contextSensitive
 import icu.windea.pls.lang.search.util.preferLocale
 import icu.windea.pls.lang.selectFile
 import icu.windea.pls.lang.selectRootFile
+import icu.windea.pls.lang.text.ParadoxTextValidator
 import icu.windea.pls.lang.util.ParadoxLocaleManager
-import icu.windea.pls.lang.util.ParadoxNameValidators
 import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
 import icu.windea.pls.model.ParadoxFileGroup
 import icu.windea.pls.model.ParadoxFileInfo
@@ -88,7 +88,7 @@ object MarkdownExtensionManager {
     fun resolveTargetFromInlineCode(element: PsiElement, prefix: String, name: String): PsiElement? {
         return when {
             prefix == "@" -> {
-                if (!ParadoxNameValidators.checkScriptedVariableName(name)) return null
+                if (!ParadoxTextValidator.scriptedVariableName(name)) return null
                 val selector = ParadoxScriptedVariableSearch.selector(element.project, element).contextSensitive()
                 ParadoxScriptedVariableSearch.searchGlobal(name, selector).find()
             }
@@ -98,7 +98,7 @@ object MarkdownExtensionManager {
                     val result = ParadoxDefinitionSearch.searchElement(name, null, selector).find()
                     if (result != null) return result
                 }
-                if (!ParadoxNameValidators.checkLocalisationName(name)) return null
+                if (!ParadoxTextValidator.localisationName(name)) return null
                 val selector = ParadoxLocalisationSearch.selector(element.project, element).contextSensitive()
                     .preferLocale(ParadoxLocaleManager.getPreferredLocaleConfig())
                 ParadoxLocalisationSearch.searchNormal(name, selector).find()

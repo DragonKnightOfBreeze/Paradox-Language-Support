@@ -8,11 +8,9 @@ import icu.windea.pls.base.ChronicleModificationTrackers
 import icu.windea.pls.config.config.CwtConfig
 import icu.windea.pls.config.configGroup.modificationTrackers
 import icu.windea.pls.core.castOrNull
-import icu.windea.pls.core.orNull
 import icu.windea.pls.core.processAsync
 import icu.windea.pls.lang.definitionInfo
 import icu.windea.pls.lang.injection.ParadoxLanguageInjectionManager
-import icu.windea.pls.lang.isParameterized
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
 import icu.windea.pls.lang.psi.light.ParadoxParameterLightElement
 import icu.windea.pls.lang.resolve.complexExpression.ParadoxScriptValueReferenceExpression
@@ -20,6 +18,7 @@ import icu.windea.pls.lang.resolve.util.ParadoxParameterSupportFactory
 import icu.windea.pls.lang.search.ParadoxDefinitionSearch
 import icu.windea.pls.lang.search.util.contextSensitive
 import icu.windea.pls.lang.select.selectScope
+import icu.windea.pls.lang.text.ParadoxResolutionTextValidator
 import icu.windea.pls.lang.util.ParadoxInlineScriptManager
 import icu.windea.pls.model.ParadoxParameterContextInfo
 import icu.windea.pls.model.ParadoxParameterContextReferenceInfo
@@ -49,13 +48,15 @@ class ParadoxDefinitionParameterSupport : ParadoxParameterSupport {
     }
 
     override fun resolveParameter(element: ParadoxScriptParameter): ParadoxParameterLightElement? {
-        val name = element.name?.orNull() ?: return null
+        val name = element.name ?: return null
+        if (!ParadoxResolutionTextValidator.parameterName(name)) return null
         val context = findContext(element) ?: return null
         return ParadoxParameterSupportFactory.resolveParameterForDefinition(element, name, context)
     }
 
     override fun resolveConditionParameter(element: ParadoxScriptConditionParameter): ParadoxParameterLightElement? {
-        val name = element.name?.orNull() ?: return null
+        val name = element.name ?: return null
+        if (!ParadoxResolutionTextValidator.parameterName(name)) return null
         val context = findContext(element) ?: return null
         return ParadoxParameterSupportFactory.resolveParameterForDefinition(element, name, context)
     }
@@ -66,8 +67,8 @@ class ParadoxDefinitionParameterSupport : ParadoxParameterSupport {
 
     override fun processContext(element: ParadoxParameterLightElement, onlyMostRelevant: Boolean, processor: (ParadoxDefinitionElement) -> Boolean): Boolean {
         val definitionName = element.definitionName ?: return true
+        if (!ParadoxResolutionTextValidator.definitionName(definitionName)) return true // skip
         val definitionTypes = element.definitionTypes ?: return true
-        if (definitionName.isParameterized()) return true // skip if context name is parameterized
         val definitionType = definitionTypes.joinToString(".")
         val project = element.project
         val selector = ParadoxDefinitionSearch.selector(project, element).contextSensitive()
@@ -76,8 +77,8 @@ class ParadoxDefinitionParameterSupport : ParadoxParameterSupport {
 
     override fun processContextReference(element: PsiElement, contextReferenceInfo: ParadoxParameterContextReferenceInfo, onlyMostRelevant: Boolean, processor: (ParadoxDefinitionElement) -> Boolean): Boolean {
         val definitionName = contextReferenceInfo.definitionName ?: return true
+        if (!ParadoxResolutionTextValidator.definitionName(definitionName)) return true // skip
         val definitionTypes = contextReferenceInfo.definitionTypes ?: return true
-        if (definitionName.isParameterized()) return true // skip if context name is parameterized
         val definitionType = definitionTypes.joinToString(".")
         val project = contextReferenceInfo.project
         val selector = ParadoxDefinitionSearch.selector(project, element).contextSensitive()
@@ -118,13 +119,15 @@ class ParadoxInlineScriptParameterSupport : ParadoxParameterSupport {
     }
 
     override fun resolveParameter(element: ParadoxScriptParameter): ParadoxParameterLightElement? {
-        val name = element.name?.orNull() ?: return null
+        val name = element.name ?: return null
+        if (!ParadoxResolutionTextValidator.parameterName(name/* , forInlineScript = true */)) return null // 3.1.1 lenient check for non-arguments
         val context = findContext(element) as? ParadoxScriptFile ?: return null
         return ParadoxParameterSupportFactory.resolveParameterForInlineScript(element, name, context)
     }
 
     override fun resolveConditionParameter(element: ParadoxScriptConditionParameter): ParadoxParameterLightElement? {
-        val name = element.name?.orNull() ?: return null
+        val name = element.name ?: return null
+        if (!ParadoxResolutionTextValidator.parameterName(name/* , forInlineScript = true */)) return null // 3.1.1 lenient check for non-arguments
         val context = findContext(element) as? ParadoxScriptFile ?: return null
         return ParadoxParameterSupportFactory.resolveParameterForInlineScript(element, name, context)
     }
@@ -135,14 +138,14 @@ class ParadoxInlineScriptParameterSupport : ParadoxParameterSupport {
 
     override fun processContext(element: ParadoxParameterLightElement, onlyMostRelevant: Boolean, processor: (ParadoxDefinitionElement) -> Boolean): Boolean {
         val expression = element.inlineScriptExpression ?: return true
-        if (expression.isParameterized()) return true // skip if context name is parameterized
+        if (!ParadoxResolutionTextValidator.inlineScriptExpression(expression)) return false // skip
         val project = element.project
         return ParadoxInlineScriptManager.processInlineScriptFile(expression, project, element, onlyMostRelevant, processor)
     }
 
     override fun processContextReference(element: PsiElement, contextReferenceInfo: ParadoxParameterContextReferenceInfo, onlyMostRelevant: Boolean, processor: (ParadoxDefinitionElement) -> Boolean): Boolean {
         val expression = contextReferenceInfo.inlineScriptExpression ?: return true
-        if (expression.isParameterized()) return true // skip if context name is parameterized
+        if (!ParadoxResolutionTextValidator.inlineScriptExpression(expression)) return false // skip
         val project = contextReferenceInfo.project
         return ParadoxInlineScriptManager.processInlineScriptFile(expression, project, element, onlyMostRelevant, processor)
     }

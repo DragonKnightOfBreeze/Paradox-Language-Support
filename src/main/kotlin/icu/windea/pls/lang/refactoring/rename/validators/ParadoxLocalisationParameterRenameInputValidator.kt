@@ -5,7 +5,7 @@ import com.intellij.patterns.PlatformPatterns
 import com.intellij.psi.PsiElement
 import com.intellij.util.ProcessingContext
 import icu.windea.pls.lang.psi.light.ParadoxLocalisationParameterLightElement
-import icu.windea.pls.lang.util.ParadoxNameValidators
+import icu.windea.pls.lang.text.ParadoxTextValidator
 
 class ParadoxLocalisationParameterRenameInputValidator : ParadoxRenameInputValidator() {
     private val elementPattern = PlatformPatterns.psiElement(ParadoxLocalisationParameterLightElement::class.java)
@@ -15,6 +15,6 @@ class ParadoxLocalisationParameterRenameInputValidator : ParadoxRenameInputValid
     }
 
     override fun isInputValid(newName: String, element: PsiElement, context: ProcessingContext): Boolean {
-        return ParadoxNameValidators.checkLocalisationParameterName(newName)
+        return ParadoxTextValidator.localisationParameterName(newName)
     }
 }

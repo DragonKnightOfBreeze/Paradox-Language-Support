@@ -4,7 +4,7 @@ import com.intellij.patterns.ElementPattern
 import com.intellij.patterns.PlatformPatterns.*
 import com.intellij.psi.PsiElement
 import com.intellij.util.ProcessingContext
-import icu.windea.pls.lang.util.ParadoxNameValidators
+import icu.windea.pls.lang.text.ParadoxTextValidator
 import icu.windea.pls.script.psi.ParadoxScriptProperty
 
 class ParadoxScriptPropertyRenameInputValidator : ParadoxRenameInputValidator() {
@@ -15,6 +15,6 @@ class ParadoxScriptPropertyRenameInputValidator : ParadoxRenameInputValidator() 
     }
 
     override fun isInputValid(newName: String, element: PsiElement, context: ProcessingContext): Boolean {
-        return ParadoxNameValidators.checkScriptPropertyName(newName)
+        return ParadoxTextValidator.scriptPropertyName(newName)
     }
 }

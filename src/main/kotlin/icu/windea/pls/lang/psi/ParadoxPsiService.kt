@@ -24,8 +24,8 @@ import icu.windea.pls.lang.ParadoxLanguage
 import icu.windea.pls.lang.fileInfo
 import icu.windea.pls.lang.resolve.ParadoxInlineScriptService
 import icu.windea.pls.lang.select.selectScope
+import icu.windea.pls.lang.text.ParadoxTextValidator
 import icu.windea.pls.lang.util.ParadoxDefinitionInjectionManager
-import icu.windea.pls.lang.util.ParadoxNameValidators
 import icu.windea.pls.lang.util.ParadoxParameterContextManager
 import icu.windea.pls.localisation.ParadoxLocalisationLanguage
 import icu.windea.pls.localisation.psi.ParadoxLocalisationElementFactory
@@ -311,7 +311,7 @@ object ParadoxPsiService {
     }
 
     fun renameDefinition(element: ParadoxScriptProperty, name: String, definitionInfo: ParadoxDefinitionInfo): ParadoxScriptProperty {
-        if (!ParadoxNameValidators.checkDefinitionName(name)) throw IncorrectOperationException()
+        if (!ParadoxTextValidator.definitionName(name)) throw IncorrectOperationException()
         when (definitionInfo.source) {
             ParadoxDefinitionSource.Property -> {
                 // 如果定义的名字来自某个定义属性，则修改那个属性的值
