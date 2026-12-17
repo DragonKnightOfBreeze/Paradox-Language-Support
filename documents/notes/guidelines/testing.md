@@ -181,16 +181,16 @@
 
 部分依赖 AI、网络、本地游戏环境或外部工具的测试默认处于跳过状态，通过 `icu.windea.pls.test.ChronicleAssume`（内部调用 `org.junit.Assume.assumeTrue(...)`，未启用时报告为 *skipped* 而非 *failed*）与 `icu.windea.pls.ChronicleCapabilities.Test` 读取的系统属性控制：
 
-| `ChronicleAssume` 方法 | 系统属性 | 类别 |
-| :--- | :--- | :--- |
-| `includeAi()` | `chronicle.test.include.ai` | 依赖 AI 服务的测试 |
-| `includeRemote()` | `chronicle.test.include.remote` | 需要访问远程网络的测试（如 `SpecialUrlServiceTest`、`SpecialUrlServicePrintTest`） |
-| `includeLocalEnv()` | `chronicle.test.include.local.env` | 依赖真实本地游戏/模组目录的测试（如 `ParadoxModImporterTest`、`SpecialPathServicePrintTest`） |
-| `includeConfigGenerator()` | `chronicle.test.include.config.generator` | 规则生成器测试（依赖本地游戏目录） |
-| `includeExternalTools()` | `chronicle.test.include.external.tools` | 外部工具测试（需要下载可执行文件） |
+| `ChronicleAssume` 方法     | 系统属性                                  | 默认值  | 类别                                                                                          |
+|:---------------------------|:------------------------------------------|:--------|:----------------------------------------------------------------------------------------------|
+| `includeRemote()`          | `chronicle.test.include.remote`           | `true`  | 需要访问远程网络的测试（如 `SpecialUrlServiceTest`、`SpecialUrlServicePrintTest`）            |
+| `includeLocalEnv()`        | `chronicle.test.include.local.env`        | `true`  | 依赖真实本地游戏/模组目录的测试（如 `ParadoxModImporterTest`、`SpecialPathServicePrintTest`） |
+| `includeExternalTools()`   | `chronicle.test.include.external.tools`   | `true`  | 外部工具测试（需要下载可执行文件）                                                            |
+| `includeAi()`              | `chronicle.test.include.ai`               | `false` | 依赖 AI 服务的测试                                                                            |
+| `includeConfigGenerator()` | `chronicle.test.include.config.generator` | `false` | 规则生成器测试（依赖本地游戏目录）                                                            |
 
-传入 `-Dchronicle.test.include.all=true` 可无条件启用以上全部受限测试。例如：
+备注：
+- 传入 `-Dchronicle.test.include.all=true` 可无条件启用以上全部受限测试。
+- CI 测试中会额外指定 `chronicle.test.include.local.env=false`。
 
-```bash
-./gradlew test -Dchronicle.test.include.local.env=true
-```
+示例：`./gradlew test -Dchronicle.test.include.local.env=true`
