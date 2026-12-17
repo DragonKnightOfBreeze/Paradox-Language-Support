@@ -2,8 +2,8 @@
 
 > - 模块：测试与全仓覆盖度治理
 > - 版本：`v3.1.1`
-> - 日期：`2026-12-12`（最近更新：`2026-12-13`）
-> - 状态：第 1–2 部分及第 3 部分选定板块补测已落地，待开展后续修订、清理与发版收尾
+> - 日期：`2026-12-12`（最近更新：`2026-12-17`）
+> - 状态：第 1–2 部分、第 3 部分选定板块补测及 `TODO [review]` 审查定案整改已落地，待开展 `syntaxHighlighter` 专题、A9 数据集补齐与发版收尾
 > - 标签：`testing` / `coverage` / `guidelines` / `refactoring` / `v3.1.1`
 > - 现行规范：[testing.md](../guidelines/testing.md)
 > - 调研基线：[core / base / model](../reports/report-test-coverage-core-base-model-3.1.1.md)、[inject](../reports/report-test-coverage-inject-3.1.1.md)、[config](../reports/report-test-coverage-config-3.1.1.md)、[语言基础设施](../reports/report-test-coverage-languages-3.1.1.md)、[images / extensions / integrations](../reports/report-test-coverage-extensions-integrations-3.1.1.md)、[ai](../reports/report-test-coverage-ai-3.1.1.md)、[lang 第 2 部分](../reports/report-test-coverage-lang-part2-3.1.1.md)、[lang 第 3 部分](../reports/report-test-coverage-lang-part3-3.1.1.md)
@@ -206,10 +206,10 @@
 
 ### Phase 12：人工后续修订、清理收尾与正式发版
 
-- [ ] **后续修订（生产代码人工审查与探讨）**：逐一审阅本轮伴随测试暴露并修复的生产代码提交（具体清单见第 7.1 节），在必要时展开设计探讨或做细微调整。
-- [ ] **后续评估项决策**：审阅第 6 节汇总的各阶段遗留问题与未决边界，决定保留现状、留待 `v3.1.2+` 或在当前版本顺带调整。
+- [x] **后续修订（`TODO [review]` 审查定案与首轮集中整改）**：依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案，分批落地 `A1`–`A5`、`A8`、`A10`、`B1`–`B7` 与 `C1-1`–`C1-5`（含注释补强、分层收拢、钩子下沉与回归测试补充），并将全部已决源码/测试审查注释转化为多行 `NOTE 3.1.1` 备忘注释。
+- [ ] **后续评估项决策**：审阅第 6 节汇总的各阶段遗留问题与未决边界，决定保留现状、留待 `v3.1.2+` 或在当前版本顺带调整（其中 `A9` 扩充 `vic3`/`hoi4` 本地化 AI 数据集留待单独迭代处理）。
 - [ ] **后续杂项清理与测试数据整理**：由维护者开展杂项细节清理与少数既有测试数据整理。
-- [ ] **`syntaxHighlighter` 清理与优化**：另开专题任务将 `syntaxHighlighter` 从 `when` 模式重构为 `map` 访问。
+- [ ] **`syntaxHighlighter` 清理与优化**：另开专题任务将 `syntaxHighlighter`（`A6 & A7`）从 `when` 模式重构为 `map` 访问。
 - [ ] **版本收尾与正式发版**：统一梳理 `CHANGELOG.md` 的 BUG 修复描述并核销第 23–24 行测试条目，更新 `roadmap/v3.1.1.md` 状态，完成全量构建验证后合入 `master` 并生成 `v3.1.1` 正式版 Release。
 
 ---
@@ -220,7 +220,7 @@
 
 ### 6.1 第 1 部分遗留事项
 
-- **`ParadoxLocalisationPsiService.isLocalisationLocaleLike` 不可达分支**：全仓调用方（`ParadoxLocalisationLocaleCompletionProvider`、`ParadoxLocalisationNameCompletionProvider`）均传入 `parameters.position` 叶子节点，导致方法内通过 `nextSibling` 检查尾随冒号与键值的分支对 `PROPERTY_KEY_TOKEN` 实际不可达；需在“简化删除不可达分支”与“改按父节点重新实现尾随校验”之间做设计取舍。
+- **`ParadoxLocalisationPsiService.isLocalisationLocaleLike` 不可达分支（已于 `2026-12-17` 落地解决）**：全仓调用方（`ParadoxLocalisationLocaleCompletionProvider`、`ParadoxLocalisationNameCompletionProvider`）均传入 `parameters.position` 叶子节点，原 `nextSibling` 检查对 `PROPERTY_KEY_TOKEN` 恒为 `null`；现已替换为 `nextLeaf(true)`（跳过零长度 `PsiErrorElement` 占位节点）并补充 `WHITE_SPACE` 含 `isExactLineBreak()` 的行尾边界早退（避免跨行误检下一行），同步修正 `ParadoxLocalisationPsiServiceTest` 误判断言并补齐行首未写值正例。
 
 ### 6.2 第 2 部分遗留事项
 
@@ -244,7 +244,7 @@
 
 ### 7.1 后续修订（生产代码人工审查与探讨）
 
-测试代码在本阶段可仅作抽查或暂且搁置，但各阶段伴随测试暴露并修复的生产代码改动需要由维护者开展人工审查与必要的探讨（不一定必须再次修改，重点在于核对设计意图、防御边界与性能影响）：
+测试代码在本阶段可仅作抽查或暂且搁置，但各阶段伴随测试暴露并修复的生产代码改动需要由维护者开展人工审查与必要的探讨（不一定必须再次修改，重点在于核对设计意图、防御边界与性能影响）；其中 `2026-12-17` 已依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案完成首轮审查项集中落地（恢复 `CwtConfigSymbolService.collectInfosFromSubtypeExpressions`、修复 `ParadoxLocalisationPsiService.isLocalisationLocaleLike`、移除 `ParadoxConfigMatchService` 冗余 `definition` 参数、迁移测试并移除 `MarkdownInlineCodeManager`、将 `.part` 临时文件与原子落位统一上收到 `ImageService`、下沉 `CwtConfigContextProvider.onConfigsRecursion` 钩子、补充 `SseParser` 规范与取舍说明、移除 `LocalisationAiMatrixTest.runValidDatasetTest` 默认 `dataset` 并确立在线分层抽样边界、以及确认 `B1`–`B7` 与 `C1-3`/`C1-4` 现行实现并补齐 `ParadoxParameterSupportFactoryTest` 裸字符串回归用例；`A6 & A7`、`A9` 与 `C2` 维持原 `TODO [review]` 注释另行推进）：
 
 - **第 3 部分生产修复提交（刚合入且尚未经过独立复核，优先集中过目）**：
   - `fa209e82a6`：`ParadoxScopeService`、`ParadoxDefinitionInferredScopeContextProviders`、`ParadoxMergedIndexOptimizers`、`CwtConfigVisitorManager`、`CwtExpandableConfigAttributesEvaluator` 与 `CwtDeclarationConfigAttributesEvaluator`。
@@ -284,3 +284,4 @@
 - `2026-12-13`：完成第 2 部分全部补测与收口——Batch 2A（27 类 / 100 `@Test`）、Batch 2B-1（49 类 / 156 `@Test`，顺带修复 6 处缺陷）、Batch 2B-2（33 类 / 112 `@Test`，扩展 13 个声明式提示测试至 47 用例，顺带修复 4 处缺陷）、Batch 2C-1（34 类 / 113 新增 `@Test`，顺带修复 5 处缺陷）、Batch 2C-2（51 类 / 124 `@Test`，顺带修复 2 处缺陷）以及 DeepSeek 对抗式复核整改（`54362b1e8f`、`c65b85b4cc`、`97a783e6d3`）与 `v3.1.1-dev` 预发布验证（同步修复 `Issue459Test` 类加载器隔离 `39b648e5f2` 与 `ImageRenderServiceGuardsAndCoalescingTest` 取消竞态 `25ed96db00`）。
 - `2026-12-13`：完成第 3 部分选定 5 个板块的补测与顺带修复（`fa209e82a6..26d163942b`）——Batch 3A `scope/`（1 类 / 42 `@Test`，修动态/推断作用域与别名属性评估）、Batch 3B `match/`（6 类 / 53 `@Test` + `OptimizerTest` +1，修子类型属性顺序与 `StringSetOptimizer`）、Batch 3C `resolve/` 根包与 `resolve/util/`（28 类 / 89 `@Test`，修 `ParadoxParameterSupports` 与 `ParadoxParameterContextService`）及 `codeInsight/completion/`（5 类 / 59 `@Test`，修 12 处补全/存根/参数问题）、Batch 3D `references/`（5 类 / 34 `@Test`，修事件规则分组、CWT 符号去重、`ScriptValueReference` 分派与概念命令重命名链路 3 处缺陷），合计新增 45 个测试类（278 个新增 `@Test`）与 5 组独立中性规则夹具。
 - `2026-12-13`：按阶段性盘点与收尾交接需要全面重整本 ADR——补齐第 1–4 节关于第 2、第 3 部分基线与选定推进范围的更新，将原冗长的第 5 节 Phase 7 按阶段拆分扩展为 Phase 7–12，把“后续评估与改进”升格为独立第 6 节并按第 1–3 部分划分小节，单列第 7 节汇总“后续修订”（含全部生产代码修复提交清单）、“后续清理与 `syntaxHighlighter` 优化”及“版本收尾”，并核正第 3 部分 `features/scope_service/` 夹具路径与 `45` 类 / `278` 个新增用例统计。
+- `2026-12-17`：依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节维护者定案完成 `TODO [review]` 审查项集中落地，更新第 6.1 节 `isLocalisationLocaleLike` 解决结论、Phase 12 与第 7.1 节定案摘要——实施 `A1`–`A5`、`A8`、`A10`、`C1-1`、`C1-2` 与 `C1-5`，确认保留 `B1`–`B7` 与 `C1-3`/`C1-4` 现行实现并补齐回归断言，将已决审查注释转化为多行 `NOTE 3.1.1` 备忘注释，同时明确 `A6 & A7`、`A9` 与 `C2` 暂缓或留待后续专题迭代推进。

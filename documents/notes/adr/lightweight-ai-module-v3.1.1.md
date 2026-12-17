@@ -68,7 +68,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 ### 6. JDK `HttpClient` 传输层、流解码与重试边界
 
 - **纯协程非阻塞传输（`icu.windea.pls.ai.transport`）**：基于 JDK `HttpClient.sendAsync` 结合 `ProxyService.resolve(uri)` 与 `kotlinx.coroutines.future.await()` 发起请求；流式请求使用 `callbackFlow`，协程取消或异常退出时立即 `future.cancel(true)` 并关闭响应体输入流，防止读取线程与连接泄漏。
-- **三段式流解码**：传输读取（按行分帧输出 `SseEvent` 或 Ollama NDJSON 原始 JSON 行）→ 协议级有状态 `AiStreamDecoder`（4 种协议各自实现）→ 统一 `AiStreamChunk` 密封事件（收敛为 `TextDelta`、`ThinkingDelta`、`Usage`、`Finish`、`Error`）。
+- **三段式流解码与 WHATWG SSE 规范边界**：传输读取（按行分帧输出 `SseEvent` 或 Ollama NDJSON 原始 JSON 行）→ 协议级有状态 `AiStreamDecoder`（4 种协议各自实现）→ 统一 `AiStreamChunk` 密封事件（收敛为 `TextDelta`、`ThinkingDelta`、`Usage`、`Finish`、`Error`）。其中 `SseParser` 遵循 WHATWG HTML Living Standard（Server-Sent Events）以下细则：首行可选剥离 UTF-8 BOM（`\uFEFF`）、`trimEnd('\r')` 兼容 `CRLF`、`:` 开头行作注释忽略、冒号后至多剥离 1 个前导空格、无冒号行视作值为空的字段名、多行 `data:` 按 `\n` 拼接、`id:` 含 `\u0000` 时按规范忽略（否则跨帧持久保留）、`retry:` 仅接受非负十进制整数（非法或负值保留先前有效值）。同时有两处明确的工程取舍：`dispatch()` 每次派发事件后主动重置 `currentRetry = null`，使 `SseEvent.retry` 仅反映当前事件帧是否显式下发重连间隔；`flush()` 在流 EOF 时主动冲刷尚未以空行结束的尾部事件（区别于 WHATWG 标准对无尾空行尾帧的丢弃策略），用以兼容部分省略末尾空行的 LLM 聚合网关。
 - **错误体递归提取与默认 3 次退避重试**：定义 `AiHttpException` 与 `AiError` 密封分类，利用 `JsonService` 从非 2xx JSON 错误体递归提取 `error` / `detail` / `message` / `description`；流式与单次调用默认启用 3 次可重试退避（仅针对网络错误、超时、408/429 与 5xx 等 `isRetryable` 故障），并严格放行 `CancellationException`（禁止使用普通 `runCatching` 吞掉取消信号）。
 
 ### 7. Phase 5 架构收敛：垂直 `ai.localisation` 分包与组件去单例
@@ -509,3 +509,4 @@ icu.windea.pls.ai/
 - `2026-12-04`：补充 Phase 11（后续修订 4）设计决策、权衡边界与任务清单（明确保持 `ParadoxLocalisation.Text.flex` 与生产 `Injected` 核心底座不强改并记入后续事项），进入 Phase 11 实施。
 - `2026-12-04`：完成 Phase 11（后续修订 4）全部重构、夹具清理、文档注释补全、离线与真实端点全量验证及 `buildPlugin` 检验，并同步更新 `roadmap/v3.1.1.md` 与本 ADR，Phase 11 阶段性告一段落（待继续验收与后续修订）。
 - `2026-12-04`：补充 Phase 12（`9132a20954` ~ `0a70aa480a`）包结构单数化、实现目录隔离、`*Registry` 收敛与 `AiSettings`/`AiSettingsService` 分离记录，更新现状包结构与关键组件清单，本阶段暂且告一段落（未来仍会在 `v3.1.1` 中继续推进后续评估与改进）。
+- `2026-12-17`：依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案，在第 6 节及 `SseEvent.kt` 补充 WHATWG SSE 规范细则与两处工程取舍（`dispatch()` 重置 `currentRetry`、`flush()` 冲刷 EOF 尾帧），并确认 `LocalisationAiMatrixTest` 在线分层抽样与去除默认 `dataset` 参数边界。
