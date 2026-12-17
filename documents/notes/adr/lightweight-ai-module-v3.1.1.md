@@ -470,14 +470,14 @@ icu.windea.pls.ai/
 
 ## 仍需持续关注与评估的后续事项
 
-（说明：原评估项 `#1`（IDEA `263` 下 `SerializablePersistentStateComponent` XML 持久化兼容性）与 `#10` 中的平台持久化验证部分已由 Phase 4 的 `AiSettingsPersistenceTest` 实测关闭；其余事项留待后续迭代按需跟进。）
+（说明：原评估项 `#1`（IDEA `263` 下 `SerializablePersistentStateComponent` XML 持久化兼容性）与 `#10` 中的平台持久化验证部分已由 Phase 4 的 `AiSettingsPersistenceTest` 实测关闭；`#4` 中的 `JsonService` 非美化配置缺陷已于 `2026-12-17` 依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 修复关闭，且 `#2`/`#5`/`#6` 已正式裁定维持现行策略归档；其余事项留待后续迭代按需跟进。）
 
 1. **Provider 列表 UI 交互演进**：首轮以 `JBList` + `DialogWrapper` 保证稳定性与无障碍操作；后续可评估是否演进为类插件列表风格的自定义卡片列表。
-2. **Prompt Caching 实际命中率与局部语法校验**：需在具备有效配额密钥的真实调用中结合 `usage` 字段（如 `cached_tokens`、`cache_read_input_tokens`）评估静态前缀缓存命中收益，并跟踪 `LocalisationRichTextValidator` 在复杂嵌套富文本场景中的误报/漏报率。
+2. **Prompt Caching 实际命中率与局部语法校验（已裁定常规运行期观察）**：已在 `session.json` 实测验证 `cached_tokens` 命中且 `LocalisationRichTextValidatorTest` 已独立覆盖 6 类定界符校验；后续仅在真实使用与审计日志中常规观察命中收益及复杂嵌套富文本误报/漏报率，无需额外改动代码。
 3. **错误提示脱敏巡检与 `HttpClient` 闲置回收**：持续审计 `idea.log` 与通知文案防止凭据或敏感头泄露，并评估是否需要在配置切换或插件卸载时显式释放闲置 JDK `HttpClient` 实例。
-4. **流式/非流式超时边界与 `JsonService` 非美化配置**：跟踪模型拉取、连接测试的短超时与首个有效响应短路取消稳定性，并在恰当时候评估是否在 `JsonService.resolveFormat` 中仅于 `prettyPrint == true` 时设置 `prettyPrintIndent`。
-5. **`ParadoxGameType.getDefault()` 的平台耦合与扩展端点复验**：保持纯组装/单测接口以 `ParadoxGameType.Core` 作为默认参数（避免无 `Application` 单测 NPE），并在配置了有效密钥及本地/远端 Ollama 服务的环境下按需复验 `LocalisationAiMatrixTest` 中跳过或受限于环境的服务商用例。
-6. **存量通用多类型单文件后续按需评估**：`AiSettingsService`、`AiRole`、`AiFinishReason`、`AiStreamFraming`、`LocalisationAiProgressStage` 与 `LocalisationAiPromptModels` 等已于 Phase 12 完成独立拆分；其余聚簇 DTO/错误定义（如 `AiSettings.kt` 与 `AiErrors.kt`）保持按关联关系成组维护，后续按需演进。
+4. **流式/非流式超时边界与 `JsonService` 非美化配置（`JsonService` 已修复关闭）**：持续跟踪模型拉取、连接测试的短超时与首个有效响应短路取消稳定性；其中 `JsonService.resolveFormat` 已于 `2026-12-17` 修复为仅在 `options.prettyPrint` 为 `true` 时设置 `prettyPrintIndent`（避免 `kotlinx-serialization-json 1.11.0` 下 `JsonOptions(prettyPrint = false)` 必抛 `IllegalArgumentException`），附 `NOTE 3.1.1` 注释并在 `JsonServiceTest` 补充紧凑模式往返回归测试。
+5. **`ParadoxGameType.getDefault()` 的平台耦合与扩展端点复验（已裁定维持现行契约）**：纯组装/单测接口继续保持以 `ParadoxGameType.Core` 作为默认参数（避免无 `Application` 单测 NPE），`LocalisationAiMatrixTest` 继续沿用 `C1-5` 在线分层抽样与环境缺失跳过契约，并在配置有效密钥及本地/远端 Ollama 服务时按需复验。
+6. **存量通用多类型单文件后续按需评估（已裁定维持成组维护）**：`AiSettingsService`、`AiRole`、`AiFinishReason`、`AiStreamFraming`、`LocalisationAiProgressStage` 与 `LocalisationAiPromptModels` 等已于 Phase 12 完成独立拆分；剩余 `AiSettings.kt`（主设置模型及其 5 个嵌套子配置段）与 `AiErrors.kt`（`AiError` 密封层次与对应异常类）属于紧耦合的同源模型家族，正式裁定保持按关联关系成组单文件维护。
 7. **反向关联定义上下文扩展（未实施）**：基于 `ParadoxLocalisationService.resolveRelatedDefinitions` 与 `relatedLocalisationPatterns` 从本地化键名反向查找所属事件或定义的上下文化策略，Phase 6 暂不实现，留待后续结合成本与噪点评估按需引入。
 8. **基于 `contextLength` 的自适应上下文压缩策略（未来演进）**：当前仅在模型元数据层提取并持久化 `contextLength`，暂未根据模型上下文窗口动态裁剪或压缩 `<context>` 内容，留待后续迭代按需引入。
 9. **多模态输入/输出格式支持（未来演进）**：当前已预留 `AiModality` 与 `inputModalities`/`outputModalities` 元数据字段且默认仅使用 `TEXT`，非文本多模态请求载荷与流事件留待后续扩展。
@@ -510,3 +510,4 @@ icu.windea.pls.ai/
 - `2026-12-04`：完成 Phase 11（后续修订 4）全部重构、夹具清理、文档注释补全、离线与真实端点全量验证及 `buildPlugin` 检验，并同步更新 `roadmap/v3.1.1.md` 与本 ADR，Phase 11 阶段性告一段落（待继续验收与后续修订）。
 - `2026-12-04`：补充 Phase 12（`9132a20954` ~ `0a70aa480a`）包结构单数化、实现目录隔离、`*Registry` 收敛与 `AiSettings`/`AiSettingsService` 分离记录，更新现状包结构与关键组件清单，本阶段暂且告一段落（未来仍会在 `v3.1.1` 中继续推进后续评估与改进）。
 - `2026-12-17`：依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案，在第 6 节及 `SseEvent.kt` 补充 WHATWG SSE 规范细则与两处工程取舍（`dispatch()` 重置 `currentRetry`、`flush()` 冲刷 EOF 尾帧），并确认 `LocalisationAiMatrixTest` 在线分层抽样与去除默认 `dataset` 参数边界。
+- `2026-12-17`：依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 第 4 节定案落地 AI ADR `#4` 修复并归档确认 `#2`/`#5`/`#6` 裁定——在 `JsonService.resolveFormat` 中仅于 `options.prettyPrint` 为 `true` 时赋值 `prettyPrintIndent`（消除 `kotlinx-serialization-json 1.11.0` 下 `JsonOptions(prettyPrint = false)` 必抛 `IllegalArgumentException` 的隐患，附 `NOTE 3.1.1` 注释并在 `JsonServiceTest` 补充紧凑序列化往返回归测试），并同步更新后续事项 `#2`/`#4`/`#5`/`#6` 的归档状态。

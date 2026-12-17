@@ -3,7 +3,7 @@
 > - 模块：测试与全仓覆盖度治理
 > - 版本：`v3.1.1`
 > - 日期：`2026-12-12`（最近更新：`2026-12-17`）
-> - 状态：第 1–2 部分、第 3 部分选定板块补测及 `TODO [review]` 审查定案整改已落地，待开展 `syntaxHighlighter` 专题、A9 数据集补齐与发版收尾
+> - 状态：第 1–2 部分、第 3 部分选定板块补测及两轮审查/待评估定案整改已落地，待开展 `syntaxHighlighter` 专题、`A9` 数据集补齐与发版收尾
 > - 标签：`testing` / `coverage` / `guidelines` / `refactoring` / `v3.1.1`
 > - 现行规范：[testing.md](../guidelines/testing.md)
 > - 调研基线：[core / base / model](../reports/report-test-coverage-core-base-model-3.1.1.md)、[inject](../reports/report-test-coverage-inject-3.1.1.md)、[config](../reports/report-test-coverage-config-3.1.1.md)、[语言基础设施](../reports/report-test-coverage-languages-3.1.1.md)、[images / extensions / integrations](../reports/report-test-coverage-extensions-integrations-3.1.1.md)、[ai](../reports/report-test-coverage-ai-3.1.1.md)、[lang 第 2 部分](../reports/report-test-coverage-lang-part2-3.1.1.md)、[lang 第 3 部分](../reports/report-test-coverage-lang-part3-3.1.1.md)
@@ -207,7 +207,7 @@
 ### Phase 12：人工后续修订、清理收尾与正式发版
 
 - [x] **后续修订（`TODO [review]` 审查定案与首轮集中整改）**：依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案，分批落地 `A1`–`A5`、`A8`、`A10`、`B1`–`B7` 与 `C1-1`–`C1-5`（含注释补强、分层收拢、钩子下沉与回归测试补充），并将全部已决源码/测试审查注释转化为多行 `NOTE 3.1.1` 备忘注释。
-- [ ] **后续评估项决策**：审阅第 6 节汇总的各阶段遗留问题与未决边界，决定保留现状、留待 `v3.1.2+` 或在当前版本顺带调整（其中 `A9` 扩充 `vic3`/`hoi4` 本地化 AI 数据集留待单独迭代处理）。
+- [x] **后续评估项决策**：依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 第 4 节维护者定案完成全部待评估项处置分级与首轮等级 A/B/C 落地——完成核心 1a（`ParadoxParameterSupportFactory.kt` 管道符扣减引号偏移与前置插值坐标对齐）及 AI ADR #4（`JsonService.resolveFormat` 条件设置 `prettyPrintIndent`）修复与回归测试，采纳核心 1b、第 2 部分门控/UI 边界、AI ADR #2/#5/#6 及 Part 1 极小边缘全部等级 B 保持现状裁定并补充 `NOTE 3.1.1` 留痕，并将核心 1c（`ParadoxExpressionService.getExpressionOffset` 转义引号偏移映射）记为纯粹 `TODO [review]`（不绑定 `[complex-expression-refactor]`）；其余冻结板块与 `A9`（扩充 `vic3`/`hoi4` 本地化 AI 数据集）均维持延后至 `v3.1.2+` 或单独专题处理。
 - [ ] **后续杂项清理与测试数据整理**：由维护者开展杂项细节清理与少数既有测试数据整理。
 - [ ] **`syntaxHighlighter` 清理与优化**：另开专题任务将 `syntaxHighlighter`（`A6 & A7`）从 `when` 模式重构为 `map` 访问。
 - [ ] **版本收尾与正式发版**：统一梳理 `CHANGELOG.md` 的 BUG 修复描述并核销第 23–24 行测试条目，更新 `roadmap/v3.1.1.md` 状态，完成全量构建验证后合入 `master` 并生成 `v3.1.1` 正式版 Release。
@@ -224,15 +224,15 @@
 
 ### 6.2 第 2 部分遗留事项
 
-- **本地路径与远端探测门控边界复核**：第 2 部分对抗式复核中故意保留了 `SpecialPathService*Test` 与 `SpecialUrlService*Test` 中指向真实游戏目录与社区模组的注释说明，同时将诊断打印剥离为 `*PrintTest`；后续只需视需要复核远端站点的反爬状态码容错列表是否随上游策略变化调整。
-- **低投入 UI 子包覆盖规划**：第 2 部分中 `ui/`、`diff/`、`projectView/` 与根级 `tools/` 仍维持 0 直接测试边界；后续若对 Diff 链或配置生成器开展独立重构，可再评估为其内部纯模型与请求装配补建非 UI 单测。
+- **本地路径与远端探测门控边界（已裁定保持现状）**：经 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 核验与维护者定案，`SpecialPathService*Test` 与 `SpecialUrlService*Test` 离线断言已完全剥离、`*PrintTest` 已独立拆分、环境探测受 `ChronicleAssume` 门控，且 `toleratedStatusCodes = setOf(403, 427, 429, 503)` 与模组参考注释运行合理，正式裁定保持现状；后续仅随上游站点策略按需调整容错码。
+- **低投入 UI 子包、扩展点与根级 `tools/` 边界（已裁定归档边界 / 根级 `tools/` 留待专题）**：`lang/ui/`、`lang/diff/`、`lang/projectView/` 与 `ep/` 正式维持“不编写脆弱 Swing/UI 模拟测试”的低投入边界并归档确认；根级 `tools/`（`icu.windea.pls.tools`）仍维持 0 直接测试边界，留待 `v3.1.2+` 规则生成器专项重构后再补建非 UI 单测。
 
 ### 6.3 第 3 部分遗留事项与待收束板块
 
-1. **已发现但暂未决策的实现边界**
-   - **`ParadoxParameterSupportFactory.kt:431` 管道符偏移比较的引号偏差**：在 `InContextReference` 分支检查 `pipeIndex >= offset - expressionElement.startOffset` 时，`pipeIndex` 来自去引号后的 `expressionString`，而下文位置计算计入了 `ParadoxExpressionService.getExpressionOffset`；当脚本值引用带有双引号时，光标紧邻管道符左侧的位置存在 1 字符偏移差异，需在确认交互期望后再决定是否扣减起始偏移。
-   - **部分复杂表达式节点引用的 `isReferenceTo` 兼容性**：`ParadoxDataSourceNode.Reference`、`ParadoxScriptValueNode.Reference`、`ParadoxDatabaseObjectNode.Reference`、`ParadoxTemplateSnippetNode.Reference` 与 `ParadoxNameFormatDefinitionNode.Reference` 当前未像 `ParadoxScriptExpressionPsiReference` 与 `CwtConfigSymbolPsiReference` 那样覆写 `isReferenceTo` 以兼容 `ParadoxScriptPropertyKey`，需评估是否统一对齐（Batch 3D 测试已暂作克制，未强行断言其兼容 `propertyKey`）。
-   - **引用片段前存在转义引号时的表达式偏移对齐**：`ParadoxExpressionService.getExpressionOffset` 与局部偏移计算当前基于去引号文本处理，当脚本字符串中引用片段之前出现 `\"` 等转义引号时，原始带反斜杠文本的 `rangeInElement` 可能出现偏移错位，需在后续复杂表达式边界治理中统一评估映射策略。
+1. **已发现实现边界定案（`2026-12-17`）**
+   - **`ParadoxParameterSupportFactory.kt` 管道符偏移比较与前置插值坐标对齐（已落地修复，核心 1a）**：在 `getContextReferenceInfoForScriptValueReference` 的 `From.InContextReference` 分支扣减 `ParadoxExpressionService.getExpressionOffset(expressionElement)`，确保光标紧邻带双引号脚本值引用首个 `|` 左侧（`"value:my_sv<caret>|..."`）时与无引号写法一致严格返回 `null`，并在越过 `|`（`pipeOffset + 1`）后才激活参数信息；同时将区间基准 `startOffset` 统一改为 `expressionElement.startOffset + offset`（消除存在前置参数插值分段时的区间错位），附多行 `NOTE 3.1.1` 注释并在 `ParadoxParameterSupportFactoryTest` 与 `ParadoxParameterInfoHandlerTest` 补齐精确边界与 `update` 回归测试。
+   - **部分复杂表达式节点引用的 `isReferenceTo` 兼容性（已裁定保持现状，核心 1b）**：经核查 PSI 命名与搜索契约，保持 `ParadoxDataSourceNode.Reference`、`ParadoxScriptValueNode.Reference`、`ParadoxDatabaseObjectNode.Reference`、`ParadoxTemplateSnippetNode.Reference` 与 `ParadoxNameFormatDefinitionNode.Reference` 不覆写 `isReferenceTo` 兼容 `ParadoxScriptPropertyKey`（后者未实现 `PsiNamedElement` 或 `ParadoxDefinitionElement`，平台查找用法、重命名与调用层级均以 `ParadoxScriptProperty` / `ParadoxDefinitionElement` 为常规基准目标），并在 `ParadoxIdentifierNode.Reference` KDoc 补充 `NOTE 3.1.1` 说明契约依据；`ParadoxComplexExpressionPsiReferenceTest` 保持现行克制断言。
+   - **引用片段前存在转义引号时的表达式偏移对齐（已标记延后，核心 1c）**：当引号内出现 `\"` 等转义引号时，`QuotePattern.Base.unquote` 删除内部反斜杠会使 `element.value` 缩短，导致 `ParadoxExpressionService.getExpressionOffset` 标量 `Int` 与全仓约 55 处调用点向左错位，且涉及 `getExpressionText` 原始切片与 `handleElementRename` 二次转义边界。因常规带引号表达式同样受其影响而非仅限复杂表达式，维护者定案在 `ParadoxExpressionService.getExpressionOffset` 处补充纯粹的多行 `// TODO [review]` 注释（不绑定 `[complex-expression-refactor]` 标签），具体归属专题与双向映射原语改造留待后续版本确定后整体推进。
 2. **第 3 部分待后续版本收束的板块**
    - **`index/` 与 `search/` 后续收束**：待后续版本（如 `v3.1.2` 合并索引性能优化阶段）明确既有夹具的主题收束方案后，再补齐 `ParadoxMergedIndexTest`、`ParadoxConstrainedIndexTest`、`ChronicleIndexService` 测试，以及 6 个缺失 `*SearchTest`、`implementations/`、`usages/` 和 `search/scope/`。
    - **`chronicle/` 与关联特征套件**：`chronicle/` 及与之形成选择性镜像的 `inlayHints/`、`evaluators/`、`renderers/` 留待后续版本在明确测试数据规划后再统筹完善。
@@ -244,7 +244,7 @@
 
 ### 7.1 后续修订（生产代码人工审查与探讨）
 
-测试代码在本阶段可仅作抽查或暂且搁置，但各阶段伴随测试暴露并修复的生产代码改动需要由维护者开展人工审查与必要的探讨（不一定必须再次修改，重点在于核对设计意图、防御边界与性能影响）；其中 `2026-12-17` 已依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案完成首轮审查项集中落地（恢复 `CwtConfigSymbolService.collectInfosFromSubtypeExpressions`、修复 `ParadoxLocalisationPsiService.isLocalisationLocaleLike`、移除 `ParadoxConfigMatchService` 冗余 `definition` 参数、迁移测试并移除 `MarkdownInlineCodeManager`、将 `.part` 临时文件与原子落位统一上收到 `ImageService`、下沉 `CwtConfigContextProvider.onConfigsRecursion` 钩子、补充 `SseParser` 规范与取舍说明、移除 `LocalisationAiMatrixTest.runValidDatasetTest` 默认 `dataset` 并确立在线分层抽样边界、以及确认 `B1`–`B7` 与 `C1-3`/`C1-4` 现行实现并补齐 `ParadoxParameterSupportFactoryTest` 裸字符串回归用例；`A6 & A7`、`A9` 与 `C2` 维持原 `TODO [review]` 注释另行推进）：
+测试代码在本阶段可仅作抽查或暂且搁置，但各阶段伴随测试暴露并修复的生产代码改动需要由维护者开展人工审查与必要的探讨（不一定必须再次修改，重点在于核对设计意图、防御边界与性能影响）；其中 `2026-12-17` 已依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案完成首轮审查项集中落地（恢复 `CwtConfigSymbolService.collectInfosFromSubtypeExpressions`、修复 `ParadoxLocalisationPsiService.isLocalisationLocaleLike`、移除 `ParadoxConfigMatchService` 冗余 `definition` 参数、迁移测试并移除 `MarkdownInlineCodeManager`、将 `.part` 临时文件与原子落位统一上收到 `ImageService`、下沉 `CwtConfigContextProvider.onConfigsRecursion` 钩子、补充 `SseParser` 规范与取舍说明、移除 `LocalisationAiMatrixTest.runValidDatasetTest` 默认 `dataset` 并确立在线分层抽样边界、以及确认 `B1`–`B7` 与 `C1-3`/`C1-4` 现行实现并补齐 `ParadoxParameterSupportFactoryTest` 裸字符串回归用例；`A6 & A7`、`A9` 与 `C2` 维持原 `TODO [review]` 注释另行推进），并随后依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 第 4 节定案完成第二轮待评估项收尾落地（修复 `ParadoxParameterSupportFactory` 脚本值管道符引号偏移与前置插值坐标、修复 `JsonService.resolveFormat` 非美化缩进异常、在 `ParadoxIdentifierNode.Reference` KDoc 留痕定义引用契约、并在 `ParadoxExpressionService.getExpressionOffset` 补充不绑定专题标签的 `TODO [review]` 注释）。
 
 - **第 3 部分生产修复提交（刚合入且尚未经过独立复核，优先集中过目）**：
   - `fa209e82a6`：`ParadoxScopeService`、`ParadoxDefinitionInferredScopeContextProviders`、`ParadoxMergedIndexOptimizers`、`CwtConfigVisitorManager`、`CwtExpandableConfigAttributesEvaluator` 与 `CwtDeclarationConfigAttributesEvaluator`。
@@ -285,3 +285,4 @@
 - `2026-12-13`：完成第 3 部分选定 5 个板块的补测与顺带修复（`fa209e82a6..26d163942b`）——Batch 3A `scope/`（1 类 / 42 `@Test`，修动态/推断作用域与别名属性评估）、Batch 3B `match/`（6 类 / 53 `@Test` + `OptimizerTest` +1，修子类型属性顺序与 `StringSetOptimizer`）、Batch 3C `resolve/` 根包与 `resolve/util/`（28 类 / 89 `@Test`，修 `ParadoxParameterSupports` 与 `ParadoxParameterContextService`）及 `codeInsight/completion/`（5 类 / 59 `@Test`，修 12 处补全/存根/参数问题）、Batch 3D `references/`（5 类 / 34 `@Test`，修事件规则分组、CWT 符号去重、`ScriptValueReference` 分派与概念命令重命名链路 3 处缺陷），合计新增 45 个测试类（278 个新增 `@Test`）与 5 组独立中性规则夹具。
 - `2026-12-13`：按阶段性盘点与收尾交接需要全面重整本 ADR——补齐第 1–4 节关于第 2、第 3 部分基线与选定推进范围的更新，将原冗长的第 5 节 Phase 7 按阶段拆分扩展为 Phase 7–12，把“后续评估与改进”升格为独立第 6 节并按第 1–3 部分划分小节，单列第 7 节汇总“后续修订”（含全部生产代码修复提交清单）、“后续清理与 `syntaxHighlighter` 优化”及“版本收尾”，并核正第 3 部分 `features/scope_service/` 夹具路径与 `45` 类 / `278` 个新增用例统计。
 - `2026-12-17`：依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节维护者定案完成 `TODO [review]` 审查项集中落地，更新第 6.1 节 `isLocalisationLocaleLike` 解决结论、Phase 12 与第 7.1 节定案摘要——实施 `A1`–`A5`、`A8`、`A10`、`C1-1`、`C1-2` 与 `C1-5`，确认保留 `B1`–`B7` 与 `C1-3`/`C1-4` 现行实现并补齐回归断言，将已决审查注释转化为多行 `NOTE 3.1.1` 备忘注释，同时明确 `A6 & A7`、`A9` 与 `C2` 暂缓或留待后续专题迭代推进。
+- `2026-12-17`：依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 第 4 节维护者定案完成全部待评估项处置与等级 A/B/C 首轮落地，更新第 6.2、6.3 节、Phase 12 与第 7.1 节——落地核心 1a（`ParadoxParameterSupportFactory.kt` 管道符引号偏移与前置插值基准偏移修复及边界/处理器回归测试）与 AI ADR #4（`JsonService.resolveFormat` `prettyPrintIndent` 条件守卫及非美化往返测试），在 `ParadoxIdentifierNode.Reference` 补充核心 1b 平台契约 `NOTE 3.1.1` 并归档确认第 2 部分门控/UI/`ep/` 等等级 B 边界，并在 `ParadoxExpressionService.getExpressionOffset` 补充不绑定专题标签的多行 `TODO [review]` 注释标记核心 1c 留待后续版本推进。
