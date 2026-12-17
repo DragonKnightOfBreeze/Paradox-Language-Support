@@ -239,6 +239,74 @@ class ParadoxParameterSupportFactoryTest : BasePlatformTestCase(), ChronicleTest
     }
 
     @Test
+    fun getContextReferenceInfo_forScriptValueReference_checksQuotedAndUnquotedPipeOffsetBoundary() {
+        markFileInfo(gameType, "common/script_values/02_pipe_svs.txt")
+        myFixture.configureByText("02_pipe_svs.txt", "my_sv = { base = ${'$'}SV1${'$'} add = ${'$'}SV2${'$'} }")
+        markFileInfo(gameType, "common/any_items/02_pipe_ctx.txt")
+        val file = myFixture.configureByText(
+            "02_pipe_ctx.txt",
+            """
+            my_any = {
+                val_field = "value:my_sv|SV1|10|SV2|20|"
+                val_field = value:my_sv|SV1|10|SV2|20|
+            }
+            """.trimIndent(),
+        ) as ParadoxScriptFile
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val props = file.block!!.propertyList[0].block!!.propertyList
+        val quotedSv = props[0].propertyValue as ParadoxScriptString
+        val quotedPipeOffset = quotedSv.textOffset + quotedSv.text.indexOf('|')
+        assertNull(ParadoxParameterSupportFactory.getContextReferenceInfoForScriptValueReference(quotedSv, ParadoxParameterContextReferenceInfo.From.InContextReference, quotedPipeOffset))
+        val quotedAfterPipe = ParadoxParameterSupportFactory.getContextReferenceInfoForScriptValueReference(quotedSv, ParadoxParameterContextReferenceInfo.From.InContextReference, quotedPipeOffset + 1)!!
+        assertEquals("my_sv", quotedAfterPipe.contextName)
+
+        val unquotedSv = props[1].propertyValue as ParadoxScriptString
+        val unquotedPipeOffset = unquotedSv.textOffset + unquotedSv.text.indexOf('|')
+        assertNull(ParadoxParameterSupportFactory.getContextReferenceInfoForScriptValueReference(unquotedSv, ParadoxParameterContextReferenceInfo.From.InContextReference, unquotedPipeOffset))
+        val unquotedAfterPipe = ParadoxParameterSupportFactory.getContextReferenceInfoForScriptValueReference(unquotedSv, ParadoxParameterContextReferenceInfo.From.InContextReference, unquotedPipeOffset + 1)!!
+        assertEquals("my_sv", unquotedAfterPipe.contextName)
+    }
+
+    @Test
+    fun getContextReferenceInfo_forScriptValueReference_withPriorParameterInterpolation_computesExactRanges() {
+        markFileInfo(gameType, "common/script_values/03_interp_svs.txt")
+        myFixture.configureByText("03_interp_svs.txt", "my_sv = { base = ${'$'}SV1${'$'} add = ${'$'}SV2${'$'} }")
+        markFileInfo(gameType, "common/any_items/03_interp_ctx.txt")
+        val file = myFixture.configureByText(
+            "03_interp_ctx.txt",
+            """
+            my_any = {
+                val_field = "value:my_sv|SV1|${'$'}X${'$'}|SV2|20|"
+            }
+            """.trimIndent(),
+        ) as ParadoxScriptFile
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val svVal = file.block!!.propertyList[0].block!!.propertyList[0].propertyValue as ParadoxScriptString
+        val sv2Offset = svVal.textOffset + svVal.text.indexOf("SV2")
+        val leafAfterInterp = file.findElementAt(sv2Offset)!!
+        assertNotSame(svVal, leafAfterInterp)
+
+        val info = ParadoxParameterSupportFactory.getContextReferenceInfoForScriptValueReference(
+            leafAfterInterp,
+            ParadoxParameterContextReferenceInfo.From.InContextReference,
+            sv2Offset,
+        )!!
+        assertEquals("my_sv", info.contextName)
+        val svStart = svVal.textOffset + 1
+        assertEquals(TextRange.from(svStart + "value:".length, "my_sv".length), info.contextNameRange)
+        assertEquals(listOf("SV1", "SV2"), info.arguments.map { it.argumentName })
+        assertEquals(
+            listOf(
+                TextRange.from(svStart + "value:my_sv|".length, "SV1".length),
+                TextRange.from(svStart + "value:my_sv|SV1|\$X\$|".length, "SV2".length),
+            ),
+            info.arguments.map { it.argumentNameRange },
+        )
+    }
+
+    @Test
     fun getContextReferenceInfo_fromArgumentSupportsBareScriptStringDuringCompletion() {
         markFileInfo(gameType, "common/scripted_triggers/02_bare_arg_trigs.txt")
         myFixture.configureByText("02_bare_arg_trigs.txt", "my_trig = { flag_action = ${'$'}P1${'$'} }")

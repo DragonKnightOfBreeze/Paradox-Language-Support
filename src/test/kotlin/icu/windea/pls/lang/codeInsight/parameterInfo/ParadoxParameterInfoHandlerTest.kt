@@ -139,6 +139,59 @@ class ParadoxParameterInfoHandlerTest : BasePlatformTestCase(), ChronicleTestSco
         assertNull(handler.findElementForParameterInfo(createContext))
     }
 
+    @Test
+    fun parameterInfo_forScriptValueReference_respectsQuotedPipeBoundaryAndUpdates() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/script_values/script_values.txt")
+        myFixture.configureByText(
+            "script_values.txt",
+            """
+            my_sv = {
+                base = ${"$"}SV1$
+                add = ${"$"}SV2|0$
+            }
+            """.trimIndent(),
+        )
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_effects/caller.txt")
+        myFixture.configureByText(
+            "caller.txt",
+            """
+            caller_effect = {
+                val_field = "value:my_sv|SV1|${"$"}X$|SV2|20|"
+            }
+            """.trimIndent(),
+        )
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val fileText = myFixture.file.text
+        val pipeOffset = fileText.indexOf('|')
+
+        // Left of opening pipe inside quoted expression must not trigger parameter info
+        val beforePipeCreateContext = StubCreateParameterInfoContext(project, myFixture.file, myFixture.editor, pipeOffset)
+        assertNull(handler.findElementForParameterInfo(beforePipeCreateContext))
+
+        // Immediately after opening pipe (`pipeOffset + 1`) triggers parameter info
+        val afterPipeCreateContext = StubCreateParameterInfoContext(project, myFixture.file, myFixture.editor, pipeOffset + 1)
+        val owner = handler.findElementForParameterInfo(afterPipeCreateContext)
+        assertNotNull(owner)
+        val info = afterPipeCreateContext.itemsToShow!!.single() as ParadoxParameterContextInfo
+        val uiContext = StubParameterInfoUIContext(owner!!)
+        handler.updateUI(info, uiContext)
+        val text = uiContext.lastText!!
+        assertTrue("Expected SV1 in '$text'", text.contains("SV1"))
+        assertTrue("Expected optional SV2? in '$text'", text.contains("SV2?"))
+
+        // Moving caret into argument after prior parameter interpolation keeps the same owner
+        val sv2Offset = fileText.indexOf("SV2")
+        val afterInterpUpdateContext = StubUpdateParameterInfoContext(project, myFixture.file, myFixture.editor, sv2Offset, owner)
+        assertSame(owner, handler.findElementForUpdatingParameterInfo(afterInterpUpdateContext))
+
+        // Moving caret back to pipeOffset closes the parameter info hint
+        val beforePipeUpdateContext = StubUpdateParameterInfoContext(project, myFixture.file, myFixture.editor, pipeOffset, owner)
+        assertNull(handler.findElementForUpdatingParameterInfo(beforePipeUpdateContext))
+    }
+
     // endregion
 
     // region Test Stubs

@@ -111,6 +111,10 @@ object ParadoxExpressionService {
      * 得到 [element] 的用于语义解析的表达式文本的开始偏移（相对于 [element]）。
      */
     fun getExpressionOffset(element: ParadoxExpressionElement): Int {
+        // TODO [review] 当前仅返回首引号导致的固定标量偏移（0 或 1），无法处理表达式中引用片段前存在 `\"` 等转义引号的场景：
+        //  1. `QuotePattern.Base.unquote` 会删除内部 `\"` 的反斜杠，使 `element.value` 相比原始 `element.text` 在每个 `\"` 处缩短 1 个字符；
+        //  2. 全仓约 55 处 `getExpressionOffset` 调用直接以 `rangeInExpression.shiftRight(offset)` 换算，遇到前置 `\"` 时区间会向左错位；
+        //  3. 同步需梳理 `getExpressionText(element, rangeInElement)` 的原始文本切片与 `handleElementRename` 对含转义串回写 `setValue` 时的二次转义边界，后续需引入类似 `LiteralTextEscaper` 的双向位置映射原语统一改造。
         return when (element) {
             is ParadoxScriptStringExpressionElement, is ParadoxCsvColumn -> if (element.text.isLeftQuoted()) 1 else 0
             else -> 0

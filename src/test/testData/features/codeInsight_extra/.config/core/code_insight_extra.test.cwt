@@ -49,6 +49,10 @@ types = {
         path = "common/scripted_effects"
         path_extension = .txt
     }
+    type[script_value] = {
+        path = "common/script_values"
+        path_extension = .txt
+    }
 }
 
 macro[inline_script] = filepath[common/inline_scripts/,.txt]
@@ -73,6 +77,7 @@ alias[effect:<scripted_effect>] = {
 }
 
 alias[effect:set_flag] = value_set[test_flag]
+alias[effect:val_field] = value_field
 
 enums = {
     enum[test_kind] = {
@@ -99,6 +104,14 @@ links = {
         input_scopes = { any }
         output_scope = any
     }
+    value = {
+        type = value
+        from_data = yes
+        prefix = value:
+        input_scopes = { any }
+        output_scope = any
+        data_source = $script_value_reference
+    }
 }
 
 localisation_links = {
@@ -109,6 +122,14 @@ localisation_links = {
         data_source = scope_field
         input_scopes = { any }
         output_scope = any
+    }
+    value = {
+        type = value
+        from_data = yes
+        prefix = value:
+        input_scopes = { any }
+        output_scope = any
+        data_source = $script_value_reference
     }
 }
 
@@ -184,4 +205,11 @@ test_effect = {
 test_name_format = {
     ## cardinality = 0..inf
     format = name_format[test]
+}
+
+script_value = {
+    ## cardinality = 0..1
+    base = int
+    ## cardinality = 0..1
+    add = value_field
 }

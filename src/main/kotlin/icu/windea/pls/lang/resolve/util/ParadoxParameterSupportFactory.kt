@@ -440,7 +440,12 @@ object ParadoxParameterSupportFactory {
                 if (!expressionString.contains("value:")) return null // 快速判断
                 val pipeIndex = expressionString.indexOf('|', expressionString.indexOf("value:").let { if (it != -1) it + 6 else return null })
                 if (pipeIndex == -1) return null
-                if (offset != -1 && pipeIndex >= offset - expressionElement.startOffset) return null // 要求光标在管道符之后（如果offset不为-1）
+                // NOTE 3.1.1 `pipeIndex` 基于已去引号的 `expressionString`（`expressionElement.value`），
+                // 而 `offset` 与 `expressionElement.startOffset` 位于文档坐标系：当表达式带双引号时，开头引号占 `expressionOffset`（通常为 1）。
+                // 比较时必须扣减 `expressionOffset`，确保光标紧邻首个 `|` 左侧（`"value:my_sv<caret>|..."`）时与无引号写法（`value:my_sv<caret>|...`）一致返回 `null`，
+                // 仅在光标越过首个 `|` 之后（`pipeOffset + 1` 及以后）才激活参数信息。
+                val expressionOffset = ParadoxExpressionService.getExpressionOffset(expressionElement)
+                if (offset != -1 && pipeIndex >= offset - expressionElement.startOffset - expressionOffset) return null // 要求光标在管道符之后（如果offset不为-1）
                 expressionElementConfig = ParadoxConfigManager.getConfigs(expressionElement).firstOrNull() ?: return null
             }
         }
@@ -458,13 +463,15 @@ object ParadoxParameterSupportFactory {
         val contextIcon = ChronicleIcons.Nodes.Definition(definitionTypes[0])
         val contextKey = "script_value@${definitionName}"
         val offset = ParadoxExpressionService.getExpressionOffset(expressionElement)
-        val startOffset = element.startOffset + offset
+        // NOTE 3.1.1 `From.InContextReference` 下由调用方传入的 `element` 通常是 `findElementAt(offset)` 得到的内部叶子节点，
+        // 当存在前置参数插值分段（如 `"$SCOPE$.value:my_sv|SV1|10|"` 或 `"value:my_sv|SV1|$X$|SV2|20|"`）时，`element.startOffset` 不等于 `expressionElement.startOffset`。
+        // `rangeInExpression` 始终以去引号的整串表达式文本为基准，因此必须统一以 `expressionElement.startOffset + offset` 右移。
+        val startOffset = expressionElement.startOffset + offset
         val contextNameRange = scriptValueReferenceExpression.scriptValueNode.rangeInExpression.shiftRight(startOffset) // text range of script value name
         val arguments = mutableListOf<ParadoxParameterContextReferenceInfo.Argument>()
         val pointer = expressionElement.createPointer(project)
-        val expressionStartOffset = expressionElement.startOffset + offset
         scriptValueReferenceExpression.argumentNodes.forEachFast f@{ (nameNode, valueNode) ->
-            if (completionOffset != -1 && completionOffset in nameNode.rangeInExpression.shiftRight(expressionStartOffset)) return@f
+            if (completionOffset != -1 && completionOffset in nameNode.rangeInExpression.shiftRight(startOffset)) return@f
             val argument = ParadoxParameterContextReferenceInfo.Argument(
                 argumentName = nameNode.text,
                 argumentValue = valueNode?.text,

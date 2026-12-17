@@ -43,6 +43,16 @@ class JsonServiceTest {
     }
 
     @Test
+    fun compactRoundTripWithoutPrettyPrintTest() {
+        val weapon = Weapon("Breeze Saber", "Saber", 180)
+        val options = JsonOptions(prettyPrint = false)
+
+        val json = JsonService.write(weapon, options)
+        assertFalse(json.contains('\n'))
+        assertEquals(weapon, JsonService.read<Weapon>(json, options))
+    }
+
+    @Test
     fun defaultOptionsTest() {
         // DEFAULT 预设使用标准 JSON 配置，且默认跳过 UTF-8 BOM
         assertFalse(JsonOptions.DEFAULT.isLenient)
