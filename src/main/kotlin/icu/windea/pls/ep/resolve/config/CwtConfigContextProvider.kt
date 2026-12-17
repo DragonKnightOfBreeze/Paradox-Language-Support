@@ -42,6 +42,8 @@ interface CwtConfigContextProvider {
 
     fun skipTooManyExpressionCheck(context: CwtConfigContext) = false
 
+    fun onConfigsRecursion(context: CwtConfigContext, resolvingStack: Collection<CwtConfigContext>) {}
+
     companion object INSTANCE {
         @JvmField val EP_NAME = ExtensionPointName<CwtConfigContextProvider>("icu.windea.pls.configContextProvider")
 

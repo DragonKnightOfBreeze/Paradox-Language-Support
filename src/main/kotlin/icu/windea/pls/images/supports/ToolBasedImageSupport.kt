@@ -1,15 +1,12 @@
 package icu.windea.pls.images.supports
 
 import icu.windea.pls.core.util.io.ImageIoService
-import icu.windea.pls.core.util.io.deleteQuietly
-import icu.windea.pls.core.util.io.moveToAtomically
 import icu.windea.pls.images.ImageSupport
 import icu.windea.pls.integrations.images.ImageToolProvider
 import icu.windea.pls.integrations.images.ImageToolService
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.file.Path
-import java.util.*
 import javax.imageio.ImageIO
 
 /**
@@ -34,27 +31,8 @@ class ToolBasedImageSupport : ImageSupport {
         // 3.0.5 fast return if necessary
         if (ImageIoService.copyIfSameFormat(path, targetPath, sourceFormat, targetFormat)) return true
         // implementation
-        // 临时文件保留原扩展名以便外部工具识别目标格式；成功后再原子落位，避免失败时破坏已存在的有效目标文件
-        val partPath = targetPath.siblingTempPathWithExtension()
-        try {
-            val converted = ImageToolService.getInstance().convertImageFormat(path, partPath, sourceFormat, targetFormat)
-            if (!converted) return false
-            partPath.moveToAtomically(targetPath)
-            return true
-        } finally {
-            partPath.deleteQuietly()
-        }
+        // NOTE 3.1.1 保留扩展名的 `.part` 临时文件构造（已复用 `String.convertPath`）与原子移动/失败清理已统一上收到 `ImageService.doConvertImageFormat`，
+        // 此处同步移除文件末顶级扩展 `siblingTempPathWithExtension`，使 EP 实现保持无状态纯转换职责
+        return ImageToolService.getInstance().convertImageFormat(path, targetPath, sourceFormat, targetFormat)
     }
-}
-
-// TODO [review] 3.1.1 这处顶级扩展方法不符合偏好，最好保留到实现类中，也许可以复用或新增通用的扩展方法（如 `String.convertPath()`）
-private fun Path.siblingTempPathWithExtension(): Path {
-    val name = fileName.toString()
-    val dotIndex = name.lastIndexOf('.')
-    val tempName = if (dotIndex > 0) {
-        "${name.substring(0, dotIndex)}.${UUID.randomUUID()}.part${name.substring(dotIndex)}"
-    } else {
-        "$name.${UUID.randomUUID()}.part"
-    }
-    return resolveSibling(tempName)
 }

@@ -107,31 +107,6 @@ class ImageServiceOfflineEdgesTest {
             Assert.assertTrue(ok)
             Assert.assertTrue(out.size() > 0)
         }
-
-        @Test
-        fun defaultImageSupport_unsupportedTargetFormatPreservesExistingTargetFile() {
-            ImageContext.init()
-            val srcFile = tempDir.resolve("src.png").also { Files.write(it, createPngBytes()) }
-            val dstFile = tempDir.resolve("dst.dds").also { Files.writeString(it, "stale") }
-            // The default support has no DDS writer, so the conversion fails without touching the pre-existing target.
-            Assert.assertThrows(Exception::class.java) {
-                runBlocking { DefaultImageSupport().convertImageFormat(srcFile, dstFile, "png", "dds") }
-            }
-            Assert.assertTrue("预置的有效目标文件在转换失败后应保留", Files.exists(dstFile))
-            Assert.assertEquals("stale", Files.readString(dstFile))
-        }
-
-        @Test
-        fun defaultImageSupport_unsupportedTargetFormatCleansUpNewlyCreatedTargetFile() {
-            ImageContext.init()
-            val srcFile = tempDir.resolve("src2.png").also { Files.write(it, createPngBytes()) }
-            val dstFile = tempDir.resolve("dst2.dds")
-            // When the target did not exist beforehand, the failed conversion must not leave a leftover target.
-            Assert.assertThrows(Exception::class.java) {
-                runBlocking { DefaultImageSupport().convertImageFormat(srcFile, dstFile, "png", "dds") }
-            }
-            Assert.assertTrue("本次新建的目标文件在转换失败后应被清理", dstFile.notExists())
-        }
     }
 
     // endregion
@@ -156,6 +131,12 @@ class ImageServiceOfflineEdgesTest {
             } finally {
                 super.tearDown()
             }
+        }
+
+        private fun createPngBytes(): ByteArray {
+            return ByteArrayOutputStream().also { out ->
+                ImageIO.write(BufferedImage(2, 2, BufferedImage.TYPE_INT_ARGB), "png", out)
+            }.toByteArray()
         }
 
         @Test
@@ -212,6 +193,35 @@ class ImageServiceOfflineEdgesTest {
             }
             // Coroutine stack-trace recovery may copy the exception, so compare type and message instead of identity.
             Assert.assertEquals("custom-uoe", thrown.message)
+        }
+
+        @Test
+        fun imageService_unsupportedTargetFormatPreservesExistingTargetFile() {
+            val service = ImageService.getInstance()
+            val srcFile = tempDir.resolve("src.png").also { Files.write(it, createPngBytes()) }
+            val dstFile = tempDir.resolve("dst.dds").also { Files.writeString(it, "stale") }
+            ExtensionTestUtil.maskExtensions(ImageSupport.EP_NAME, listOf(DefaultImageSupport()), testRootDisposable)
+            // The default support has no DDS writer; ImageService writes to a `.part` temp file first so the pre-existing target stays untouched.
+            Assert.assertThrows(UnsupportedOperationException::class.java) {
+                runBlocking { service.convertImageFormat(srcFile, dstFile, "png", "dds") }
+            }
+            Assert.assertTrue("预置的有效目标文件在转换失败后应保留", Files.exists(dstFile))
+            Assert.assertEquals("stale", Files.readString(dstFile))
+            Assert.assertTrue("转换失败后不应残留 .part 临时文件", Files.list(tempDir).use { s -> s.noneMatch { it.fileName.toString().contains(".part") } })
+        }
+
+        @Test
+        fun imageService_unsupportedTargetFormatCleansUpTempFileAndLeavesTargetAbsent() {
+            val service = ImageService.getInstance()
+            val srcFile = tempDir.resolve("src2.png").also { Files.write(it, createPngBytes()) }
+            val dstFile = tempDir.resolve("dst2.dds")
+            ExtensionTestUtil.maskExtensions(ImageSupport.EP_NAME, listOf(DefaultImageSupport()), testRootDisposable)
+            // When the target did not exist beforehand, the failed conversion must not create the target or leave `.part` leftovers.
+            Assert.assertThrows(UnsupportedOperationException::class.java) {
+                runBlocking { service.convertImageFormat(srcFile, dstFile, "png", "dds") }
+            }
+            Assert.assertTrue("目标文件未存在时转换失败不应创建目标文件", dstFile.notExists())
+            Assert.assertTrue("转换失败后不应残留 .part 临时文件", Files.list(tempDir).use { s -> s.noneMatch { it.fileName.toString().contains(".part") } })
         }
     }
 

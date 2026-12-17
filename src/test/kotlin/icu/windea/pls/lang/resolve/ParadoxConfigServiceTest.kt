@@ -20,6 +20,7 @@ import icu.windea.pls.ep.resolve.config.CwtDefinitionConfigContextProvider
 import icu.windea.pls.ep.resolve.config.CwtInlineScriptFileConfigContextProvider
 import icu.windea.pls.ep.resolve.config.CwtInlineScriptUsageConfigContextProvider
 import icu.windea.pls.ep.resolve.config.CwtSwitchOverriddenConfigProvider
+import icu.windea.pls.lang.ParadoxThreadContext
 import icu.windea.pls.lang.match.ParadoxMatchOptions
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.model.paths.ParadoxMemberPath
@@ -33,6 +34,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
+import java.util.*
+import kotlin.concurrent.getOrSet
 
 /**
  * @see ParadoxConfigService
@@ -201,6 +204,59 @@ class ParadoxConfigServiceTest : BasePlatformTestCase(), ChronicleTestScope {
 
         assertEquals(emptyList<CwtMemberConfig<*>>(), truncated)
         assertEquals(true, ctx.inlineScriptHasRecursion)
+    }
+
+    @Test
+    fun getConfigsForConfigContext_invokesProviderOnConfigsRecursionHookWithResolvingStack() {
+        val file = configureScriptFile("common/inline_scripts/rec/cycle_a.txt", "int_prop = 1")
+        val configGroup = ChronicleFacade.getConfigGroup(project, gameType)
+        val inlineProvider = CwtInlineScriptFileConfigContextProvider()
+        val matchingStackCtx = CwtConfigContext.createFromFile(configGroup, ParadoxMemberRole.Other, ParadoxMemberPath.resolveEmpty(), inlineProvider).apply {
+            element = file
+            rootFile = file.virtualFile
+            inlineScriptExpression = "rec/cycle_a"
+        }
+        val otherStackCtx = CwtConfigContext.createFromFile(configGroup, ParadoxMemberRole.Other, ParadoxMemberPath.resolveEmpty(), inlineProvider).apply {
+            element = file
+            rootFile = file.virtualFile
+            inlineScriptExpression = "rec/cycle_b"
+        }
+        var capturedStackSize = -1
+        val delegatingProvider = object : CwtConfigContextProvider by inlineProvider {
+            override fun getConfigs(context: CwtConfigContext, options: ParadoxMatchOptions?): List<CwtMemberConfig<*>> {
+                val ctx = CwtConfigContext.createFromFile(configGroup, ParadoxMemberRole.Other, ParadoxMemberPath.resolveEmpty(), this).apply {
+                    element = file
+                    rootFile = file.virtualFile
+                    inlineScriptExpression = "rec/cycle_a"
+                }
+                return ParadoxConfigService.getConfigsForConfigContext(ctx)
+            }
+
+            override fun onConfigsRecursion(context: CwtConfigContext, resolvingStack: Collection<CwtConfigContext>) {
+                capturedStackSize = resolvingStack.size
+                inlineProvider.onConfigsRecursion(context, resolvingStack)
+            }
+        }
+        val outerCtx = CwtConfigContext.createFromFile(configGroup, ParadoxMemberRole.Other, ParadoxMemberPath.resolveEmpty(), delegatingProvider).apply {
+            element = file
+            rootFile = file.virtualFile
+            inlineScriptExpression = "rec/cycle_a"
+        }
+
+        val stack = ParadoxThreadContext.resolvingConfigContextStack.getOrSet { ArrayDeque() }
+        stack.addLast(matchingStackCtx)
+        stack.addLast(otherStackCtx)
+        try {
+            val result = ParadoxConfigService.getConfigsForConfigContext(outerCtx)
+            assertEquals(emptyList<CwtMemberConfig<*>>(), result)
+            assertEquals(3, capturedStackSize)
+            assertEquals(true, matchingStackCtx.inlineScriptHasRecursion)
+            assertNull(otherStackCtx.inlineScriptHasRecursion)
+        } finally {
+            stack.removeLast()
+            stack.removeLast()
+            if (stack.isEmpty()) ParadoxThreadContext.resolvingConfigContextStack.remove()
+        }
     }
 
     // endregion

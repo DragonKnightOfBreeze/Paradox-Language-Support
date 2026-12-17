@@ -26,6 +26,7 @@ import icu.windea.pls.lang.resolve.defineVariableInfo
 import icu.windea.pls.lang.resolve.definitionInfo
 import icu.windea.pls.lang.resolve.definitionInjectionInfo
 import icu.windea.pls.lang.resolve.inlineScriptExpression
+import icu.windea.pls.lang.resolve.inlineScriptHasRecursion
 import icu.windea.pls.lang.resolve.parameterElement
 import icu.windea.pls.lang.resolve.parameterValueQuoted
 import icu.windea.pls.lang.select.selectScope
@@ -235,6 +236,19 @@ class CwtParameterValueConfigContextProvider : CwtConfigContextProvider {
         // skip for roots
         return context.isRoot()
     }
+
+    override fun onConfigsRecursion(context: CwtConfigContext, resolvingStack: Collection<CwtConfigContext>) {
+        // NOTE 3.1.1 当内联脚本递归路径（如 `cycle_a -> cycle_b -> cycle_a`）在 `ParadoxConfigService.getConfigsForConfigContext`
+        // 的缓存键递归守卫处被直接截断时，不会再次进入 `getConfigs` 与 `ParadoxInlineScriptService.getInferredContextConfigsFromUsages`，
+        // 因此需由提供器自身在此回调中回溯 `resolvingStack` 并标记同表达式上下文的 `inlineScriptHasRecursion`。
+        val inlineScriptExpression = context.inlineScriptExpression ?: return
+        resolvingStack.forEach {
+            if (it.provider is CwtInlineScriptFileConfigContextProvider && it.inlineScriptExpression == inlineScriptExpression) {
+                it.inlineScriptHasRecursion = true
+            }
+        }
+        context.inlineScriptHasRecursion = true
+    }
 }
 
 /**
@@ -344,6 +358,19 @@ class CwtInlineScriptFileConfigContextProvider : CwtConfigContextProvider {
         // skip for roots
         return context.isRoot()
     }
+
+    override fun onConfigsRecursion(context: CwtConfigContext, resolvingStack: Collection<CwtConfigContext>) {
+        // NOTE 3.1.1 当内联脚本递归路径（如 `cycle_a -> cycle_b -> cycle_a`）在 `ParadoxConfigService.getConfigsForConfigContext`
+        // 的缓存键递归守卫处被直接截断时，不会再次进入 `getConfigs` 与 `ParadoxInlineScriptService.getInferredContextConfigsFromUsages`，
+        // 因此需由提供器自身在此回调中回溯 `resolvingStack` 并标记同表达式上下文的 `inlineScriptHasRecursion`。
+        val inlineScriptExpression = context.inlineScriptExpression ?: return
+        resolvingStack.forEach {
+            if (it.provider is CwtInlineScriptFileConfigContextProvider && it.inlineScriptExpression == inlineScriptExpression) {
+                it.inlineScriptHasRecursion = true
+            }
+        }
+        context.inlineScriptHasRecursion = true
+    }
 }
 
 /**
@@ -411,5 +438,18 @@ class CwtDefinitionInjectionConfigContextProvider : CwtConfigContextProvider {
     override fun skipTooManyExpressionCheck(context: CwtConfigContext): Boolean {
         // skip for roots
         return context.isRoot()
+    }
+
+    override fun onConfigsRecursion(context: CwtConfigContext, resolvingStack: Collection<CwtConfigContext>) {
+        // NOTE 3.1.1 当内联脚本递归路径（如 `cycle_a -> cycle_b -> cycle_a`）在 `ParadoxConfigService.getConfigsForConfigContext`
+        // 的缓存键递归守卫处被直接截断时，不会再次进入 `getConfigs` 与 `ParadoxInlineScriptService.getInferredContextConfigsFromUsages`，
+        // 因此需由提供器自身在此回调中回溯 `resolvingStack` 并标记同表达式上下文的 `inlineScriptHasRecursion`。
+        val inlineScriptExpression = context.inlineScriptExpression ?: return
+        resolvingStack.forEach {
+            if (it.provider is CwtInlineScriptFileConfigContextProvider && it.inlineScriptExpression == inlineScriptExpression) {
+                it.inlineScriptHasRecursion = true
+            }
+        }
+        context.inlineScriptHasRecursion = true
     }
 }

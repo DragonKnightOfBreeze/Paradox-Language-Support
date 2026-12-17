@@ -1,6 +1,7 @@
 package icu.windea.pls.images
 
 import com.intellij.openapi.util.SystemInfo
+import com.intellij.testFramework.ExtensionTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.base.settings.ChronicleIntegrationSettings
 import icu.windea.pls.core.util.io.deleteQuietly
@@ -69,7 +70,9 @@ class ImageFormatConversionTest : BasePlatformTestCase() {
 
     @Test
     fun defaultStrategy_matrix_test() {
-        val support = DefaultImageSupport()
+        // NOTE 3.1.1 `.part` 临时文件与失败防毁旧图/清理职责已上收至 `ImageService.doConvertImageFormat`，此处通过 `ImageService` 验证默认支持矩阵
+        ExtensionTestUtil.maskExtensions(ImageSupport.EP_NAME, listOf(DefaultImageSupport()), testRootDisposable)
+        val service = ImageService.getInstance()
         collectMatrixFailures("Default image conversion matrix") {
             for (sourceFormat in formats) {
                 for (targetFormat in formats) {
@@ -77,7 +80,7 @@ class ImageFormatConversionTest : BasePlatformTestCase() {
                         val source = sourcePath(sourceFormat)
                         val target = targetPath("default-$sourceFormat-to-$targetFormat.$targetFormat")
                         val expected = isSupportedByDefault(sourceFormat, targetFormat)
-                        val result = runCatching { runBlocking { support.convertImageFormat(source, target, sourceFormat, targetFormat) } }
+                        val result = runCatching { runBlocking { service.convertImageFormat(source, target, sourceFormat, targetFormat) } }
                         Assert.assertEquals("default: $sourceFormat -> $targetFormat", expected, result.isSuccess)
                         if (expected) assertConverted(target) else assertFailure(target)
                     }

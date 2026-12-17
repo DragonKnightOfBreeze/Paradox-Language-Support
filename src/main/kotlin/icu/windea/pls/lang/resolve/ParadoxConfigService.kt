@@ -46,7 +46,6 @@ import icu.windea.pls.csv.psi.ParadoxCsvFile
 import icu.windea.pls.csv.psi.ParadoxCsvPsiService
 import icu.windea.pls.ep.resolve.config.CwtConfigContextProvider
 import icu.windea.pls.ep.resolve.config.CwtDeclarationConfigContextProvider
-import icu.windea.pls.ep.resolve.config.CwtInlineScriptFileConfigContextProvider
 import icu.windea.pls.ep.resolve.config.CwtOverriddenConfigProvider
 import icu.windea.pls.ep.resolve.config.CwtRelatedConfigProvider
 import icu.windea.pls.lang.ParadoxThreadContext
@@ -201,19 +200,12 @@ object ParadoxConfigService {
                 }
             }
         } ?: run {
-            // TODO [review] 3.1.1 在这里进行的递归标记真的是必要的吗？
-            //  - `ParadoxInlineScriptService.getInferredContextConfigsFromUsages` 中同样且已经进行了递归标记
-            //  - 即使必要，应当可以有其他更合适的位置，尽量避免再次检查 `resolvingStack` 和 `is CwtInlineScriptFileConfigContextProvider`
-            val inlineScriptExpression = context.inlineScriptExpression
-            if (inlineScriptExpression != null) {
-                val resolvingStack = ParadoxThreadContext.resolvingConfigContextStack.get()
-                resolvingStack?.forEach {
-                    if (it.provider is CwtInlineScriptFileConfigContextProvider && it.inlineScriptExpression == inlineScriptExpression) {
-                        it.inlineScriptHasRecursion = true
-                    }
-                }
-                context.inlineScriptHasRecursion = true
-            }
+            // NOTE 3.1.1 当 `cycle_a -> cycle_b -> cycle_a` 在 `withRecursionCheck(cacheKey)` 处被缓存键递归守卫直接截断时，
+            // 不会再次进入 `provider.getConfigs` 与 `ParadoxInlineScriptService.getInferredContextConfigsFromUsages`，
+            // 因此此处仍需触发递归标记（不可删除）；通过 `CwtConfigContextProvider.onConfigsRecursion` 默认空实现钩子下沉具体标记逻辑，
+            // 从而解除 `ParadoxConfigService` 对 `CwtInlineScriptFileConfigContextProvider` 与内联脚本语义的直接耦合。
+            val resolvingStack = ParadoxThreadContext.resolvingConfigContextStack.get().orEmpty()
+            context.provider.onConfigsRecursion(context, resolvingStack)
             return emptyList() // unexpected recursion, return empty list
         }
         if (context.dynamic) {
