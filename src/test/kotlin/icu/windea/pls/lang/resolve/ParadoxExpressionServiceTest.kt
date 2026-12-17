@@ -177,7 +177,7 @@ class ParadoxExpressionServiceTest : BasePlatformTestCase(), ChronicleTestScope 
     }
 
     @Test
-    fun getExpressionRangeInElement_handlesQuotedUnquotedBlockInlineMathAndCsv() {
+    fun getExpressionRange_handlesQuotedUnquotedBlockInlineMathAndCsv() {
         val file = myFixture.configureByText(
             "elem_range.txt",
             """
@@ -204,28 +204,28 @@ class ParadoxExpressionServiceTest : BasePlatformTestCase(), ChronicleTestScope 
         val rightQuoted = props[7].propertyValue as ParadoxScriptString
         val leftQuoted = props[8].propertyValue as ParadoxScriptString
 
-        assertEquals(TextRange.create(1, 3), ParadoxExpressionService.getExpressionRangeInElement(quotedKey))
-        assertEquals(TextRange.create(1, 4), ParadoxExpressionService.getExpressionRangeInElement(quoted))
-        assertEquals(TextRange.create(0, 3), ParadoxExpressionService.getExpressionRangeInElement(unquoted))
-        assertEquals(TextRange.create(1, 1), ParadoxExpressionService.getExpressionRangeInElement(emptyQuoted))
-        assertEquals(TextRange.create(0, 3), ParadoxExpressionService.getExpressionRangeInElement(intVal))
-        assertEquals(TextRange.create(0, 1), ParadoxExpressionService.getExpressionRangeInElement(block))
-        assertEquals(TextRange.create(0, 2), ParadoxExpressionService.getExpressionRangeInElement(math1))
-        assertEquals(TextRange.create(0, 3), ParadoxExpressionService.getExpressionRangeInElement(math2))
-        assertEquals(TextRange.create(0, 3), ParadoxExpressionService.getExpressionRangeInElement(rightQuoted))
-        assertEquals(TextRange.create(1, 4), ParadoxExpressionService.getExpressionRangeInElement(leftQuoted))
+        assertEquals(TextRange.create(1, 3), ParadoxExpressionService.getExpressionRange(quotedKey))
+        assertEquals(TextRange.create(1, 4), ParadoxExpressionService.getExpressionRange(quoted))
+        assertEquals(TextRange.create(0, 3), ParadoxExpressionService.getExpressionRange(unquoted))
+        assertEquals(TextRange.create(1, 1), ParadoxExpressionService.getExpressionRange(emptyQuoted))
+        assertEquals(TextRange.create(0, 3), ParadoxExpressionService.getExpressionRange(intVal))
+        assertEquals(TextRange.create(0, 1), ParadoxExpressionService.getExpressionRange(block))
+        assertEquals(TextRange.create(0, 2), ParadoxExpressionService.getExpressionRange(math1))
+        assertEquals(TextRange.create(0, 3), ParadoxExpressionService.getExpressionRange(math2))
+        assertEquals(TextRange.create(0, 3), ParadoxExpressionService.getExpressionRange(rightQuoted))
+        assertEquals(TextRange.create(1, 4), ParadoxExpressionService.getExpressionRange(leftQuoted))
 
         val singleQuoteFile = myFixture.configureByText("elem_range_sq.txt", "sq = \"") as ParadoxScriptFile
         val singleQuote = singleQuoteFile.block!!.propertyList[0].propertyValue as ParadoxScriptString
-        assertEquals(TextRange.create(1, 1), ParadoxExpressionService.getExpressionRangeInElement(singleQuote))
+        assertEquals(TextRange.create(1, 1), ParadoxExpressionService.getExpressionRange(singleQuote))
 
         val csvFile = myFixture.configureByText("elem_range.csv", "a;b;c;d;e;f\n\"v1\";v2;v3\";\"\";;end\n") as ParadoxCsvFile
         val cols = csvFile.rows[0].columnList
-        assertEquals(TextRange.create(1, 3), ParadoxExpressionService.getExpressionRangeInElement(cols[0]))
-        assertEquals(TextRange.create(0, 2), ParadoxExpressionService.getExpressionRangeInElement(cols[1]))
-        assertEquals(TextRange.create(0, 2), ParadoxExpressionService.getExpressionRangeInElement(cols[2]))
-        assertEquals(TextRange.create(1, 1), ParadoxExpressionService.getExpressionRangeInElement(cols[3]))
-        assertEquals(TextRange.EMPTY_RANGE, ParadoxExpressionService.getExpressionRangeInElement(cols[4]))
+        assertEquals(TextRange.create(1, 3), ParadoxExpressionService.getExpressionRange(cols[0]))
+        assertEquals(TextRange.create(0, 2), ParadoxExpressionService.getExpressionRange(cols[1]))
+        assertEquals(TextRange.create(0, 2), ParadoxExpressionService.getExpressionRange(cols[2]))
+        assertEquals(TextRange.create(1, 1), ParadoxExpressionService.getExpressionRange(cols[3]))
+        assertEquals(TextRange.EMPTY_RANGE, ParadoxExpressionService.getExpressionRange(cols[4]))
     }
 
     @Test

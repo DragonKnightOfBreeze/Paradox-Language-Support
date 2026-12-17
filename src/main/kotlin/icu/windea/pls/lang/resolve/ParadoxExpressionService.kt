@@ -62,6 +62,7 @@ object ParadoxExpressionService {
      * 得到 [element] 的用于语义解析的表达式文本。相对于 [element]。
      */
     fun getExpressionText(element: ParadoxExpressionElement, rangeInElement: TextRange? = null): String {
+        // TODO [review] 3.1.1+ 类似 `getExpressionOffset`，无法妥善处理表达式中存在 `\"` 等转义引号的场景，需要后续评估重构方案。
         return when (element) {
             is ParadoxScriptBlock -> "" // should not be used
             is ParadoxScriptInlineMath -> "" // should not be used
@@ -74,10 +75,10 @@ object ParadoxExpressionService {
      * 得到 [element] 的用于语义解析的表达式文本的开始偏移。相对于 [element]。
      */
     fun getExpressionOffset(element: ParadoxExpressionElement): Int {
-        // TODO [review] 3.1.1+ 当前仅返回首引号导致的固定标量偏移（0 或 1），无法处理表达式中引用片段前存在 `\"` 等转义引号的场景：
-        //  1. `QuotePattern.Base.unquote` 会删除内部 `\"` 的反斜杠，使 `element.value` 相比原始 `element.text` 在每个 `\"` 处缩短 1 个字符；
-        //  2. 全仓约 55 处 `getExpressionOffset` 调用直接以 `rangeInExpression.shiftRight(offset)` 换算，遇到前置 `\"` 时区间会向左错位；
-        //  3. 同步需梳理 `getExpressionText(element, rangeInElement)` 的原始文本切片与 `handleElementRename` 对含转义串回写 `setValue` 时的二次转义边界，后续需引入类似 `LiteralTextEscaper` 的双向位置映射原语统一改造。
+        // TODO [review] 3.1.1+ 当前仅返回首引号导致的固定标量偏移（0 或 1），无法处理表达式中存在 `\"` 等转义引号的场景，需要后续评估重构方案。
+        //  - `QuotePattern.Base.unquote` 会删除内部 `\"` 的反斜杠，使 `element.value` 相比原始 `element.text` 在每个 `\"` 处缩短 1 个字符；
+        //  - 全仓约 55 处 `getExpressionOffset` 调用直接以 `rangeInExpression.shiftRight(offset)` 换算，遇到前置 `\"` 时区间会向左错位；
+        //  - 同步需梳理 `getExpressionText(element, rangeInElement)` 的原始文本切片与 `handleElementRename` 对含转义串回写 `setValue` 时的二次转义边界，后续需引入类似 `LiteralTextEscaper` 的双向位置映射原语统一改造。
         return when (element) {
             is ParadoxScriptStringExpressionElement, is ParadoxCsvColumn -> if (element.text.isLeftQuoted()) 1 else 0
             else -> 0
@@ -87,7 +88,8 @@ object ParadoxExpressionService {
     /**
      * 得到 [element] 的用于语义解析的表达式文本范围。相对于 [element]。
      */
-    fun getExpressionRangeInElement(element: ParadoxExpressionElement): TextRange {
+    fun getExpressionRange(element: ParadoxExpressionElement): TextRange {
+        // TODO [review] 3.1.1+ 类似 `getExpressionOffset`，无法妥善处理表达式中存在 `\"` 等转义引号的场景，需要后续评估重构方案。
         return when (element) {
             is ParadoxScriptBlock -> TextRange.create(0, 1) // `{`
             is ParadoxScriptInlineMath -> element.firstChild.textRangeInParent // `@[` or `@\[`
@@ -102,10 +104,16 @@ object ParadoxExpressionService {
         }
     }
 
+    @Deprecated("", ReplaceWith("getExpressionRange(element)"))
+    fun getExpressionRangeInElement(element: ParadoxExpressionElement): TextRange {
+        return getExpressionRange(element)
+    }
+
     /**
      * 得到 [element] 的用于语义解析的表达式文本范围。相对于完整的表达式文本，忽略并去除周围的双引号。
      */
     fun getExpressionRangeInExpression(element: ParadoxExpressionElement, rangeInElement: TextRange? = null): TextRange {
+        // TODO [review] 3.1.1+ 类似 `getExpressionOffset`，无法妥善处理表达式中存在 `\"` 等转义引号的场景，需要后续评估重构方案。
         return when (element) {
             is ParadoxScriptBlock -> TextRange.EMPTY_RANGE // should not be used
             is ParadoxScriptInlineMath -> TextRange.EMPTY_RANGE // should not be used
@@ -308,7 +316,7 @@ object ParadoxExpressionService {
         run {
             if (element is ParadoxScriptBlock) return@run
             val complexEnumValueInfo = ParadoxComplexEnumValueManager.getInfo(element) ?: return@run
-            val referenceRange = getExpressionRangeInElement(element)
+            val referenceRange = ParadoxExpressionService.getExpressionRange(element)
             if (referenceRange.isEmpty) return PsiReference.EMPTY_ARRAY
             val reference = ParadoxComplexEnumValuePsiReference(element, referenceRange, complexEnumValueInfo)
             return arrayOf(reference)
@@ -318,7 +326,7 @@ object ParadoxExpressionService {
         val configs = ParadoxConfigManager.getConfigs(element, matchOptions)
         val config = CwtConfigManager.selectSinglePrioritizedConfig(configs) ?: return PsiReference.EMPTY_ARRAY
         val role = ParadoxTypeResolver.resolveExpressionRole(element)
-        val referenceRange = getExpressionRangeInElement(element)
+        val referenceRange = getExpressionRange(element)
         if (referenceRange.isEmpty) return PsiReference.EMPTY_ARRAY
         val reference = ParadoxScriptExpressionPsiReference(element, referenceRange, config, role)
         return reference.collectReferences()
@@ -326,7 +334,7 @@ object ParadoxExpressionService {
 
     fun resolveLocalisationExpressionReferences(element: ParadoxLocalisationExpressionElement): Array<out PsiReference> {
         // 尝试解析为复杂表达式
-        val referenceRange = getExpressionRangeInElement(element)
+        val referenceRange = getExpressionRange(element)
         if (referenceRange.isEmpty) return PsiReference.EMPTY_ARRAY
         val reference = ParadoxLocalisationExpressionPsiReference(element, referenceRange)
         return reference.collectReferences()
@@ -336,7 +344,7 @@ object ParadoxExpressionService {
         // 尝试解析为复杂枚举值声明
         run {
             val complexEnumValueInfo = ParadoxComplexEnumValueManager.getInfo(element) ?: return@run
-            val referenceRange = getExpressionRangeInElement(element)
+            val referenceRange = ParadoxExpressionService.getExpressionRange(element)
             if (referenceRange.isEmpty) return PsiReference.EMPTY_ARRAY
             val reference = ParadoxComplexEnumValuePsiReference(element, referenceRange, complexEnumValueInfo)
             return arrayOf(reference)
@@ -346,7 +354,7 @@ object ParadoxExpressionService {
         if (element !is ParadoxCsvColumn) return PsiReference.EMPTY_ARRAY
         val columnConfig = ParadoxConfigManager.getColumnConfig(element)
         if (columnConfig == null) return PsiReference.EMPTY_ARRAY
-        val referenceRange = getExpressionRangeInElement(element)
+        val referenceRange = getExpressionRange(element)
         if (referenceRange.isEmpty) return PsiReference.EMPTY_ARRAY
         val reference = ParadoxCsvExpressionPsiReference(element, referenceRange, columnConfig)
         return arrayOf(reference)

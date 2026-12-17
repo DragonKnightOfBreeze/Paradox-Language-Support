@@ -45,7 +45,7 @@ class ParadoxBaseLocalisationParameterSupport : ParadoxLocalisationParameterSupp
         // TODO [review] 3.1.1+ 在 `ParadoxParameterSupport.resolveArgument` 中，以 `ParadoxParameterSupportFactory.resolveArgumentForDefinition` 为例，目前并不会用到 `rangeInExpression`。
         //  需要评估这里是应对齐行为（`val name = element.value`），还是仍然应首先尝试截取（`val name = rangeInExpression?.substring(element.value) ?: element.name`）。
         //  就目前的实际游戏行为来看，脚本文件中的本地化传入参数（`localisationArgument`）仅来自属性键，并且可以用双引号括起，并且其参数值可以继续传入脚本参数。
-        //  例如，`"$MAX$" = $MAX$`。
+        //  例如，`"MAX" = $MAX$`。
         val name = rangeInExpression?.substring(element.value) ?: element.name
         val localisationReferenceElement = ParadoxLocalisationParameterManager.getLocalisationReferenceElement(element, config) ?: return null
         val localisationName = localisationReferenceElement.name.orNull() ?: return null
