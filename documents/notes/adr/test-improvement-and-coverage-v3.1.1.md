@@ -3,7 +3,7 @@
 > - 模块：测试与全仓覆盖度治理
 > - 版本：`v3.1.1`
 > - 日期：`2026-12-12`（最近更新：`2026-12-17`）
-> - 状态：第 1–2 部分、第 3 部分选定板块补测及两轮审查/待评估定案整改已落地，待开展 `syntaxHighlighter` 专题、`A9` 数据集补齐与发版收尾
+> - 状态：第 1–2 部分、第 3 部分选定板块补测、两轮审查/待评估定案整改及 `syntaxHighlighter` 专题优化已落地，待开展杂项清理、`A9` 数据集补齐与发版收尾
 > - 标签：`testing` / `coverage` / `guidelines` / `refactoring` / `v3.1.1`
 > - 现行规范：[testing.md](../guidelines/testing.md)
 > - 调研基线：[core / base / model](../reports/report-test-coverage-core-base-model-3.1.1.md)、[inject](../reports/report-test-coverage-inject-3.1.1.md)、[config](../reports/report-test-coverage-config-3.1.1.md)、[语言基础设施](../reports/report-test-coverage-languages-3.1.1.md)、[images / extensions / integrations](../reports/report-test-coverage-extensions-integrations-3.1.1.md)、[ai](../reports/report-test-coverage-ai-3.1.1.md)、[lang 第 2 部分](../reports/report-test-coverage-lang-part2-3.1.1.md)、[lang 第 3 部分](../reports/report-test-coverage-lang-part3-3.1.1.md)
@@ -209,7 +209,7 @@
 - [x] **后续修订（`TODO [review]` 审查定案与首轮集中整改）**：依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案，分批落地 `A1`–`A5`、`A8`、`A10`、`B1`–`B7` 与 `C1-1`–`C1-5`（含注释补强、分层收拢、钩子下沉与回归测试补充），并将全部已决源码/测试审查注释转化为多行 `NOTE 3.1.1` 备忘注释。
 - [x] **后续评估项决策**：依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 第 4 节维护者定案完成全部待评估项处置分级与首轮等级 A/B/C 落地——完成核心 1a（`ParadoxParameterSupportFactory.kt` 管道符扣减引号偏移与前置插值坐标对齐）及 AI ADR #4（`JsonService.resolveFormat` 条件设置 `prettyPrintIndent`）修复与回归测试，采纳核心 1b、第 2 部分门控/UI 边界、AI ADR #2/#5/#6 及 Part 1 极小边缘全部等级 B 保持现状裁定并补充 `NOTE 3.1.1` 留痕，并将核心 1c（`ParadoxExpressionService.getExpressionOffset` 转义引号偏移映射）记为纯粹 `TODO [review]`（不绑定 `[complex-expression-refactor]`）；其余冻结板块与 `A9`（扩充 `vic3`/`hoi4` 本地化 AI 数据集）均维持延后至 `v3.1.2+` 或单独专题处理。
 - [ ] **后续杂项清理与测试数据整理**：由维护者开展杂项细节清理与少数既有测试数据整理。
-- [ ] **`syntaxHighlighter` 清理与优化**：另开专题任务将 `syntaxHighlighter`（`A6 & A7`）从 `when` 模式重构为 `map` 访问。
+- [x] **`syntaxHighlighter` 清理与优化**：已另立专题落地（`A6 & A7`），新增 `TokenHighlightsBuilder` 并将四门语言 `*SyntaxHighlighter` 从 `when` 重构为 `Constants.ATTRIBUTES` 查表，移除全部 4 个 `*HighlighterColorSets.kt` 并补充 `TokenHighlightsBuilderTest` 与 4 个 `*SyntaxHighlighterTest` 冒烟测试（参见 [syntax-highlighter-optimization-v3.1.1.md](syntax-highlighter-optimization-v3.1.1.md)）。
 - [ ] **版本收尾与正式发版**：统一梳理 `CHANGELOG.md` 的 BUG 修复描述并核销第 23–24 行测试条目，更新 `roadmap/v3.1.1.md` 状态，完成全量构建验证后合入 `master` 并生成 `v3.1.1` 正式版 Release。
 
 ---
@@ -261,7 +261,7 @@
 
 - **杂项后续清理**：由维护者在人工审查期间一并处理零散的代码细节、注释与局部结构微调。
 - **少数测试数据整理**：由维护者手工梳理与清理少数既有冗余或非核心测试数据文件。
-- **`syntaxHighlighter` 清理与优化**：计划另开专题对话推进，核心思路为将 `syntaxHighlighter` 中基于 `when` 分支的词法类型映射逻辑重构为基于 `map` 的直接查找，以简化代码结构并提升查表效率。
+- **`syntaxHighlighter` 清理与优化（已于 `2026-12-17` 落地）**：已通过专题改造完成（参见 [syntax-highlighter-optimization-v3.1.1.md](syntax-highlighter-optimization-v3.1.1.md)），新增 `TokenHighlightsBuilder` 并将四门语言 `*SyntaxHighlighter` 统一重构为静态 `Constants.ATTRIBUTES` `.optimized()` 查表，移除全部 4 个 `*HighlighterColorSets.kt` 并补充单测与冒烟测试。
 
 ### 7.3 版本收尾与发版检查
 
@@ -286,3 +286,4 @@
 - `2026-12-13`：按阶段性盘点与收尾交接需要全面重整本 ADR——补齐第 1–4 节关于第 2、第 3 部分基线与选定推进范围的更新，将原冗长的第 5 节 Phase 7 按阶段拆分扩展为 Phase 7–12，把“后续评估与改进”升格为独立第 6 节并按第 1–3 部分划分小节，单列第 7 节汇总“后续修订”（含全部生产代码修复提交清单）、“后续清理与 `syntaxHighlighter` 优化”及“版本收尾”，并核正第 3 部分 `features/scope_service/` 夹具路径与 `45` 类 / `278` 个新增用例统计。
 - `2026-12-17`：依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节维护者定案完成 `TODO [review]` 审查项集中落地，更新第 6.1 节 `isLocalisationLocaleLike` 解决结论、Phase 12 与第 7.1 节定案摘要——实施 `A1`–`A5`、`A8`、`A10`、`C1-1`、`C1-2` 与 `C1-5`，确认保留 `B1`–`B7` 与 `C1-3`/`C1-4` 现行实现并补齐回归断言，将已决审查注释转化为多行 `NOTE 3.1.1` 备忘注释，同时明确 `A6 & A7`、`A9` 与 `C2` 暂缓或留待后续专题迭代推进。
 - `2026-12-17`：依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 第 4 节维护者定案完成全部待评估项处置与等级 A/B/C 首轮落地，更新第 6.2、6.3 节、Phase 12 与第 7.1 节——落地核心 1a（`ParadoxParameterSupportFactory.kt` 管道符引号偏移与前置插值基准偏移修复及边界/处理器回归测试）与 AI ADR #4（`JsonService.resolveFormat` `prettyPrintIndent` 条件守卫及非美化往返测试），在 `ParadoxIdentifierNode.Reference` 补充核心 1b 平台契约 `NOTE 3.1.1` 并归档确认第 2 部分门控/UI/`ep/` 等等级 B 边界，并在 `ParadoxExpressionService.getExpressionOffset` 补充不绑定专题标签的多行 `TODO [review]` 注释标记核心 1c 留待后续版本推进。
+- `2026-12-17`：完成 `syntaxHighlighter` 查表化清理与优化专题（`A6 & A7`），更新状态行、Phase 12 与第 7.2 节——新增 `TokenHighlightsBuilder` 及 `TokenHighlightsBuilderTest`，将四门语言 `*SyntaxHighlighter` 改为 `Constants.ATTRIBUTES` 查表并附单行 `NOTE 3.1.1`，删除 4 个 `*HighlighterColorSets.kt` 并补充 4 个 `*SyntaxHighlighterTest` 冒烟测试（详见 [syntax-highlighter-optimization-v3.1.1.md](syntax-highlighter-optimization-v3.1.1.md)）。

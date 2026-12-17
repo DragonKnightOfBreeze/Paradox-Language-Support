@@ -108,6 +108,7 @@
 - [快速文档文本图标与普通图片的语义消歧](adr/quick-doc-text-icon-disambiguation.md)
 - [图片格式转换动作协程化与图表读锁/IO/UI 三段隔离](adr/image-action-and-diagram-async-isolation.md)
 - [图片缓存策略优化、原子落位与去重复物化](adr/image-caching-and-deduplication.md)
+- [四门语言 `SyntaxHighlighter` 查表化清理与优化（v3.1.1）](adr/syntax-highlighter-optimization-v3.1.1.md)
 
 #### 插件基础设施
 
