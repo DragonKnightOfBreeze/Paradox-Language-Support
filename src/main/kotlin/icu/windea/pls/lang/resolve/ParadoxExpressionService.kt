@@ -59,7 +59,7 @@ object ParadoxExpressionService {
     // region Common Methods
 
     /**
-     * 得到 [element] 的用于语义解析的表达式文本。
+     * 得到 [element] 的用于语义解析的表达式文本。相对于 [element]。
      */
     fun getExpressionText(element: ParadoxExpressionElement, rangeInElement: TextRange? = null): String {
         return when (element) {
@@ -70,28 +70,22 @@ object ParadoxExpressionService {
         }
     }
 
-    // TODO [review] 3.1.1 需要补充更多测试用例，覆盖更多边界情况，例如输入的 `rangeInElement` 以及周围的双引号的情况的组合。
     /**
-     * 得到 [element] 的用于语义解析的表达式文本范围。相对于完整的表达式文本，并忽略周围的双引号。
+     * 得到 [element] 的用于语义解析的表达式文本的开始偏移。相对于 [element]。
      */
-    fun getExpressionRangeInExpression(element: ParadoxExpressionElement, rangeInElement: TextRange? = null): TextRange {
+    fun getExpressionOffset(element: ParadoxExpressionElement): Int {
+        // TODO [review] 3.1.1+ 当前仅返回首引号导致的固定标量偏移（0 或 1），无法处理表达式中引用片段前存在 `\"` 等转义引号的场景：
+        //  1. `QuotePattern.Base.unquote` 会删除内部 `\"` 的反斜杠，使 `element.value` 相比原始 `element.text` 在每个 `\"` 处缩短 1 个字符；
+        //  2. 全仓约 55 处 `getExpressionOffset` 调用直接以 `rangeInExpression.shiftRight(offset)` 换算，遇到前置 `\"` 时区间会向左错位；
+        //  3. 同步需梳理 `getExpressionText(element, rangeInElement)` 的原始文本切片与 `handleElementRename` 对含转义串回写 `setValue` 时的二次转义边界，后续需引入类似 `LiteralTextEscaper` 的双向位置映射原语统一改造。
         return when (element) {
-            is ParadoxScriptBlock -> TextRange.EMPTY_RANGE // should not be used
-            is ParadoxScriptInlineMath -> TextRange.EMPTY_RANGE // should not be used
-            is ParadoxScriptStringExpressionElement, is ParadoxCsvColumn -> {
-                if (rangeInElement == null) return TextRange.create(0, element.value.length)
-                val text = element.text
-                if (text.isEmpty()) return TextRange.EMPTY_RANGE
-                val startOffset = if (text.isLeftQuoted() && rangeInElement.startOffset <= 1) 1 else 0
-                val endOffset = if (text.isRightQuoted() && rangeInElement.endOffset >= text.length - 1) 1 else 0
-                TextRange.create(0, text.length - startOffset - endOffset)
-            }
-            else -> rangeInElement ?: TextRange.create(0, element.textLength)
+            is ParadoxScriptStringExpressionElement, is ParadoxCsvColumn -> if (element.text.isLeftQuoted()) 1 else 0
+            else -> 0
         }
     }
 
     /**
-     * 得到 [element] 的用于语义解析的表达式文本范围。相对于表达式 PSI 元素。
+     * 得到 [element] 的用于语义解析的表达式文本范围。相对于 [element]。
      */
     fun getExpressionRangeInElement(element: ParadoxExpressionElement): TextRange {
         return when (element) {
@@ -109,16 +103,21 @@ object ParadoxExpressionService {
     }
 
     /**
-     * 得到 [element] 的用于语义解析的表达式文本的开始偏移（相对于 [element]）。
+     * 得到 [element] 的用于语义解析的表达式文本范围。相对于完整的表达式文本，忽略并去除周围的双引号。
      */
-    fun getExpressionOffset(element: ParadoxExpressionElement): Int {
-        // TODO [review] 当前仅返回首引号导致的固定标量偏移（0 或 1），无法处理表达式中引用片段前存在 `\"` 等转义引号的场景：
-        //  1. `QuotePattern.Base.unquote` 会删除内部 `\"` 的反斜杠，使 `element.value` 相比原始 `element.text` 在每个 `\"` 处缩短 1 个字符；
-        //  2. 全仓约 55 处 `getExpressionOffset` 调用直接以 `rangeInExpression.shiftRight(offset)` 换算，遇到前置 `\"` 时区间会向左错位；
-        //  3. 同步需梳理 `getExpressionText(element, rangeInElement)` 的原始文本切片与 `handleElementRename` 对含转义串回写 `setValue` 时的二次转义边界，后续需引入类似 `LiteralTextEscaper` 的双向位置映射原语统一改造。
+    fun getExpressionRangeInExpression(element: ParadoxExpressionElement, rangeInElement: TextRange? = null): TextRange {
         return when (element) {
-            is ParadoxScriptStringExpressionElement, is ParadoxCsvColumn -> if (element.text.isLeftQuoted()) 1 else 0
-            else -> 0
+            is ParadoxScriptBlock -> TextRange.EMPTY_RANGE // should not be used
+            is ParadoxScriptInlineMath -> TextRange.EMPTY_RANGE // should not be used
+            is ParadoxScriptStringExpressionElement, is ParadoxCsvColumn -> {
+                if (rangeInElement == null) return TextRange.create(0, element.value.length)
+                val text = element.text
+                if (text.isEmpty()) return TextRange.EMPTY_RANGE
+                val startOffset = if (text.isLeftQuoted() && rangeInElement.startOffset <= 1) 1 else 0
+                val endOffset = if (text.isRightQuoted() && rangeInElement.endOffset >= text.length - 1) 1 else 0
+                TextRange.create(0, text.length - startOffset - endOffset)
+            }
+            else -> rangeInElement ?: TextRange.create(0, element.textLength)
         }
     }
 
