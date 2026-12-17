@@ -68,7 +68,8 @@ class IntroduceLocalScriptedVariableHandler : ContextAwareRefactoringActionHandl
             val startAction = StartMarkAction.start(editor, project, commandName)
             val templateBuilder = TemplateBuilderFactory.getInstance().createTemplateBuilder(file)
 
-            // TODO [review] 3.1.1 如果无法获取 `idElement`，例如名字中带参数（如 `@var$n$`），这里仍然会回退到外层 PSI（如 `var$n$`），不过应该问题不大
+            // NOTE 3.1.1 默认变量名来自 `ChronicleInternalSettings.defaultScriptedVariableName`（默认 `"var"`），正常必能取得不含 `@` 的 `idElement`；
+            // 仅当内部设置被手动改为含 `$` 的参数化名称（如 `@var$n$`）时 `idElement` 才为 `null`，此时回退到外层 `variableName` / `newVariableReference`（实际文本含 `@`）可避免空指针异常且不影响正常流程。
             val variableName = newVariable.scriptedVariableName
             val variableNameElement = variableName.idElement ?: variableName
             val variableReferenceElement = newVariableReference.idElement ?: newVariableReference

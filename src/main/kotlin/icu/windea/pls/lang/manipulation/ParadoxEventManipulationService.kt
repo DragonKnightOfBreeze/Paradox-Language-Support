@@ -76,7 +76,9 @@ object ParadoxEventManipulationService {
     fun getEventDeclarationFromEventId(element: ParadoxScriptStringExpressionElement, gameType: ParadoxGameType? = selectGameType(element)): ParadoxScriptProperty? {
         // if (element.text.isParameterized()) return null // can be parameterized
         if (gameType == null || gameType == ParadoxGameType.Core) return null
-        // TODO [review] 3.1.1 因为不会用到 CWT 文件中的 PSI，这里应当没有必要传入 `project`
+        // NOTE 3.1.1 尽管此处仅读取 `eventConfig.nameField` 而不访问 CWT PSI，仍必须传入 `element.project`：
+        // 无参 `getConfigGroup(gameType)` 返回的是 `defaultProject` 级别规则分组，项目本地 `.config/`（`project.guessProjectDir()`）
+        // 与测试框架 `ChronicleTestManager.getConfigGroups` 均仅在项目级别初始化，缺省 `project` 会导致项目自定义与测试注入规则丢失。
         val configGroup = ChronicleFacade.getConfigGroup(element.project, gameType)
         val eventConfig = configGroup.types[ParadoxDefinitionTypes.event] ?: return null
         return getEventDeclarationFromEventIdInternal(eventConfig, element)
@@ -85,7 +87,7 @@ object ParadoxEventManipulationService {
     fun getEventDeclarationCandidateFromEventId(element: ParadoxScriptStringExpressionElement, gameType: ParadoxGameType? = selectGameType(element)): ParadoxScriptMember? {
         // if (element.text.isParameterized()) return null // can be parameterized
         if (gameType == null || gameType == ParadoxGameType.Core) return null
-        // TODO [review] 3.1.1 因为不会用到 CWT 文件中的 PSI，这里应当没有必要传入 `project`
+        // NOTE 3.1.1 与 `getEventDeclarationFromEventId` 同理，必须传入 `element.project` 以兼容项目级 `.config/` 与测试注入的规则分组。
         val configGroup = ChronicleFacade.getConfigGroup(element.project, gameType)
         val eventConfig = configGroup.types[ParadoxDefinitionTypes.event] ?: return null
         if (eventConfig.nameField == null) {

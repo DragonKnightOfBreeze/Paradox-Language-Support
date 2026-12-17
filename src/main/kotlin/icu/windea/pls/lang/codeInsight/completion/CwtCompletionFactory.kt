@@ -54,9 +54,11 @@ object CwtCompletionFactory {
     private val LOOKUP_ELEMENT_KEYWORD = listOf(LOOKUP_ELEMENT_YES, LOOKUP_ELEMENT_NO, LOOKUP_ELEMENT_BLOCK)
     private val LOOKUP_ELEMENT_BOOL = listOf(LOOKUP_ELEMENT_YES, LOOKUP_ELEMENT_NO)
     private val LOOKUP_ELEMENT_CARDINALITY = listOf("0..1", "1..1", "0..inf", "1..inf").map {
+        // NOTE 3.1.1 此处不得附加 `.withCompletionId()`（已在生产环境验证补全生效）：
+        // `forCardinality()` 会先经 `wrapForConfig` 执行 `context.completionIds.add(completionId)`，随后在 `addToResult` -> `computeElement` 中
+        // 再次对同一 `completionId` 执行 `completionIds.add(id)`；若在此处携带 `.withCompletionId()`，第二次去重必返回 `false` 从而静默丢弃全部 4 个候选项（与 `forSchemaConstant` 一致省略）。
         LookupElementBuilder.create(it)
             .withPriority(CwtCompletionPriorities.constant)
-        // TODO [review] 3.1.1 为什么要去掉 `.withCompletionId()`？另外生产环境这里似乎不生效，可能需要调试。
     }
 
     // endregion

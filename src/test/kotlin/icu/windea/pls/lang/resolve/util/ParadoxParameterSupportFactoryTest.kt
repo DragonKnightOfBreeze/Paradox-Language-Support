@@ -238,5 +238,56 @@ class ParadoxParameterSupportFactoryTest : BasePlatformTestCase(), ChronicleTest
         assertEquals("my_sv", svFromIn.contextName)
     }
 
+    @Test
+    fun getContextReferenceInfo_fromArgumentSupportsBareScriptStringDuringCompletion() {
+        markFileInfo(gameType, "common/scripted_triggers/02_bare_arg_trigs.txt")
+        myFixture.configureByText("02_bare_arg_trigs.txt", "my_trig = { flag_action = ${'$'}P1${'$'} }")
+        markFileInfo(gameType, "common/any_items/02_bare_arg_ctx.txt")
+        val file = myFixture.configureByText(
+            "02_bare_arg_ctx.txt",
+            """
+            my_any = {
+                my_trig = {
+                    P1 = 1
+                    windea
+                }
+                inline_script = {
+                    script = "sub/ref_is"
+                    IP1 = yes
+                    windea
+                }
+            }
+            """.trimIndent(),
+        ) as ParadoxScriptFile
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val props = file.block!!.propertyList[0].block!!.propertyList
+        val trigProp = props[0]
+        val p1Prop = trigProp.block!!.propertyList[0]
+        val p1Config = ParadoxConfigManager.getConfigs(p1Prop).first()
+        val bareDefArg = trigProp.block!!.valueList.single() as ParadoxScriptString
+        val defFromBareArg = ParadoxParameterSupportFactory.getContextReferenceInfoForDefinition(
+            bareDefArg,
+            ParadoxParameterContextReferenceInfo.From.Argument,
+            p1Config,
+            bareDefArg.textRange.startOffset,
+        )!!
+        assertEquals("scripted_trigger@my_trig", defFromBareArg.contextKey)
+        assertEquals(listOf("P1"), defFromBareArg.arguments.map { it.argumentName })
+
+        val isProp = props[1]
+        val ip1Prop = isProp.block!!.propertyList[1]
+        val ip1Config = ParadoxConfigManager.getConfigs(ip1Prop).first()
+        val bareIsArg = isProp.block!!.valueList.single() as ParadoxScriptString
+        val isFromBareArg = ParadoxParameterSupportFactory.getContextReferenceInfoForInlineScript(
+            bareIsArg,
+            ParadoxParameterContextReferenceInfo.From.Argument,
+            ip1Config,
+            bareIsArg.textRange.startOffset,
+        )!!
+        assertEquals("sub/ref_is", isFromBareArg.inlineScriptExpression)
+        assertEquals(listOf("IP1"), isFromBareArg.arguments.map { it.argumentName })
+    }
+
     // endregion
 }

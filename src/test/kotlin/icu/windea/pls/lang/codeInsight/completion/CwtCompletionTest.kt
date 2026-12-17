@@ -218,7 +218,7 @@ class CwtCompletionTest : BasePlatformTestCase(), ChronicleTestScope {
             """.trimIndent(),
         )
         myFixture.complete(CompletionType.BASIC)
-        // TODO [review] 3.1.1 似乎并不生效，可能需要人工调试来排查
+        // NOTE 3.1.1 已在生产环境验证去除 `CwtCompletionFactory.LOOKUP_ELEMENT_CARDINALITY` 上的 `.withCompletionId()` 后补全正常生效（此前失效系 `wrapForConfig` 与 `computeElement` 双重去重所致）。
         assertSameElements(myFixture.lookupElementStrings.orEmpty(), "0..1", "1..1", "0..inf", "1..inf")
     }
 

@@ -62,7 +62,7 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun deepSeek_validTranslation() {
-        runValidDatasetTest(AiProviderMatrixTargets.DEEPSEEK)
+        runValidDatasetTest(AiProviderMatrixTargets.DEEPSEEK, AiTestDatasets.STELLARIS_LOCALISATION)
     }
 
     @Test
@@ -86,7 +86,7 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun googleGemini_validTranslation() {
-        runValidDatasetTest(AiProviderMatrixTargets.GOOGLE)
+        runValidDatasetTest(AiProviderMatrixTargets.GOOGLE, AiTestDatasets.STELLARIS_LOCALISATION)
     }
 
     @Test
@@ -100,7 +100,7 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun aiHubMix_validTranslation() {
-        runValidDatasetTest(AiProviderMatrixTargets.AIHUBMIX)
+        runValidDatasetTest(AiProviderMatrixTargets.AIHUBMIX, AiTestDatasets.STELLARIS_LOCALISATION)
     }
 
     @Test
@@ -126,32 +126,32 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun openAi_validTranslation() {
-        runValidDatasetTest(AiProviderMatrixTargets.OPENAI)
+        runValidDatasetTest(AiProviderMatrixTargets.OPENAI, AiTestDatasets.STELLARIS_LOCALISATION)
     }
 
     @Test
     fun anthropic_validPolishing() {
-        runValidDatasetTest(AiProviderMatrixTargets.ANTHROPIC)
+        runValidDatasetTest(AiProviderMatrixTargets.ANTHROPIC, AiTestDatasets.STELLARIS_LOCALISATION)
     }
 
     @Test
     fun openRouter_validTranslation() {
-        runValidDatasetTest(AiProviderMatrixTargets.OPENROUTER)
+        runValidDatasetTest(AiProviderMatrixTargets.OPENROUTER, AiTestDatasets.STELLARIS_LOCALISATION)
     }
 
     @Test
     fun kimi_validTranslation() {
-        runValidDatasetTest(AiProviderMatrixTargets.KIMI)
+        runValidDatasetTest(AiProviderMatrixTargets.KIMI, AiTestDatasets.STELLARIS_LOCALISATION)
     }
 
     @Test
     fun glm_validTranslation() {
-        runValidDatasetTest(AiProviderMatrixTargets.GLM)
+        runValidDatasetTest(AiProviderMatrixTargets.GLM, AiTestDatasets.STELLARIS_LOCALISATION)
     }
 
     @Test
     fun qwen_validTranslation() {
-        runValidDatasetTest(AiProviderMatrixTargets.QWEN)
+        runValidDatasetTest(AiProviderMatrixTargets.QWEN, AiTestDatasets.STELLARIS_LOCALISATION)
     }
 
     // endregion
@@ -202,12 +202,13 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
     // endregion
 
     // TODO [review] 3.1.1 应继续补充 vic3 和 hoi4 的测试用例，使之数据量（关联脚本、包含的本地化条目数）与 stellaris 的对齐
-    // TODO [review] 3.1.1 不应默认指定 dataset 参数（为 `AiTestDatasets.STELLARIS_LOCALISATION`）
-    // TODO [review] 3.1.1 应覆盖所有 model x operation x dataset
+    // NOTE 3.1.1 移除 `runValidDatasetTest` 的默认 `dataset` 参数，要求全部调用方显式指定目标数据集，提高可读性并避免隐式绑定到 Stellaris。
+    // NOTE 3.1.1 在线矩阵采用分层抽样策略（主力渠道覆盖多数据集与翻译/润色双操作，其余渠道覆盖代表性冒烟组合），
+    // 不全量展开 `model × operation × dataset` 笛卡尔积以控制 API 费用、耗时与限流抖动；全量组合覆盖由离线测试 `LocalisationAiOfflineMatrixTest` 承担。
 
     private fun runValidDatasetTest(
         target: AiProviderMatrixTarget,
-        dataset: LocalisationAiTestDataset = AiTestDatasets.STELLARIS_LOCALISATION,
+        dataset: LocalisationAiTestDataset,
         requireKey: Boolean = target.preset.requiresApiKey,
         operationOverride: LocalisationAiOperation? = null,
     ) {

@@ -391,9 +391,10 @@ object ParadoxParameterSupportFactory {
     }
 
     private fun findContextReferenceElementForArgument(element: PsiElement): ParadoxScriptProperty? {
-        // TODO [review] 3.1.1 这里的兼容性处理真的是有必要的吗？
-        //  - 基于目前的实际游戏行为，参数值都是属性值（`k = v`），而非直接的值（`k = { v }`）
-        //  - 另外回退为 `return selectScope { element.queryParentBy("*/*").asProperty() }` 后，`ParadoxParameterSupportFactoryTest` 仍然可以通过
+        // NOTE 3.1.1 必须保留 `ParadoxScriptValue` 的 `"*/-"` 分支：
+        // 完整脚本中的参数固然为 `k = v` 属性形态，但代码补全期间在调用块内输入裸标识符（尚未键入 `=`，如 `my_effect = { <caret> }`）时，
+        // IntelliJ 插入的占位符会解析为直接挂在 `ParadoxScriptBlock` 下的 `ParadoxScriptString`（`ParadoxScriptValue`）。
+        // 此时 `queryParentBy("*/*")` 因父节点为 `ParadoxScriptBlock` 而匹配失败，必须经 `"*/-"` 先匹配 `ParadoxScriptBlock`（`-`）再向上匹配调用属性（`*`）。
         return when (element) {
             is ParadoxScriptValue -> selectScope { element.queryParentBy("*/-").asProperty() } ?: selectScope { element.queryParentBy("*/*").asProperty() }
             else -> selectScope { element.queryParentBy("*/*").asProperty() }
