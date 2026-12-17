@@ -85,7 +85,7 @@ class ParadoxLocalisationPsiServiceTest : BasePlatformTestCase(), ChronicleTestS
     }
 
     @Test
-    fun isLocalisationLocaleLike_propertyKeyAtLineStart() {
+    fun isLocalisationLocaleLike_propertyKeyAtLineStart_withPropertyValue() {
         myFixture.configureByText(
             "test.yml",
             """
@@ -94,7 +94,29 @@ class ParadoxLocalisationPsiServiceTest : BasePlatformTestCase(), ChronicleTestS
             """.trimIndent(),
         )
         val element = myFixture.findElementAtCaret()!!
-        assertTrue(ParadoxLocalisationPsiService.isLocalisationLocaleLike(element))
+        assertFalse(ParadoxLocalisationPsiService.isLocalisationLocaleLike(element))
+    }
+
+    @Test
+    fun isLocalisationLocaleLike_propertyKeyAtLineStart_bareOrTrailingColon() {
+        myFixture.configureByText(
+            "test_colon.yml",
+            """
+            l_english:
+            <caret>KEY:
+            """.trimIndent(),
+        )
+        assertTrue(ParadoxLocalisationPsiService.isLocalisationLocaleLike(myFixture.findElementAtCaret()!!))
+
+        myFixture.configureByText(
+            "test_newline.yml",
+            """
+            l_english:
+            <caret>KEY
+             OTHER:0 "v"
+            """.trimIndent(),
+        )
+        assertTrue(ParadoxLocalisationPsiService.isLocalisationLocaleLike(myFixture.findElementAtCaret()!!))
     }
 
     @Test

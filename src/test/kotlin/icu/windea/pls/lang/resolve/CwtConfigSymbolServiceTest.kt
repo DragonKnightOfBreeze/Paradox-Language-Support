@@ -89,6 +89,53 @@ class CwtConfigSymbolServiceTest : BasePlatformTestCase(), ChronicleTestScope {
         assertTrue(reads.any { it.type == CwtConfigTypes.Type.id && it.name == "sprite" })
         assertTrue(reads.any { it.type == CwtConfigTypes.Type.id && it.name == "test_item" })
         assertTrue(reads.any { it.type == CwtConfigTypes.Type.id && it.name == "scripted_trigger" })
+        assertTrue(reads.any { it.type == CwtConfigTypes.Subtype.id && it.name == "special" })
+    }
+
+    @Test
+    fun resolveInfos_scansSubtypeReferenceExpressionsAndCompoundParts() {
+        val cwtFile = myFixture.addFileToProject(
+            "features/resolve_service/.config/core/subtype_refs.test.cwt",
+            """
+            types = {
+                type[sub_item] = {
+                    subtype[sub_sym] = {}
+                    subtype[a] = {}
+                    subtype[b] = {}
+                }
+            }
+            sub_item = {
+                subtype[sub_sym] = {
+                    p1 = int
+                }
+                subtype[a&!b] = {
+                    p2 = int
+                }
+            }
+            """.trimIndent(),
+        ) as CwtFile
+
+        val subSymRefElement = cwtFile.findElementAt(cwtFile.text.lastIndexOf("subtype[sub_sym]"))!!
+            .let { PsiTreeUtil.getParentOfType(it, CwtStringExpressionElement::class.java, false) }!!
+        val subSymInfos = CwtConfigSymbolService.resolveInfos(subSymRefElement)
+        assertEquals(1, subSymInfos.size)
+        assertEquals("sub_sym", subSymInfos[0].name)
+        assertEquals(CwtConfigTypes.Subtype.id, subSymInfos[0].type)
+        assertEquals(ReadWriteAccess.Read, subSymInfos[0].readWriteAccess)
+        assertEquals("subtype[".length, subSymInfos[0].offset)
+
+        val compoundRefElement = cwtFile.findElementAt(cwtFile.text.indexOf("subtype[a&!b]"))!!
+            .let { PsiTreeUtil.getParentOfType(it, CwtStringExpressionElement::class.java, false) }!!
+        val compoundInfos = CwtConfigSymbolService.resolveInfos(compoundRefElement)
+        assertEquals(2, compoundInfos.size)
+        assertEquals("a", compoundInfos[0].name)
+        assertEquals(CwtConfigTypes.Subtype.id, compoundInfos[0].type)
+        assertEquals(ReadWriteAccess.Read, compoundInfos[0].readWriteAccess)
+        assertEquals("subtype[".length, compoundInfos[0].offset)
+        assertEquals("b", compoundInfos[1].name)
+        assertEquals(CwtConfigTypes.Subtype.id, compoundInfos[1].type)
+        assertEquals(ReadWriteAccess.Read, compoundInfos[1].readWriteAccess)
+        assertEquals("subtype[a&!".length, compoundInfos[1].offset)
     }
 
     @Test

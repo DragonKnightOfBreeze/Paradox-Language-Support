@@ -324,7 +324,9 @@ object ParadoxConfigMatchService {
         return null // 需要进一步匹配
     }
 
-    // TODO [review] 3.1.1 除这里以外的 `definition` 参数应该都可以删去（`contextElement` 也可以传其他 PSI）？同时也避免误解？
+    // NOTE 3.1.1 仅 `matchesDefinitionForSubtype` 需要 `definition` 以提取 `definition.block`；
+    // `ParadoxMatchOccurrenceService.evaluate` 仅需要 `contextElement: PsiElement`（与 `matchesValuesForSubtype` 一致，直接传 `block` 即可），
+    // 因此从下游子类型匹配辅助链路移除冗余的 `definition` 参数，避免误解其存在对定义元素的强耦合。
     private fun matchesDefinitionForSubtype(context: CwtSubtypeConfigMatchContext, definition: ParadoxDefinitionElement, propertyConfig: CwtPropertyConfig): Boolean {
         // 这里不能基于内联后的声明结构，否则可能会导致SOE
         // 也不要基于条件化块表达式中的声明结构
@@ -333,11 +335,11 @@ object ParadoxConfigMatchService {
         // 匹配值列表
         if (!matchesValuesForSubtype(context, block, propertyConfig.values.orEmpty())) return false
         // 匹配属性列表
-        if (!matchesPropertiesForSubtype(context, definition, block, propertyConfig.properties.orEmpty())) return false
+        if (!matchesPropertiesForSubtype(context, block, propertyConfig.properties.orEmpty())) return false
         return true
     }
 
-    private fun matchesPropertyForSubtype(context: CwtSubtypeConfigMatchContext, definition: ParadoxDefinitionElement, property: ParadoxScriptProperty, propertyConfig: CwtPropertyConfig): Boolean {
+    private fun matchesPropertyForSubtype(context: CwtSubtypeConfigMatchContext, property: ParadoxScriptProperty, propertyConfig: CwtPropertyConfig): Boolean {
         val configGroup = propertyConfig.configGroup
         val propValue = property.propertyValue
 
@@ -347,11 +349,11 @@ object ParadoxConfigMatchService {
         when {
             // 匹配 alias
             CwtConfigMatchService.isAliasEntry(propertyConfig) -> {
-                return matchesAliasForSubtype(context, definition, property, propertyConfig)
+                return matchesAliasForSubtype(context, property, propertyConfig)
             }
             // 匹配 single_alias
             CwtConfigMatchService.isSingleAliasEntry(propertyConfig) -> {
-                return matchesSingleAliasForSubtype(context, definition, property, propertyConfig)
+                return matchesSingleAliasForSubtype(context, property, propertyConfig)
             }
             // 匹配布尔值
             propertyConfig.booleanValue != null -> {
@@ -369,17 +371,17 @@ object ParadoxConfigMatchService {
                 // 匹配值列表
                 if (!matchesValuesForSubtype(context, block, propertyConfig.values.orEmpty())) return false
                 // 匹配属性列表
-                if (!matchesPropertiesForSubtype(context, definition, block, propertyConfig.properties.orEmpty())) return false
+                if (!matchesPropertiesForSubtype(context, block, propertyConfig.properties.orEmpty())) return false
             }
         }
         return true
     }
 
-    private fun matchesPropertiesForSubtype(context: CwtSubtypeConfigMatchContext, definition: ParadoxDefinitionElement, block: ParadoxScriptMemberContainer?, propertyConfigs: List<CwtPropertyConfig>): Boolean {
+    private fun matchesPropertiesForSubtype(context: CwtSubtypeConfigMatchContext, block: ParadoxScriptMemberContainer?, propertyConfigs: List<CwtPropertyConfig>): Boolean {
         if (propertyConfigs.isEmpty()) return true
         if (block == null) return false
 
-        val occurrences = propertyConfigs.associateByTo(mutableMapOf(), { it.key }, { ParadoxMatchOccurrenceService.evaluate(definition, it) })
+        val occurrences = propertyConfigs.associateByTo(mutableMapOf(), { it.key }, { ParadoxMatchOccurrenceService.evaluate(block, it) })
         val configGroup = propertyConfigs.first().configGroup
         val matched = block.properties(context.inline).all p@{ propertyElement ->
             val keyElement = propertyElement.propertyKey
@@ -391,7 +393,7 @@ object ParadoxConfigMatchService {
             if (propConfigs.isEmpty()) return@p true // 如果没有匹配的规则则忽略
 
             val matched = propConfigs.anyFast { propConfig ->
-                val matched = matchesPropertyForSubtype(context, definition, propertyElement, propConfig)
+                val matched = matchesPropertyForSubtype(context, propertyElement, propConfig)
                 if (matched) occurrences.get(propConfig.key)?.let { it.actual++ }
                 matched
             }
@@ -423,7 +425,7 @@ object ParadoxConfigMatchService {
         return occurrences.values.all { it.isValid(lenient = true) }
     }
 
-    private fun matchesAliasForSubtype(context: CwtSubtypeConfigMatchContext, definition: ParadoxDefinitionElement, property: ParadoxScriptProperty, propertyConfig: CwtPropertyConfig): Boolean {
+    private fun matchesAliasForSubtype(context: CwtSubtypeConfigMatchContext, property: ParadoxScriptProperty, propertyConfig: CwtPropertyConfig): Boolean {
         // aliasName 和 aliasSubName 需要匹配
         val configGroup = propertyConfig.configGroup
         val aliasName = propertyConfig.keyExpression.metadata.value?.orNull() ?: return false
@@ -433,15 +435,15 @@ object ParadoxConfigMatchService {
         val guardName = "subtypeConfig.match.alias"
         val expanded = ParadoxConfigExpansionService.expandAndMatchAlias(property, aliasExpression, aliasName, configGroup, options, guardName = guardName)
         return expanded.filter { _, mr -> mr.get(options) }.any { r, _ ->
-            matchesPropertyForSubtype(context, definition, property, r.config.config)
+            matchesPropertyForSubtype(context, property, r.config.config)
         }
     }
 
-    private fun matchesSingleAliasForSubtype(context: CwtSubtypeConfigMatchContext, definition: ParadoxDefinitionElement, property: ParadoxScriptProperty, propertyConfig: CwtPropertyConfig): Boolean {
+    private fun matchesSingleAliasForSubtype(context: CwtSubtypeConfigMatchContext, property: ParadoxScriptProperty, propertyConfig: CwtPropertyConfig): Boolean {
         val configGroup = propertyConfig.configGroup
         val singleAliasName = propertyConfig.valueExpression.metadata.value?.orNull() ?: return false
         val singleAlias = configGroup.singleAliases[singleAliasName] ?: return false
-        return matchesPropertyForSubtype(context, definition, property, singleAlias.config)
+        return matchesPropertyForSubtype(context, property, singleAlias.config)
     }
 
     // endregion

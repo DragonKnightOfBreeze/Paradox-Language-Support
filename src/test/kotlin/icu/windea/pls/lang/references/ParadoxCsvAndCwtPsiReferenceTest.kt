@@ -137,6 +137,16 @@ class ParadoxCsvAndCwtPsiReferenceTest : BasePlatformTestCase(), ChronicleTestSc
             types = {
                 type[sym_item] = {
                     subtype[sub_sym] = {}
+                    subtype[a] = {}
+                    subtype[b] = {}
+                }
+            }
+            sym_item = {
+                subtype[sub_sym] = {
+                    p1 = int
+                }
+                subtype[a&!b] = {
+                    p2 = int
                 }
             }
             enums = {
@@ -193,6 +203,37 @@ class ParadoxCsvAndCwtPsiReferenceTest : BasePlatformTestCase(), ChronicleTestSc
         assertEquals(2, subtypeRefs.size)
         assertEquals(CwtConfigTypes.Type, (subtypeRefs[0].resolve() as CwtConfigSymbolLightElement).configType)
         assertEquals(CwtConfigTypes.Subtype, (subtypeRefs[1].resolve() as CwtConfigSymbolLightElement).configType)
+
+        // Regression: `subtype[sub_sym]` and compound `subtype[a&!b]` emit Subtype Read references
+        val subDeclKey = cwtFile.findElementAt(cwtFile.text.indexOf("subtype[sub_sym]"))!!
+            .let { PsiTreeUtil.getParentOfType(it, CwtStringExpressionElement::class.java, false) }!!
+        val subDeclLight = subDeclKey.references.filterIsInstance<CwtConfigSymbolPsiReference>().single().resolve() as CwtConfigSymbolLightElement
+        assertEquals(ReadWriteAccess.Write, subDeclLight.readWriteAccess)
+
+        val subRefKey = cwtFile.findElementAt(cwtFile.text.lastIndexOf("subtype[sub_sym]"))!!
+            .let { PsiTreeUtil.getParentOfType(it, CwtStringExpressionElement::class.java, false) }!!
+        val subRef = subRefKey.references.filterIsInstance<CwtConfigSymbolPsiReference>().single()
+        assertEquals(TextRange.create("subtype[".length, "subtype[sub_sym".length), subRef.rangeInElement)
+        val subRefLight = subRef.resolve() as CwtConfigSymbolLightElement
+        assertEquals("sub_sym", subRefLight.name)
+        assertEquals(CwtConfigTypes.Subtype, subRefLight.configType)
+        assertEquals(ReadWriteAccess.Read, subRefLight.readWriteAccess)
+        assertTrue(subRef.isReferenceTo(subDeclLight))
+
+        val compoundSubKey = cwtFile.findElementAt(cwtFile.text.indexOf("subtype[a&!b]"))!!
+            .let { PsiTreeUtil.getParentOfType(it, CwtStringExpressionElement::class.java, false) }!!
+        val compoundSubRefs = compoundSubKey.references.filterIsInstance<CwtConfigSymbolPsiReference>()
+        assertEquals(2, compoundSubRefs.size)
+        assertEquals(TextRange.create("subtype[".length, "subtype[a".length), compoundSubRefs[0].rangeInElement)
+        val compoundLightA = compoundSubRefs[0].resolve() as CwtConfigSymbolLightElement
+        assertEquals("a", compoundLightA.name)
+        assertEquals(CwtConfigTypes.Subtype, compoundLightA.configType)
+        assertEquals(ReadWriteAccess.Read, compoundLightA.readWriteAccess)
+        assertEquals(TextRange.create("subtype[a&!".length, "subtype[a&!b".length), compoundSubRefs[1].rangeInElement)
+        val compoundLightB = compoundSubRefs[1].resolve() as CwtConfigSymbolLightElement
+        assertEquals("b", compoundLightB.name)
+        assertEquals(CwtConfigTypes.Subtype, compoundLightB.configType)
+        assertEquals(ReadWriteAccess.Read, compoundLightB.readWriteAccess)
 
         WriteCommandAction.runWriteCommandAction(project) {
             refTypeRef.handleElementRename("sym_item_renamed")

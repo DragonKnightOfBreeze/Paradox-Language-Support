@@ -7,6 +7,7 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import com.intellij.psi.util.PsiTreeUtil
+import icu.windea.pls.base.settings.ChronicleSettings
 import icu.windea.pls.lang.analysis.ParadoxAnalysisInjectionManager
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
 import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
@@ -334,6 +335,23 @@ class MarkdownExtensionManagerTest : MarkdownTestBase() {
         val target = MarkdownExtensionManager.resolveTargetFromInlineCode(findCodeSpan(), "", "title_windea")
         assertTrue(target is ParadoxLocalisationProperty)
         assertEquals("title_windea", (target as ParadoxLocalisationProperty).name)
+    }
+
+    @Test
+    fun testResolveTargetFromInlineCode_localisation_preferredLocale() {
+        prepareInlineCodeTargets()
+        val state = ChronicleSettings.getInstance().state
+        val oldPreferredLocale = state.preferredLocale
+        try {
+            state.preferredLocale = "l_simp_chinese"
+            configureMarkdown("`title_windea`")
+
+            val target = MarkdownExtensionManager.resolveTargetFromInlineCode(findCodeSpan(), "", "title_windea")
+            assertTrue(target is ParadoxLocalisationProperty)
+            assertEquals("main_l_simp_chinese.yml", target!!.containingFile.name)
+        } finally {
+            state.preferredLocale = oldPreferredLocale
+        }
     }
 
     @Test
