@@ -3,7 +3,7 @@
 > - 模块：测试与全仓覆盖度治理
 > - 版本：`v3.1.1`
 > - 日期：`2026-12-12`（最近更新：`2026-12-17`）
-> - 状态：第 1–2 部分、第 3 部分选定板块补测、两轮审查/待评估定案整改及 `syntaxHighlighter` 专题优化已落地，待开展杂项清理、`A9` 数据集补齐与发版收尾
+> - 状态：第 1–2 部分、第 3 部分选定板块补测、两轮审查/待评估定案整改及测试数据整理已落地（第 3 部分其余/冻结板块与核心 1c 延后至 `v3.1.2+`）
 > - 标签：`testing` / `coverage` / `guidelines` / `refactoring` / `v3.1.1`
 > - 现行规范：[testing.md](../guidelines/testing.md)
 > - 调研基线：[core / base / model](../reports/report-test-coverage-core-base-model-3.1.1.md)、[inject](../reports/report-test-coverage-inject-3.1.1.md)、[config](../reports/report-test-coverage-config-3.1.1.md)、[语言基础设施](../reports/report-test-coverage-languages-3.1.1.md)、[images / extensions / integrations](../reports/report-test-coverage-extensions-integrations-3.1.1.md)、[ai](../reports/report-test-coverage-ai-3.1.1.md)、[lang 第 2 部分](../reports/report-test-coverage-lang-part2-3.1.1.md)、[lang 第 3 部分](../reports/report-test-coverage-lang-part3-3.1.1.md)
@@ -52,7 +52,7 @@
 2. **评审核校与梯度排期**：结合报告识别规范偏差、生产缺陷与投入产出比分层，更新本 ADR 任务清单。
 3. **分批实施与定向验证**：按模块边界小步修复与补测，通过 `ide_diagnostics`（零问题）与定向 `./gradlew test --tests ... --no-daemon --console=plain` 验证后独立拆分提交（`[fix]` 与 `[test/...]` 分离）。
 4. **独立对抗式复核与预发布验证**：在阶段节点开展独立对抗式审查、修复确定性或 CI 暴露问题，并视需要推进预发布构建验证。
-5. **人工审查与收尾决策**：对本轮伴随测试暴露并修复的生产代码改动开展人工审查与探讨，决策未决边界问题并完成清理后正式发版。
+5. **人工审查与收尾决策**：对本轮伴随测试暴露并修复的生产代码改动开展人工审查与探讨，决策未决边界问题并完成测试体系收尾。
 
 ---
 
@@ -204,13 +204,11 @@
 - [x] Batch 3C-2（`codeInsight/completion/`）：新增 5 个补全测试类（59 个 `@Test`）覆盖四门语言与复杂表达式链式/不完整模式补全及独立中性夹具 `src/test/testData/features/completion/.config/`（`74e1e98ae4`）；同步修复 5 处 `InsertHandler`/工厂 EOF 越界、`completeOnlyScopeIsMatched` 条件反转、`ParadoxLocalisationTextIconCompletionProvider` 错转型、`ParadoxNegatedDynamicValueNode` 残尾、`ParadoxComplexExpressionCompletionManager` `not(...)` 偏移与动态前缀、`CwtModelConfigGroupPostProcessor` `variable` 登记、`ParadoxScriptStubFactory` 非文件桩访问 `psi` 及 `ParadoxParameterSupportFactory` `*/-` 父级匹配共 12 处生产问题（`06bc958259`）。
 - [x] Batch 3D（`references/`）：新增 5 个引用测试类（34 个 `@Test`）覆盖四门语言 PSI 引用、复杂表达式节点引用、`CwtConfigSymbolPsiReference`、`ParadoxPathReference` 与 `canResolveFor` 及独立中性夹具 `src/test/testData/features/references/.config/`（`e0c4c40c26`）；同步修复 `ParadoxEventManipulationService` 缺省 `project` 规则查找、`CwtConfigSymbolService` 重复收集类型表达式、`ParadoxComplexExpression.resolveByConfig` 遗漏 `ScriptValueReference` 分支及本地化概念命令重命名链路 3 处缺陷（`cdfb312be8`）。
 
-### Phase 12：人工后续修订、清理收尾与正式发版
+### Phase 12：人工后续修订与测试收尾
 
-- [x] **后续修订（`TODO [review]` 审查定案与首轮集中整改）**：依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案，分批落地 `A1`–`A5`、`A8`、`A10`、`B1`–`B7` 与 `C1-1`–`C1-5`（含注释补强、分层收拢、钩子下沉与回归测试补充），并将全部已决源码/测试审查注释转化为多行 `NOTE 3.1.1` 备忘注释。
-- [x] **后续评估项决策**：依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 第 4 节维护者定案完成全部待评估项处置分级与首轮等级 A/B/C 落地——完成核心 1a（`ParadoxParameterSupportFactory.kt` 管道符扣减引号偏移与前置插值坐标对齐）及 AI ADR #4（`JsonService.resolveFormat` 条件设置 `prettyPrintIndent`）修复与回归测试，采纳核心 1b、第 2 部分门控/UI 边界、AI ADR #2/#5/#6 及 Part 1 极小边缘全部等级 B 保持现状裁定并补充 `NOTE 3.1.1` 留痕，并将核心 1c（`ParadoxExpressionService.getExpressionOffset` 转义引号偏移映射）记为纯粹 `TODO [review]`（不绑定 `[complex-expression-refactor]`）；其余冻结板块与 `A9`（扩充 `vic3`/`hoi4` 本地化 AI 数据集）均维持延后至 `v3.1.2+` 或单独专题处理。
-- [ ] **后续杂项清理与测试数据整理**：由维护者开展杂项细节清理与少数既有测试数据整理。
-- [x] **`syntaxHighlighter` 清理与优化**：已另立专题落地（`A6 & A7`），新增 `TokenHighlightsBuilder` 并将四门语言 `*SyntaxHighlighter` 从 `when` 重构为 `Constants.ATTRIBUTES` 查表，移除全部 4 个 `*HighlighterColorSets.kt` 并补充 `TokenHighlightsBuilderTest` 与 4 个 `*SyntaxHighlighterTest` 冒烟测试（参见 [syntax-highlighter-optimization-v3.1.1.md](syntax-highlighter-optimization-v3.1.1.md)）。
-- [ ] **版本收尾与正式发版**：统一梳理 `CHANGELOG.md` 的 BUG 修复描述并核销第 23–24 行测试条目，更新 `roadmap/v3.1.1.md` 状态，完成全量构建验证后合入 `master` 并生成 `v3.1.1` 正式版 Release。
+- [x] **后续修订（`TODO [review]` 审查定案与首轮集中整改）**：依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案，分批落地 `A1`–`A5`、`A8`、`A10`、`B1`–`B7` 与 `C1-1`–`C1-5`（含注释补强、分层收拢、钩子下沉与回归测试补充），并将全部已决源码/测试审查注释转化为多行 `NOTE 3.1.1` 备忘注释（`A6 & A7` 拆出本 ADR 另行推进，`C2` 留待远期重构）。
+- [x] **后续评估项决策**：依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 第 4 节维护者定案完成全部待评估项处置分级与首轮等级 A/B/C 落地——完成核心 1a（`ParadoxParameterSupportFactory.kt` 管道符扣减引号偏移与前置插值坐标对齐）及 AI ADR #4（`JsonService.resolveFormat` 条件设置 `prettyPrintIndent`）修复与回归测试，采纳核心 1b、第 2 部分门控/UI 边界、AI ADR #2/#5/#6 及 Part 1 极小边缘全部等级 B 保持现状裁定并补充 `NOTE 3.1.1` 留痕，并将核心 1c（`ParadoxExpressionService.getExpressionOffset` 转义引号偏移映射）记为纯粹 `TODO [review]`（不绑定 `[complex-expression-refactor]`）；其余冻结板块均维持延后至 `v3.1.2+` 或单独专题处理。
+- [x] **测试数据整理、`A9` 数据集对齐与测试假设策略收敛**：完成 `issues/385`、`features/index/grimoires` 等既有测试数据修订（`b78f0a24db`、`8e67ec143f`），扩充 `hoi4_localisation` 与 `vic3_localisation` AI 本地化数据集及上下文测试以对齐 `stellaris_localisation`（`A9`，`8329a41eb8`），并统一调整 `ChronicleAssume` 与 `ChronicleCapabilities.Test` 的默认门控策略（`d22e96ece0`）。
 
 ---
 
@@ -244,7 +242,7 @@
 
 ### 7.1 后续修订（生产代码人工审查与探讨）
 
-测试代码在本阶段可仅作抽查或暂且搁置，但各阶段伴随测试暴露并修复的生产代码改动需要由维护者开展人工审查与必要的探讨（不一定必须再次修改，重点在于核对设计意图、防御边界与性能影响）；其中 `2026-12-17` 已依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案完成首轮审查项集中落地（恢复 `CwtConfigSymbolService.collectInfosFromSubtypeExpressions`、修复 `ParadoxLocalisationPsiService.isLocalisationLocaleLike`、移除 `ParadoxConfigMatchService` 冗余 `definition` 参数、迁移测试并移除 `MarkdownInlineCodeManager`、将 `.part` 临时文件与原子落位统一上收到 `ImageService`、下沉 `CwtConfigContextProvider.onConfigsRecursion` 钩子、补充 `SseParser` 规范与取舍说明、移除 `LocalisationAiMatrixTest.runValidDatasetTest` 默认 `dataset` 并确立在线分层抽样边界、以及确认 `B1`–`B7` 与 `C1-3`/`C1-4` 现行实现并补齐 `ParadoxParameterSupportFactoryTest` 裸字符串回归用例；`A6 & A7`、`A9` 与 `C2` 维持原 `TODO [review]` 注释另行推进），并随后依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 第 4 节定案完成第二轮待评估项收尾落地（修复 `ParadoxParameterSupportFactory` 脚本值管道符引号偏移与前置插值坐标、修复 `JsonService.resolveFormat` 非美化缩进异常、在 `ParadoxIdentifierNode.Reference` KDoc 留痕定义引用契约、并在 `ParadoxExpressionService.getExpressionOffset` 补充不绑定专题标签的 `TODO [review]` 注释）。
+测试代码在本阶段可仅作抽查或暂且搁置，但各阶段伴随测试暴露并修复的生产代码改动需要由维护者开展人工审查与必要的探讨（不一定必须再次修改，重点在于核对设计意图、防御边界与性能影响）；其中 `2026-12-17` 已依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案完成首轮审查项集中落地（恢复 `CwtConfigSymbolService.collectInfosFromSubtypeExpressions`、修复 `ParadoxLocalisationPsiService.isLocalisationLocaleLike`、移除 `ParadoxConfigMatchService` 冗余 `definition` 参数、迁移测试并移除 `MarkdownInlineCodeManager`、将 `.part` 临时文件与原子落位统一上收到 `ImageService`、下沉 `CwtConfigContextProvider.onConfigsRecursion` 钩子、补充 `SseParser` 规范与取舍说明、移除 `LocalisationAiMatrixTest.runValidDatasetTest` 默认 `dataset` 并确立在线分层抽样边界、以及确认 `B1`–`B7` 与 `C1-3`/`C1-4` 现行实现并补齐 `ParadoxParameterSupportFactoryTest` 裸字符串回归用例；`A6 & A7` 拆出本 ADR 另行推进，`A9` 随后补齐对齐，`C2` 维持原 `TODO [review]` 注释留待远期重构），并随后依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 第 4 节定案完成第二轮待评估项收尾落地（修复 `ParadoxParameterSupportFactory` 脚本值管道符引号偏移与前置插值坐标、修复 `JsonService.resolveFormat` 非美化缩进异常、在 `ParadoxIdentifierNode.Reference` KDoc 留痕定义引用契约、并在 `ParadoxExpressionService.getExpressionOffset` 补充不绑定专题标签的 `TODO [review]` 注释）。
 
 - **第 3 部分生产修复提交（刚合入且尚未经过独立复核，优先集中过目）**：
   - `fa209e82a6`：`ParadoxScopeService`、`ParadoxDefinitionInferredScopeContextProviders`、`ParadoxMergedIndexOptimizers`、`CwtConfigVisitorManager`、`CwtExpandableConfigAttributesEvaluator` 与 `CwtDeclarationConfigAttributesEvaluator`。
@@ -257,16 +255,11 @@
 - **第 1 部分生产修复提交（已推送并经 CI 验证，按需回看）**：
   - `6e73550641`、`a338306232`、`8c051fdccf`、`1d266164ed`、`b6b4afa112`、`455abc0027`、`668679c8df`、`359fa74a24`。
 
-### 7.2 后续清理、测试数据整理与性能优化
+### 7.2 测试数据整理与门控策略收敛
 
-- **杂项后续清理**：由维护者在人工审查期间一并处理零散的代码细节、注释与局部结构微调。
-- **少数测试数据整理**：由维护者手工梳理与清理少数既有冗余或非核心测试数据文件。
-- **`syntaxHighlighter` 清理与优化（已于 `2026-12-17` 落地）**：已通过专题改造完成（参见 [syntax-highlighter-optimization-v3.1.1.md](syntax-highlighter-optimization-v3.1.1.md)），新增 `TokenHighlightsBuilder` 并将四门语言 `*SyntaxHighlighter` 统一重构为静态 `Constants.ATTRIBUTES` `.optimized()` 查表，移除全部 4 个 `*HighlighterColorSets.kt` 并补充单测与冒烟测试。
-
-### 7.3 版本收尾与发版检查
-
-- **清理 `CHANGELOG.md`**：考虑到本版本积累了大量伴随修复的 BUG 条目，留待正式收尾前统一精简归并双语条目，并核对勾选第 23–24 行的测试数据与测试用例完成状态。
-- **更新 `roadmap/v3.1.1.md` 与正式发版**：确认上述收尾项全部落地、运行全量检查与构建验证通过后，合入 `master` 并创建 `v3.1.1` 正式版 Release。
+- **既有测试数据修订**：已完成 `issues/385`、`features/index/grimoires` 等既有测试数据文件梳理与对应测试同步（`b78f0a24db`、`8e67ec143f`）。
+- **`A9` 本地化 AI 测试数据集对齐**：已扩充 `hoi4_localisation` 与 `vic3_localisation` 的支撑脚本、CWT 规则与本地化语料规模并补齐上下文验证，与 `stellaris_localisation` 对齐（`8329a41eb8`）。
+- **测试假设默认策略收敛**：已调整 `ChronicleAssume` 与 `ChronicleCapabilities.Test` 的默认条件假设策略，并同步更新 `testing.md` 与本地/CI 运行配置（`d22e96ece0`）。
 
 ---
 
@@ -286,4 +279,4 @@
 - `2026-12-13`：按阶段性盘点与收尾交接需要全面重整本 ADR——补齐第 1–4 节关于第 2、第 3 部分基线与选定推进范围的更新，将原冗长的第 5 节 Phase 7 按阶段拆分扩展为 Phase 7–12，把“后续评估与改进”升格为独立第 6 节并按第 1–3 部分划分小节，单列第 7 节汇总“后续修订”（含全部生产代码修复提交清单）、“后续清理与 `syntaxHighlighter` 优化”及“版本收尾”，并核正第 3 部分 `features/scope_service/` 夹具路径与 `45` 类 / `278` 个新增用例统计。
 - `2026-12-17`：依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节维护者定案完成 `TODO [review]` 审查项集中落地，更新第 6.1 节 `isLocalisationLocaleLike` 解决结论、Phase 12 与第 7.1 节定案摘要——实施 `A1`–`A5`、`A8`、`A10`、`C1-1`、`C1-2` 与 `C1-5`，确认保留 `B1`–`B7` 与 `C1-3`/`C1-4` 现行实现并补齐回归断言，将已决审查注释转化为多行 `NOTE 3.1.1` 备忘注释，同时明确 `A6 & A7`、`A9` 与 `C2` 暂缓或留待后续专题迭代推进。
 - `2026-12-17`：依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 第 4 节维护者定案完成全部待评估项处置与等级 A/B/C 首轮落地，更新第 6.2、6.3 节、Phase 12 与第 7.1 节——落地核心 1a（`ParadoxParameterSupportFactory.kt` 管道符引号偏移与前置插值基准偏移修复及边界/处理器回归测试）与 AI ADR #4（`JsonService.resolveFormat` `prettyPrintIndent` 条件守卫及非美化往返测试），在 `ParadoxIdentifierNode.Reference` 补充核心 1b 平台契约 `NOTE 3.1.1` 并归档确认第 2 部分门控/UI/`ep/` 等等级 B 边界，并在 `ParadoxExpressionService.getExpressionOffset` 补充不绑定专题标签的多行 `TODO [review]` 注释标记核心 1c 留待后续版本推进。
-- `2026-12-17`：完成 `syntaxHighlighter` 查表化清理与优化专题（`A6 & A7`），更新状态行、Phase 12 与第 7.2 节——新增 `TokenHighlightsBuilder` 及 `TokenHighlightsBuilderTest`，将四门语言 `*SyntaxHighlighter` 改为 `Constants.ATTRIBUTES` 查表并附单行 `NOTE 3.1.1`，删除 4 个 `*HighlighterColorSets.kt` 并补充 4 个 `*SyntaxHighlighterTest` 冒烟测试（详见 [syntax-highlighter-optimization-v3.1.1.md](syntax-highlighter-optimization-v3.1.1.md)）。
+- `2026-12-18`：清理本 ADR 中不属于测试体系治理与覆盖度提升范围的任务与待办项（移除 `syntaxHighlighter` 专题优化、杂项生产代码清理及版本收尾与发版任务），同步记录已落地的既有测试数据修订（`b78f0a24db`、`8e67ec143f`）、`A9` `hoi4`/`vic3` 本地化测试数据集扩充（`8329a41eb8`）及测试假设默认策略调整（`d22e96ece0`）。
