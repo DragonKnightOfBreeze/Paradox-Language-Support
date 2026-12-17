@@ -51,6 +51,7 @@ interface ParadoxExpression {
     val type: ParadoxExpressionType
     val role: ParadoxExpressionRole
 
+    fun isLiteral(): Boolean
     fun isScalar(): Boolean
     fun isBoolean(): Boolean
     fun isInt(): Boolean
@@ -128,12 +129,12 @@ private sealed class ParadoxExpressionBase : ParadoxExpression {
     // 3.0.1 optimize: cache status
     // 3.0.1 optimize: use more memory-friendly lazy property
 
-    private inline val int: Boolean // region by lazy { computeInt() }
-        get() = LazyValue.ofBoolean({ _int }, { _int = it }) { computeInt() }
-    @Volatile private var _int = LazyValue.UNINITIALIZED_BOOLEAN // endregion
-    private inline val float: Boolean // region by lazy { computeFloat() }
-        get() = LazyValue.ofBoolean({ _float }, { _float = it }) { computeFloat() }
-    @Volatile private var _float = LazyValue.UNINITIALIZED_BOOLEAN // endregion
+    val matchInt: Boolean // region by lazy { computeMatchInt() }
+        get() = LazyValue.ofBoolean({ _matchInt }, { _matchInt = it }) { computeMatchInt() }
+    @Volatile private var _matchInt = LazyValue.UNINITIALIZED_BOOLEAN // endregion
+    val matchFloat: Boolean // region by lazy { computeMatchFloat() }
+        get() = LazyValue.ofBoolean({ _matchFloat }, { _matchFloat = it }) { computeMatchFloat() }
+    @Volatile private var _matchFloat = LazyValue.UNINITIALIZED_BOOLEAN // endregion
     private inline val parameterized: Boolean // region by lazy { computeParameterized() }
         get() = LazyValue.ofBoolean({ _parameterized }, { _parameterized = it }) { computeParameterized() }
     @Volatile private var _parameterized = LazyValue.UNINITIALIZED_BOOLEAN // endregion
@@ -147,26 +148,12 @@ private sealed class ParadoxExpressionBase : ParadoxExpression {
         get() = LazyValue.of({ _regex }, { _regex = it }) { computeRegex() }
     @Volatile private var _regex: Regex? = null // endregion
 
-    private fun computeScalar(): Boolean {
-        return when {
-            role == ParadoxExpressionRole.Key -> true // key -> ok
-            type.isLenientBooleanLiteral() -> true // boolean -> sadly, also ok for compatibility
-            type.isLenientNumberLiteral() -> true // number -> ok according to vanilla game files
-            type.isLenientStringLiteral() -> true // unquoted/quoted string -> ok
-            else -> false
-        }
+    private fun computeMatchInt(): Boolean{
+        return TextMatcher.matchesInt(value)
     }
 
-    private fun computeBoolean(): Boolean {
-        return type.isLenientBooleanLiteral()
-    }
-
-    private fun computeInt(): Boolean {
-        return type.isLenientInt() || TextMatcher.matchesInt(value)
-    }
-
-    private fun computeFloat(): Boolean {
-        return type.isLenientFloat() || TextMatcher.matchesFloat(value)
+    private fun computeMatchFloat(): Boolean{
+        return TextMatcher.matchesFloat(value)
     }
 
     private fun computeParameterized(): Boolean {
@@ -185,15 +172,18 @@ private sealed class ParadoxExpressionBase : ParadoxExpression {
         return ParadoxExpressionManager.toRegex(value)
     }
 
-    override fun isScalar(): Boolean = computeScalar()
-    override fun isBoolean(): Boolean = computeBoolean()
-    override fun isInt(): Boolean = int
-    override fun isFloat(): Boolean = float
+    override fun isLiteral(): Boolean = type.isLenientLiteral()
+    override fun isScalar(): Boolean = type.isLenientScalar()
+    override fun isBoolean(): Boolean = type.isLenientBoolean()
+    override fun isInt(): Boolean = type.isLenientInt() || matchInt
+    override fun isFloat(): Boolean = type.isLenientFloat() || matchFloat
     override fun isParameterized(): Boolean = parameterized
     override fun isFullParameterized(): Boolean = fullParameterized
     override fun isFullParameterizedWithLeadingUnary(): Boolean = fullParameterizedWithLeadingUnary
 
-    override fun matchesRegex(input: String): Boolean = regex.matches(input)
+    override fun matchesRegex(input: String): Boolean {
+        return regex.matches(input)
+    }
 
     override fun matchesConstant(input: String): Boolean {
         // 如果表达式未用引号括起，不能用来匹配布尔关键字

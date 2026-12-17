@@ -16,7 +16,7 @@ abstract class ParadoxCoreCsvExpressionMatcher : ParadoxCsvExpressionMatcher {
 
         override fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression): ParadoxMatchResult {
             // can be an int or float here (e.g., for <technology_tier>)
-            if (!context.expression.type.isLenientNumberOrStringLiteral()) return ParadoxMatchResult.NotMatch
+            if (!context.expression.type.isLenientStringOrNumberLiteral()) return ParadoxMatchResult.NotMatch
             val value = context.expression.value
             // if (!value.isParameterAwareIdentifier(".-")) return ParadoxMatchResult.NotMatch // #369 can also be any string literals
             return ParadoxMatchResultFactory.forDefinition(context.element, context.project, value, configExpression)

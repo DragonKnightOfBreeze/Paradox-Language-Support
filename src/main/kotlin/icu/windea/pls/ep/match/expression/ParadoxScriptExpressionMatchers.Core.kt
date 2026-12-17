@@ -20,7 +20,7 @@ abstract class ParadoxCoreScriptExpressionMatcher : ParadoxScriptExpressionMatch
 
         override fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression, config: CwtConfig<*>?): ParadoxMatchResult {
             // can be an int or float here (e.g., for <technology_tier>)
-            if (!context.expression.type.isLenientNumberOrStringLiteral()) return ParadoxMatchResult.NotMatch
+            if (!context.expression.type.isLenientStringOrNumberLiteral()) return ParadoxMatchResult.NotMatch
             if (context.expression.isParameterized()) return ParadoxMatchResult.ParameterizedMatch
             val value = context.expression.value
             // if (!value.isIdentifier(".-")) return ParadoxMatchResult.NotMatch // #369 can also be any string literals
@@ -310,7 +310,7 @@ abstract class ParadoxCoreScriptExpressionMatcher : ParadoxScriptExpressionMatch
         override fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression, config: CwtConfig<*>?): ParadoxMatchResult {
             // 匹配参数名（即使对应的定义声明中不存在对应名字的参数，也可以匹配）
             // 3.0.3 必须形如标识符（不允许带参数）
-            if (!context.expression.type.isLenientNumberOrStringLiteral()) return ParadoxMatchResult.NotMatch
+            if (!context.expression.type.isLenientStringOrNumberLiteral()) return ParadoxMatchResult.NotMatch
             if (context.expression.isParameterized()) return ParadoxMatchResult.NotMatch
             val value = context.expression.value
             if (!value.isIdentifier()) return ParadoxMatchResult.NotMatch
@@ -336,7 +336,7 @@ abstract class ParadoxCoreScriptExpressionMatcher : ParadoxScriptExpressionMatch
         override fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression, config: CwtConfig<*>?): ParadoxMatchResult {
             // 匹配本地化参数名（即使对应的定义声明中不存在对应名字的参数，也可以匹配）
             // 3.0.3 必须形如标识符（可以带参数）
-            if (!context.expression.type.isLenientNumberOrStringLiteral()) return ParadoxMatchResult.NotMatch
+            if (!context.expression.type.isLenientStringOrNumberLiteral()) return ParadoxMatchResult.NotMatch
             if (context.expression.isParameterized()) return ParadoxMatchResult.ParameterizedMatch
             val value = context.expression.value
             if (!value.isIdentifier(".-'")) return ParadoxMatchResult.NotMatch
