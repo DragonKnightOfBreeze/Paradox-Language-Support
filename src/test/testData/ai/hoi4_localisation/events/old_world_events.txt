@@ -8,6 +8,10 @@ country_event = {
     option = {
         name = old_world.1.a
     }
+
+    option = {
+        name = old_world.1.b
+    }
 }
 
 news_event = {

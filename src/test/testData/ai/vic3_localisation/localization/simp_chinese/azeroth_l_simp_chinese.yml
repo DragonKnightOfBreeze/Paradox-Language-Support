@@ -1,9 +1,36 @@
 l_simp_chinese:
- concept_stormwind_charter:0 "暴风城皇家宪章"
- concept_stormwind_charter_desc:0 "统一艾尔文行会关税与港口特许权的行政法令。"
- concept_sunwell_tribute:0 "太阳之井奥术贡赋"
- concept_sunwell_tribute_desc:0 "维系银月城魔导师议会运转的定期魔网税赋。"
- azeroth_sunwell_edict:0 "银月城通行协定"
+ # === Group 1: Contiguous Prefix Aggregation & Neighbor Window ===
+ azeroth_intro:0 "暴风王国财政部简报"
  azeroth_silvermoon_dispatch:0 "#v 皇家敕令：#![Concept('concept_stormwind_charter', '$azeroth_sunwell_edict|q$')]向港口行会征收@gold! $VALUE|+0$。"
  azeroth_dalaran_charter:0 "议会在保留[Concept('concept_sunwell_tribute', '太阳之井贡赋')]与@influence!外交影响的同时，维系#high $azeroth_sunwell_edict$#!。"
- azeroth_karazhan_ledger:0 "保持星界账簿平衡，不得擅改#v [concept_stormwind_charter]#!关税条款。"
+ azeroth_charter_desc:0 "协调艾尔文港口关税与[Concept('concept_kirin_tor_concord', '肯瑞托协定')]奥术津贴。"
+ azeroth_charter_tt:0 "#v 宪章提示：#![concept_stormwind_charter]下的$COUNT|G$名港务特使可提供@authority!。"
+ azeroth_charter_effects:0 "提升行会关税效率并稳定艾尔文海上贸易。"
+ azeroth_charter_warning:0 "王室国库审计权尚未颁布。"
+
+ # === Group 2: Dotted Namespaces & Cascade Parameter / Concept Resolution ===
+ azeroth.1.t:0 "来自$azeroth_relay_hop1|G$的驿传账簿"
+ azeroth.1.d:0 "在[Concept('concept_kirin_tor_concord', '肯瑞托协定')]生效期间，魔网贡赋达到$@sunwell_mana_quota$单位，并伴随$UNRESOLVED_RUNTIME$。"
+ azeroth.1.a:0 "批准银港关税条例。"
+ azeroth.1.b:0 "派遣$azeroth_envoy_title$前往[GetPlayer.GetName]稽核账目。"
+ azeroth.2.t:0 "达拉然商业枢密会议"
+ azeroth.2.d:0 "依据[Concept('concept_sunwell_tribute', '太阳之井贡赋')]账册，执政官报告$azeroth_cycle_a$与$azeroth_self_loop$出现异常波动。"
+ azeroth.2.a:0 "核查卡拉赞魔网海关。"
+
+ # === Group 3: Multi-Type Interleaving & Heterogeneous Prefixes ===
+ law_kirin_tor_charter:0 "肯瑞托奥术宪章"
+ decree_arcane_census:0 "奥术行会普查"
+ building_arcane_sanctum:0 "奥术圣所"
+ institution_silver_hand:0 "白银之手骑士团"
+ je_sunwell_restoration:0 "太阳之井复兴"
+ ironforge_mint_alert:0 "铁炉堡皇家铸币局报告：$COUNT|G$批金锭已放行运往暴风城。"
+ law_kirin_tor_charter_desc:0 "#high 授予紫罗兰城堡执政官对市政魔网蒸馏厂与各行会大厅的特许监管权。#!"
+ building_arcane_sanctum_desc:0 "将受控魔网能量导引入达拉然工坊与沿海灯塔信标。"
+
+ # === Group 4: Long Text, Escape Boundaries, Non-Processable & Memory Anchors ===
+ institution_silver_hand_desc:0 "协调圣光大教堂圣骑士团守护艾尔文大道与乡村教区治安。"
+ decree_arcane_census_desc:0 "财政指令：面向[GetPlayer.GetName]严格执行\"行会税率标准化条例\"。暴风城王室审计官持续核验港口货栈账簿、核对银月城魔网贡赋凭单、审查铁炉堡蒸汽列车货运清单、同步库尔提拉斯海运保险特许状，并在不中断艾尔文谷仓补贴拨付的前提下核查达拉然商帮印信与各省市集流通银币储备，确保各地商路在寒冬粮荒期间维持稳健清偿能力，同时向王室财政部呈交季度盘库核验报告。"
+ azeroth_karazhan_ledger:0 "星界账簿：\"麦迪文高塔印信已核验\"。\n第二行：保持全部账簿平衡，不得擅改#v [concept_stormwind_charter]#!关税条款。"
+ kul_tiras_icon_only_marker:0 "@gold!$STORMWIND_TAX_YIELD$"
+ lordaeron_diplomatic_note:0 "洛丹伦商务特使已批准[Concept('concept_stormwind_charter', '暴风城皇家宪章')]条文。"
+ azeroth_outro:0 "王室账簿录载结束。"

@@ -1,9 +1,36 @@
 l_english:
- concept_stormwind_charter:0 "Stormwind Royal Charter"
- concept_stormwind_charter_desc:0 "An administrative decree harmonizing guild tariffs across Elwynn."
- concept_sunwell_tribute:0 "Sunwell Arcane Tribute"
- concept_sunwell_tribute_desc:0 "A recurring mana tithe supporting Silvermoon magistri."
- azeroth_sunwell_edict:0 "Silvermoon Transit Accord"
+ # === Group 1: Contiguous Prefix Aggregation & Neighbor Window ===
+ azeroth_intro:0 "Kingdom of Stormwind Exchequer Bulletin"
  azeroth_silvermoon_dispatch:0 "#v Royal Decree:#! [Concept('concept_stormwind_charter', '$azeroth_sunwell_edict|q$')] levies @gold! $VALUE|+0$ from port guilds."
  azeroth_dalaran_charter:0 "Councils uphold #high $azeroth_sunwell_edict$#! alongside [Concept('concept_sunwell_tribute', 'Sunwell Tribute')] and @influence! diplomacy."
- azeroth_karazhan_ledger:0 "Keep all astral ledgers balanced without altering #v [concept_stormwind_charter]#! tariffs."
+ azeroth_charter_desc:0 "Harmonizes Elwynn customs tariffs with [Concept('concept_kirin_tor_concord', 'Kirin Tor Concord')] arcane stipends."
+ azeroth_charter_tt:0 "#v Charter Notice:#! $COUNT|G$ port envoys generate @authority! under [concept_stormwind_charter]."
+ azeroth_charter_effects:0 "Increases guild customs efficiency and stabilizes Elwynn maritime trade."
+ azeroth_charter_warning:0 "Crown treasury audit authority is not yet enacted."
+
+ # === Group 2: Dotted Namespaces & Cascade Parameter / Concept Resolution ===
+ azeroth.1.t:0 "Courier Ledger from $azeroth_relay_hop1|G$"
+ azeroth.1.d:0 "While [Concept('concept_kirin_tor_concord', 'Kirin Tor Concord')] remains enacted, mana tribute reaches $@sunwell_mana_quota$ units alongside $UNRESOLVED_RUNTIME$."
+ azeroth.1.a:0 "Ratify the silver harbor tariff."
+ azeroth.1.b:0 "Dispatch $azeroth_envoy_title$ to audit [GetPlayer.GetName]."
+ azeroth.2.t:0 "Dalaran Trade Conclave"
+ azeroth.2.d:0 "Per [Concept('concept_sunwell_tribute', 'Sunwell Tribute')] ledgers, magistrates report irregularities in $azeroth_cycle_a$ and $azeroth_self_loop$."
+ azeroth.2.a:0 "Audit the Karazhan leyline customs."
+
+ # === Group 3: Multi-Type Interleaving & Heterogeneous Prefixes ===
+ law_kirin_tor_charter:0 "Kirin Tor Arcane Charter"
+ decree_arcane_census:0 "Arcane Guild Census"
+ building_arcane_sanctum:0 "Arcane Sanctum"
+ institution_silver_hand:0 "Order of the Silver Hand"
+ je_sunwell_restoration:0 "Restoration of the Sunwell"
+ ironforge_mint_alert:0 "Ironforge Royal Mint reports $COUNT|G$ gold bullion shipments cleared for Stormwind."
+ law_kirin_tor_charter_desc:0 "#high Grants Violet Citadel magistrates chartered oversight over municipal mana distilleries and guild halls.#!"
+ building_arcane_sanctum_desc:0 "Channels regulated leyline currents into Dalaran workshops and coastal lighthouse beacons."
+
+ # === Group 4: Long Text, Escape Boundaries, Non-Processable & Memory Anchors ===
+ institution_silver_hand_desc:0 "Coordinates cathedral paladins in safeguarding Elwynn highways and rural parishes."
+ decree_arcane_census_desc:0 "Treasury Directive: \"Standardize guild tariff schedules\" across [GetPlayer.GetName]. Stormwind royal auditors continuously inspect Harbor Warehouse ledgers, reconcile Silvermoon mana tithe vouchers, audit Ironforge steam-tram freight manifests, synchronize Kul Tiras maritime insurance charters, and verify Dalaran merchant guild seals without halting Elwynn granary subsidy disbursements, keeping provincial markets solvent through winter shortages and submitting quarterly exchequer reports."
+ azeroth_karazhan_ledger:0 "Astral Ledger: \"Medivh tower seal verified\".\nLine two: Keep all ledgers balanced without altering #v [concept_stormwind_charter]#! tariffs."
+ kul_tiras_icon_only_marker:0 "@gold!$STORMWIND_TAX_YIELD$"
+ lordaeron_diplomatic_note:0 "The Lordaeron trade envoy has ratified [Concept('concept_stormwind_charter', 'Stormwind Royal Charter')] clauses."
+ azeroth_outro:0 "End of royal ledger."

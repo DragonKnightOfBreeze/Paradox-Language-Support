@@ -5,6 +5,65 @@ types = {
         localisation = {
             ## required
             name = "$"
+            desc = "$_desc"
+        }
+    }
+
+    type[decree] = {
+        path = "game/common/decrees"
+        path_extension = .txt
+        localisation = {
+            ## required
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+
+    type[law] = {
+        path = "game/common/laws"
+        path_extension = .txt
+        localisation = {
+            ## required
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+
+    type[building] = {
+        path = "game/common/buildings"
+        path_extension = .txt
+        localisation = {
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+
+    type[institution] = {
+        path = "game/common/institutions"
+        path_extension = .txt
+        localisation = {
+            ## required
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+
+    type[journal_entry] = {
+        path = "game/common/journal_entries"
+        path_extension = .txt
+        localisation = {
+            ## required
+            name = "$"
+            reason = "$_reason"
+        }
+    }
+
+    type[event] = {
+        path = "game/events"
+        path_extension = .txt
+        localisation = {
+            title = title
+            desc = desc
         }
     }
 }
@@ -12,6 +71,46 @@ types = {
 game_concept = {
     ## cardinality = 0..1
     shown_in_encyclopedia = bool
+}
+
+decree = {
+    ## cardinality = 0..1
+    cost = int
+}
+
+law = {
+    ## cardinality = 0..1
+    progressiveness = int
+}
+
+building = {
+    ## cardinality = 0..1
+    buildable = bool
+    ## cardinality = 0..1
+    expandable = bool
+}
+
+institution = {
+    ## cardinality = 0..1
+    icon = scalar
+}
+
+journal_entry = {
+    ## cardinality = 0..1
+    highlight = bool
+}
+
+event = {
+    ## cardinality = 0..1
+    type = scalar
+    ## cardinality = 0..1
+    title = localisation
+    ## cardinality = 0..1
+    desc = localisation
+    ## cardinality = 0..inf
+    option = {
+        name = localisation
+    }
 }
 
 localisation_links = {
@@ -28,4 +127,9 @@ localisation_links = {
         data_source = localisation
         prefix = Concept
     }
+}
+
+localisation_commands = {
+    GetPlayer = any
+    GetName = any
 }

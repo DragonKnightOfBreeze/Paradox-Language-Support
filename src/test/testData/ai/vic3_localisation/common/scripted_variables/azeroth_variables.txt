@@ -1,0 +1,2 @@
+@sunwell_mana_quota = 450
+@stormwind_tariff_rate = 12

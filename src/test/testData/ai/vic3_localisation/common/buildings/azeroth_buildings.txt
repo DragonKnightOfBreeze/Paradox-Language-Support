@@ -1,0 +1,4 @@
+building_arcane_sanctum = {
+    buildable = yes
+    expandable = yes
+}

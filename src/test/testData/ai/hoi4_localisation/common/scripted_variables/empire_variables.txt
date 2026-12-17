@@ -1,0 +1,2 @@
+@reikland_cannon_quota = 48
+@altdorf_garrison_cap = 12000

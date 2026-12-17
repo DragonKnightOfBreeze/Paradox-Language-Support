@@ -1,0 +1,6 @@
+l_japanese:
+ # Partial third-language references covering selected keys from Group 1 and Group 2
+ emp_reikland_muster:0 "ライクランドの軍旗を集結せよ"
+ emp_sigmar_cathedral_tt:0 "§Y警告§!：アルトドルフの鐘楼は[Root.GetName]守備隊に£army_experience£$COUNT|G$の決意を与える。"
+ old_world.1.t:0 "$old_world_relay_hop1|G$からの急報"
+ old_world.1.d:0 "ヌルンの蒸気鋳造所は£command_power£$emp_imperial_decree_term$に基づき[From.GetNameDef]へ$@reikland_cannon_quota$門の野砲を引き渡した。$UNRESOLVED_RUNTIME$も伴う。"

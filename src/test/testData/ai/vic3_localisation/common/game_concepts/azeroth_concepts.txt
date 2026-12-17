@@ -5,3 +5,7 @@ concept_stormwind_charter = {
 concept_sunwell_tribute = {
     shown_in_encyclopedia = yes
 }
+
+concept_kirin_tor_concord = {
+    shown_in_encyclopedia = yes
+}

@@ -1,0 +1,6 @@
+technologies = {
+    tech_steam_tank = {
+        research_cost = 2.0
+        start_year = 1939
+    }
+}

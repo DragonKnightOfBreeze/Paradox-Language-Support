@@ -170,16 +170,52 @@ object AiTestDatasets {
         gameType = ParadoxGameType.Hoi4,
         supportFiles = listOf(
             DatasetFileSpec(
+                sourceRelPath = "ai/hoi4_localisation/common/scripted_variables/empire_variables.txt",
+                projectRelPath = "common/scripted_variables/empire_variables.txt",
+            ),
+            DatasetFileSpec(
                 sourceRelPath = "ai/hoi4_localisation/common/national_focus/altdorf_focuses.txt",
                 projectRelPath = "common/national_focus/altdorf_focuses.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/hoi4_localisation/common/ideas/empire_ideas.txt",
+                projectRelPath = "common/ideas/empire_ideas.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/hoi4_localisation/common/decisions/empire_decisions.txt",
+                projectRelPath = "common/decisions/empire_decisions.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/hoi4_localisation/common/characters/empire_characters.txt",
+                projectRelPath = "common/characters/empire_characters.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/hoi4_localisation/common/country_leader/empire_traits.txt",
+                projectRelPath = "common/country_leader/empire_traits.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/hoi4_localisation/common/technologies/empire_techs.txt",
+                projectRelPath = "common/technologies/empire_techs.txt",
             ),
             DatasetFileSpec(
                 sourceRelPath = "ai/hoi4_localisation/events/old_world_events.txt",
                 projectRelPath = "events/old_world_events.txt",
             ),
             DatasetFileSpec(
+                sourceRelPath = "ai/hoi4_localisation/localisation/english/old_world_references_l_english.yml",
+                projectRelPath = "localisation/english/old_world_references_l_english.yml",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/hoi4_localisation/localisation/simp_chinese/old_world_references_l_simp_chinese.yml",
+                projectRelPath = "localisation/simp_chinese/old_world_references_l_simp_chinese.yml",
+            ),
+            DatasetFileSpec(
                 sourceRelPath = "ai/hoi4_localisation/localisation/english/old_world_l_english.yml",
                 projectRelPath = "localisation/english/old_world_l_english.yml",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/hoi4_localisation/localisation/japanese/old_world_l_japanese.yml",
+                projectRelPath = "localisation/japanese/old_world_l_japanese.yml",
             ),
         ),
         targetFile = DatasetFileSpec(
@@ -190,6 +226,7 @@ object AiTestDatasets {
         targetLocaleId = ParadoxLocaleManager.ID_FALLBACK,
         sampleLimit = 4,
         expectedRichTextFeatures = setOf(
+            LocalisationAiRichTextFeature.COLORFUL_TEXT,
             LocalisationAiRichTextFeature.PARAMETER,
             LocalisationAiRichTextFeature.COMMAND,
             LocalisationAiRichTextFeature.ICON,
@@ -203,12 +240,52 @@ object AiTestDatasets {
         gameType = ParadoxGameType.Vic3,
         supportFiles = listOf(
             DatasetFileSpec(
+                sourceRelPath = "ai/vic3_localisation/common/scripted_variables/azeroth_variables.txt",
+                projectRelPath = "common/scripted_variables/azeroth_variables.txt",
+            ),
+            DatasetFileSpec(
                 sourceRelPath = "ai/vic3_localisation/common/game_concepts/azeroth_concepts.txt",
                 projectRelPath = "common/game_concepts/azeroth_concepts.txt",
             ),
             DatasetFileSpec(
+                sourceRelPath = "ai/vic3_localisation/common/decrees/azeroth_decrees.txt",
+                projectRelPath = "common/decrees/azeroth_decrees.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/vic3_localisation/common/laws/azeroth_laws.txt",
+                projectRelPath = "common/laws/azeroth_laws.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/vic3_localisation/common/buildings/azeroth_buildings.txt",
+                projectRelPath = "common/buildings/azeroth_buildings.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/vic3_localisation/common/institutions/azeroth_institutions.txt",
+                projectRelPath = "common/institutions/azeroth_institutions.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/vic3_localisation/common/journal_entries/azeroth_journal_entries.txt",
+                projectRelPath = "common/journal_entries/azeroth_journal_entries.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/vic3_localisation/events/azeroth_events.txt",
+                projectRelPath = "events/azeroth_events.txt",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/vic3_localisation/localization/english/azeroth_references_l_english.yml",
+                projectRelPath = "localization/english/azeroth_references_l_english.yml",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/vic3_localisation/localization/simp_chinese/azeroth_references_l_simp_chinese.yml",
+                projectRelPath = "localization/simp_chinese/azeroth_references_l_simp_chinese.yml",
+            ),
+            DatasetFileSpec(
                 sourceRelPath = "ai/vic3_localisation/localization/english/azeroth_l_english.yml",
                 projectRelPath = "localization/english/azeroth_l_english.yml",
+            ),
+            DatasetFileSpec(
+                sourceRelPath = "ai/vic3_localisation/localization/japanese/azeroth_l_japanese.yml",
+                projectRelPath = "localization/japanese/azeroth_l_japanese.yml",
             ),
         ),
         targetFile = DatasetFileSpec(

@@ -1,12 +1,36 @@
 l_english:
- emp_imperial_decree_term:0 "Reikland Martial Writ"
+ # === Group 1: Contiguous Prefix Aggregation & Neighbor Window ===
+ emp_intro:0 "Imperial War Council Bulletin"
  emp_reikland_muster:0 "Muster the Reikland Banners"
  emp_reikland_muster_desc:0 "By $emp_imperial_decree_term|Y$, [Root.GetName] summons state regiments along the Reik."
- emp_sigmar_cathedral:0 "fortress Cathedral of Altdorf"
- emp_sigmar_cathedral_desc:0 "Bell towers above Altdorf steel the garrison against Chaos incursions."
- old_world.1.t:0 "Dispatches from Nuln"
- old_world.1.d:0 "Steam-forges in Nuln deliver $COUNT|G$ field cannons to [From.GetNameDef] under £command_power£$emp_imperial_decree_term$."
+ emp_sigmar_cathedral:0 "Fortress Cathedral of Altdorf"
+ emp_sigmar_cathedral_tt:0 "§YWarning§!: Bell towers above Altdorf steel [Root.GetName] garrisons with £army_experience£$COUNT|G$ resolve against Chaos incursions."
+ emp_electoral_effects:0 "Increases Electoral Guard mobilization speed and fortifies Reikland supply lines."
+ emp_electoral_warning:0 "Imperial Marshal emergency command is not yet ratified."
+
+ # === Group 2: Dotted Namespaces & Cascade Parameter / Scripted Variable Resolution ===
+ old_world.1.t:0 "Dispatches from $old_world_relay_hop1|G$"
+ old_world.1.d:0 "Steam-forges in Nuln deliver $@reikland_cannon_quota$ field cannons to [From.GetNameDef] under £command_power£$emp_imperial_decree_term$ alongside $UNRESOLVED_RUNTIME$."
  old_world.1.a:0 "Issue the artillery charter."
+ old_world.1.b:0 "Dispatch $old_world_envoy_title$ to inspect [Root.GetName]."
  old_world.2.t:0 "Siege Banners Raised Across the Old World"
- old_world.2.d:0 "Heralds ride from Altdorf to Kislev as border provinces fortify mountain passes."
- old_world.2.a:0 "Hold the passes."
+ old_world.2.d:0 "Heralds ride from Altdorf to Kislev, tracking $old_world_cycle_a$ and $old_world_self_loop$ along mountain passes."
+ old_world.2.a:0 "Hold the mountain passes."
+
+ # === Group 3: Multi-Type Interleaving & Heterogeneous Prefixes ===
+ trait_elector_statesman:0 "Elector Statesman"
+ idea_nuln_artillery_foundry:0 "Nuln Imperial Gunnery School"
+ decision_fortify_helmgart:0 "Fortify Helmgart Pass"
+ char_balthasar_gelt:0 "Balthasar Gelt"
+ tech_steam_tank:0 "Imperial Steam Tank"
+ kislev_ice_guard_alert:0 "Kislev Ice Guard reports $COUNT|G$ regiments holding the Praag crossing."
+ trait_elector_statesman_desc:0 "§LSteers imperial diplomacy among the Elector Counts while keeping provincial levies disciplined.§!"
+ decision_fortify_helmgart_desc:0 "Reinforces the Grey Mountains gateway against Bretonnian raids and greenskin warbands."
+
+ # === Group 4: Long Text, Escape Boundaries, Non-Processable & Memory Anchors ===
+ char_balthasar_gelt_desc:0 "Supreme Patriarch of the Colleges of Magic and master metallurgist of Altdorf."
+ idea_nuln_artillery_foundry_desc:0 "Ordnance Note: \"Maintain blackpowder supply quotas\" across [Root.GetName]. Nuln master gunsmiths continuously inspect Great Cannon barrels, calibrate experimental Helstorm Rocket Batteries, stockpile dry dwarf-forged shells along the Reikland river barges, synchronize Elector Count munitions manifests, and audit Imperial Engineers School blueprints without interrupting Altdorf bastion repairs, keeping frontier garrisons supplied through winter sieges and filing quarterly ordnance ledgers."
+ karaz_runesmith_ledger:0 "Dwarfen Ledger: \"Oath of Karaz-a-Karak sealed\".\nLine two: Forward the stamped [Root.GetName] muster roll to the Imperial Marshal."
+ reikland_icon_only_marker:0 "£command_power£$REIKLAND_GARRISON_COUNT$"
+ middenheim_diplomatic_note:0 "The Graf of Middenheim has endorsed the $emp_imperial_decree_term$ and dispatched White Wolf cavalry."
+ emp_outro:0 "End of imperial dispatch."
