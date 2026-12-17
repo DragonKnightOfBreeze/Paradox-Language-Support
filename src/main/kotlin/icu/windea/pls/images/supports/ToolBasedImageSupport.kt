@@ -31,8 +31,7 @@ class ToolBasedImageSupport : ImageSupport {
         // 3.0.5 fast return if necessary
         if (ImageIoService.copyIfSameFormat(path, targetPath, sourceFormat, targetFormat)) return true
         // implementation
-        // NOTE 3.1.1 保留扩展名的 `.part` 临时文件构造（已复用 `String.convertPath`）与原子移动/失败清理已统一上收到 `ImageService.doConvertImageFormat`，
-        // 此处同步移除文件末顶级扩展 `siblingTempPathWithExtension`，使 EP 实现保持无状态纯转换职责
+        // NOTE 3.1.1 `.part` 临时文件、原子移动落位及失败静默清理已统一上收到 `ImageService.doConvertImageFormat`，此处保持无状态纯转换实现
         return ImageToolService.getInstance().convertImageFormat(path, targetPath, sourceFormat, targetFormat)
     }
 }

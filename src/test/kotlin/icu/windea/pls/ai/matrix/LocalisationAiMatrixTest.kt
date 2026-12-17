@@ -202,9 +202,11 @@ class LocalisationAiMatrixTest : BasePlatformTestCase(), ChronicleTestScope {
     // endregion
 
     // TODO [review] 3.1.1 应继续补充 vic3 和 hoi4 的测试用例，使之数据量（关联脚本、包含的本地化条目数）与 stellaris 的对齐
-    // NOTE 3.1.1 移除 `runValidDatasetTest` 的默认 `dataset` 参数，要求全部调用方显式指定目标数据集，提高可读性并避免隐式绑定到 Stellaris。
+    // NOTE 3.1.1 移除 `runValidDatasetTest` 的默认 `dataset` 参数，
+    //  要求全部调用方显式指定目标数据集，提高可读性并避免隐式绑定某一数据集。
     // NOTE 3.1.1 在线矩阵采用分层抽样策略（主力渠道覆盖多数据集与翻译/润色双操作，其余渠道覆盖代表性冒烟组合），
-    // 不全量展开 `model × operation × dataset` 笛卡尔积以控制 API 费用、耗时与限流抖动；全量组合覆盖由离线测试 `LocalisationAiOfflineMatrixTest` 承担。
+    //  不全量展开 `model × operation × dataset` 笛卡尔积以控制 API 费用、耗时与限流抖动，
+    //  而全量组合覆盖由离线测试 `LocalisationAiOfflineMatrixTest` 承担。
 
     private fun runValidDatasetTest(
         target: AiProviderMatrixTarget,

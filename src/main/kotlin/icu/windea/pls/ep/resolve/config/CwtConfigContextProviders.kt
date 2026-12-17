@@ -236,27 +236,14 @@ class CwtParameterValueConfigContextProvider : CwtConfigContextProvider {
         // skip for roots
         return context.isRoot()
     }
-
-    override fun onConfigsRecursion(context: CwtConfigContext, resolvingStack: Collection<CwtConfigContext>) {
-        // NOTE 3.1.1 当内联脚本递归路径（如 `cycle_a -> cycle_b -> cycle_a`）在 `ParadoxConfigService.getConfigsForConfigContext`
-        // 的缓存键递归守卫处被直接截断时，不会再次进入 `getConfigs` 与 `ParadoxInlineScriptService.getInferredContextConfigsFromUsages`，
-        // 因此需由提供器自身在此回调中回溯 `resolvingStack` 并标记同表达式上下文的 `inlineScriptHasRecursion`。
-        val inlineScriptExpression = context.inlineScriptExpression ?: return
-        resolvingStack.forEach {
-            if (it.provider is CwtInlineScriptFileConfigContextProvider && it.inlineScriptExpression == inlineScriptExpression) {
-                it.inlineScriptHasRecursion = true
-            }
-        }
-        context.inlineScriptHasRecursion = true
-    }
 }
 
 /**
  * 提供内联脚本用法中的规则上下文。
  */
 class CwtInlineScriptUsageConfigContextProvider : CwtConfigContextProvider {
-    // 注意：内联脚本用法可以在定义声明之外
-    // 注意这里的 `fileInfo` 可以为 `null`（例如，在内联脚本参数的多行参数值中）
+    // NOTE 内联脚本用法可以在定义声明之外
+    // NOTE 这里的 `fileInfo` 可以为 `null`（例如，在内联脚本参数的多行参数值中）
 
     override fun getContext(configGroup: CwtConfigGroup, element: ParadoxScriptMember, file: PsiFile, memberRole: ParadoxMemberRole, memberPathFromFile: ParadoxMemberPath): CwtConfigContext? {
         if (memberPathFromFile.subPaths.noneFast { ParadoxInlineScriptManager.isMatched(it) }) return null // 要求当前位置相对于文件的成员路径中包含子路径 `inline_script`
@@ -306,7 +293,7 @@ class CwtInlineScriptUsageConfigContextProvider : CwtConfigContextProvider {
  * - 会将内联脚本内容内联到对应的调用处，然后再进行相关代码检查。
  */
 class CwtInlineScriptFileConfigContextProvider : CwtConfigContextProvider {
-    // 获取上下文规则后才能确定是否存在冲突以及是否存在递归
+    // NOTE 获取上下文规则后才能确定是否存在冲突以及是否存在递归
     // TODO 1.1.0+ 支持解析内联脚本文件中的定义声明
 
     override fun getContext(configGroup: CwtConfigGroup, element: ParadoxScriptMember, file: PsiFile, memberRole: ParadoxMemberRole, memberPathFromFile: ParadoxMemberPath): CwtConfigContext? {
@@ -361,11 +348,13 @@ class CwtInlineScriptFileConfigContextProvider : CwtConfigContextProvider {
 
     override fun onConfigsRecursion(context: CwtConfigContext, resolvingStack: Collection<CwtConfigContext>) {
         // NOTE 3.1.1 当内联脚本递归路径（如 `cycle_a -> cycle_b -> cycle_a`）在 `ParadoxConfigService.getConfigsForConfigContext`
-        // 的缓存键递归守卫处被直接截断时，不会再次进入 `getConfigs` 与 `ParadoxInlineScriptService.getInferredContextConfigsFromUsages`，
-        // 因此需由提供器自身在此回调中回溯 `resolvingStack` 并标记同表达式上下文的 `inlineScriptHasRecursion`。
+        //  的缓存键递归守卫处被直接截断时，不会再次进入 `getConfigs` 与 `ParadoxInlineScriptService.getInferredContextConfigsFromUsages`，
+        //  因此需由提供器自身在此回调中回溯 `resolvingStack` 并标记同表达式上下文的 `inlineScriptHasRecursion`。
+        // NOTE 3.1.1 只有 `CwtInlineScriptFileConfigContextProvider` 才会向 `context` 赋值 `inlineScriptExpression`，
+        //  因此应当只需在这里实现回调逻辑。
         val inlineScriptExpression = context.inlineScriptExpression ?: return
         resolvingStack.forEach {
-            if (it.provider is CwtInlineScriptFileConfigContextProvider && it.inlineScriptExpression == inlineScriptExpression) {
+            if (it.inlineScriptExpression == inlineScriptExpression) {
                 it.inlineScriptHasRecursion = true
             }
         }
@@ -438,18 +427,5 @@ class CwtDefinitionInjectionConfigContextProvider : CwtConfigContextProvider {
     override fun skipTooManyExpressionCheck(context: CwtConfigContext): Boolean {
         // skip for roots
         return context.isRoot()
-    }
-
-    override fun onConfigsRecursion(context: CwtConfigContext, resolvingStack: Collection<CwtConfigContext>) {
-        // NOTE 3.1.1 当内联脚本递归路径（如 `cycle_a -> cycle_b -> cycle_a`）在 `ParadoxConfigService.getConfigsForConfigContext`
-        // 的缓存键递归守卫处被直接截断时，不会再次进入 `getConfigs` 与 `ParadoxInlineScriptService.getInferredContextConfigsFromUsages`，
-        // 因此需由提供器自身在此回调中回溯 `resolvingStack` 并标记同表达式上下文的 `inlineScriptHasRecursion`。
-        val inlineScriptExpression = context.inlineScriptExpression ?: return
-        resolvingStack.forEach {
-            if (it.provider is CwtInlineScriptFileConfigContextProvider && it.inlineScriptExpression == inlineScriptExpression) {
-                it.inlineScriptHasRecursion = true
-            }
-        }
-        context.inlineScriptHasRecursion = true
     }
 }

@@ -82,9 +82,9 @@ class ImageService {
 
     private suspend fun doConvertImageFormat(path: Path, targetPath: Path, sourceFormat: String, targetFormat: String) {
         // NOTE 3.1.1 采用方案 1：将 `.part` 临时文件（保留目标扩展名以兼容 texconv、magick 等外部工具）、
-        // 原子移动落位（`moveToAtomically`）与失败静默清理（`deleteQuietly`）统一上收到 `ImageService.doConvertImageFormat`：
-        // 1. 使 `DefaultImageSupport` 与 `ToolBasedImageSupport` 保持无状态纯转换实现，消除各 EP 实现中重复的临时文件与清理逻辑（含顶级扩展 `siblingTempPathWithExtension`）；
-        // 2. 在公共 `@Service` 入口统一守护转换失败与无效空输出，避免破坏已存在的有效目标文件或残留半残产物。
+        //  原子移动落位（`moveToAtomically`）与失败静默清理（`deleteQuietly`）统一上收到 `ImageService.doConvertImageFormat`：
+        //  1. 使 `DefaultImageSupport` 与 `ToolBasedImageSupport` 保持无状态纯转换实现，消除各 EP 实现中重复的临时文件与清理逻辑。
+        //  2. 在公共 `@Service` 入口统一守护转换失败与无效空输出，避免破坏已存在的有效目标文件或残留半残产物。
         val partPath = resolvePartPath(targetPath)
         var converted = false
         var lastError: Exception? = null

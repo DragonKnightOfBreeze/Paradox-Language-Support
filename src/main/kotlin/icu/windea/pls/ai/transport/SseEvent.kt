@@ -72,11 +72,6 @@ class SseParser {
             "event" -> currentEvent = value
             "data" -> dataLines += value
             "id" -> if (!value.contains('\u0000')) currentId = value
-            // NOTE 3.1.1 WHATWG SSE 解析细则与两处工程取舍已在 `SseParser` KDoc 与 `lightweight-ai-module-v3.1.1.md` 第 6 节详述：
-            // 1. 遵循规范：首行可选剥离 `\uFEFF`、`trimEnd('\r')` 兼容 `CRLF`、`:` 注释行忽略、冒号后至多剥离 1 个空格、
-            //    无冒号行作空值字段、多行 `data:` 用 `\n` 拼接、`id:` 含 `\u0000` 忽略、`retry:` 仅接受非负十进制整数（否则保留原值）。
-            // 2. 工程取舍：`dispatch()` 派发后重置 `currentRetry = null`（使 `SseEvent.retry` 仅反映本帧显式下发值）；
-            //    `flush()` 在流 EOF 时主动冲刷未以空行结束的尾帧，以兼容省略末尾空行的 LLM 聚合网关。
             "retry" -> value.toLongOrNull()?.takeIf { it >= 0 }?.let { currentRetry = it }
         }
         return null

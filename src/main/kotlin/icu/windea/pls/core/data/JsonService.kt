@@ -77,7 +77,7 @@ object JsonService {
         return formats.computeIfAbsent(this) { options ->
             Json {
                 prettyPrint = options.prettyPrint
-                // NOTE 3.1.1 kotlinx-serialization-json 在 prettyPrint = false 时禁止指定非默认（4 空格）的 prettyPrintIndent
+                // NOTE 3.1.1 `kotlinx-serialization-json` 在 `prettyPrint = false` 时禁止指定非默认（4 空格）的 `prettyPrintIndent`
                 if (options.prettyPrint) prettyPrintIndent = options.prettyPrintIndent
                 encodeDefaults = options.encodeDefaults
                 explicitNulls = options.explicitNulls

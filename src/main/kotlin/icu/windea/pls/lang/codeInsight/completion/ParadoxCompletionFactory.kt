@@ -81,7 +81,7 @@ object ParadoxCompletionFactory {
 
     // endregion
 
-    // region Lookup Elements (keywords)
+    // region Lookup Elements (constants)
 
     fun forYesKeyword(): LookupElementBuilder = LOOKUP_ELEMENT_YES
     fun forNoKeyword(): LookupElementBuilder = LOOKUP_ELEMENT_NO

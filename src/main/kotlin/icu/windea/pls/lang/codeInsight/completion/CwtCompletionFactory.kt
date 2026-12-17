@@ -53,17 +53,16 @@ object CwtCompletionFactory {
         .withInsertHandler(BlockInsertHandler())
     private val LOOKUP_ELEMENT_KEYWORD = listOf(LOOKUP_ELEMENT_YES, LOOKUP_ELEMENT_NO, LOOKUP_ELEMENT_BLOCK)
     private val LOOKUP_ELEMENT_BOOL = listOf(LOOKUP_ELEMENT_YES, LOOKUP_ELEMENT_NO)
+
+    // NOTE 3.1.1 这里不能附加 `.withCompletionId()`，否则会导致重复去重（`wrapForConfig` + `computeElement`），从而静默丢弃这些候选项
     private val LOOKUP_ELEMENT_CARDINALITY = listOf("0..1", "1..1", "0..inf", "1..inf").map {
-        // NOTE 3.1.1 此处不得附加 `.withCompletionId()`（已在生产环境验证补全生效）：
-        // `forCardinality()` 会先经 `wrapForConfig` 执行 `context.completionIds.add(completionId)`，随后在 `addToResult` -> `computeElement` 中
-        // 再次对同一 `completionId` 执行 `completionIds.add(id)`；若在此处携带 `.withCompletionId()`，第二次去重必返回 `false` 从而静默丢弃全部 4 个候选项（与 `forSchemaConstant` 一致省略）。
         LookupElementBuilder.create(it)
             .withPriority(CwtCompletionPriorities.constant)
     }
 
     // endregion
 
-    // region Lookup Elements (keywords)
+    // region Lookup Elements (constants)
 
     @Suppress("unused")
     fun forYesKeyword(): LookupElementBuilder = LOOKUP_ELEMENT_YES
@@ -72,6 +71,7 @@ object CwtCompletionFactory {
     fun forBlockKeyword(): LookupElementBuilder = LOOKUP_ELEMENT_BLOCK
     fun forKeyword(): List<LookupElementBuilder> = LOOKUP_ELEMENT_KEYWORD
     fun forBool(): List<LookupElementBuilder> = LOOKUP_ELEMENT_BOOL
+
     fun forCardinality(): List<LookupElementBuilder> = LOOKUP_ELEMENT_CARDINALITY
 
     // endregion

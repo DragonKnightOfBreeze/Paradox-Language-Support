@@ -238,8 +238,8 @@ object ParadoxComplexExpressionCompletionManager {
     /** @return 是否已经输入了前缀。 */
     private fun completeForScopeNode(context: ParadoxCompletionContext, result: CompletionResultSet, node: ParadoxScopeNode): Boolean {
         // NOTE 3.1.1 外层已对当前光标前序已完成节点依次执行 `switchFromNode` 并传入 `scopeContextFromNode`；
-        // 进入此处时正在补全当前 `node` 本身的前缀或入参，其入参语义应基于进入当前节点之前的作用域上下文。
-        // 若在当前节点尚未解析完成时提前调用 `switchFromNode`，会导致固定 `output_scope` 误切或无固定输出作用域的动态链接（如 `event_target:`）退化为 `unknown`。
+        //  进入此处时正在补全当前 `node` 本身的前缀或入参，其入参语义应基于进入当前节点之前的作用域上下文。
+        //  若在当前节点尚未解析完成时提前调用 `switchFromNode`，会导致固定 `output_scope` 误切或无固定输出作用域的动态链接（如 `event_target:`）退化为 `unknown`。
         var inputPrefix = false
         val dynamicScopeNode = node.castOrNull<ParadoxDynamicScopeNode>()
         val prefixNode = dynamicScopeNode?.prefixNode

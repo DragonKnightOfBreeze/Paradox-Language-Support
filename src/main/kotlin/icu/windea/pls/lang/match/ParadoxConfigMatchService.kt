@@ -325,8 +325,8 @@ object ParadoxConfigMatchService {
     }
 
     // NOTE 3.1.1 仅 `matchesDefinitionForSubtype` 需要 `definition` 以提取 `definition.block`；
-    // `ParadoxMatchOccurrenceService.evaluate` 仅需要 `contextElement: PsiElement`（与 `matchesValuesForSubtype` 一致，直接传 `block` 即可），
-    // 因此从下游子类型匹配辅助链路移除冗余的 `definition` 参数，避免误解其存在对定义元素的强耦合。
+    //  `ParadoxMatchOccurrenceService.evaluate` 仅需要 `contextElement: PsiElement`（与 `matchesValuesForSubtype` 一致，直接传 `block` 即可），
+    //  因此从下游子类型匹配辅助链路移除冗余的 `definition` 参数，避免误解其存在对定义元素的强耦合。
     private fun matchesDefinitionForSubtype(context: CwtSubtypeConfigMatchContext, definition: ParadoxDefinitionElement, propertyConfig: CwtPropertyConfig): Boolean {
         // 这里不能基于内联后的声明结构，否则可能会导致SOE
         // 也不要基于条件化块表达式中的声明结构

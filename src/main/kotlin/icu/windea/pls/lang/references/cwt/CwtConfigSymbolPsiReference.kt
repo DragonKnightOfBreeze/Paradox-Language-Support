@@ -5,7 +5,6 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiReferenceBase
 import icu.windea.pls.config.CwtConfigType
 import icu.windea.pls.core.unquote
-import icu.windea.pls.cwt.psi.CwtPropertyKey
 import icu.windea.pls.cwt.psi.CwtStringExpressionElement
 import icu.windea.pls.lang.codeInsight.completion.cwt.CwtCompletionProvider
 import icu.windea.pls.lang.psi.light.CwtConfigSymbolLightElement
@@ -21,12 +20,6 @@ class CwtConfigSymbolPsiReference(
     val info: CwtConfigSymbolInfo,
 ) : PsiReferenceBase<CwtStringExpressionElement>(element, rangeInElement) {
     private val project get() = element.project
-
-    override fun isReferenceTo(element: PsiElement): Boolean {
-        // 兼容性处理（property VS propertyKey）
-        if (element is CwtPropertyKey && isReferenceTo(element.parent)) return true
-        return super.isReferenceTo(element)
-    }
 
     override fun handleElementRename(newElementName: String): PsiElement {
         return element.setValue(rangeInElement.replace(element.text, newElementName).unquote())

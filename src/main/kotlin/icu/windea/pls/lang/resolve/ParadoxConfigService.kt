@@ -201,9 +201,10 @@ object ParadoxConfigService {
             }
         } ?: run {
             // NOTE 3.1.1 当 `cycle_a -> cycle_b -> cycle_a` 在 `withRecursionCheck(cacheKey)` 处被缓存键递归守卫直接截断时，
-            // 不会再次进入 `provider.getConfigs` 与 `ParadoxInlineScriptService.getInferredContextConfigsFromUsages`，
-            // 因此此处仍需触发递归标记（不可删除）；通过 `CwtConfigContextProvider.onConfigsRecursion` 默认空实现钩子下沉具体标记逻辑，
-            // 从而解除 `ParadoxConfigService` 对 `CwtInlineScriptFileConfigContextProvider` 与内联脚本语义的直接耦合。
+            //  不会再次进入 `provider.getConfigs` 与 `ParadoxInlineScriptService.getInferredContextConfigsFromUsages`，
+            //  因此此处仍需触发递归标记（不可删除）。
+            // NOTE 3.1.1 通过 `CwtConfigContextProvider.onConfigsRecursion` 默认空实现钩子下沉具体标记逻辑，
+            //  从而解除 `ParadoxConfigService` 对 `CwtInlineScriptFileConfigContextProvider` 与内联脚本语义的直接耦合。
             val resolvingStack = ParadoxThreadContext.resolvingConfigContextStack.get().orEmpty()
             context.provider.onConfigsRecursion(context, resolvingStack)
             return emptyList() // unexpected recursion, return empty list

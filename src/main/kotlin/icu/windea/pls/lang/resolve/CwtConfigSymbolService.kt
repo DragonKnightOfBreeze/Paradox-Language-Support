@@ -73,10 +73,6 @@ object CwtConfigSymbolService {
         val configType = CwtConfigManager.getConfigType(element)
         run {
             if (configType != null) return@run
-            // NOTE 3.1.1 恢复并修复 `collectInfosFromSubtypeExpressions`：
-            // 此前实现误拷贝了 `CwtConfigTextPatterns.definition` 与 `ParadoxDefinitionTypeExpression`，导致对 `<type.subtype>` 重复发射符号后被一并移除。
-            // 现改用 `CwtConfigTextPatterns.subtype` 与 `ParadoxDefinitionSubtypeExpression.resolve(text)` 提取 `parts` 值并仅发射 `CwtConfigTypes.Subtype`。
-            // 下方 `Alias` 分支（`alias[name:subname]`）中子名仅允许类型或通用数据表达式而不会出现 `subtype[...]`，因此无需在该分支调用。
             collectInfosFromSubtypeExpressions(element, infos, gameType, expressionString, offset)
             collectInfosFromTypeExpressions(element, infos, gameType, expressionString, offset)
             collectInfosFromCommonDataExpressions(element, infos, gameType, expressionString, offset)

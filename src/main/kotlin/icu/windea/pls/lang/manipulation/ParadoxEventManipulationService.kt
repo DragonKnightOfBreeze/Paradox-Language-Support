@@ -77,8 +77,8 @@ object ParadoxEventManipulationService {
         // if (element.text.isParameterized()) return null // can be parameterized
         if (gameType == null || gameType == ParadoxGameType.Core) return null
         // NOTE 3.1.1 尽管此处仅读取 `eventConfig.nameField` 而不访问 CWT PSI，仍必须传入 `element.project`：
-        // 无参 `getConfigGroup(gameType)` 返回的是 `defaultProject` 级别规则分组，项目本地 `.config/`（`project.guessProjectDir()`）
-        // 与测试框架 `ChronicleTestManager.getConfigGroups` 均仅在项目级别初始化，缺省 `project` 会导致项目自定义与测试注入规则丢失。
+        //  无参 `getConfigGroup(gameType)` 返回的是 `defaultProject` 级别规则分组，项目本地 `.config/`（`project.guessProjectDir()`）
+        //  与测试框架 `ChronicleTestManager.getConfigGroups` 均仅在项目级别初始化，缺省 `project` 会导致项目自定义与测试注入规则丢失。
         val configGroup = ChronicleFacade.getConfigGroup(element.project, gameType)
         val eventConfig = configGroup.types[ParadoxDefinitionTypes.event] ?: return null
         return getEventDeclarationFromEventIdInternal(eventConfig, element)
