@@ -154,20 +154,42 @@ class ParadoxLocalisationParameterServiceTest : BasePlatformTestCase(), Chronicl
         assertEquals("MAX", resolvedByRef!!.name)
         assertEquals("loc_with_param", resolvedByRef.localisationName)
 
-        // Parameterized quoted key ("$MAX$" = $MAX$): PSI reference short-circuits safely and direct resolution remains in-bounds
+        // Parameterized quoted key ("$MAX$" = $MAX$): PSI reference and direct resolution both return null without out-of-bounds
         val paramProp = blockProps[1]
         val paramKey = paramProp.propertyKey
         val paramConfig = ParadoxConfigManager.getConfigs(paramProp)
             .filterIsInstance<CwtPropertyConfig>()
             .first { it.configExpression.type == CwtDataTypes.LocalisationParameter }
         assertNull(paramKey.reference?.resolve())
-        val resolvedParamDirect = ParadoxLocalisationParameterService.resolveArgument(paramKey, TextRange.create(0, 5), paramConfig)!!
-        assertEquals("\$MAX$", resolvedParamDirect.name)
+        assertNull(ParadoxLocalisationParameterService.resolveArgument(paramKey, TextRange.create(0, 5), paramConfig))
+        assertNull(ParadoxLocalisationParameterService.resolveArgument(paramKey, null, paramConfig))
 
         // Verify merged index data was built cleanly for the quoted localisation argument
         val selector = ParadoxLocalisationParameterSearch.selector(project, scriptFile)
         val indexed = ParadoxLocalisationParameterSearch.search(null, "loc_with_param", selector).findAll()
         assertEquals(listOf("MAX"), indexed.map { it.name })
+    }
+
+    @Test
+    fun resolveArgument_parameterizedLocalisationHost_returnsNull() {
+        markFileInfo(gameType, "common/any_items/03_param_loc_host.txt")
+        val scriptFile = myFixture.configureByText(
+            "03_param_loc_host.txt",
+            """
+            d = {
+                loc_param_host = "${'$'}LOC${'$'}"
+                loc_param_host_block = {
+                    PARAM_KEY = "value"
+                }
+            }
+            """.trimIndent(),
+        ) as ParadoxScriptFile
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val argProp = scriptFile.block!!.propertyList[0].block!!.propertyList[1].block!!.propertyList[0]
+        val argConfig = ParadoxConfigManager.getConfigs(argProp).first() as CwtPropertyConfig
+        assertNull(ParadoxLocalisationParameterService.resolveArgument(argProp.propertyKey, null, argConfig))
+        assertNull(argProp.propertyKey.reference?.resolve())
     }
 
     // endregion

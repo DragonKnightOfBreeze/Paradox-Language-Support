@@ -49,7 +49,7 @@ object ParadoxLocalisationParameterSupportFactory {
         if (config !is CwtPropertyConfig || config.configExpression.type != CwtDataTypes.LocalisationParameter) return null
         val localisationReferenceElement = ParadoxLocalisationParameterManager.getLocalisationReferenceElement(element, config) ?: return null
         val localisationName = localisationReferenceElement.name
-        if (!ParadoxResolutionTextValidator.localisationName(name)) return null // skip
+        if (!ParadoxResolutionTextValidator.localisationName(localisationName)) return null // skip
         val localisationIcon = ChronicleIcons.Nodes.Localisation
         val readWriteAccess = ReadWriteAccess.Write
         val configGroup = config.configGroup
