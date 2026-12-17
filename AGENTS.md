@@ -109,7 +109,7 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 - Mix in `ChronicleTestScope` via interface composition only when file/root injection or config group initialization is needed (pure CWT syntax tests generally do not need it).
 - Follow a one-to-one or many-to-one mapping between `@Test` methods and test points, except for symmetric round-trips and controlled matrix tests (use `MatrixFailureCollector` / `collectMatrixFailures` under `icu.windea.pls.test`).
 - Add `@see <TestTarget>` in test KDoc only when targeting one or a few named classes or objects, rather than top-level Kotlin extension files.
-- Test data lives under `src/test/testData/`. Local test configs inside `.config/` must sit in subdirectories (e.g., `core/`, `stellaris/`), never directly under `.config/`.
+- Test data lives under `src/test/testData/`. Local test configs inside `.config/` must sit in subdirectories (e.g., `core/`, `stellaris/`), instead of directly under `.config/`.
 
 ### Common code patterns
 
@@ -128,15 +128,7 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 
 ## Agent instructions
 
-### Skills
-
-- `issue-triage` (`.agents/skills/issue-triage/SKILL.md`): triage GitHub issues, CI failures (test flakiness or build regressions), and ad-hoc user feedback.
-- `release` (`.agents/skills/release/SKILL.md`): prepare, verify, and execute pre-releases and stable releases.
-- `grammar-kit-codegen` (`.agents/skills/grammar-kit-codegen/SKILL.md`): regenerate JFlex lexers and Grammar-Kit parsers.
-- `config-sync` (`.agents/skills/config-sync/SKILL.md`): sync built-in CWT config repositories from upstream.
-- `mcp-sync` (`.agents/skills/mcp-sync/SKILL.md`): synchronize project MCP server declarations across agent CLIs.
-
-### Be smart and lovely
+### Be lovely
 
 - Keep serious, cautious, and curious.
 - Keep changes minimal and localized.
@@ -163,7 +155,8 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 ### General operations
 
 - Use built-in file tools for plain file reads, writes, edits, and patches rather than running shell commands for routine file I/O.
-- Whenever an MCP server provides a capability suited to the task, ensure you use MCP rather than falling back to plain text search or shell commands.
+- Whenever a SKILL provides a capability suited to the task, read and use it smartly and effectively.
+- Whenever an MCP server provides a capability suited to the task, ensure you use it rather than falling back to plain text search or shell commands.
 
 ### MCP priority and discovery
 
@@ -178,5 +171,5 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 
 - Because this is a PSI-heavy Kotlin codebase built on inheritance hierarchies, extension functions, and external IntelliJ Platform APIs, plain text search (`grep`, `rg`) and shell inspection commands miss symbol semantics and SDK/library sources.
 - Ensure you use MCP tools first for symbol declarations, usages, implementations, overrides, type hierarchies, library sources, and structured code search.
-- Fall back to built-in plain text search (never shell `Get-Content` or `Select-String`) only when targeting unambiguous literals, exact file names, or non-code text (e.g., `.md`, `.properties`, raw config text), or after verifying that no mounted MCP fits or that the relevant MCP call failed.
+- Fall back to built-in plain text search only when targeting unambiguous literals, exact file names, or non-code text (e.g., `.md`, `.properties`, raw config text), or after verifying that no mounted MCP fits or that the relevant MCP call failed.
 - State explicitly why MCP was unavailable or insufficient whenever you fall back to plain text search for code navigation.
