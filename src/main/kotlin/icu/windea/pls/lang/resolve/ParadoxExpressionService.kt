@@ -70,8 +70,9 @@ object ParadoxExpressionService {
         }
     }
 
+    // TODO [review] 3.1.1 需要补充更多测试用例，覆盖更多边界情况，例如输入的 `rangeInElement` 以及周围的双引号的情况的组合。
     /**
-     * 得到 [element] 的用于语义解析的表达式文本范围。相对于完整的表达式文本。
+     * 得到 [element] 的用于语义解析的表达式文本范围。相对于完整的表达式文本，并忽略周围的双引号。
      */
     fun getExpressionRangeInExpression(element: ParadoxExpressionElement, rangeInElement: TextRange? = null): TextRange {
         return when (element) {
@@ -81,9 +82,9 @@ object ParadoxExpressionService {
                 if (rangeInElement == null) return TextRange.create(0, element.value.length)
                 val text = element.text
                 if (text.isEmpty()) return TextRange.EMPTY_RANGE
-                val startOffset = if (text.isLeftQuoted() && rangeInElement.startOffset <= 0) 1 else 0
-                val endOffset = if (text.isRightQuoted() && rangeInElement.endOffset >= text.length) 1 else 0
-                TextRange.create(startOffset, text.length - endOffset)
+                val startOffset = if (text.isLeftQuoted() && rangeInElement.startOffset <= 1) 1 else 0
+                val endOffset = if (text.isRightQuoted() && rangeInElement.endOffset >= text.length - 1) 1 else 0
+                TextRange.create(0, text.length - startOffset - endOffset)
             }
             else -> rangeInElement ?: TextRange.create(0, element.textLength)
         }
