@@ -5,8 +5,11 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import icu.windea.pls.config.CwtDataTypes
 import icu.windea.pls.config.config.CwtPropertyConfig
 import icu.windea.pls.core.util.ReadWriteAccess
+import icu.windea.pls.lang.psi.light.ParadoxLocalisationParameterLightElement
+import icu.windea.pls.lang.search.ParadoxLocalisationParameterSearch
 import icu.windea.pls.lang.util.ParadoxConfigManager
 import icu.windea.pls.localisation.psi.ParadoxLocalisationFile
 import icu.windea.pls.localisation.psi.ParadoxLocalisationParameter
@@ -107,6 +110,64 @@ class ParadoxLocalisationParameterServiceTest : BasePlatformTestCase(), Chronicl
         assertEquals("PARAM_KEY", resolved.name)
         assertEquals("loc_with_param", resolved.localisationName)
         assertEquals(ReadWriteAccess.Write, resolved.readWriteAccess)
+    }
+
+    @Test
+    fun resolveArgument_quotedKeyAndParameterizedScriptPatterns_avoidOutOfBoundsAndIndexSafely() {
+        markFileInfo(gameType, "localisation/01_quoted_arg_l_english.yml")
+        myFixture.configureByText(
+            "01_quoted_arg_l_english.yml",
+            "l_english:\n loc_with_param: \"Hello ${'$'}MAX${'$'}\"\n",
+        )
+        markFileInfo(gameType, "common/any_items/02_quoted_loc_arg.txt")
+        val scriptFile = myFixture.configureByText(
+            "02_quoted_loc_arg.txt",
+            """
+            d = {
+                loc_param_host = loc_with_param
+                loc_param_host_block = {
+                    "MAX" = ${'$'}MAX${'$'}
+                    "${'$'}MAX${'$'}" = ${'$'}MAX${'$'}
+                }
+            }
+            """.trimIndent(),
+        ) as ParadoxScriptFile
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val blockProps = scriptFile.block!!.propertyList[0].block!!.propertyList[1].block!!.propertyList
+        val quotedProp = blockProps[0]
+        val quotedKey = quotedProp.propertyKey
+        val quotedConfig = ParadoxConfigManager.getConfigs(quotedProp).first() as CwtPropertyConfig
+
+        // Direct service call with unquoted expression range & null range
+        val resolvedDirect = ParadoxLocalisationParameterService.resolveArgument(quotedKey, TextRange.create(0, 3), quotedConfig)!!
+        assertEquals("MAX", resolvedDirect.name)
+        assertEquals("loc_with_param", resolvedDirect.localisationName)
+        assertEquals(ReadWriteAccess.Write, resolvedDirect.readWriteAccess)
+
+        val resolvedNullRange = ParadoxLocalisationParameterService.resolveArgument(quotedKey, null, quotedConfig)!!
+        assertEquals("MAX", resolvedNullRange.name)
+
+        // Full PSI reference resolution path (where rangeInElement = [1, 4) for "\"MAX\"")
+        val resolvedByRef = quotedKey.reference?.resolve() as? ParadoxLocalisationParameterLightElement
+        assertNotNull(resolvedByRef)
+        assertEquals("MAX", resolvedByRef!!.name)
+        assertEquals("loc_with_param", resolvedByRef.localisationName)
+
+        // Parameterized quoted key ("$MAX$" = $MAX$): PSI reference short-circuits safely and direct resolution remains in-bounds
+        val paramProp = blockProps[1]
+        val paramKey = paramProp.propertyKey
+        val paramConfig = ParadoxConfigManager.getConfigs(paramProp)
+            .filterIsInstance<CwtPropertyConfig>()
+            .first { it.configExpression.type == CwtDataTypes.LocalisationParameter }
+        assertNull(paramKey.reference?.resolve())
+        val resolvedParamDirect = ParadoxLocalisationParameterService.resolveArgument(paramKey, TextRange.create(0, 5), paramConfig)!!
+        assertEquals("\$MAX$", resolvedParamDirect.name)
+
+        // Verify merged index data was built cleanly for the quoted localisation argument
+        val selector = ParadoxLocalisationParameterSearch.selector(project, scriptFile)
+        val indexed = ParadoxLocalisationParameterSearch.search(null, "loc_with_param", selector).findAll()
+        assertEquals(listOf("MAX"), indexed.map { it.name })
     }
 
     // endregion

@@ -113,9 +113,12 @@ object ParadoxExpressionService {
                 if (rangeInElement == null) return TextRange.create(0, element.value.length)
                 val text = element.text
                 if (text.isEmpty()) return TextRange.EMPTY_RANGE
-                val startOffset = if (text.isLeftQuoted() && rangeInElement.startOffset <= 1) 1 else 0
-                val endOffset = if (text.isRightQuoted() && rangeInElement.endOffset >= text.length - 1) 1 else 0
-                TextRange.create(0, text.length - startOffset - endOffset)
+                val startOffset = if (text.isLeftQuoted()) 1 else 0
+                val endOffset = if (text.isRightQuoted()) 1 else 0
+                val start = maxOf(rangeInElement.startOffset, startOffset)
+                val end = minOf(rangeInElement.endOffset, text.length - endOffset)
+                if (start >= end) return TextRange.EMPTY_RANGE
+                TextRange.create(start - startOffset, end - startOffset)
             }
             else -> rangeInElement ?: TextRange.create(0, element.textLength)
         }
