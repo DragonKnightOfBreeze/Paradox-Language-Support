@@ -117,7 +117,7 @@ jobs:
 
       - name: Run Checks & Verify Plugin
         if: ${{ inputs.run_checks }}
-        run: ./gradlew check verifyPlugin -Dplugin.verifier.home.dir=~/.pluginVerifier
+        run: ./gradlew check verifyPlugin -Dplugin.verifier.home.dir=~/.pluginVerifier -Dchronicle.test.include.local.env=false
 
       - name: Build Plugin
         run: ./gradlew buildPlugin
