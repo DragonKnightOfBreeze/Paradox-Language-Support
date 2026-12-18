@@ -1,6 +1,7 @@
 package icu.windea.pls.config.configExpression
 
-import org.junit.Assert.*
+import icu.windea.pls.test.collectMatrixFailures
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
@@ -8,62 +9,42 @@ import org.junit.Test
  */
 class CwtCardinalityExpressionTest {
     @Test
-    fun resolveEmpty() {
-        val e = CwtCardinalityExpression.resolve("")
-        assertEquals("", e.expressionString)
-        assertEquals(0, e.min)
-        assertNull(e.max)
-        assertFalse(e.lenientMin)
-        assertFalse(e.lenientMax)
-        assertEquals(e, CwtCardinalityExpression.resolve(""))
+    fun resolve_parsesMinMaxAndLenientFlags() {
+        data class Case(
+            val expression: String,
+            val expectedMin: Int,
+            val expectedMax: Int?,
+            val expectedLenientMin: Boolean,
+            val expectedLenientMax: Boolean,
+        )
+
+        val cases = listOf(
+            Case("", 0, null, false, false),
+            Case("0..1", 0, 1, false, false),
+            Case("0..inf", 0, null, false, false),
+            Case("~1..10", 1, 10, true, false),
+            Case("1..~10", 1, 10, false, true),
+            Case("~1..~inf", 1, null, true, true),
+        )
+        collectMatrixFailures("CwtCardinalityExpression resolve matrix") {
+            for (case in cases) {
+                runCase(case.expression.ifEmpty { "<empty>" }) {
+                    val e = CwtCardinalityExpression.resolve(case.expression)
+                    assertEquals(case.expression, e.expressionString)
+                    assertEquals(case.expectedMin, e.min)
+                    assertEquals(case.expectedMax, e.max)
+                    assertEquals(case.expectedLenientMin, e.lenientMin)
+                    assertEquals(case.expectedLenientMax, e.lenientMax)
+                    assertEquals(case.expression, e.toString())
+                }
+            }
+        }
     }
 
     @Test
-    fun resolveBasicRanges() {
-        run {
-            val s = "0..1"
-            val e = CwtCardinalityExpression.resolve(s)
-            assertEquals(0, e.min)
-            assertEquals(1, e.max)
-            assertFalse(e.lenientMin)
-            assertFalse(e.lenientMax)
-            assertEquals(s, e.toString())
-        }
-        run {
-            val s = "0..inf"
-            val e = CwtCardinalityExpression.resolve(s)
-            assertEquals(0, e.min)
-            assertNull(e.max)
-            assertFalse(e.lenientMin)
-            assertFalse(e.lenientMax)
-        }
-    }
-
-    @Test
-    fun resolveLenientRanges() {
-        run {
-            val s = "~1..10"
-            val e = CwtCardinalityExpression.resolve(s)
-            assertEquals(1, e.min)
-            assertEquals(10, e.max)
-            assertTrue(e.lenientMin)
-            assertFalse(e.lenientMax)
-        }
-        run {
-            val s = "1..~10"
-            val e = CwtCardinalityExpression.resolve(s)
-            assertEquals(1, e.min)
-            assertEquals(10, e.max)
-            assertFalse(e.lenientMin)
-            assertTrue(e.lenientMax)
-        }
-        run {
-            val s = "~1..~inf"
-            val e = CwtCardinalityExpression.resolve(s)
-            assertEquals(1, e.min)
-            assertNull(e.max)
-            assertTrue(e.lenientMin)
-            assertTrue(e.lenientMax)
-        }
+    fun resolve_emptyExpressionReturnsCachedSingleton() {
+        val first = CwtCardinalityExpression.resolve("")
+        val second = CwtCardinalityExpression.resolve("")
+        assertEquals(first, second)
     }
 }

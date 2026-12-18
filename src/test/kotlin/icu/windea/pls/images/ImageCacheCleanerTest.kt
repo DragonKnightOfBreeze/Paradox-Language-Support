@@ -2,6 +2,7 @@ package icu.windea.pls.images
 
 import icu.windea.pls.core.util.io.deleteQuietly
 import icu.windea.pls.model.policies.ImageCacheCleanupPolicy
+import org.junit.After
 import org.junit.Assert
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,9 +18,17 @@ import kotlin.io.path.createDirectories
  */
 @RunWith(JUnit4::class)
 class ImageCacheCleanerTest {
+    private val tempDirs = mutableListOf<Path>()
+
+    @After
+    fun doTearDown() {
+        tempDirs.forEach { it.deleteQuietly(recursive = true) }
+        tempDirs.clear()
+    }
+
     @Test
     fun cleanup_byTtl_test() {
-        val dir = Path.of("build", "tmp", "image-cache-cleaner-test").also { it.createDirectories() }
+        val dir = createCleanDir("image-cache-cleaner-test")
         val oldFile = dir.resolve("old.png")
         val newFile = dir.resolve("new.png")
         Files.write(oldFile, byteArrayOf(1))
@@ -36,7 +45,7 @@ class ImageCacheCleanerTest {
 
     @Test
     fun cleanup_bySize_test() {
-        val dir = Path.of("build", "tmp", "image-cache-cleaner-size-test").also { it.createDirectories() }
+        val dir = createCleanDir("image-cache-cleaner-size-test")
         val files = (1..4).map { i -> dir.resolve("file$i.png").also { Files.write(it, ByteArray(2)) } }
         val now = System.currentTimeMillis()
         files.forEachIndexed { index, file ->
@@ -55,7 +64,7 @@ class ImageCacheCleanerTest {
 
     @Test
     fun cleanup_byTtlAndSize_test() {
-        val dir = Path.of("build", "tmp", "image-cache-cleaner-ttl-size-test").also { it.createDirectories() }
+        val dir = createCleanDir("image-cache-cleaner-ttl-size-test")
         val oldFile = dir.resolve("old.png").also { Files.write(it, ByteArray(2)) }
         val newFiles = (1..3).map { i -> dir.resolve("new$i.png").also { Files.write(it, ByteArray(2)) } }
         val now = System.currentTimeMillis()
@@ -77,9 +86,7 @@ class ImageCacheCleanerTest {
 
     @Test
     fun cleanup_orphanTempFiles_test() {
-        val dir = Path.of("build", "tmp", "image-cache-cleaner-orphan-temp-test")
-        dir.deleteQuietly(recursive = true)
-        dir.createDirectories()
+        val dir = createCleanDir("image-cache-cleaner-orphan-temp-test")
         val tempDir = dir.resolve("_tmp").also { it.createDirectories() }
         val oldFile = tempDir.resolve("old.png.part").also { Files.write(it, byteArrayOf(1)) }
         val newFile = tempDir.resolve("new.png.part").also { Files.write(it, byteArrayOf(1)) }
@@ -96,9 +103,7 @@ class ImageCacheCleanerTest {
 
     @Test
     fun cleanup_removesEmptyDirectories_test() {
-        val dir = Path.of("build", "tmp", "image-cache-cleaner-empty-dir-test")
-        dir.deleteQuietly(recursive = true)
-        dir.createDirectories()
+        val dir = createCleanDir("image-cache-cleaner-empty-dir-test")
         val emptyDir = dir.resolve("empty").also { it.createDirectories() }
         val nestedDir = dir.resolve("nested").resolve("child").also { it.createDirectories() }
         val oldFile = nestedDir.resolve("old.png").also { Files.write(it, byteArrayOf(1)) }
@@ -119,9 +124,7 @@ class ImageCacheCleanerTest {
 
     @Test
     fun cleanup_keepsPlaceholder_test() {
-        val dir = Path.of("build", "tmp", "image-cache-cleaner-placeholder-test")
-        dir.deleteQuietly(recursive = true)
-        dir.createDirectories()
+        val dir = createCleanDir("image-cache-cleaner-placeholder-test")
         val placeholder = dir.resolve("_placeholder.png").also { Files.write(it, byteArrayOf(1)) }
         val oldFile = dir.resolve("old.png").also { Files.write(it, byteArrayOf(1)) }
         val oldTime = FileTime.fromMillis(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(40))
@@ -138,9 +141,7 @@ class ImageCacheCleanerTest {
 
     @Test
     fun cleanup_toolDirectory_test() {
-        val dir = Path.of("build", "tmp", "image-cache-cleaner-tool-dir-test")
-        dir.deleteQuietly(recursive = true)
-        dir.createDirectories()
+        val dir = createCleanDir("image-cache-cleaner-tool-dir-test")
         val toolDir = dir.resolve("_tool").also { it.createDirectories() }
         val toolSubDir = toolDir.resolve("test").also { it.createDirectories() }
         val oldFile = toolSubDir.resolve("old.png").also { Files.write(it, byteArrayOf(1)) }
@@ -156,7 +157,7 @@ class ImageCacheCleanerTest {
 
     @Test
     fun cleanup_none_test() {
-        val dir = Path.of("build", "tmp", "image-cache-cleaner-none-test").also { it.createDirectories() }
+        val dir = createCleanDir("image-cache-cleaner-none-test")
         val file = dir.resolve("old.png")
         Files.write(file, byteArrayOf(1))
         val oldTime = FileTime.fromMillis(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(40))
@@ -166,5 +167,13 @@ class ImageCacheCleanerTest {
 
         Assert.assertEquals(0, deleted)
         Assert.assertTrue(Files.exists(file))
+    }
+
+    private fun createCleanDir(name: String): Path {
+        val dir = Path.of("build", "tmp", name)
+        dir.deleteQuietly(recursive = true)
+        dir.createDirectories()
+        tempDirs.add(dir)
+        return dir
     }
 }

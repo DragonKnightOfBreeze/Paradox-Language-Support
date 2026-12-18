@@ -52,7 +52,7 @@ class ParadoxSemanticTypedHandler : TypedHandlerDelegate() {
         if (complexExpression == null) return true
 
         // 这里字符尚未输入，当前无法判断要输入的字符是否是开标记，因此直接按复杂表达式类型过滤即可
-        if (!ParadoxMarkerManager.isLeftMaker(leftMarker, complexExpression)) return false
+        if (!ParadoxMarkerManager.isLeftMarker(leftMarker, complexExpression)) return false
 
         // // 判断刚键入的字符是否被识别为 MarkerNode，且作为开标记
         // val elementOffset = element.startOffset

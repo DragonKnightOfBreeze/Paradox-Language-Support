@@ -10,6 +10,7 @@ import icu.windea.pls.core.util.io.ImageIoService
 import icu.windea.pls.core.util.io.deleteQuietly
 import icu.windea.pls.model.policies.ImageRenderFailurePolicy
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -30,6 +31,8 @@ import kotlin.io.path.deleteIfExists
 
 /**
  * @see ImageRenderService
+ * @see ImageDescriptor
+ * @see ImageRenderSession
  */
 @RunWith(JUnit4::class)
 class ImageRenderServiceTest : BasePlatformTestCase() {
@@ -45,6 +48,14 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         ImageRenderService.getInstance().invalidateMemoryCache()
     }
 
+    @After
+    fun doTearDown() {
+        ImageRenderService.getInstance().invalidateMemoryCache()
+        root.deleteQuietly(recursive = true)
+    }
+
+
+    // region Documentation Scaling & Tag Manipulation
 
     @Test
     fun applyImageScaling_textIcon_test() = runBlocking {
@@ -242,6 +253,10 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         Assert.assertFalse(service.canResolve(ImageDescriptor(root.resolve("missing.png"))))
     }
 
+    // endregion
+
+    // region Rendering, Caching & Icon Creation
+
     @Test
     fun renderImage_test() {
         val dir = root
@@ -260,6 +275,38 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         val metadata = ImageMetadataService.getInstance().getMetadata(target)
         Assert.assertEquals(10, metadata.width)
         Assert.assertEquals(10, metadata.height)
+    }
+
+    @Test
+    fun renderImage_preservesExistingTargetEntryWhenAtomicMoveFails_test() {
+        val dir = root
+        val source = dir.resolve("move-fail-source.png")
+        writeImage(source, 10, 10)
+        // 以同名目录充当已存在的目标条目：把文件原子移动到该目录会失败，此时不得删除该已存在的目标条目
+        val target = dir.resolve("move-fail-target.png")
+        Files.createDirectory(target)
+
+        val request = ImageDescriptor(source, target)
+        val service = ImageRenderService.getInstance()
+        Assert.assertThrows(Exception::class.java) { service.renderImage(request) }
+
+        Assert.assertTrue("已存在的目标条目在移动失败后不应被删除", Files.isDirectory(target))
+    }
+
+    @Test
+    fun renderImage_doesNotDeleteExistingTargetOnRenderFailure_test() {
+        val dir = root
+        val source = dir.resolve("broken-source.png")
+        Files.write(source, "not an image".toByteArray())
+        // 0 字节目标不命中缓存，但目标条目已存在：渲染失败后不得将其删除
+        val target = dir.resolve("pre-existing-target.png")
+        Files.write(target, ByteArray(0))
+
+        val request = ImageDescriptor(source, target)
+        val service = ImageRenderService.getInstance()
+        Assert.assertThrows(Exception::class.java) { service.renderImage(request) }
+
+        Assert.assertTrue("渲染失败后不应删除已存在的目标条目", Files.exists(target))
     }
 
     @Test
@@ -342,6 +389,38 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
             stream.filter { it.fileName.toString().endsWith(".part") }.count()
         }
         Assert.assertEquals(0L, partFileCount)
+    }
+
+    @Test
+    fun renderImage_concurrentSameTargetPath_succeedsAndWritesValidFile_test() {
+        val source = root.resolve("concurrent-render-source.png")
+        val target = root.resolve("concurrent-render-target.png")
+        target.deleteIfExists()
+        writeImage(source, 200, 200)
+
+        val request = ImageDescriptor(source, target)
+        val service = ImageRenderService.getInstance()
+        val threadCount = 8
+        val startLatch = CountDownLatch(1)
+        val executor = Executors.newFixedThreadPool(threadCount)
+        try {
+            val futures = (1..threadCount).map {
+                executor.submit<Path> {
+                    startLatch.await()
+                    service.renderImage(request)
+                }
+            }
+            startLatch.countDown()
+            val results = futures.map { it.get(30, TimeUnit.SECONDS) }
+            Assert.assertTrue(results.all { it == target })
+            Assert.assertTrue(ImageIoService.isValidImageFile(target, "png"))
+            val partFileCount = Files.list(root).use { stream ->
+                stream.filter { it.fileName.toString().endsWith(".part") }.count()
+            }
+            Assert.assertEquals(0L, partFileCount)
+        } finally {
+            executor.shutdownNow()
+        }
     }
 
     @Test
@@ -493,6 +572,10 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         }
     }
 
+    // endregion
+
+    // region Render Session & Failure Policies
+
     @Test
     fun renderSession_test() = runBlocking {
         val dir = root
@@ -565,6 +648,10 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         }
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun createBrokenRequest(name: String): ImageDescriptor {
         val dir = root
         val source = dir.resolve("$name-source.png")
@@ -591,4 +678,6 @@ class ImageRenderServiceTest : BasePlatformTestCase() {
         val image = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
         ImageIO.write(image, "png", path.toFile())
     }
+
+    // endregion
 }

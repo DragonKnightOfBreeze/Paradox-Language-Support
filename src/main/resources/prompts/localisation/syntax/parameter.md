@@ -1,0 +1,4 @@
+- Parameters (`$...$`):
+  - Format: `${name}$` or `${name}|{args}$`
+  - Example: `$key$`, `$@var$`, `$key|R$`
+  - Keep the parameter delimiters, `{name}`, and rendering `{args}` completely unchanged.

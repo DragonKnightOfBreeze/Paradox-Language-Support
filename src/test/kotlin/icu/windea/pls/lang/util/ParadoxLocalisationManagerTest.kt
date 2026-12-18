@@ -1,5 +1,6 @@
 package icu.windea.pls.lang.util
 
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.Assert
 import org.junit.Test
 
@@ -8,59 +9,65 @@ import org.junit.Test
  */
 class ParadoxLocalisationManagerTest {
     @Test
-    fun isRichLocalisationText_test() {
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText(""))
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText(" "))
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText("abc"))
+    fun isRichLocalisationText() {
+        val cases = listOf(
+            // checkEscape = true
+            Triple("", true, false),
+            Triple(" ", true, false),
+            Triple("abc", true, false),
+            Triple("abc[", true, true),
+            Triple("abc[[", true, true),
+            Triple("abc\\[", true, true),
+            Triple("abc]", true, false),
+            Triple("abc$", true, true),
+            Triple("abc\\$", true, false),
+            Triple("abc§", true, true),
+            Triple("abc\\§", true, false),
+            Triple("abc£", true, true),
+            Triple("abc\\£", true, false),
+            Triple("abc#", true, true),
+            Triple("abc\\#", true, false),
+            Triple("abc@", true, true),
+            Triple("abc\\@", true, false),
+            Triple("abc|||def", true, true),
+            Triple("abc|def", true, true),
+            Triple("abc\\|def", true, false),
+            Triple("abc&!t", true, true),
+            Triple("abc&t", true, true),
+            Triple("abc\\&t", true, false),
 
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc["))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc[["))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc\\["))
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText("abc]"))
+            // checkEscape = false
+            Triple("", false, false),
+            Triple(" ", false, false),
+            Triple("abc", false, false),
+            Triple("abc[", false, true),
+            Triple("abc[[", false, true),
+            Triple("abc\\[", false, true),
+            Triple("abc]", false, false),
+            Triple("abc$", false, true),
+            Triple("abc\\$", false, true),
+            Triple("abc§", false, true),
+            Triple("abc\\§", false, true),
+            Triple("abc£", false, true),
+            Triple("abc\\£", false, true),
+            Triple("abc#", false, true),
+            Triple("abc\\#", false, true),
+            Triple("abc@", false, true),
+            Triple("abc\\@", false, true),
+            Triple("abc|||def", false, true),
+            Triple("abc|def", false, true),
+            Triple("abc\\|def", false, true),
+            Triple("abc&!t", false, true),
+            Triple("abc&t", false, true),
+            Triple("abc\\&t", false, true),
+        )
 
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc$"))
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText("abc\\$"))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc§"))
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText("abc\\§"))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc£"))
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText("abc\\£"))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc#"))
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText("abc\\#"))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc@"))
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText("abc\\@"))
-
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc|||def"))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc|def")) // also true
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText("abc\\|def"))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc&!t"))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc&t")) // also true
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText("abc\\&t"))
-
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText("", checkEscape = false))
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText(" ", checkEscape = false))
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText("abc", checkEscape = false))
-
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc[", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc[[", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc\\[", checkEscape = false))
-        Assert.assertFalse(ParadoxLocalisationManager.isRichLocalisationText("abc]", checkEscape = false))
-
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc$", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc\\$", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc§", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc\\§", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc£", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc\\£", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc#", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc\\#", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc@", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc\\@", checkEscape = false))
-
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc|||def", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc|def", checkEscape = false)) // also true
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc\\|def", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc&!t", checkEscape = false))
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc&t", checkEscape = false)) // also true
-        Assert.assertTrue(ParadoxLocalisationManager.isRichLocalisationText("abc\\&t", checkEscape = false))
+        collectMatrixFailures("isRichLocalisationText matrix") {
+            for ((text, checkEscape, expected) in cases) {
+                runCase("checkEscape=$checkEscape: \"$text\"") {
+                    Assert.assertEquals(expected, ParadoxLocalisationManager.isRichLocalisationText(text, checkEscape = checkEscape))
+                }
+            }
+        }
     }
 }

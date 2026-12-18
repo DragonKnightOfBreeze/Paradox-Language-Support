@@ -1,6 +1,7 @@
 package icu.windea.pls.lang.tools
 
 import com.intellij.openapi.components.serviceOrNull
+import com.intellij.openapi.project.Project
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.model.ParadoxRootInfo
 
@@ -95,9 +96,9 @@ interface SpecialUrlService {
     fun isSteamUrl(url: String): Boolean
 
     /**
-     * 在浏览器中打开链接。
+     * 在浏览器或外部应用中打开链接。
      */
-    fun openUrl(url: String)
+    fun openUrl(url: String, project: Project? = null)
 
     /**
      * 复制链接到剪贴板。
@@ -105,14 +106,14 @@ interface SpecialUrlService {
     fun copyUrl(url: String)
 
     /**
-     * 是否是使用自定义协议的链接（如 Steam 超链接协议）的链接。
+     * 是否是使用自定义协议（如 Steam 超链接协议）的链接。
      */
     fun isCustomUrl(url: String): Boolean
 
     /**
      * 打开使用自定义协议的链接（如 Steam 超链接协议）。
      */
-    fun openCustomUrl(url: String)
+    fun openCustomUrl(url: String, project: Project? = null)
 
     companion object {
         @JvmStatic

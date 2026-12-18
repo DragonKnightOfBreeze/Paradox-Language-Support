@@ -14,5 +14,5 @@
 - [x] `icu.windea.pls.script.editor.ParadoxScriptSyntaxHighlighter`
 - [x] `icu.windea.pls.script.codeInsight.editorActions.ParadoxScriptQuoteHandler`
 - [x] `icu.windea.pls.script.codeInsight.highlighting.ParadoxScriptBraceMatcher`
-- [x] `icu.windea.pls.script.annotator.ParadoxScriptSyntaxAnnotator`
-- [x] `icu.windea.pls.script.annotator.ParadoxScriptSyntaxAnnotatorTest`
+- [x] `icu.windea.pls.script.codeInsight.ParadoxScriptSyntaxAnnotator`
+- [x] `icu.windea.pls.script.codeInsight.ParadoxScriptSyntaxAnnotatorTest`

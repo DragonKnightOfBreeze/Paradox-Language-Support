@@ -9,7 +9,6 @@ import com.intellij.psi.search.searches.ReferencesSearch
 import com.intellij.util.Processor
 import icu.windea.pls.core.annotations.Optimized
 import icu.windea.pls.core.orNull
-import icu.windea.pls.ep.util.data.StellarisGameConceptData
 import icu.windea.pls.lang.definitionInfo
 import icu.windea.pls.lang.getDefinitionData
 import icu.windea.pls.lang.index.constraints.ParadoxDefinitionIndexConstraint
@@ -20,6 +19,7 @@ import icu.windea.pls.model.ParadoxDefinitionInfo
 import icu.windea.pls.model.ParadoxDefinitionInjectionInfo
 import icu.windea.pls.model.constants.ParadoxDefinitionTypes
 import icu.windea.pls.model.constraints.ParadoxReferenceConstraint
+import icu.windea.pls.model.data.StellarisGameConceptData
 import kotlin.experimental.or
 
 /**

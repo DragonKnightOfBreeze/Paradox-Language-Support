@@ -61,6 +61,11 @@ class CwtDeclarationConfigAttributesEvaluator {
                 return handleContext(attributes)
             }
 
+            override fun visitAlias(name: String, config: CwtAliasConfig): Boolean {
+                processDataExpression(config.subNameExpression, configGroup)
+                return super.visitAlias(name, config)
+            }
+
             override fun visitSingleAlias(name: String, config: CwtSingleAliasConfig): Boolean {
                 val attributes = configGroup.getSingleAliasAttribute(name)
                 return handleContext(attributes)

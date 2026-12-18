@@ -35,6 +35,8 @@ class ParadoxCommandExpressionTest : ParadoxComplexExpressionTest() {
         return markIncomplete(incomplete) { ParadoxCommandExpression.resolve(text, null, configGroup) }
     }
 
+    // region Basic
+
     @Test
     fun basic_test() {
         val s = "Root.GetName"
@@ -135,6 +137,10 @@ class ParadoxCommandExpressionTest : ParadoxComplexExpressionTest() {
         }
         exp.check(dsl)
     }
+
+    // endregion
+
+    // region Arguments
 
     @Test
     fun forArguments_test() {
@@ -340,6 +346,10 @@ class ParadoxCommandExpressionTest : ParadoxComplexExpressionTest() {
         exp.check(dsl)
     }
 
+    // endregion
+
+    // region Nested Dynamic Value
+
     @Test
     fun nestedDynamicValueExpression_simple_test() {
         val s = "this.event_target:target.GetName"
@@ -489,4 +499,6 @@ class ParadoxCommandExpressionTest : ParadoxComplexExpressionTest() {
         }
         exp.check(dsl)
     }
+
+    // endregion
 }

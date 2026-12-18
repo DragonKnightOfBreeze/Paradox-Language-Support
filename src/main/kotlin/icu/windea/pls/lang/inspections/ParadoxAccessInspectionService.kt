@@ -66,7 +66,7 @@ object ParadoxAccessInspectionService {
 
     // endregion
 
-    // endregion UnusedDynamicValueInspection
+    // region UnusedDynamicValueInspection
 
     fun checkForUnusedDynamicValue(element: ParadoxScriptStringExpressionElement, context: ParadoxAccessInspectionContext) {
         val holder = context.holder

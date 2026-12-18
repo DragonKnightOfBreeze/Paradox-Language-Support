@@ -2,6 +2,7 @@ package icu.windea.pls.localisation
 
 import com.intellij.testFramework.ParsingTestCase
 import com.intellij.testFramework.TestDataPath
+import icu.windea.pls.localisation.parser.ParadoxLocalisationParserUtil
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
 import org.junit.Before
@@ -11,6 +12,7 @@ import org.junit.runners.JUnit4
 
 /**
  * @see ParadoxLocalisationParserDefinition
+ * @see ParadoxLocalisationParserUtil
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")
@@ -60,6 +62,8 @@ class ParadoxLocalisationParsingTest : ParsingTestCase("localisation/syntax", "t
     fun construct_text_formats_vic3() = doTest(true)
     @Test
     fun construct_text_formats_stellaris() = doTest(true)
+    @Test
+    fun construct_tag_sensitive_text() = doTest(true)
     // TODO 3.1.0+ constructs involves grammatical syntax
 
     @Test

@@ -14,5 +14,5 @@
 - [x] `icu.windea.pls.csv.editor.ParadoxCsvSyntaxHighlighter`
 - [x] `icu.windea.pls.csv.codeInsight.editorActions.ParadoxCsvQuoteHandler`
 - [x] `icu.windea.pls.csv.codeInsight.highlighting.ParadoxCsvBraceMatcher`
-- [x] `icu.windea.pls.csv.annotator.ParadoxCsvSyntaxAnnotator`
-- [x] `icu.windea.pls.csv.annotator.ParadoxCsvSyntaxAnnotatorTest`
+- [x] `icu.windea.pls.csv.codeInsight.ParadoxCsvSyntaxAnnotator`
+- [x] `icu.windea.pls.csv.codeInsight.ParadoxCsvSyntaxAnnotatorTest`

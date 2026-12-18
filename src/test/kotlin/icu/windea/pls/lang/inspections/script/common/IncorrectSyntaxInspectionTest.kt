@@ -32,6 +32,8 @@ class IncorrectSyntaxInspectionTest : BasePlatformTestCase(), ChronicleTestScope
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Comparison Operators
+
     @Test
     fun comparisonOperator() {
         // 比较运算符，值不可表示数值 - 应触发警告
@@ -69,6 +71,7 @@ class IncorrectSyntaxInspectionTest : BasePlatformTestCase(), ChronicleTestScope
         val tag = ChronicleEpBundle.message("incorrectSyntax.comparison.desc.2").toWarningTag()
 
         val settings = ChronicleConfigSettings.getInstance().state.features
+        val prevCheckComparisonOperators = settings.checkComparisonOperators
         settings.checkComparisonOperators = true
         try {
             markFileInfo(ParadoxGameType.Stellaris, "common/test_entities/test.txt")
@@ -82,7 +85,7 @@ class IncorrectSyntaxInspectionTest : BasePlatformTestCase(), ChronicleTestScope
         """.trimIndent())
             myFixture.checkHighlighting()
         } finally {
-            settings.checkComparisonOperators = false
+            settings.checkComparisonOperators = prevCheckComparisonOperators
         }
     }
 
@@ -94,6 +97,7 @@ class IncorrectSyntaxInspectionTest : BasePlatformTestCase(), ChronicleTestScope
         val tag = ChronicleEpBundle.message("incorrectSyntax.comparison.desc.2").toWarningTag()
 
         val settings = ChronicleConfigSettings.getInstance().state.features
+        val prevCheckComparisonOperators = settings.checkComparisonOperators
         settings.checkComparisonOperators = true
         try {
             markFileInfo(ParadoxGameType.Stellaris, "common/test_entities/test.txt")
@@ -107,9 +111,13 @@ class IncorrectSyntaxInspectionTest : BasePlatformTestCase(), ChronicleTestScope
         """.trimIndent())
             myFixture.checkHighlighting()
         } finally {
-            settings.checkComparisonOperators = false
+            settings.checkComparisonOperators = prevCheckComparisonOperators
         }
     }
+
+    // endregion
+
+    // region Safe Assign Operators
 
     @Test
     fun safeAssignOperator() {
@@ -214,4 +222,6 @@ class IncorrectSyntaxInspectionTest : BasePlatformTestCase(), ChronicleTestScope
         """.trimIndent())
         myFixture.checkHighlighting()
     }
+
+    // endregion
 }

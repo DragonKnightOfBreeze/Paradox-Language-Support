@@ -7,6 +7,7 @@ import icu.windea.pls.inject.CodeInjectorContext
 import icu.windea.pls.inject.annotations.InjectMethod
 import icu.windea.pls.inject.annotations.InjectReturnValue
 import icu.windea.pls.inject.annotations.InjectionTarget
+import icu.windea.pls.inject.supports.BaseCodeInjectorSupport
 import javassist.ClassClassPath
 import javassist.CtClass
 import javassist.CtNewConstructor
@@ -19,6 +20,10 @@ import org.junit.runners.JUnit4
 
 /**
  * @see CodeInjector
+ * @see CodeInjectorBase
+ * @see CodeInjectorContext
+ * @see BaseCodeInjectorSupport
+ * @see InjectReturnValue
  */
 @Suppress("unused")
 @RunWith(JUnit4::class)

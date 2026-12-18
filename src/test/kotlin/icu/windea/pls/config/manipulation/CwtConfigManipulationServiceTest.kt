@@ -40,6 +40,8 @@ class CwtConfigManipulationServiceTest : BasePlatformTestCase(), ChronicleTestSc
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region deepCopyConfigs
+
     @Test
     fun testDeepCopyConfigs_parentPointers() {
         val configGroup = ChronicleFacade.getConfigGroup(project, ParadoxGameType.Stellaris)
@@ -252,4 +254,6 @@ class CwtConfigManipulationServiceTest : BasePlatformTestCase(), ChronicleTestSc
         val otherChildren = otherParent.configs?.size
         assertEquals(otherChildren, otherParent.configs?.size)
     }
+
+    // endregion
 }

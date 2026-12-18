@@ -4,6 +4,8 @@ import icu.windea.pls.core.util.io.skipUtf8Bom
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import kotlinx.serialization.serializer
@@ -24,22 +26,22 @@ import java.util.concurrent.ConcurrentHashMap
 object JsonService {
     private val formats = ConcurrentHashMap<JsonOptions, Json>()
 
-    /** 从输入流中读取 JSON，可通过 [JsonOptions.skipUtf8Bom] 兼容 UTF-8 BOM。 */
+    /** 从输入流中读取 JSON。 */
     fun <T> read(serializer: DeserializationStrategy<T>, inputStream: InputStream, options: JsonOptions = JsonOptions.DEFAULT): T {
         return options.resolveFormat().decodeFromStream(serializer, inputStream.resolveWithUtf8Bom(options))
     }
 
-    /** 从输入流中读取 JSON，可通过 [JsonOptions.skipUtf8Bom] 兼容 UTF-8 BOM。 */
+    /** 从输入流中读取 JSON。 */
     inline fun <reified T> read(inputStream: InputStream, options: JsonOptions = JsonOptions.DEFAULT): T {
         return read(serializer(), inputStream, options)
     }
 
-    /** 从字符串中读取 JSON，可通过 [JsonOptions.skipUtf8Bom] 兼容 UTF-8 BOM 字符。 */
+    /** 从字符串中读取 JSON。 */
     fun <T> read(serializer: DeserializationStrategy<T>, text: String, options: JsonOptions = JsonOptions.DEFAULT): T {
         return options.resolveFormat().decodeFromString(serializer, text.resolveWithUtf8Bom(options))
     }
 
-    /** 从字符串中读取 JSON，可通过 [JsonOptions.skipUtf8Bom] 兼容 UTF-8 BOM 字符。 */
+    /** 从字符串中读取 JSON。 */
     inline fun <reified T> read(text: String, options: JsonOptions = JsonOptions.DEFAULT): T {
         return read(serializer(), text, options)
     }
@@ -64,12 +66,19 @@ object JsonService {
         return write(serializer(), value, options)
     }
 
+    /** 从可空文本安全地解析 [JsonObject]。如果输入为空白、非法 JSON 或根节点非对象，则返回 `null`。 */
+    fun readObjectOrNull(text: String?, options: JsonOptions = JsonOptions.DEFAULT): JsonObject? {
+        val trimmed = text?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return runCatching { read<JsonElement>(trimmed, options) as? JsonObject }.getOrNull()
+    }
+
     private fun JsonOptions.resolveFormat(): Json {
         format?.let { return it }
         return formats.computeIfAbsent(this) { options ->
             Json {
                 prettyPrint = options.prettyPrint
-                prettyPrintIndent = options.prettyPrintIndent
+                // NOTE 3.1.1 `kotlinx-serialization-json` 在 `prettyPrint = false` 时禁止指定非默认（4 空格）的 `prettyPrintIndent`
+                if (options.prettyPrint) prettyPrintIndent = options.prettyPrintIndent
                 encodeDefaults = options.encodeDefaults
                 explicitNulls = options.explicitNulls
                 ignoreUnknownKeys = options.ignoreUnknownKeys

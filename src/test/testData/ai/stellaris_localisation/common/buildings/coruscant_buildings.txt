@@ -1,0 +1,3 @@
+building_jedi_temple = {
+    is_capped_by_modifier = yes
+}

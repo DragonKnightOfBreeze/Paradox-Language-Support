@@ -22,6 +22,7 @@ import icu.windea.pls.core.ui.toIcon
 import icu.windea.pls.core.util.ImageFrameInfo
 import icu.windea.pls.core.util.cache.CacheBuilder
 import icu.windea.pls.core.util.io.ImageIoService
+import icu.windea.pls.core.util.io.clean
 import icu.windea.pls.core.util.io.deleteQuietly
 import icu.windea.pls.core.util.io.moveToAtomically
 import icu.windea.pls.core.util.io.toPathOrNull
@@ -46,7 +47,9 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
 import javax.swing.Icon
+import kotlin.concurrent.withLock
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
@@ -85,6 +88,7 @@ class ImageRenderService : Disposable {
     private val renderFutures = ConcurrentHashMap<ImageDescriptor, CompletableFuture<Path?>>()
     private val imageFutures = ConcurrentHashMap<ImageCacheKey, CompletableFuture<Image?>>()
     private val renderSession = ThreadLocal<ImageRenderSession?>()
+    private val renderLocks = Array(64) { ReentrantLock() }
 
     // 有界内存缓存：以解码后的图片/图标实例复用为主，因此不暴露任何配置项，直接写死合理常量
     private val imageCache = CacheBuilder("expireAfterAccess=10m")
@@ -177,30 +181,39 @@ class ImageRenderService : Disposable {
         getCachedImagePath(descriptor)?.let { return it }
         val sourcePath = descriptor.sourcePath
         val targetPath = descriptor.targetPath
-        if (sourcePath == targetPath) return targetPath
-        val targetParent = targetPath.parent
-        if (targetParent != null) targetParent.createDirectories()
+        if (sourcePath.clean() == targetPath.clean()) return targetPath
 
-        val partPath = targetPath.resolveSibling("${targetPath.fileName}.${UUID.randomUUID()}.part")
-        try {
-            ProgressManager.checkCanceled()
-            val sourceImage = ImageIoService.readImage(sourcePath)
-            ProgressManager.checkCanceled()
-            val finalImage = descriptor.frameInfo?.let { ImageIoService.sliceImage(sourceImage, it) } ?: sourceImage
-            ProgressManager.checkCanceled()
-            val written = ImageIoService.writeImage(finalImage, descriptor.targetFormat, partPath)
-            if (!written) throw IllegalStateException("No image writer found for format: ${descriptor.targetFormat}")
-            if (!ImageIoService.isValidImageFile(partPath, descriptor.targetFormat)) {
-                throw IllegalStateException("Invalid image file after rendering: $partPath")
+        val lock = getRenderLock(targetPath)
+        lock.withLock {
+            getCachedImagePath(descriptor)?.let { return it }
+            val targetParent = targetPath.parent
+            if (targetParent != null) targetParent.createDirectories()
+
+            val partPath = targetPath.resolveSibling("${targetPath.fileName}.${UUID.randomUUID()}.part")
+            try {
+                ProgressManager.checkCanceled()
+                val sourceImage = ImageIoService.readImage(sourcePath)
+                ProgressManager.checkCanceled()
+                val finalImage = descriptor.frameInfo?.let { ImageIoService.sliceImage(sourceImage, it) } ?: sourceImage
+                ProgressManager.checkCanceled()
+                val written = ImageIoService.writeImage(finalImage, descriptor.targetFormat, partPath)
+                if (!written) throw IllegalStateException("No image writer found for format: ${descriptor.targetFormat}")
+                if (!ImageIoService.isValidImageFile(partPath, descriptor.targetFormat)) {
+                    throw IllegalStateException("Invalid image file after rendering: $partPath")
+                }
+                // 仅在写入并校验通过后才原子落位；失败时目标文件保持原状，不做任何删除
+                partPath.moveToAtomically(targetPath)
+                return targetPath
+            } finally {
+                partPath.deleteQuietly()
             }
-            partPath.moveToAtomically(targetPath)
-            return targetPath
-        } catch (e: Throwable) {
-            targetPath.deleteQuietly()
-            throw e
-        } finally {
-            partPath.deleteQuietly()
         }
+    }
+
+    private fun getRenderLock(targetPath: Path): ReentrantLock {
+        val normalizedTarget = targetPath.clean()
+        val index = (normalizedTarget.hashCode() and Int.MAX_VALUE) % renderLocks.size
+        return renderLocks[index]
     }
 
     /**
@@ -351,6 +364,7 @@ class ImageRenderService : Disposable {
         return ProgressManager.getInstance().progressIndicator?.isCanceled == true
     }
 
+    // NOTE [review] 暂无必要提取通用扩展方法 `Throwable.isCancellation()`
     private fun Throwable.isCancellation(): Boolean {
         var current: Throwable? = this
         while (current != null) {

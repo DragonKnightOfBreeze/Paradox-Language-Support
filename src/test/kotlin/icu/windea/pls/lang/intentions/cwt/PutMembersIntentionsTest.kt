@@ -26,6 +26,8 @@ class PutMembersIntentionsTest : BasePlatformTestCase(), ChronicleTestScope {
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Basic Conversions
+
     @Test
     fun testPutMembersOnOneLine_basic() {
         val intentionName = ChronicleIntentionBundle.message("intention.putMembersOnOneLine")
@@ -61,6 +63,10 @@ class PutMembersIntentionsTest : BasePlatformTestCase(), ChronicleTestScope {
             """.trimIndent()
         )
     }
+
+    // endregion
+
+    // region Availability Checks
 
     @Test
     fun testPutMembersOnOneLine_notAvailableWhenAlreadyOneLine() {
@@ -126,6 +132,10 @@ class PutMembersIntentionsTest : BasePlatformTestCase(), ChronicleTestScope {
         assertTrue(available.none { it.text == oneLineName })
         assertTrue(available.none { it.text == separateLinesName })
     }
+
+    // endregion
+
+    // region Single Member and Nested Blocks
 
     @Test
     fun testSingleMemberConversions() {
@@ -209,4 +219,6 @@ class PutMembersIntentionsTest : BasePlatformTestCase(), ChronicleTestScope {
             """.trimIndent()
         )
     }
+
+    // endregion
 }

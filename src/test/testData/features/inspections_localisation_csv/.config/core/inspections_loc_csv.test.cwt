@@ -1,0 +1,83 @@
+types = {
+    type[game_concept] = {
+        path = "common/game_concepts"
+        path_extension = .txt
+    }
+    type[sprite] = {
+        path = "interface"
+        path_extension = .gfx
+        skip_root_key = spriteTypes
+        name_field = name
+    }
+    ## type_key_filter = format
+    type[text_format] = {
+        path = "gui"
+        path_extension = .gui
+        skip_root_key = textformatting
+        name_field = name
+    }
+    ## type_key_filter = texticon
+    type[text_icon] = {
+        path = "gui"
+        path_extension = .gui
+        name_field = icon
+    }
+    type[civic_or_origin] = {
+        path = "common/governments/civics"
+        path_extension = .txt
+    }
+    type[swapped_civic_or_origin] = {
+        path = "common/governments/civics"
+        path_extension = .txt
+    }
+}
+
+database_object_types = {
+    civic = {
+        type = civic_or_origin
+        swap_type = swapped_civic_or_origin
+    }
+}
+
+definitions = {
+    ## type = game_concept
+    extended_concept
+    ## type = text_format
+    extended_format
+    ## type = text_icon
+    extended_text_icon
+}
+
+localisation_links = {
+    test_country_scope = {
+        type = scope
+        input_scopes = { any }
+        output_scope = country
+    }
+    test_fleet_only_scope = {
+        type = scope
+        input_scopes = { fleet }
+        output_scope = fleet
+    }
+    test_fleet_scope = {
+        type = scope
+        input_scopes = { any }
+        output_scope = fleet
+    }
+}
+
+localisation_commands = {
+    GetName = { any }
+    GetFleetStatus = { fleet }
+}
+
+rows = {
+    row[test_csv_row] = {
+        path = "common/test_csv"
+        type = key
+        columns = {
+            id = scalar
+            number = int
+        }
+    }
+}

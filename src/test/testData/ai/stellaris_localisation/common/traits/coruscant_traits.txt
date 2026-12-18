@@ -1,0 +1,4 @@
+trait_force_sensitive = {
+    cost = 2
+    custom_tooltip = coruscant_senate_tt
+}

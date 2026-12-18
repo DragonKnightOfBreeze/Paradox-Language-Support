@@ -17,9 +17,13 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.Path
 import kotlin.io.path.isDirectory
 
-class SpecialPathServiceImpl : SpecialPathService, Disposable {
+class SpecialPathServiceImpl @JvmOverloads constructor(
+    userHome: String = System.getProperty("user.home"), // 3.1.1 for tests
+    private val steamPathOverride: Path? = null, // 3.1.1 for tests
+) : SpecialPathService, Disposable {
+    private val userHomePath = userHome.toPath()
+    private val emptyPath = "".toPath()
     private val steamPathCache = ConcurrentHashMap<String, Path>()
-    private val emptyPath = Path.of("")
 
     // Steam 的实际安装路径：（通过特定命令获取）
     // Steam 游戏的实际安装路径：（通过特定命令获取）
@@ -40,6 +44,7 @@ class SpecialPathServiceImpl : SpecialPathService, Disposable {
     }
 
     private fun resolveSteamPath(): Path? {
+        steamPathOverride?.let { return it }
         return when {
             SystemInfo.isWindows -> resolveSteamPathFromRegistry()
             else -> resolveSteamPathForLinux()
@@ -53,7 +58,7 @@ class SpecialPathServiceImpl : SpecialPathService, Disposable {
         result64.parsePath()?.let { return it.clean() }
 
         // 32位系统：查找非重定向键
-        val key32 = "SOFTWARE\\WOW6432Node\\Valve\\Steam"
+        val key32 = "SOFTWARE\\Valve\\Steam"
         val result32 = WindowsRegistryService.getStringValue(key32, "InstallPath")
         result32?.parsePath()?.let { return it.clean() }
 
@@ -62,7 +67,7 @@ class SpecialPathServiceImpl : SpecialPathService, Disposable {
 
     private fun resolveSteamPathForLinux(): Path {
         // 按优先级依次尝试已知的 Steam 安装路径
-        val home = System.getProperty("user.home").toPath()
+        val home = userHomePath
         val candidates = listOf(
             home.resolve(Path(".local", "share", "Steam")),
             home.resolve(Path(".steam", "debian-installation")),
@@ -132,7 +137,7 @@ class SpecialPathServiceImpl : SpecialPathService, Disposable {
      * 解析 `steamapps/libraryfolders.vdf`，返回所有已知 Steam 库目录（含主目录自身）。
      * 此文件在所有平台的 Steam 安装中均存在，是定位游戏安装目录最可靠的方式。
      */
-    private fun resolveLibraryFolders(steamPath: Path): List<Path> {
+    internal fun resolveLibraryFolders(steamPath: Path): List<Path> {
         val libraries = mutableListOf(steamPath)
         val vdfPath = steamPath.resolve("steamapps").resolve("libraryfolders.vdf")
         try {
@@ -164,13 +169,13 @@ class SpecialPathServiceImpl : SpecialPathService, Disposable {
     }
 
     private fun resolveGameDataPathForWindows(gameType: ParadoxGameType): Path {
-        val home = System.getProperty("user.home").toPath()
+        val home = userHomePath
         return home.resolve(Path("Documents", "Paradox Interactive", gameType.title)).clean()
     }
 
     private fun resolveGameDataPathForLinux(gameType: ParadoxGameType): Path {
         // 按优先级依次尝试已知的游戏数据目录路径
-        val home = System.getProperty("user.home").toPath()
+        val home = userHomePath
         val candidates = listOf(
             home.resolve(Path(".local", "share", "Paradox Interactive", gameType.title)),
             home.resolve(Path("Documents", "Paradox Interactive", gameType.title)),

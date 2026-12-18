@@ -6,62 +6,89 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.localisation.psi.ParadoxLocalisationElementTypes
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
+import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
+import org.junit.experimental.runners.Enclosed
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
  * @see ParadoxLocalisationCommenter
  */
-@RunWith(JUnit4::class)
-@TestDataPath("\$CONTENT_ROOT/testData")
-class ParadoxLocalisationCommenterTest : BasePlatformTestCase(), ChronicleTestScope {
-    override fun getTestDataPath() = "src/test/testData"
+@RunWith(Enclosed::class)
+class ParadoxLocalisationCommenterTest {
+    @RunWith(JUnit4::class)
+    class UnitTests {
+        private val commenter = ParadoxLocalisationCommenter()
 
-    @Before
-    fun doSetUp() = markIntegrationTest()
+        @Test
+        fun testCommentPrefixes() {
+            Assert.assertEquals("#", commenter.lineCommentPrefix)
+            Assert.assertNull(commenter.blockCommentPrefix)
+            Assert.assertNull(commenter.blockCommentSuffix)
+            Assert.assertNull(commenter.commentedBlockCommentPrefix)
+            Assert.assertNull(commenter.commentedBlockCommentSuffix)
+            // doc comment parts are not supported in Localisation
+            Assert.assertNull(commenter.documentationCommentPrefix)
+            Assert.assertNull(commenter.documentationCommentLinePrefix)
+            Assert.assertNull(commenter.documentationCommentSuffix)
+        }
 
-    @After
-    fun doTearDown() = clearIntegrationTest()
-
-    @Test
-    fun testCommenterBasics() {
-        val commenter = ParadoxLocalisationCommenter()
-        // prefixes
-        assertEquals("#", commenter.lineCommentPrefix)
-        assertNull(commenter.blockCommentPrefix)
-        assertNull(commenter.blockCommentSuffix)
-        assertNull(commenter.commentedBlockCommentPrefix)
-        assertNull(commenter.commentedBlockCommentSuffix)
-        // doc comment parts are not supported in Localisation
-        assertNull(commenter.documentationCommentPrefix)
-        assertNull(commenter.documentationCommentLinePrefix)
-        assertNull(commenter.documentationCommentSuffix)
-        // token types
-        assertEquals(ParadoxLocalisationElementTypes.COMMENT, commenter.lineCommentTokenType)
-        assertNull(commenter.blockCommentTokenType)
-        assertNull(commenter.documentationCommentTokenType)
-        // doc detection
-        assertFalse(commenter.isDocumentationComment(null))
+        @Test
+        fun testCommentTokenTypesAndDocDetection() {
+            Assert.assertEquals(ParadoxLocalisationElementTypes.COMMENT, commenter.lineCommentTokenType)
+            Assert.assertNull(commenter.blockCommentTokenType)
+            Assert.assertNull(commenter.documentationCommentTokenType)
+            Assert.assertFalse(commenter.isDocumentationComment(null))
+        }
     }
 
-    @Test
-    fun testCommenter() {
-        myFixture.configureByText("commenter.test.yml", """
-            l_simp_chinese:
-             <caret>KEY: "foo"
-        """.trimIndent())
-        val commentAction = CommentByLineCommentAction()
-        commentAction.actionPerformedImpl(project, myFixture.editor)
-        myFixture.checkResult("""
-            l_simp_chinese:
-             # KEY: "foo"
-        """.trimIndent())
-        commentAction.actionPerformedImpl(project, myFixture.editor)
-        myFixture.checkResult("""
-            l_simp_chinese:
-             KEY: "foo"
-        """.trimIndent())
+    @RunWith(JUnit4::class)
+    @TestDataPath("\$CONTENT_ROOT/testData")
+    class PlatformTests : BasePlatformTestCase(), ChronicleTestScope {
+        override fun getTestDataPath() = "src/test/testData"
+
+        @Before
+        fun doSetUp() = markIntegrationTest()
+
+        @After
+        fun doTearDown() = clearIntegrationTest()
+
+        @Test
+        fun testToggleComment_addsComment() {
+            myFixture.configureByText(
+                "commenter.test.yml",
+                """
+                l_simp_chinese:
+                 <caret>KEY: "foo"
+                """.trimIndent()
+            )
+            CommentByLineCommentAction().actionPerformedImpl(project, myFixture.editor)
+            myFixture.checkResult(
+                """
+                l_simp_chinese:
+                 # KEY: "foo"
+                """.trimIndent()
+            )
+        }
+
+        @Test
+        fun testToggleComment_removesComment() {
+            myFixture.configureByText(
+                "commenter.test.yml",
+                """
+                l_simp_chinese:
+                 <caret># KEY: "foo"
+                """.trimIndent()
+            )
+            CommentByLineCommentAction().actionPerformedImpl(project, myFixture.editor)
+            myFixture.checkResult(
+                """
+                l_simp_chinese:
+                 KEY: "foo"
+                """.trimIndent()
+            )
+        }
     }
 }

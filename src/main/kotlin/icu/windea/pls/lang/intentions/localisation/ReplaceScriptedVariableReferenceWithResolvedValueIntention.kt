@@ -4,25 +4,37 @@ import com.intellij.modcommand.ActionContext
 import com.intellij.modcommand.ModPsiUpdater
 import com.intellij.modcommand.PsiUpdateModCommandAction
 import com.intellij.psi.PsiElement
+import com.intellij.psi.util.elementType
+import icu.windea.pls.core.castOrNull
 import icu.windea.pls.lang.intentions.ChronicleIntentionBundle
 import icu.windea.pls.lang.psi.ParadoxScriptedVariableReference
 import icu.windea.pls.lang.psi.resolved
-import icu.windea.pls.script.psi.ParadoxScriptElementFactory
+import icu.windea.pls.localisation.psi.ParadoxLocalisationElementFactory
+import icu.windea.pls.localisation.psi.ParadoxLocalisationElementTypes
+import icu.windea.pls.localisation.psi.ParadoxLocalisationParameter
+import icu.windea.pls.localisation.psi.ParadoxLocalisationRichTextContainer
 
 /**
  * 将封装变量引用替换为其解析结果。
  */
-@Suppress("UnstableApiUsage")
 class ReplaceScriptedVariableReferenceWithResolvedValueIntention : PsiUpdateModCommandAction<ParadoxScriptedVariableReference>(ParadoxScriptedVariableReference::class.java) {
     override fun getFamilyName() = ChronicleIntentionBundle.message("intention.replaceScriptedVariableReferenceWithResolvedValue")
 
     override fun invoke(context: ActionContext, element: ParadoxScriptedVariableReference, updater: ModPsiUpdater) {
+        val target = element.parent?.castOrNull<ParadoxLocalisationParameter>() ?: return
         val result = getResult(element) ?: return
-        val newElement = ParadoxScriptElementFactory.createValueFromText(context.project, result)
-        element.replace(newElement)
+        if (result.isEmpty()) {
+            target.delete()
+            return
+        }
+        val newElement = ParadoxLocalisationElementFactory.createText(context.project, result)
+        target.replace(newElement)
     }
 
     override fun isElementApplicable(element: ParadoxScriptedVariableReference, context: ActionContext): Boolean {
+        val target = element.parent?.castOrNull<ParadoxLocalisationParameter>() ?: return false
+        val parent = target.parent
+        if (parent !is ParadoxLocalisationRichTextContainer && parent?.elementType != ParadoxLocalisationElementTypes.PROPERTY_VALUE_TOKEN) return false
         return getResult(element) != null
     }
 

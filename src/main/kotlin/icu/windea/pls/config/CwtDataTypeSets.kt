@@ -137,7 +137,6 @@ object CwtDataTypeSets {
     val Expandable = arrayOf(
         CwtDataTypes.UnionValue,
         CwtDataTypes.AliasKeysField,
-        CwtDataTypes.AliasKeysField,
         CwtDataTypes.SingleAliasRight,
     )
 

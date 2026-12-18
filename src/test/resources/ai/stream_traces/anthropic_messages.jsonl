@@ -1,0 +1,6 @@
+{"event":"message_start","data":"{\"type\":\"message_start\",\"message\":{\"id\":\"msg_1\",\"usage\":{\"input_tokens\":15,\"cache_read_input_tokens\":6,\"output_tokens\":0}}}"}
+{"event":"content_block_delta","data":"{\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"Analyzing...\"}}"}
+{"event":"content_block_delta","data":"{\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"Hello\"}}"}
+{"event":"content_block_delta","data":"{\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" Claude!\"}}"}
+{"event":"message_delta","data":"{\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"},\"usage\":{\"output_tokens\":8}}"}
+{"event":"message_stop","data":"{\"type\":\"message_stop\"}"}

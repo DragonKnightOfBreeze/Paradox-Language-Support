@@ -1,5 +1,7 @@
 package icu.windea.pls.inject.injectors
 
+import com.intellij.openapi.util.UserDataHolderBase
+import com.intellij.testFramework.ExtensionTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.inject.CodeInjector
 import icu.windea.pls.inject.CodeInjectorBase
@@ -9,18 +11,34 @@ import icu.windea.pls.inject.annotations.InjectMethod
 import icu.windea.pls.inject.annotations.InjectReturnValue
 import icu.windea.pls.inject.annotations.InjectionTarget
 import icu.windea.pls.inject.annotations.OptimizedField
+import icu.windea.pls.inject.injectors.fix.IdentifierHighlightingComputerCodeInjector
+import icu.windea.pls.inject.injectors.fix.InjectLanguageActionCodeInjector
+import icu.windea.pls.inject.injectors.fix.SymbolNavigationServiceImplCodeInjector
+import icu.windea.pls.inject.injectors.fix.WithAttributesPresentationCodeInjector
+import icu.windea.pls.inject.supports.BaseCodeInjectorSupport
+import icu.windea.pls.inject.supports.FieldCacheCodeInjectorSupport
+import icu.windea.pls.inject.supports.OptimizedFieldCodeInjectorSupport
 import javassist.ClassClassPath
 import javassist.CtClass
 import javassist.CtNewConstructor
 import javassist.CtNewMethod
 import org.junit.After
+import org.junit.Assert
+import org.junit.Assume
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
+import java.util.concurrent.CancellationException
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * @see CodeInjector
+ * @see CodeInjectorBase
+ * @see CodeInjectorContext
+ * @see BaseCodeInjectorSupport
+ * @see FieldCacheCodeInjectorSupport
+ * @see OptimizedFieldCodeInjectorSupport
  */
 @Suppress("unused")
 @RunWith(JUnit4::class)
@@ -38,6 +56,8 @@ class CodeInjectorsTest : BasePlatformTestCase() {
         const val TARGET_INTERNAL_TO_STRING_MODEL = "icu.windea.pls.inject.injectors.CodeInjectorsTest\$InternalToStringModel"
         const val TARGET_FIELD_CACHE_MODEL = "icu.windea.pls.inject.injectors.CodeInjectorsTest\$FieldCacheModel"
         const val TARGET_OPTIMIZED_FIELD_MODEL = "icu.windea.pls.inject.injectors.CodeInjectorsTest\$OptimizedFieldModel"
+        const val TARGET_RECEIVER = "icu.windea.pls.inject.injectors.CodeInjectorsTest\$ExtensionReceiverModel"
+        const val TARGET_FIELD_CACHE_NO_CLEANUP = "icu.windea.pls.inject.injectors.CodeInjectorsTest\$FieldCacheNoCleanupModel"
     }
 
     private class InternalToStringModel(private val v: Int) {
@@ -56,6 +76,24 @@ class CodeInjectorsTest : BasePlatformTestCase() {
         }
 
         fun getComputeCount(): Int = computeCount
+    }
+
+    private class FieldCacheNoCleanupModel {
+        private var computeCount: Int = 0
+
+        fun compute(): Int {
+            computeCount++
+            return computeCount
+        }
+
+        fun getComputeCount(): Int = computeCount
+    }
+
+    private class TestCodeInjector(
+        override val id: String,
+        private val body: () -> Unit,
+    ) : UserDataHolderBase(), CodeInjector {
+        override fun inject() = body()
     }
 
     private open class OptimizedFieldOldType {
@@ -106,6 +144,8 @@ class CodeInjectorsTest : BasePlatformTestCase() {
     private fun registerInjector(codeInjector: CodeInjector) {
         CodeInjectorContext.codeInjectors[codeInjector.id] = codeInjector
     }
+
+    // region BaseCodeInjectorSupport Tests
 
     @Test
     fun baseSupport_before_continueInvocation_test() {
@@ -284,6 +324,10 @@ class CodeInjectorsTest : BasePlatformTestCase() {
         assertEquals(1, method.invoke(instance, 1, 2, 3))
     }
 
+    // endregion
+
+    // region Plugin Scope, Field Cache & Optimized Field Tests
+
     @Test
     fun injector_pluginId_notEnabled_skip_test() {
         // If pluginId is specified but the plugin is not enabled, CodeInjectorBase.inject() will skip injection.
@@ -316,7 +360,10 @@ class CodeInjectorsTest : BasePlatformTestCase() {
     fun inject_internalModel_toString_after_test() {
         // Do NOT inject any production classes (platform or plugin) in tests.
         // Redefining a real class would globally change its behavior and may break unrelated tests.
-        if (findLoadedClass(this::class.java.classLoader, TARGET_INTERNAL_TO_STRING_MODEL) != null) return
+        Assume.assumeTrue(
+            "Target class already loaded; injection redefinition is only valid once per JVM",
+            findLoadedClass(this::class.java.classLoader, TARGET_INTERNAL_TO_STRING_MODEL) == null,
+        )
 
         @InjectionTarget(TARGET_INTERNAL_TO_STRING_MODEL)
         class Injector : CodeInjectorBase() {
@@ -339,7 +386,10 @@ class CodeInjectorsTest : BasePlatformTestCase() {
     @Test
     fun fieldCache_support_cache_and_cleanup_test() {
         // FieldCacheCodeInjectorSupport injects a cache field and reuses it until cleanUp is called.
-        if (findLoadedClass(this::class.java.classLoader, TARGET_FIELD_CACHE_MODEL) != null) return
+        Assume.assumeTrue(
+            "Target class already loaded; injection redefinition is only valid once per JVM",
+            findLoadedClass(this::class.java.classLoader, TARGET_FIELD_CACHE_MODEL) == null,
+        )
 
         @InjectionTarget(TARGET_FIELD_CACHE_MODEL)
         @FieldCache("compute", cleanUp = "cleanUp")
@@ -368,7 +418,10 @@ class CodeInjectorsTest : BasePlatformTestCase() {
     @Test
     fun optimizedField_support_replaceType_and_init_test() {
         // OptimizedFieldCodeInjectorSupport can replace a field type and update its initialization logic.
-        if (findLoadedClass(this::class.java.classLoader, TARGET_OPTIMIZED_FIELD_MODEL) != null) return
+        Assume.assumeTrue(
+            "Target class already loaded; injection redefinition is only valid once per JVM",
+            findLoadedClass(this::class.java.classLoader, TARGET_OPTIMIZED_FIELD_MODEL) == null,
+        )
 
         @InjectionTarget(TARGET_OPTIMIZED_FIELD_MODEL)
         @OptimizedField(value = "value", type = OptimizedFieldNewType::class, initType = OptimizedFieldNewType::class)
@@ -387,4 +440,129 @@ class CodeInjectorsTest : BasePlatformTestCase() {
         val field = clazz.getDeclaredField("value")
         assertEquals(OptimizedFieldNewType::class.java.name, field.type.name)
     }
+
+    // endregion
+
+    // region CodeInjectorContext Mechanism & Fix Injectors
+
+    @Test
+    fun baseSupport_extensionReceiver_bindsTargetToReceiver_test() {
+        // The injected method is an extension function, so the target instance must be bound to the receiver.
+        makeTargetClass(TARGET_RECEIVER, listOf("public int value() { return 41; }"))
+        val capturedReceiver = AtomicReference<Any?>()
+
+        @InjectionTarget(TARGET_RECEIVER, pluginId = "icu.windea.pls")
+        class Injector : CodeInjectorBase() {
+            @InjectMethod(value = "value", pointer = InjectMethod.Pointer.AFTER)
+            fun Any.after(@InjectReturnValue returnValue: Int): Int {
+                capturedReceiver.set(this)
+                return returnValue + 1
+            }
+        }
+
+        val injector = Injector()
+        injector.inject()
+        registerInjector(injector)
+
+        val clazz = Class.forName(TARGET_RECEIVER, false, this::class.java.classLoader)
+        val instance = clazz.getDeclaredConstructor().newInstance()
+        val method = clazz.getMethod("value")
+        assertEquals(42, method.invoke(instance))
+        assertSame("Receiver must be bound to the injection target instance", instance, capturedReceiver.get())
+    }
+
+    @Test
+    fun applyCodeInjectors_isolatesFailingInjectorAndKeepsApplying_test() {
+        val failing = TestCodeInjector("ctx-fail-${System.nanoTime()}") { throw IllegalStateException("boom") }
+        val succeeding = TestCodeInjector("ctx-ok-${System.nanoTime()}") {}
+        ExtensionTestUtil.maskExtensions(CodeInjector.EP_NAME, listOf(failing, succeeding), testRootDisposable)
+
+        CodeInjectorContext.applyCodeInjectors()
+
+        assertTrue(failing.id in CodeInjectorContext.codeInjectors)
+        assertTrue(succeeding.id in CodeInjectorContext.codeInjectors)
+    }
+
+    @Test
+    fun applyCodeInjectors_propagatesCancellation_test() {
+        val cancelling = TestCodeInjector("ctx-cancel-${System.nanoTime()}") { throw CancellationException("cancelled") }
+        val succeeding = TestCodeInjector("ctx-after-cancel-${System.nanoTime()}") {}
+        ExtensionTestUtil.maskExtensions(CodeInjector.EP_NAME, listOf(cancelling, succeeding), testRootDisposable)
+
+        Assert.assertThrows(CancellationException::class.java) { CodeInjectorContext.applyCodeInjectors() }
+        assertFalse(cancelling.id in CodeInjectorContext.codeInjectors)
+        assertFalse(succeeding.id in CodeInjectorContext.codeInjectors)
+    }
+
+    @Test
+    fun execute_wrapsEscapingExceptionAndReturnsNull_test() {
+        val id = "ctx-exec-${System.nanoTime()}"
+        assertNull(CodeInjectorContext.execute(id, "op") { throw IllegalStateException("boom") })
+    }
+
+    @Test
+    fun execute_propagatesCancellation_test() {
+        Assert.assertThrows(CancellationException::class.java) {
+            CodeInjectorContext.execute("ctx-exec-cancel-${System.nanoTime()}", "op") { throw CancellationException("cancelled") }
+        }
+    }
+
+    @Test
+    fun reportError_deduplicatesSameInjectorAndName_test() {
+        val before = CodeInjectorContext.reportedErrorCount()
+        val id = "ctx-report-${System.nanoTime()}"
+
+        CodeInjectorContext.reportError(id, "compute", IllegalStateException("first"))
+        assertEquals(before + 1, CodeInjectorContext.reportedErrorCount())
+
+        CodeInjectorContext.reportError(id, "compute", IllegalStateException("second"))
+        assertEquals("Same injector and name must only be reported once", before + 1, CodeInjectorContext.reportedErrorCount())
+
+        CodeInjectorContext.reportError(id, "other", IllegalStateException("third"))
+        assertEquals(before + 2, CodeInjectorContext.reportedErrorCount())
+    }
+
+    @Test
+    fun fieldCache_support_withoutCleanUp_reusesCacheIndefinitely_test() {
+        Assume.assumeTrue(
+            "Target class already loaded; injection redefinition is only valid once per JVM",
+            findLoadedClass(this::class.java.classLoader, TARGET_FIELD_CACHE_NO_CLEANUP) == null,
+        )
+
+        @InjectionTarget(TARGET_FIELD_CACHE_NO_CLEANUP)
+        @FieldCache("compute")
+        class Injector : CodeInjectorBase()
+
+        val injector = Injector()
+        injector.inject()
+        registerInjector(injector)
+
+        val clazz = Class.forName(TARGET_FIELD_CACHE_NO_CLEANUP, false, this::class.java.classLoader)
+        val instance = clazz.getDeclaredConstructor().newInstance()
+        val compute = clazz.getMethod("compute")
+        val getComputeCount = clazz.getMethod("getComputeCount")
+
+        assertEquals(1, compute.invoke(instance))
+        assertEquals(1, compute.invoke(instance))
+        assertEquals(1, compute.invoke(instance))
+        assertEquals(1, getComputeCount.invoke(instance))
+    }
+
+    @Test
+    fun fixInjectors_declareInjectionTargetAndExtendBase_test() {
+        val fixInjectorClasses = listOf(
+            WithAttributesPresentationCodeInjector::class.java,
+            IdentifierHighlightingComputerCodeInjector::class.java,
+            SymbolNavigationServiceImplCodeInjector::class.java,
+            InjectLanguageActionCodeInjector::class.java,
+        )
+        for (clazz in fixInjectorClasses) {
+            val annotation = clazz.getAnnotation(InjectionTarget::class.java)
+            assertNotNull("$clazz must be annotated with @InjectionTarget", annotation)
+            assertTrue("$clazz target name must not be blank", annotation!!.value.isNotBlank())
+            assertTrue("$clazz must extend CodeInjectorBase", CodeInjectorBase::class.java.isAssignableFrom(clazz))
+        }
+    }
+
+    // endregion
 }

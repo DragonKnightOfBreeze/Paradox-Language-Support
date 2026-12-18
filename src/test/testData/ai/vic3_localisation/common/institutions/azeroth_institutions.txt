@@ -1,0 +1,3 @@
+institution_silver_hand = {
+    icon = "gfx/interface/icons/institution_icons/silver_hand.dds"
+}

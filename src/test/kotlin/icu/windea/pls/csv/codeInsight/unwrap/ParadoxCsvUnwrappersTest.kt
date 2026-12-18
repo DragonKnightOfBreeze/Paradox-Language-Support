@@ -9,7 +9,7 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * CWT Unwrappers 测试。
+ * Paradox CSV Unwrappers 测试。
  *
  * @see ParadoxCsvUnwrapDescriptor
  * @see ParadoxCsvUnwrapper
@@ -76,17 +76,15 @@ class ParadoxCsvUnwrappersTest : UnwrapTestCase(), ChronicleTestScope {
 
     @Test
     fun testRowRemover_trailingSpaces() {
-        val before = """
-            key;value
-            k0;v0
-            <caret>k1;v1
-            k2;v2
-            """.trimIndent()
-        val after = """
-            key;value
-            k0;v0
-            <caret>k2;v2
-            """.trimIndent()
+        val before = "key;value\nk0;v0\n<caret>k1;v1   \nk2;v2"
+        val after = "key;value\nk0;v0\n<caret>k2;v2"
+        assertUnwrapped(before, after)
+    }
+
+    @Test
+    fun testRowRemover_emptyLineAfter() {
+        val before = "key;value\nk0;v0\n<caret>k1;v1   \n\nk2;v2"
+        val after = "key;value\nk0;v0\n<caret>k2;v2"
         assertUnwrapped(before, after)
     }
 

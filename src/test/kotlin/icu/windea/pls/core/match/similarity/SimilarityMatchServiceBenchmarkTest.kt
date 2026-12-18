@@ -12,13 +12,17 @@ import kotlin.random.Random
  * [SimilarityMatchService] 的缓存行为测试。
  *
  * 这里验证缓存命中、淘汰和选项组合等行为；性能相关的场景由 `src/jmh` 中的 `SimilarityMatchServiceBenchmark` 负责。
+ *
+ * @see SimilarityMatchService
  */
 @Suppress("unused")
 class SimilarityMatchServiceBenchmarkTest {
+    private var originalRecordCacheStats = false
+
     @Before
     fun doSetUp() {
         // 确保启用需要的能力项
-        System.setProperty("chronicle.recordCacheStat.marker", ChronicleCapabilities.General.recordCacheStats.toString())
+        originalRecordCacheStats = ChronicleCapabilities.General.recordCacheStats
         ChronicleCapabilities.General.recordCacheStats = true
 
         // 尽量清理缓存，避免不同测试方法之间的相互影响（统计不会被重置，后续取增量）
@@ -27,9 +31,11 @@ class SimilarityMatchServiceBenchmarkTest {
 
     @After
     fun doTearDown() {
-        ChronicleCapabilities.General.recordCacheStats = System.getProperty("chronicle.recordCacheStat.marker").toBoolean()
-        System.clearProperty("chronicle.recordCacheStat.marker")
+        cache().invalidateAll()
+        ChronicleCapabilities.General.recordCacheStats = originalRecordCacheStats
     }
+
+    // region Benchmark Tests
 
     /**
      * 固定候选 + 固定输入：第二轮应全部命中。
@@ -172,6 +178,10 @@ class SimilarityMatchServiceBenchmarkTest {
         }
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun cache(): Cache<Int, List<SimilarityMatchResult>> {
         val f = SimilarityMatchService::class.java.getDeclaredField("bestMatchesCache")
         f.isAccessible = true
@@ -240,4 +250,6 @@ class SimilarityMatchServiceBenchmarkTest {
         }
         return set.toList()
     }
+
+    // endregion
 }

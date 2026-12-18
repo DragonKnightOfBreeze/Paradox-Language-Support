@@ -10,7 +10,6 @@ import icu.windea.pls.core.checkCancellation
 import icu.windea.pls.core.orNull
 import icu.windea.pls.core.process
 import icu.windea.pls.core.withRecursionGuard
-import icu.windea.pls.ep.util.data.StellarisEconomicCategoryData
 import icu.windea.pls.lang.definitionInfo
 import icu.windea.pls.lang.getDefinitionData
 import icu.windea.pls.lang.index.constraints.ParadoxDefinitionIndexConstraint
@@ -22,6 +21,7 @@ import icu.windea.pls.model.ParadoxEconomicCategoryInfo
 import icu.windea.pls.model.ParadoxEconomicCategoryModifierInfo
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.model.constants.ParadoxDefinitionTypes
+import icu.windea.pls.model.data.StellarisEconomicCategoryData
 import icu.windea.pls.script.psi.ParadoxScriptProperty
 
 @ForGameType(ParadoxGameType.Stellaris)

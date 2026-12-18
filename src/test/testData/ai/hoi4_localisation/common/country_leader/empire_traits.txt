@@ -1,0 +1,6 @@
+leader_traits = {
+    trait_elector_statesman = {
+        random = no
+        sprite = 13
+    }
+}

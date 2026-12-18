@@ -67,9 +67,17 @@ class IntroduceLocalScriptedVariableHandler : ContextAwareRefactoringActionHandl
 
             val startAction = StartMarkAction.start(editor, project, commandName)
             val templateBuilder = TemplateBuilderFactory.getInstance().createTemplateBuilder(file)
+
+            // NOTE 3.1.1 默认情况下必定能获取不含 `@` 的 `idElement`，
+            //  仅当内部设置被手动改为含 `$` 的参数化名称（如 `@var$n$`）时 `idElement` 才为 `null`，
+            //  此时回退到外层 `variableName` / `newVariableReference`（实际文本含 `@`）可避免空指针异常且不影响正常流程。
             val variableName = newVariable.scriptedVariableName
-            templateBuilder.replaceElement(variableName, "variableName", TextExpression(variableName.text), true)
-            templateBuilder.replaceElement(newVariableReference, "variableReference", "variableName", false)
+            val variableNameElement = variableName.idElement ?: variableName
+            val variableReferenceElement = newVariableReference.idElement ?: newVariableReference
+
+            templateBuilder.replaceElement(variableNameElement, "variableName", TextExpression(variableNameElement.text), true)
+            templateBuilder.replaceElement(variableReferenceElement, "variableReference", "variableName", false)
+
             val caretMarker = editor.document.createRangeMarker(0, editor.caretModel.offset)
             caretMarker.isGreedyToRight = true
             editor.caretModel.moveToOffset(0)

@@ -1,0 +1,55 @@
+types = {
+    type[copy_target] = {
+        path = "common/copy_targets"
+        path_extension = .txt
+        localisation = {
+            ## primary
+            name = "$"
+        }
+    }
+    type[copy_item] = {
+        path = "common/copy_items"
+        path_extension = .txt
+        localisation = {
+            ## primary
+            name = "$"
+        }
+    }
+    type[sprite] = {
+        path = "interface"
+        path_extension = .gfx
+        skip_root_key = spriteTypes
+        name_field = name
+        localisation = {
+            ## primary
+            name = "$"
+        }
+    }
+}
+
+copy_target = {
+    ## cardinality = 0..1
+    is_s1 = bool
+}
+
+copy_item = {
+    ## cardinality = 0..inf
+    target_ref = <copy_target>
+    ## cardinality = 0..inf
+    loc_ref = localisation
+}
+
+sprite = {
+    name = scalar
+}
+
+rows = {
+    row[copy_csv_row] = {
+        path = "common/copy_csv"
+        type = key
+        columns = {
+            id = scalar
+            target_ref = <copy_target>
+        }
+    }
+}

@@ -28,6 +28,9 @@
 - [`verifyPluginSignature` 显示 `NO-SOURCE`（未找到可校验的签名包）](solutions/gradle-verify-plugin-signature-show-no-source.md)
 - [`signPlugin` 抛出 NPE：`PrivateKeyUtils.loadKeyPair`（密钥/证书内容格式不正确）](solutions/gradle-sign-plugin-npe.md)
 - [Gradle Download 插件下载失败：`SSLHandshakeException / PKIX path building failed`](solutions/gradle-download-ssl-handshake-failure.md)
+- [CI 偶发抖动治理：Kotlin 插件 marker 工件 404 与 Paradox Wikis 反爬状态码（2026-12-02）](solutions/ci-flakiness-kotlin-plugin-marker-and-anti-bot-status-codes.md)
+- [CI 偶发抖动治理：AWS Runner 访问 Maven Central 限流与 `:buildSrc:compileKotlin` 解析失败（2026-12-15）](solutions/ci-flakiness-maven-central-aws-runners.md)
+- [CI 偶发抖动治理：内联脚本重解析与修改追踪器异步刷新竞态（2026-12-16）](solutions/ci-flakiness-file-change-collector-tracker-race.md)
 - [平台不再提供 Jackson 导致 IDEA 2026.3 EAP 兼容性问题（迁移到 kotlinx-serialization）（2026-09-30）](solutions/jackson-removal-in-idea-2026-3-eap.md)
 - [`StatefulPresentation` 被标记为内部 API 导致 IDEA 2026.3 兼容性问题（改用 `BasePresentation` 自定义实现）（2026-11-03）](solutions/stateful-presentation-internal-in-idea-2026-3.md)
 
@@ -54,6 +57,7 @@
 - [插件 jar 内置规则文件更新后读取仍为旧内容](solutions/bundled-configs-in-jar-stale-content.md)
 - [何时优先使用 fastutil 中的集合](solutions/fastutil-collections-usage-guide.md)
 - [作用域链接被检查出“匹配多个存在冲突的规则”（子句规则的匹配逻辑未考虑子句内容）（2026-11-07）](solutions/conflicting-expression-false-positive-for-alias-clauses.md)
+- [快速文档等 `BrowserUtil` 入口无法从 `steam://` 链接打开 Steam 客户端（IDEA 2026.1+ 代码注入修复）（2026-12-03）](solutions/steam-custom-protocol-browser-launcher-injection.md)
 
 ### 测试
 

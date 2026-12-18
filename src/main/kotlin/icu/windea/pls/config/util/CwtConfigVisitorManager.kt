@@ -112,7 +112,10 @@ object CwtConfigVisitorManager {
     fun visitAliasGroup(name: String, aliasConfigGroup: Collection<List<CwtAliasConfig>>, visitor: CwtMemberConfigVisitor): Boolean {
         aliasConfigGroup.forEach { aliasConfigs ->
             aliasConfigs.forEachFast { aliasConfig ->
-                visitAlias(name, aliasConfig, visitor).let { if (!it) return false }
+                when (visitor) {
+                    is CwtMemberConfigExpandedRecursiveVisitor -> visitor.visitAlias(name, aliasConfig)
+                    else -> visitAlias(name, aliasConfig, visitor)
+                }.let { if (!it) return false }
             }
         }
         return true

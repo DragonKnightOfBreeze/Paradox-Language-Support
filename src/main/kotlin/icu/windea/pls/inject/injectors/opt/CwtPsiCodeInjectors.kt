@@ -9,7 +9,7 @@ interface CwtPsiCodeInjectors {
 
     /** @see icu.windea.pls.cwt.psi.CwtOption */
     @InjectionTarget("icu.windea.pls.cwt.psi.impl.CwtOptionImpl", pluginId = "icu.windea.pls")
-    // @FieldCache("getText", cleanup = "subtreeChanged")
+    // @FieldCache("getText", cleanUp = "subtreeChanged")
     @FieldCache("getName", cleanUp = "subtreeChanged")
     @FieldCache("getValue", cleanUp = "subtreeChanged")
     class ForOption : CodeInjectorBase()
@@ -22,7 +22,7 @@ interface CwtPsiCodeInjectors {
 
     /** @see icu.windea.pls.cwt.psi.CwtProperty */
     @InjectionTarget("icu.windea.pls.cwt.psi.impl.CwtPropertyImpl", pluginId = "icu.windea.pls")
-    // @FieldCache("getText", cleanup = "subtreeChanged")
+    // @FieldCache("getText", cleanUp = "subtreeChanged")
     @FieldCache("getName", cleanUp = "subtreeChanged")
     @FieldCache("getValue", cleanUp = "subtreeChanged")
     class ForProperty : CodeInjectorBase()

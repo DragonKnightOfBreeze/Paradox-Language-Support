@@ -24,8 +24,8 @@ import icu.windea.pls.lang.ParadoxLanguage
 import icu.windea.pls.lang.fileInfo
 import icu.windea.pls.lang.resolve.ParadoxInlineScriptService
 import icu.windea.pls.lang.select.selectScope
+import icu.windea.pls.lang.text.ParadoxTextValidator
 import icu.windea.pls.lang.util.ParadoxDefinitionInjectionManager
-import icu.windea.pls.lang.util.ParadoxNameValidators
 import icu.windea.pls.lang.util.ParadoxParameterContextManager
 import icu.windea.pls.localisation.ParadoxLocalisationLanguage
 import icu.windea.pls.localisation.psi.ParadoxLocalisationElementFactory
@@ -258,9 +258,10 @@ object ParadoxPsiService {
 
     private fun ParadoxDefinitionElement.findParentAndAnchorToIntroduceLocalScriptedVariable(): Pair<PsiElement, PsiElement?> {
         if (this is ParadoxScriptFile) {
-            val anchor = this.children(forward = false).findIsInstance<ParadoxScriptScriptedVariable>()
-            if (anchor == null) return this to this.lastChild
-            return this to anchor
+            val rootBlock = this.block
+            val anchor = rootBlock?.children(forward = false)?.findIsInstance<ParadoxScriptScriptedVariable>()
+            if (anchor != null) return rootBlock to anchor
+            return this to this.lastChild
         } else {
             val parent = parent
             val anchor: PsiElement? = this.siblings(forward = false, withSelf = false).find { it !is PsiWhiteSpace && it !is PsiComment }
@@ -284,9 +285,10 @@ object ParadoxPsiService {
     }
 
     private fun ParadoxScriptFile.findParentAndAnchorToIntroduceGlobalScriptedVariable(): Pair<PsiElement, PsiElement> {
-        val anchor = children(forward = false).findIsInstance<ParadoxScriptScriptedVariable>()
-        if (anchor == null) return this to this.lastChild
-        return this to anchor
+        val rootBlock = this.block
+        val anchor = rootBlock?.children(forward = false)?.findIsInstance<ParadoxScriptScriptedVariable>()
+        if (anchor != null) return rootBlock to anchor
+        return this to this.lastChild
     }
 
     // endregion
@@ -309,7 +311,7 @@ object ParadoxPsiService {
     }
 
     fun renameDefinition(element: ParadoxScriptProperty, name: String, definitionInfo: ParadoxDefinitionInfo): ParadoxScriptProperty {
-        if (!ParadoxNameValidators.checkDefinitionName(name)) throw IncorrectOperationException()
+        if (!ParadoxTextValidator.definitionName(name)) throw IncorrectOperationException()
         when (definitionInfo.source) {
             ParadoxDefinitionSource.Property -> {
                 // 如果定义的名字来自某个定义属性，则修改那个属性的值

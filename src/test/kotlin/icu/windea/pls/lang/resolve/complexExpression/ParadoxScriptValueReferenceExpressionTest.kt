@@ -34,6 +34,8 @@ class ParadoxScriptValueReferenceExpressionTest : ParadoxComplexExpressionTest()
         return markIncomplete(incomplete) { ParadoxScriptValueReferenceExpression.resolve(text, null, configGroup) }
     }
 
+    // region Basic
+
     @Test
     fun basic_test() {
         val s = "some_sv"
@@ -80,6 +82,10 @@ class ParadoxScriptValueReferenceExpressionTest : ParadoxComplexExpressionTest()
         exp.check(dsl)
     }
 
+    // endregion
+
+    // region Edge & Empty
+
     @Test
     fun trailingPipe1_accepted_test() {
         val s = "some_sv|"
@@ -116,4 +122,6 @@ class ParadoxScriptValueReferenceExpressionTest : ParadoxComplexExpressionTest()
         }
         exp.check(dsl)
     }
+
+    // endregion
 }

@@ -62,7 +62,4 @@ class ParadoxLocalisationRelatedDefinitionsLineMarkerProvider : ParadoxLineMarke
             target.definitionInfo?.let { "$prefix ${it.name}: ${it.typeText}" }
         }.joinToString("<br>")
     }
-
-    // <= 3s for l_simple_chinese.yml of Stellaris if enabled, so it's ok
-    // override fun isEnabledByDefault() = true
 }

@@ -6,6 +6,7 @@ import com.intellij.testFramework.utils.inlays.declarative.DeclarativeInlayHints
 import icu.windea.pls.core.loadText
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -41,6 +42,43 @@ class ParadoxDefineReferenceResultHintsProviderTest : DeclarativeInlayHintsProvi
         markFileInfo(ParadoxGameType.Stellaris, "common/entrance.txt")
         val text = loadText("/inlayProviders/paradox.script.defineReferenceResult/preview.txt")
         doTest(text)
+    }
+
+    @Test
+    fun scalarAndUnresolvedDefineReferences() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
+        myFixture.configureByText(
+            "00_defines.txt",
+            """
+            NEntrance = {
+                INTRODUCE = "Welcome"
+            }
+            """.trimIndent(),
+        )
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/entrance.txt")
+        doTest(
+            """
+            description = define:NEntrance|INTRODUCE/*<# => Welcome #>*/
+            description = define:NEntrance|MISSING_KEY
+            """.trimIndent(),
+        )
+    }
+
+    @Test
+    fun multiGameTypes_supported() = collectMatrixFailures {
+        for (gameType in listOf(ParadoxGameType.Stellaris, ParadoxGameType.Vic3)) {
+            runCase(gameType.id) {
+                initConfigGroups(project, gameType)
+                markFileInfo(gameType, "common/defines/00_defines.txt")
+                myFixture.configureByText("00_defines.txt", "NEntrance = { INTRODUCE = \"Hello\" }")
+                IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+                markFileInfo(gameType, "common/entrance.txt")
+                doTest("description = define:NEntrance|INTRODUCE/*<# => Hello #>*/")
+            }
+        }
     }
 
     private fun doTest(text: String) {

@@ -2,12 +2,14 @@ package icu.windea.pls.cwt
 
 import com.intellij.testFramework.ParsingTestCase
 import com.intellij.testFramework.TestDataPath
+import icu.windea.pls.cwt.parser.CwtParserUtil
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
  * @see CwtParserDefinition
+ * @see CwtParserUtil
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")
@@ -62,6 +64,8 @@ class CwtParsingTest : ParsingTestCase("cwt/syntax", "test.cwt", CwtParserDefini
     fun edge_one_option_comment() = doTest(true)
     @Test
     fun edge_one_doc_comment() = doTest(true)
+    @Test
+    fun edge_md_doc_comment() = doTest(true)
     @Test
     fun edge_one_property() = doTest(true)
     @Test

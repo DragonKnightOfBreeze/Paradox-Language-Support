@@ -5,6 +5,7 @@ import icu.windea.pls.core.util.io.ImageIoService
 import icu.windea.pls.core.util.io.deleteQuietly
 import icu.windea.pls.integrations.images.providers.CommandLineBasedImageToolProvider
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -39,6 +40,11 @@ class CommandLineBasedImageToolProviderTest : BasePlatformTestCase() {
         tempDir = root.resolve("_tmp").also { it.createDirectories() }
         toolCacheDir = root.resolve("_tool").also { it.createDirectories() }
         provider = TestCommandLineBasedImageToolProvider(tempDir, toolCacheDir)
+    }
+
+    @After
+    fun doTearDown() {
+        root.deleteQuietly(recursive = true)
     }
 
     @Test

@@ -68,6 +68,7 @@ object ParadoxLocalisationArgumentManager {
                         set += ChronicleDocBundle.message("formattingTag.4")
                     } else {
                         set += ChronicleDocBundle.message("formattingTag.5")
+                        i++
                     }
                 }
                 c == '+' -> {

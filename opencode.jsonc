@@ -4,38 +4,6 @@
     "opencode-vibeguard"
   ],
   "mcp": {
-    "git": {
-      "type": "local",
-      "command": [
-        "uvx",
-        "mcp-server-git",
-        "--repository",
-        "{env:PROJECT_PATH_CHRONICLE}"
-      ]
-    },
-    "github": {
-      "type": "local",
-      "command": [
-        "npx",
-        "-y",
-        "@modelcontextprotocol/server-github"
-      ],
-      "environment": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "{env:GITHUB_MCP_API_KEY}",
-        "NODE_USE_SYSTEM_CA": "1"
-      }
-    },
-    "sequential-thinking": {
-      "type": "local",
-      "command": [
-        "npx",
-        "-y",
-        "@modelcontextprotocol/server-sequential-thinking"
-      ],
-      "environment": {
-        "NODE_USE_SYSTEM_CA": "1"
-      }
-    },
     "context7": {
       "type": "remote",
       "url": "https://mcp.context7.com/mcp",

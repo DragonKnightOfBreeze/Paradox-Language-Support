@@ -7,25 +7,32 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.StringEscapesTokenTypes.*
 import com.intellij.psi.TokenType.*
 import com.intellij.psi.tree.IElementType
+import icu.windea.pls.core.highlighting.TokenHighlightsBuilder
 import icu.windea.pls.csv.lexer.ParadoxCsvLexerFactory
 import icu.windea.pls.csv.psi.ParadoxCsvElementTypes.*
 
+// NOTE 3.1.1 改为通过从 `TokenHighlightsBuilder` 构建得到的不可变静态映射查表，避免 when 线性分支与 SyntaxHighlighterBase.pack 分配。
+//  - 参见：`documents/notes/adr/syntax-highlighter-optimization-v3.1.1.md`
+
 /**
- * 提供基础的代码高亮。
+ * 提供 CSV 文件的基础语法高亮。
  */
 class ParadoxCsvSyntaxHighlighter(
     private val project: Project?
 ) : SyntaxHighlighter {
+    private object Constants {
+        val ATTRIBUTES = TokenHighlightsBuilder()
+            .put(ParadoxCsvHighlighterColors.SEPARATOR, SEPARATOR)
+            .put(ParadoxCsvHighlighterColors.COMMENT, COMMENT)
+            .put(ParadoxCsvHighlighterColors.STRING, COLUMN_TOKEN)
+            .put(ParadoxCsvHighlighterColors.VALID_ESCAPE, VALID_STRING_ESCAPE_TOKEN)
+            .put(ParadoxCsvHighlighterColors.INVALID_ESCAPE, INVALID_CHARACTER_ESCAPE_TOKEN, INVALID_UNICODE_ESCAPE_TOKEN)
+            .put(ParadoxCsvHighlighterColors.BAD_CHARACTER, BAD_CHARACTER)
+            .build()
+    }
+
     override fun getTokenHighlights(tokenType: IElementType): Array<out TextAttributesKey> {
-        return when (tokenType) {
-            SEPARATOR -> ParadoxCsvHighlighterColorSets.SEPARATOR
-            COMMENT -> ParadoxCsvHighlighterColorSets.COMMENT
-            COLUMN_TOKEN -> ParadoxCsvHighlighterColorSets.STRING
-            VALID_STRING_ESCAPE_TOKEN -> ParadoxCsvHighlighterColorSets.VALID_ESCAPE
-            INVALID_CHARACTER_ESCAPE_TOKEN, INVALID_UNICODE_ESCAPE_TOKEN -> ParadoxCsvHighlighterColorSets.INVALID_ESCAPE
-            BAD_CHARACTER -> ParadoxCsvHighlighterColorSets.BAD_CHARACTER
-            else -> TextAttributesKey.EMPTY_ARRAY
-        }
+        return Constants.ATTRIBUTES[tokenType] ?: TextAttributesKey.EMPTY_ARRAY
     }
 
     override fun getHighlightingLexer(): Lexer {

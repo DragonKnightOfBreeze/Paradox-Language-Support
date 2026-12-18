@@ -9,7 +9,7 @@ interface ParadoxScriptPsiCodeInjectors {
 
     /** @see icu.windea.pls.script.psi.ParadoxScriptScriptedVariable */
     @InjectionTarget("icu.windea.pls.script.psi.impl.ParadoxScriptScriptedVariableImpl", pluginId = "icu.windea.pls")
-    // @FieldCache("getText", cleanup = "subtreeChanged")
+    // @FieldCache("getText", cleanUp = "subtreeChanged")
     @FieldCache("getName", cleanUp = "subtreeChanged")
     @FieldCache("getValue", cleanUp = "subtreeChanged")
     class ForScriptedVariable : CodeInjectorBase()
@@ -22,7 +22,7 @@ interface ParadoxScriptPsiCodeInjectors {
 
     /** @see icu.windea.pls.script.psi.ParadoxScriptProperty */
     @InjectionTarget("icu.windea.pls.script.psi.impl.ParadoxScriptPropertyImpl", pluginId = "icu.windea.pls")
-    // @FieldCache("getText", cleanup = "subtreeChanged")
+    // @FieldCache("getText", cleanUp = "subtreeChanged")
     @FieldCache("getName", cleanUp = "subtreeChanged")
     @FieldCache("getValue", cleanUp = "subtreeChanged")
     class ForProperty : CodeInjectorBase()

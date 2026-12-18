@@ -54,6 +54,7 @@ class ParadoxLocalisationInlineProcessor(
         ReferencesSearch.search(element, myRefactoringScope, true).process p@{ reference ->
             ProgressManager.checkCanceled()
             usages.add(UsageInfo(reference.element))
+            true
         }
         return usages.toArray(UsageInfo.EMPTY_ARRAY)
     }

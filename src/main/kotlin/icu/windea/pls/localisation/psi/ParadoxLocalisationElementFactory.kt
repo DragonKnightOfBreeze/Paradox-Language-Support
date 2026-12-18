@@ -108,7 +108,7 @@ object ParadoxLocalisationElementFactory {
     @JvmStatic
     fun createConceptName(project: Project, name: String): ParadoxLocalisationConceptName {
         return createPropertyValue(project, "['$name']").tokenElement
-            .children().oneBy<ParadoxLocalisationCommand>()
+            .children().oneBy<ParadoxLocalisationConceptCommand>()
             .children().oneBy<ParadoxLocalisationConceptName>()
             ?: throw IncorrectOperationException()
     }

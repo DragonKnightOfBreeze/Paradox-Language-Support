@@ -1,8 +1,10 @@
 package icu.windea.pls.images
 
 import com.intellij.openapi.util.SystemInfo
+import com.intellij.testFramework.ExtensionTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.base.settings.ChronicleIntegrationSettings
+import icu.windea.pls.core.util.io.deleteQuietly
 import icu.windea.pls.images.supports.DefaultImageSupport
 import icu.windea.pls.integrations.ExternalToolDownloadTestService
 import icu.windea.pls.integrations.images.ImageToolProvider
@@ -10,6 +12,7 @@ import icu.windea.pls.integrations.images.ImageToolService
 import icu.windea.pls.integrations.images.providers.MagickToolProvider
 import icu.windea.pls.integrations.images.providers.TexconvToolProvider
 import icu.windea.pls.test.ChronicleAssume
+import icu.windea.pls.test.collectMatrixFailures
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert
@@ -24,12 +27,15 @@ import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteIfExists
 
 /**
+ * @see ImageService
+ * @see ImageToolService
  * @see DefaultImageSupport
  * @see TexconvToolProvider
  * @see MagickToolProvider
  */
 @RunWith(JUnit4::class)
 class ImageFormatConversionTest : BasePlatformTestCase() {
+    private val root = Path.of("build", "tmp", "image-format-conversion-test").toAbsolutePath().normalize()
     private val formats = listOf("jpg", "png", "dds", "tga")
 
     private val imageState get() = ChronicleIntegrationSettings.getInstance().state.image
@@ -40,6 +46,9 @@ class ImageFormatConversionTest : BasePlatformTestCase() {
 
     @Before
     fun setUpSettings() {
+        ImageContext.init()
+        root.deleteQuietly(recursive = true)
+        root.createDirectories()
         originalEnableTexconv = imageState.enableTexconv
         originalTexconvPath = imageState.texconvPath
         originalEnableMagick = imageState.enableMagick
@@ -56,19 +65,26 @@ class ImageFormatConversionTest : BasePlatformTestCase() {
         imageState.texconvPath = originalTexconvPath
         imageState.enableMagick = originalEnableMagick
         imageState.magickPath = originalMagickPath
+        root.deleteQuietly(recursive = true)
     }
 
     @Test
     fun defaultStrategy_matrix_test() {
-        val support = DefaultImageSupport()
-        for (sourceFormat in formats) {
-            for (targetFormat in formats) {
-                val source = sourcePath(sourceFormat)
-                val target = targetPath("default-$sourceFormat-to-$targetFormat.$targetFormat")
-                val expected = isSupportedByDefault(sourceFormat, targetFormat)
-                val result = runCatching { runBlocking { support.convertImageFormat(source, target, sourceFormat, targetFormat) } }
-                Assert.assertEquals("default: $sourceFormat -> $targetFormat", expected, result.isSuccess)
-                if (expected) assertConverted(target) else assertFailure(target)
+        // NOTE 3.1.1 `.part` 临时文件与失败防毁旧图/清理职责已上收至 `ImageService.doConvertImageFormat`，此处通过 `ImageService` 验证默认支持矩阵
+        ExtensionTestUtil.maskExtensions(ImageSupport.EP_NAME, listOf(DefaultImageSupport()), testRootDisposable)
+        val service = ImageService.getInstance()
+        collectMatrixFailures("Default image conversion matrix") {
+            for (sourceFormat in formats) {
+                for (targetFormat in formats) {
+                    runCase("$sourceFormat -> $targetFormat") {
+                        val source = sourcePath(sourceFormat)
+                        val target = targetPath("default-$sourceFormat-to-$targetFormat.$targetFormat")
+                        val expected = isSupportedByDefault(sourceFormat, targetFormat)
+                        val result = runCatching { runBlocking { service.convertImageFormat(source, target, sourceFormat, targetFormat) } }
+                        Assert.assertEquals("default: $sourceFormat -> $targetFormat", expected, result.isSuccess)
+                        if (expected) assertConverted(target) else assertFailure(target)
+                    }
+                }
             }
         }
     }
@@ -130,13 +146,17 @@ class ImageFormatConversionTest : BasePlatformTestCase() {
     }
 
     private fun assertMatrix(provider: ImageToolProvider, strategy: String) {
-        for (sourceFormat in formats) {
-            for (targetFormat in formats) {
-                val source = sourcePath(sourceFormat)
-                val target = targetPath("$strategy-$sourceFormat-to-$targetFormat.$targetFormat")
-                val result = runCatching { runBlocking { provider.convertImageFormat(source, target, sourceFormat, targetFormat) } }
-                Assert.assertTrue("$strategy: $sourceFormat -> $targetFormat, error=${result.exceptionOrNull()}", result.isSuccess)
-                assertConverted(target)
+        collectMatrixFailures("$strategy image conversion matrix") {
+            for (sourceFormat in formats) {
+                for (targetFormat in formats) {
+                    runCase("$sourceFormat -> $targetFormat") {
+                        val source = sourcePath(sourceFormat)
+                        val target = targetPath("$strategy-$sourceFormat-to-$targetFormat.$targetFormat")
+                        val result = runCatching { runBlocking { provider.convertImageFormat(source, target, sourceFormat, targetFormat) } }
+                        Assert.assertTrue("$strategy: $sourceFormat -> $targetFormat, error=${result.exceptionOrNull()}", result.isSuccess)
+                        assertConverted(target)
+                    }
+                }
             }
         }
     }
@@ -151,8 +171,8 @@ class ImageFormatConversionTest : BasePlatformTestCase() {
     }
 
     private fun targetPath(fileName: String): Path {
-        val dir = Path.of("build", "tmp", "image-format-conversion-test").toAbsolutePath().normalize().also { it.createDirectories() }
-        return dir.resolve(fileName).also { it.deleteIfExists() }
+        root.createDirectories()
+        return root.resolve(fileName).also { it.deleteIfExists() }
     }
 
     private fun assertConverted(target: Path) {

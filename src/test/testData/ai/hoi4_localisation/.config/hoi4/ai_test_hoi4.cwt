@@ -1,0 +1,147 @@
+types = {
+    ## type_key_filter = focus_tree
+    type[focus_tree] = {
+        path = "game/common/national_focus"
+        path_extension = .txt
+        name_field = "id"
+    }
+
+    ## type_key_filter = focus
+    type[focus] = {
+        path = "game/common/national_focus"
+        path_extension = .txt
+        skip_root_key = focus_tree
+        name_field = "id"
+        localisation = {
+            name = "$|$focus"
+            desc = "$_desc|$focus"
+        }
+    }
+
+    type[idea] = {
+        path = "game/common/ideas"
+        path_extension = .txt
+        skip_root_key = { ideas any }
+        localisation = {
+            ## primary
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+
+    type[decision] = {
+        path = "game/common/decisions"
+        path_extension = .txt
+        skip_root_key = any
+        localisation = {
+            ## primary
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+
+    type[character] = {
+        path = "game/common/characters"
+        path_extension = .txt
+        skip_root_key = any
+        localisation = {
+            ## primary
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+
+    type[country_leader_trait] = {
+        path = "game/common/country_leader"
+        path_extension = .txt
+        skip_root_key = leader_traits
+        localisation = {
+            ## primary
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+
+    type[technology] = {
+        path = "game/common/technologies"
+        path_extension = .txt
+        skip_root_key = technologies
+        localisation = {
+            ## primary
+            name = "$"
+            desc = "$_desc"
+        }
+    }
+
+    ## type_key_filter = { country_event news_event }
+    type[event] = {
+        path = "game/events"
+        path_extension = .txt
+        name_field = id
+        localisation = {
+            title = title
+            desc = desc
+        }
+    }
+}
+
+focus_tree = {
+    id = scalar
+    ## cardinality = 0..inf
+    focus = {
+        id = scalar
+        x = int
+        y = int
+        cost = int
+    }
+}
+
+idea = {
+    ## cardinality = 0..1
+    cost = int
+    ## cardinality = 0..1
+    removal_cost = int
+}
+
+decision = {
+    ## cardinality = 0..1
+    cost = int
+    ## cardinality = 0..1
+    days_remove = int
+}
+
+character = {
+    ## cardinality = 0..1
+    portraits = {
+        ## cardinality = 0..1
+        civilian = {
+            large = scalar
+        }
+    }
+}
+
+country_leader_trait = {
+    ## cardinality = 0..1
+    random = bool
+    ## cardinality = 0..1
+    sprite = int
+}
+
+technology = {
+    ## cardinality = 0..1
+    research_cost = float
+    ## cardinality = 0..1
+    start_year = int
+}
+
+event = {
+    id = scalar
+    ## cardinality = 0..1
+    title = localisation
+    ## cardinality = 0..1
+    desc = localisation
+    ## cardinality = 0..inf
+    option = {
+        name = localisation
+    }
+}

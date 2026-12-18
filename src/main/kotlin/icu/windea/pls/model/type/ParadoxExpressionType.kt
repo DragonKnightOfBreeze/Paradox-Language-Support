@@ -23,6 +23,8 @@ enum class ParadoxExpressionType(val text: String) {
 
     // region Matchers
 
+    // NOTE 3.1.1 `ScriptedVariableReference` will be evaluated first, so not be checked in below methods
+
     fun isNumberLiteral(): Boolean {
         return this == Int || this == Float
     }
@@ -31,24 +33,26 @@ enum class ParadoxExpressionType(val text: String) {
         return this == String
     }
 
-    fun isLenientBooleanLiteral(): Boolean {
-        return this == Boolean || this == Unknown
-    }
-
-    fun isLenientNumberLiteral(): Boolean {
-        return this == Int || this == Float || this == Unknown
-    }
-
     fun isLenientStringLiteral(): Boolean {
         return this == String || this == Unknown
     }
 
-    fun isLenientNumberOrStringLiteral(): Boolean {
-        return this == Int || this == Float || this == String || this == Unknown
+    fun isLenientStringOrNumberLiteral(): Boolean {
+        return this == String || this == Int || this == Float || this == Unknown
     }
 
     fun isLenientLiteral(): Boolean {
-        return this == Boolean || this == Int || this == Float || this == String || this == Unknown
+        // 3.1.1 should be only literal expression types
+        return this == String || this == Boolean || this == Int || this == Float || this == Unknown
+    }
+
+    fun isLenientScalar(): Boolean {
+        // 3.1.1 compatible with evaluation-required expression types (e.g., `InlineMath`)
+        return this == String || this == Boolean || this == Int || this == Float || this == InlineMath || this == Unknown
+    }
+
+    fun isLenientBoolean(): Boolean {
+        return this == Boolean || this == Unknown
     }
 
     fun isLenientInt(): Boolean {

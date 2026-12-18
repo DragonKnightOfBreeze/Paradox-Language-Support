@@ -97,6 +97,7 @@ class ProcessExecutor(
         return inWholeMilliseconds.coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
     }
 
+    // NOTE [review] 实际上，在 `OSProcessHandler` 中，如果超时不超过 `ALLOWED_TIMEOUT_THRESHOLD`，不会检查线程上下文，`checkEdtAndReadAction()` 会被直接跳过
     private fun warnIfIncorrectContext() {
         // 3.0.5 warn if current contxt is incorrect (EDT or readAction), but continue execution
         val application = ApplicationManager.getApplication() ?: return

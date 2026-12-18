@@ -28,48 +28,114 @@ class ParadoxLocalisationPsiServiceTest : BasePlatformTestCase(), ChronicleTestS
     // region findStartElementToExtract + findEndElementToExtract
 
     @Test
-    fun findElementsToExtract_forPropertyValue() {
-        // 空文本
-        run {
-            myFixture.configureByText("test.yml", """
-                l_english:
-                 my_key:0 <caret>""
-            """.trimIndent())
-            val element = myFixture.findElementAtCaret()?.parentOfType<ParadoxLocalisationPropertyValue>()!!
-            val start = ParadoxLocalisationPsiService.findStartElementToExtract(element)
-            val end = ParadoxLocalisationPsiService.findEndElementToExtract(element)
-            assertNull(start)
-            assertNull(end)
-        }
+    fun findElementsToExtract_emptyPropertyValueReturnsNull() {
+        val element = configurePropertyValue(
+            """
+            l_english:
+             my_key:0 <caret>""
+            """.trimIndent(),
+        )
+        assertNull(ParadoxLocalisationPsiService.findStartElementToExtract(element))
+        assertNull(ParadoxLocalisationPsiService.findEndElementToExtract(element))
+    }
 
-        // 简单文本：tokenElement 的子节点作为首末元素
-        run {
-            myFixture.configureByText("test.yml", """
-                l_english:
-                 my_key:0 <caret>"Hello World"
-            """.trimIndent())
-            val element = myFixture.findElementAtCaret()?.parentOfType<ParadoxLocalisationPropertyValue>()!!
-            val start = ParadoxLocalisationPsiService.findStartElementToExtract(element)
-            val end = ParadoxLocalisationPsiService.findEndElementToExtract(element)
-            assertNotNull(start)
-            assertNotNull(end)
-            assertEquals(start, end)
-        }
+    @Test
+    fun findElementsToExtract_simpleTextReturnsSameStartAndEnd() {
+        val element = configurePropertyValue(
+            """
+            l_english:
+             my_key:0 <caret>"Hello World"
+            """.trimIndent(),
+        )
+        val start = ParadoxLocalisationPsiService.findStartElementToExtract(element)
+        assertNotNull(start)
+        assertEquals(start, ParadoxLocalisationPsiService.findEndElementToExtract(element))
+    }
 
-        // 复杂文本
-        run {
-            myFixture.configureByText("test.yml", """
-                l_english:
-                 my_key:0 <caret>"Hello [Root.GetName]"
-            """.trimIndent())
-            val element = myFixture.findElementAtCaret()?.parentOfType<ParadoxLocalisationPropertyValue>()!!
-            val start = ParadoxLocalisationPsiService.findStartElementToExtract(element)
-            val end = ParadoxLocalisationPsiService.findEndElementToExtract(element)
-            assertNotNull(start)
-            assertNotNull(end)
-            assertNotEquals(start, end)
-        }
+    @Test
+    fun findElementsToExtract_richTextReturnsDistinctStartAndEnd() {
+        val element = configurePropertyValue(
+            """
+            l_english:
+             my_key:0 <caret>"Hello [Root.GetName]"
+            """.trimIndent(),
+        )
+        val start = ParadoxLocalisationPsiService.findStartElementToExtract(element)
+        val end = ParadoxLocalisationPsiService.findEndElementToExtract(element)
+        assertNotNull(start)
+        assertNotNull(end)
+        assertNotEquals(start, end)
     }
 
     // endregion
+
+    // region isLocalisationLocaleLike
+
+    @Test
+    fun isLocalisationLocaleLike_localeToken() {
+        myFixture.configureByText(
+            "test.yml",
+            """
+            <caret>l_english:
+             KEY:0 "Value"
+            """.trimIndent(),
+        )
+        val element = myFixture.findElementAtCaret()!!
+        assertTrue(ParadoxLocalisationPsiService.isLocalisationLocaleLike(element))
+    }
+
+    @Test
+    fun isLocalisationLocaleLike_propertyKeyAtLineStart_withPropertyValue() {
+        myFixture.configureByText(
+            "test.yml",
+            """
+            l_english:
+            <caret>KEY:0 "Value"
+            """.trimIndent(),
+        )
+        val element = myFixture.findElementAtCaret()!!
+        assertFalse(ParadoxLocalisationPsiService.isLocalisationLocaleLike(element))
+    }
+
+    @Test
+    fun isLocalisationLocaleLike_propertyKeyAtLineStart_bareOrTrailingColon() {
+        myFixture.configureByText(
+            "test_colon.yml",
+            """
+            l_english:
+            <caret>KEY:
+            """.trimIndent(),
+        )
+        assertTrue(ParadoxLocalisationPsiService.isLocalisationLocaleLike(myFixture.findElementAtCaret()!!))
+
+        myFixture.configureByText(
+            "test_newline.yml",
+            """
+            l_english:
+            <caret>KEY
+             OTHER:0 "v"
+            """.trimIndent(),
+        )
+        assertTrue(ParadoxLocalisationPsiService.isLocalisationLocaleLike(myFixture.findElementAtCaret()!!))
+    }
+
+    @Test
+    fun isLocalisationLocaleLike_indentedPropertyKey() {
+        myFixture.configureByText(
+            "test.yml",
+            """
+            l_english:
+             <caret>KEY:0 "Value"
+            """.trimIndent(),
+        )
+        val element = myFixture.findElementAtCaret()!!
+        assertFalse(ParadoxLocalisationPsiService.isLocalisationLocaleLike(element))
+    }
+
+    // endregion
+
+    private fun configurePropertyValue(text: String): ParadoxLocalisationPropertyValue {
+        myFixture.configureByText("test.yml", text)
+        return myFixture.findElementAtCaret()?.parentOfType<ParadoxLocalisationPropertyValue>()!!
+    }
 }

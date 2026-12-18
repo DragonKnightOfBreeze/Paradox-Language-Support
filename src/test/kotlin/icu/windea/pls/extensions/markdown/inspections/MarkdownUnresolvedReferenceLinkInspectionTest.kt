@@ -31,6 +31,20 @@ class MarkdownUnresolvedReferenceLinkInspectionTest : MarkdownTestBase() {
     }
 
     @Test
+    fun testInspection_unresolvedDefinitionLink() {
+        copyFixture("common/characters/00_characters.txt")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        myFixture.enableInspections(MarkdownUnresolvedReferenceLinkInspection::class.java)
+        val message = ChronicleEpBundle.message("reference.link.unresolved.def", "pdx.d:stellaris:missing_def")
+        val text = highlightingScope {
+            "[valid](pdx.d:stellaris:windea) [invalid](${warning(message)}pdx.d:stellaris:missing_def${warningEnd()})"
+        }
+        configureMarkdown(text)
+        myFixture.checkHighlighting()
+    }
+
+    @Test
     fun testInspection_ignoresNonParadoxLinks() {
         myFixture.enableInspections(MarkdownUnresolvedReferenceLinkInspection::class.java)
         configureMarkdown("[file](other.md)")

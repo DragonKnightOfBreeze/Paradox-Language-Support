@@ -4,7 +4,6 @@ import com.intellij.openapi.util.SystemInfo
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.base.settings.ChronicleIntegrationSettings
 import icu.windea.pls.images.ImageMetadataService
-import icu.windea.pls.images.supports.DefaultImageSupport
 import icu.windea.pls.integrations.ExternalToolDownloadTestService
 import icu.windea.pls.integrations.images.providers.MagickToolProvider
 import icu.windea.pls.integrations.images.providers.TexconvToolProvider
@@ -26,7 +25,6 @@ import kotlin.io.path.deleteIfExists
  * @see ImageToolProvider
  * @see TexconvToolProvider
  * @see MagickToolProvider
- * @see DefaultImageSupport
  */
 @RunWith(JUnit4::class)
 class ImageToolProviderExternalTest : BasePlatformTestCase() {
@@ -38,7 +36,6 @@ class ImageToolProviderExternalTest : BasePlatformTestCase() {
 
     @Before
     fun setUpSettings() {
-        ChronicleAssume.includeExternalTools()
         originalEnableTexconv = imageState.enableTexconv
         originalTexconvPath = imageState.texconvPath
         originalEnableMagick = imageState.enableMagick
@@ -58,15 +55,8 @@ class ImageToolProviderExternalTest : BasePlatformTestCase() {
     }
 
     @Test
-    fun defaultStrategy_jpgToPng_test() {
-        val source = sourcePath("mod_unknown.jpg")
-        val target = targetPath("default-from-jpg.png")
-        runBlocking { DefaultImageSupport().convertImageFormat(source, target, "jpg", "png") }
-        assertValidImage(target, source)
-    }
-
-    @Test
     fun texconvStrategy_jpgToPng_test() {
+        ChronicleAssume.includeExternalTools()
         Assume.assumeTrue("Texconv is Windows-only", SystemInfo.isWindows)
         val descriptor = ExternalToolDownloadTestService.texconv ?: error("Texconv descriptor is missing")
         val texconvPath = ExternalToolDownloadTestService.ensureTool(descriptor)
@@ -83,6 +73,7 @@ class ImageToolProviderExternalTest : BasePlatformTestCase() {
 
     @Test
     fun magickStrategy_jpgToPng_test() {
+        ChronicleAssume.includeExternalTools()
         Assume.assumeTrue("ImageMagick is not tested on this OS", SystemInfo.isWindows || SystemInfo.isLinux)
         val descriptor = ExternalToolDownloadTestService.magick ?: error("ImageMagick descriptor is missing")
         val magickPath = ExternalToolDownloadTestService.ensureTool(descriptor)

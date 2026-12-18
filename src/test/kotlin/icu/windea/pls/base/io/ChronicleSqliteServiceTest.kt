@@ -1,6 +1,7 @@
 package icu.windea.pls.base.io
 
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import icu.windea.pls.core.util.io.deleteQuietly
+import org.junit.After
 import org.junit.Assert
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -8,6 +9,7 @@ import org.junit.runners.JUnit4
 import org.ktorm.database.Database
 import java.nio.file.Path
 import java.sql.DriverManager
+import java.sql.SQLException
 import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteIfExists
 
@@ -16,8 +18,15 @@ import kotlin.io.path.deleteIfExists
  * @see ChronicleSqliteServiceImpl
  */
 @RunWith(JUnit4::class)
-class ChronicleSqliteServiceTest : BasePlatformTestCase() {
+@Suppress("SqlResolve")
+class ChronicleSqliteServiceTest {
+    private val testDir = Path.of("build", "tmp", "base-io-sqlite-test")
     private val service = ChronicleSqliteServiceImpl()
+
+    @After
+    fun tearDown() {
+        testDir.deleteQuietly(recursive = true)
+    }
 
     @Test
     fun executeSql_path_test() {
@@ -68,8 +77,16 @@ class ChronicleSqliteServiceTest : BasePlatformTestCase() {
         }
     }
 
+    @Test
+    fun executeSql_invalidSql_throwsSqlException() {
+        val dbPath = testDatabasePath("invalid.db")
+        Assert.assertThrows(SQLException::class.java) {
+            service.executeSql(dbPath, "CREATE TABLE broken ((")
+        }
+    }
+
     private fun testDatabasePath(fileName: String): Path {
-        val dir = Path.of("build", "tmp", "base-io-sqlite-test").also { it.createDirectories() }
+        val dir = testDir.also { it.createDirectories() }
         return dir.resolve(fileName).also { it.deleteIfExists() }
     }
 }

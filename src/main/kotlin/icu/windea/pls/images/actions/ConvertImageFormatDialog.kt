@@ -1,3 +1,5 @@
+// Copyright 2000-2024 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
+// Modified by DragonKnightOfBreeze Windea, 2026 (Paradox Chronicle, GPL-3.0-or-later).
 package icu.windea.pls.images.actions
 
 import com.intellij.ide.util.DirectoryUtil
@@ -173,7 +175,7 @@ class ConvertImageFormatDialog(
     }
 
     private fun String.toSupportedTargetFormatName(): String? {
-        val name = trim().removePrefix(".").uppercase()
+        val name = removePrefix(".").uppercase()
         return when (name) {
             "JPEG" -> "JPG"
             in supportedTargetFormatNames -> name

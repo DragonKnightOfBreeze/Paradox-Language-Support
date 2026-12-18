@@ -113,6 +113,28 @@ object ParadoxInlineScriptService {
         return ParadoxParameterContextManager.getArguments(v, "script").toMap()
     }
 
+    /**
+     * 是否是（可能存在）递归的内联脚本的规则上下文。
+     *
+     * 说明：递归状态仅会在解析上下文规则时被写入，因此这里会先确保得到上下文规则，避免调用方因未触发解析而发生误判。
+     */
+    fun hasRecursion(context: CwtConfigContext): Boolean {
+        if (context.inlineScriptExpression == null) return false
+        context.getConfigs()
+        return context.inlineScriptHasRecursion == true
+    }
+
+    /**
+     * 是否是存在冲突的内联脚本的规则上下文。
+     *
+     * 说明：冲突状态同样仅会在解析上下文规则时被写入，因此这里会先确保得到上下文规则，避免调用方因未触发解析而发生误判。
+     */
+    fun hasConflict(context: CwtConfigContext): Boolean {
+        if (context.inlineScriptExpression == null) return false
+        context.getConfigs()
+        return context.inlineScriptHasConflict == true
+    }
+
     fun getInferredContextConfigsFromConfig(expression: String, contextElement: ParadoxScriptMember, context: CwtConfigContext, options: ParadoxMatchOptions? = null, fast: Boolean = true): List<CwtMemberConfig<*>> {
         return doGetInferredContextConfigsFromConfig(expression, contextElement, context, options, fast)
     }
@@ -147,7 +169,9 @@ object ParadoxInlineScriptService {
             val containerMemberElement = p.parentOfType<ParadoxScriptMember>() ?: return@p true
             val usageContextConfigs = ParadoxConfigManager.getContextConfigs(containerMemberElement).orNull() ?: return@p true
             // merge
-            val r = result.mergeValue(usageContextConfigs) { v1, v2 -> CwtConfigManipulationService.mergeConfigs(v1, v2) }.also {
+            val r = result.mergeValue(usageContextConfigs) { v1, v2 ->
+                CwtConfigManipulationService.mergeConfigs(v1, v2).takeUnless { CwtConfigManipulationService.skipMergedConfigs(it) }
+            }.also {
                 if (it) return@also
                 context.inlineScriptHasConflict = true
                 result.set(null)

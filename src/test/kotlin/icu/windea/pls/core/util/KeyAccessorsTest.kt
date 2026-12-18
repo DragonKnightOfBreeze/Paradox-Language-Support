@@ -6,6 +6,9 @@ import com.intellij.util.ProcessingContext
 import org.junit.Assert
 import org.junit.Test
 
+/**
+ * 覆盖 `icu.windea.pls.core.util.KeyAccessors.kt` 中的 `KeyRegistry`、可空/默认值/工厂 key、属性委托，以及 `UserDataHolder` 与 `ProcessingContext` 访问器。
+ */
 class KeyAccessorsTest {
     private class Obj : UserDataHolderBase()
 
@@ -22,6 +25,8 @@ class KeyAccessorsTest {
     private var ProcessingContext.contextFactoryValue: String by Keys.contextFactoryKey
     private var ProcessingContext.contextNullableFactoryValue: String? by Keys.contextNullableFactoryKey
 
+
+    // region UserDataHolder Accessors
 
     @Test
     fun testGetOrPutUserData_keyBased_valueAndNullDefaultAreCached() {
@@ -176,6 +181,10 @@ class KeyAccessorsTest {
         Assert.assertEquals("d", obj.getOrPutUserData(key))
         Assert.assertNull(obj.getUserData(key))
     }
+
+    // endregion
+
+    // region ProcessingContext & Property Delegates
 
     @Test
     fun testKeyWithDefault_propertyDelegateOnUserDataHolder() {
@@ -344,4 +353,6 @@ class KeyAccessorsTest {
         Assert.assertEquals("cd", context.contextDefaultValue)
         Assert.assertSame(icu.windea.pls.core.EMPTY_OBJECT, context.get(Keys.contextDefaultKey))
     }
+
+    // endregion
 }

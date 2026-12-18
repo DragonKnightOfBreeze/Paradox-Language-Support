@@ -1,0 +1,3 @@
+padawan_scholar = {
+    is_capped_by_modifier = no
+}

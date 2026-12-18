@@ -248,7 +248,7 @@ object ParadoxLocalisationCodeInsightContextFactory {
         val inspection = if (fromInspection) getMissingLocalisationInspection(project, element) else null
         if (!(inspection == null || inspection.checkForModifiers)) return null
 
-        if (config.expandConfigExpression().any { it.type == CwtDataTypes.Modifier }) return null
+        if (config.expandConfigExpression().none { it.type == CwtDataTypes.Modifier }) return null
         val modifierName = element.value
         val localisationType = ParadoxLocalisationType.Normal
         val codeInsightInfos = mutableListOf<ParadoxLocalisationCodeInsightInfo>()
@@ -341,7 +341,7 @@ object ParadoxLocalisationCodeInsightContextFactory {
     }
 
     private fun checkPrimaryForDefinitions(inspection: MissingLocalisationInspection?): Boolean {
-        return inspection == null || inspection.checkForDefinitions
+        return inspection == null || inspection.checkPrimaryForDefinitions
     }
 
     private fun checkOptionalForDefinitions(inspection: MissingLocalisationInspection?): Boolean {

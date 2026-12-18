@@ -28,6 +28,8 @@ class ParadoxInlineMathExpressionEvaluatorTest : BasePlatformTestCase(), Chronic
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Evaluation Cases
+
     @Test
     fun simple() {
         myFixture.configureByFile("features/evaluators/inline_math_simple.test.txt")
@@ -153,6 +155,10 @@ class ParadoxInlineMathExpressionEvaluatorTest : BasePlatformTestCase(), Chronic
         assertResult(IllegalStateException::class.java) { evaluator.evaluate(map.getValue("k11")) }
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun toInlineMathMap(file: ParadoxScriptFile): Map<String, ParadoxScriptInlineMath> {
         return file.properties().toList()
             .associateBy({ it.name }, { it.propertyValue })
@@ -166,4 +172,6 @@ class ParadoxInlineMathExpressionEvaluatorTest : BasePlatformTestCase(), Chronic
     private fun assertResult(expect: Class<out Throwable>, expression: () -> MathResult) {
         Assert.assertThrows(expect) { expression() }
     }
+
+    // endregion
 }

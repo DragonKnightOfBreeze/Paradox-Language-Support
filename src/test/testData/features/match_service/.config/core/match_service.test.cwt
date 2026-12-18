@@ -1,0 +1,207 @@
+types = {
+    ## starts_with = pre_
+    type[starts_with_item] = {
+        path = "common/match_type_starts"
+    }
+    ## type_key_regex = "^reg_[0-9]+$"
+    type[regex_item] = {
+        path = "common/match_type_regex"
+    }
+    ## type_key_filter = { inc_a inc_b }
+    type[filter_include_item] = {
+        path = "common/match_type_filter"
+        name_field = "title"
+    }
+    ## type_key_filter <> { blocked_key }
+    type[filter_exclude_item] = {
+        path = "common/match_type_filter_ex"
+    }
+    type[name_field_sub_item] = {
+        path = "common/match_name_field"
+        name_field = "title"
+        ## type_key_filter = { allowed_key }
+        subtype[allowed] = {
+        }
+    }
+    type[root_skip_item] = {
+        path = "common/match_skip_root"
+        skip_root_key = { wrapper sub_* }
+        skip_root_key = any
+    }
+    type[prefix_item] = {
+        path = "common/match_prefix"
+        type_key_prefix = "pref_"
+    }
+    type[plain_prefix_item] = {
+        path = "common/match_prefix"
+    }
+    type[block_expect_item] = {
+        path = "common/match_block"
+    }
+    type[file_item] = {
+        path = "common/match_per_file"
+        type_per_file = yes
+    }
+    type[composite_item] = {
+        path = "common/composite_items"
+        ## starts_with = fast_
+        subtype[fast_starts] = {
+        }
+        ## type_key_regex = "^fast_reg_.*$"
+        subtype[fast_regex] = {
+        }
+        ## type_key_filter = { fast_only }
+        subtype[fast_filter] = {
+        }
+        ## only_if_not = { fast_starts }
+        ## starts_with = slow_
+        subtype[fast_excl] = {
+        }
+        subtype[nested_block_sub] = {
+            ## cardinality = 1..1
+            details = {
+                ## cardinality = 1..1
+                tier = int
+                ## cardinality = 0..1
+                enabled = bool
+            }
+        }
+        subtype[alias_and_sa_sub] = {
+            alias_name[sub_rule] = alias_match_left[sub_rule]
+            ## cardinality = 0..1
+            meta = single_alias_right[sub_meta]
+        }
+        subtype[values_sub] = {
+            ## cardinality = 1..2
+            scalar
+        }
+    }
+}
+
+enums = {
+    enum[sample_enum] = {
+        alpha
+        beta
+    }
+    complex_enum[root_enum] = {
+        path = "common/ce_root"
+        start_from_root = yes
+        name = {
+            enum_name = {
+                level = int
+                nested = {
+                    kind = scalar
+                }
+                flag_tag
+            }
+        }
+    }
+    complex_enum[nested_enum] = {
+        path = "common/ce_nested"
+        start_from_root = no
+        name = {
+            scalar = {
+                tag = scalar
+                id = enum_name
+            }
+        }
+    }
+}
+
+values = {
+    value[sample_dyn] = {
+        dyn_one
+        dyn_two
+    }
+}
+
+unions = {
+    union[sample_union] = {
+        literal_kw
+        enum[sample_enum]
+        value[sample_dyn]
+    }
+    union[enum_and_dyn_union] = {
+        enum[sample_enum]
+        value[sample_dyn]
+    }
+    union[recursive_union] = {
+        union[enum_and_dyn_union]
+    }
+    union[cyclic_union] = {
+        union[cyclic_union]
+    }
+}
+
+rows = {
+    row[keyed_row] = {
+        path = "common/csv_keyed"
+        columns = {
+            col_a = int
+            col_b = scalar
+        }
+    }
+    row[indexed_row] = {
+        path = "common/csv_indexed"
+        type = index
+        columns = {
+            first_col = int
+            second_col = scalar
+        }
+    }
+}
+
+macro[definition_injection] = {
+    modes = { INJECT REPLACE TRY_INJECT }
+    lenient_modes = { TRY_INJECT }
+    replace_modes = { REPLACE }
+    create_modes = { INJECT }
+}
+
+alias[sub_rule:rule_flag] = bool
+alias[sub_rule:rule_block] = {
+    ## cardinality = 1..1
+    count = int
+}
+
+single_alias[sub_meta] = {
+    ## cardinality = 1..1
+    tag = scalar
+}
+
+block_expect_item = {
+    value = int
+}
+
+block_opt_def = {
+    choice = {
+        tag = int
+    }
+    choice = {
+        wrong = bool
+    }
+    choice = scalar
+}
+
+composite_item = {
+    ## cardinality = 0..1
+    tier = int
+    ## cardinality = 0..1
+    details = {
+        ## cardinality = 0..1
+        tier = int
+        ## cardinality = 0..1
+        enabled = bool
+        ## cardinality = 0..1
+        wrong = scalar
+    }
+    ## cardinality = 0..inf
+    alias_name[sub_rule] = alias_match_left[sub_rule]
+    ## cardinality = 0..1
+    meta = {
+        ## cardinality = 0..1
+        tag = scalar
+    }
+    ## cardinality = 0..inf
+    scalar
+}

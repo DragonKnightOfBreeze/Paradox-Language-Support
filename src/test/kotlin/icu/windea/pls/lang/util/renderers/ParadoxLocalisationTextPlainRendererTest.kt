@@ -36,6 +36,8 @@ class ParadoxLocalisationTextPlainRendererTest : BasePlatformTestCase(), Chronic
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Plain Text and Escaping
+
     @Test
     fun text() {
         assertResult("Value", "Value")
@@ -68,6 +70,10 @@ class ParadoxLocalisationTextPlainRendererTest : BasePlatformTestCase(), Chronic
         assertResult("Scripted variable: $@unresolved$", "Scripted variable: $@unresolved$")
     }
 
+    // endregion
+
+    // region Colorful Text
+
     @Test
     fun colorfulText() {
         configureMarkedFile("features/renderers/interface/fonts.gfx")
@@ -87,6 +93,10 @@ class ParadoxLocalisationTextPlainRendererTest : BasePlatformTestCase(), Chronic
     fun colorfulText_empty() {
         assertResult("Colorful text: ", "Colorful text: §R§!")
     }
+
+    // endregion
+
+    // region Parameters, Commands, and Concepts
 
     @Test
     fun parameter() {
@@ -161,6 +171,10 @@ class ParadoxLocalisationTextPlainRendererTest : BasePlatformTestCase(), Chronic
         Assert.assertTrue(r.contains("Tooltip Text"))
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun configureMarkedFile(@TestDataFile testDataPath: String, path: String = testDataPath.removePrefix("features/renderers/")): String {
         markFileInfo(gameType, path)
         myFixture.configureByFile(testDataPath)
@@ -181,4 +195,6 @@ class ParadoxLocalisationTextPlainRendererTest : BasePlatformTestCase(), Chronic
         val result = render(input, configure)
         Assert.assertEquals(expect, result)
     }
+
+    // endregion
 }

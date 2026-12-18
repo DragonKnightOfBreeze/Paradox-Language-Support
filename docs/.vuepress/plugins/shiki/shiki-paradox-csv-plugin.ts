@@ -1,5 +1,4 @@
 // Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-// All rights reserved.
 
 import type { Plugin } from 'vuepress'
 import { shikiPlugin } from '@vuepress/plugin-shiki'

@@ -4,7 +4,8 @@
 > - 版本：v3.1.x+（长期提案）
 > - 状态：演进中
 > - 标签：`ai-agent` / `skills` / `triage` / `automation` / `draft-and-approve`
-> - 已孵化 ADR：[ai-agent-workflow-v3.1.0.md](../adr/ai-agent-workflow-v3.1.0.md)
+> - 已孵化 ADR：[ai-agent-workflow-v3.1.0.md](../adr/ai-agent-workflow-v3.1.0.md)、[cross-cli-mcp-sync-v3.1.1.md](../adr/cross-cli-mcp-sync-v3.1.1.md)
+> - 关联专题提案：[cross-cli-compatibility.md](cross-cli-compatibility.md)
 
 ## 概述
 
@@ -15,7 +16,8 @@
 
 - **`v3.0.7`**：确立公开交互的英文单源基准（Canonical Language）与语言镜像原则，以及 `regression` / `game-compatibility` / `ide-compatibility` 三维 Issue 归因标签语义。
 - **`v3.1.0`**：将 `agents/` 标准化为 `.agents/`，消除碎片化上下文切片并理顺 `AGENTS.md` / `guidelines.md` / `CONTRIBUTING.md` 分工，落地首批 3 个项目级 Skill（`release`、`grammar-kit-codegen`、`issue-triage`）。
-- 完整设计决策与实施记录见 [ai-agent-workflow-v3.1.0.md](../adr/ai-agent-workflow-v3.1.0.md)。
+- **`v3.1.1`（进行中）**：增补 `config-sync` 与 `mcp-sync` Skill，精简 `opencode.jsonc` 并打通从 `opencode.jsonc` 向 `agy` / `codex` 本地忽略配置同步的工程链路；跨 CLI 架构边界与后续演进见 [cross-cli-compatibility.md](cross-cli-compatibility.md)，已落地决策见 [cross-cli-mcp-sync-v3.1.1.md](../adr/cross-cli-mcp-sync-v3.1.1.md)。
+- 完整前期设计决策与实施记录见 [ai-agent-workflow-v3.1.0.md](../adr/ai-agent-workflow-v3.1.0.md)。
 
 ## 候选演进方向（待观察 / 暂不实施）
 

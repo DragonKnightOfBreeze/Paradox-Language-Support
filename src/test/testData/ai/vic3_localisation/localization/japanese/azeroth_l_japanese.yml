@@ -1,0 +1,6 @@
+l_japanese:
+ # Partial third-language references covering selected keys from Group 1 and Group 2
+ azeroth_silvermoon_dispatch:0 "#v 勅令：#![Concept('concept_stormwind_charter', '$azeroth_sunwell_edict|q$')]は港湾ギルドに@gold! $VALUE|+0$を課す。"
+ azeroth_dalaran_charter:0 "評議会は[Concept('concept_sunwell_tribute', '太陽の井戸の貢納')]と@influence!外交を維持しつつ#high $azeroth_sunwell_edict$#!を遵守する。"
+ azeroth.1.t:0 "$azeroth_relay_hop1|G$からの急使帳簿"
+ azeroth.1.d:0 "[Concept('concept_kirin_tor_concord', 'キリン・トア協定')]が有効な間、マナ貢納は$@sunwell_mana_quota$単位に達し、$UNRESOLVED_RUNTIME$を伴う。"

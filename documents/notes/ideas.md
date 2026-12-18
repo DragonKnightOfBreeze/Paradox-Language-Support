@@ -858,4 +858,14 @@
 - [ ] 3.1.0+ 将大多数 kt 文件名中的 `Impls` 改为 `Presets`（预设）
 - [ ] 3.1.0+ 提示词的进一步改进（目前仅限本地化的翻译和润色）
 - [ ] 3.1.0+ 改进：让快速文档中的规则来源（如 `Built-in`）可点击导航
-- [ ] 3.1.0+ 遗留问题：无法从快速文档中的链接正确打开 Steam 客户端（需要考虑代码注入？）
+- [x] 3.1.1 遗留问题：无法从快速文档中的链接正确打开 Steam 客户端（通过注入 `BrowserLauncherAppless.browse(URI, WebBrowser?, Project?)` 并协同重构 `SpecialUrlServiceImpl` 解决，参见：[维护者笔记](solutions/steam-custom-protocol-browser-launcher-injection.md)）
+
+## 2026-12-04
+
+- [ ] 3.1.1+ P2 需要优化本地化文本的 lexer，以将孤立的 `&` `|` 视为普通文本（居然还还要兼容这个？）
+- [ ] 3.1.1+ P2 需要优化本地化文本的 lexer，评估一些富文本语法的结尾标记（如 `£`）是否可以直接忽略（至少在语法级别 + 可能要区分游戏类型）
+
+## 2026-12-17
+
+- [ ] 3.1.1+ P3 重构 `ParadoxRootInfo`，让 `ParadoxRootInfo.Injected` 可选传入 `name` 和 `version`，并在相关测试（目前应当仅涉及AI数据集测试）补充相关断言。
+- [ ] 3.1.1+ P2 重构 `ParadoxExpressionService` 中涉及引号处理的通用方法，如 `getExpressionOffset`，评估重构方案，以妥善处理表达式中存在 `\"` 等转义引号的场景。

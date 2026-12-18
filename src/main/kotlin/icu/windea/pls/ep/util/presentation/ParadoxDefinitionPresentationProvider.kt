@@ -2,6 +2,7 @@ package icu.windea.pls.ep.util.presentation
 
 import com.intellij.openapi.extensions.ExtensionPointName
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
+import icu.windea.pls.model.presentation.ParadoxDefinitionPresentation
 
 /**
  * 用于得到定义的图形展示。

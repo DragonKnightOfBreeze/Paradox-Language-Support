@@ -1,0 +1,2 @@
+## scopes = any
+alias[effect:set_flag] = value_set[flag]

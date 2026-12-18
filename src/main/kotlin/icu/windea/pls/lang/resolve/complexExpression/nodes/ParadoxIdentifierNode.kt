@@ -17,5 +17,9 @@ interface ParadoxIdentifierNode : ParadoxComplexExpressionNode {
         override fun canResolveFor(constraint: ParadoxReferenceConstraint): Boolean {
             return false
         }
+
+        // NOTE 3.1.1 针对可解析至定义的子实现（如 `ParadoxDataSourceNode.Reference`），
+        //  由于平台查找用法、重命名与调用层级均以 `ParadoxScriptProperty` / `ParadoxDefinitionElement` 为常规基准目标，
+        //  因此保持不覆写 `isReferenceTo` 以兼容 `ParadoxScriptPropertyKey`（其未实现 `PsiNamedElement`）。
     }
 }

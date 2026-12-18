@@ -18,11 +18,14 @@ import icu.windea.pls.lang.psi.isComplexExpression
 import icu.windea.pls.lang.resolve.ParadoxInlineService
 import icu.windea.pls.lang.search.scope.ParadoxSearchScopeTypes
 import icu.windea.pls.lang.selectFile
+import icu.windea.pls.localisation.ParadoxLocalisationLanguage
 import icu.windea.pls.localisation.psi.ParadoxLocalisationExpressionElement
 import icu.windea.pls.localisation.psi.ParadoxLocalisationParameter
 import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
+import icu.windea.pls.localisation.psi.ParadoxLocalisationPsiService
 import icu.windea.pls.model.ParadoxDefinitionInfo
 import icu.windea.pls.model.constraints.ParadoxReferenceConstraint
+import icu.windea.pls.script.ParadoxScriptLanguage
 import icu.windea.pls.script.psi.ParadoxScriptExpressionElement
 import icu.windea.pls.script.psi.ParadoxScriptInlineMath
 import icu.windea.pls.script.psi.ParadoxScriptMember
@@ -86,7 +89,12 @@ class ParadoxCalleeHierarchyTreeStructure(
                 if (element is ParadoxScriptInlineMath) {
                     inInlineMath = true
                 }
-                if (!inInlineMath && !ParadoxScriptPsiService.isStrictMemberContext(element)) return // optimize
+                val canWalkChildren = when (element.language) {
+                    ParadoxScriptLanguage -> inInlineMath || ParadoxScriptPsiService.isStrictMemberContext(element)
+                    ParadoxLocalisationLanguage -> ParadoxLocalisationPsiService.isStrictRichTextContext(element)
+                    else -> false
+                }
+                if (!canWalkChildren) return // optimize
                 super.visitElement(element)
             }
 

@@ -1,0 +1,6 @@
+empire_electoral_decisions = {
+    decision_fortify_helmgart = {
+        cost = 50
+        days_remove = 90
+    }
+}

@@ -24,16 +24,17 @@ class ParadoxCsvRowRemover : ParadoxCsvUnwrapper() {
     }
 
     private fun removeLineEnd(element: PsiElement, context: Context) {
+        if (!context.isEffective) return
         val nextElement = element.nextSibling
         if (nextElement !is PsiWhiteSpace) return
         val text = nextElement.text
         val lineEndIndex = text.indexOfLineEnd()
         if (lineEndIndex == -1) return
         if (lineEndIndex == text.length) {
-            context.delete(element)
+            context.delete(nextElement)
         } else {
             val newText = text.substring(lineEndIndex)
-            element.replace(ParadoxCsvElementFactory.createWhiteSpaceFromText(element.project, newText))
+            nextElement.replace(ParadoxCsvElementFactory.createWhiteSpaceFromText(element.project, newText))
         }
     }
 }

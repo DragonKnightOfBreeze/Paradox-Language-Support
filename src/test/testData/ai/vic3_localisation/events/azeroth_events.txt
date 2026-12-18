@@ -1,0 +1,25 @@
+namespace = azeroth
+
+azeroth.1 = {
+    type = country_event
+    title = azeroth.1.t
+    desc = azeroth.1.d
+
+    option = {
+        name = azeroth.1.a
+    }
+
+    option = {
+        name = azeroth.1.b
+    }
+}
+
+azeroth.2 = {
+    type = country_event
+    title = azeroth.2.t
+    desc = azeroth.2.d
+
+    option = {
+        name = azeroth.2.a
+    }
+}

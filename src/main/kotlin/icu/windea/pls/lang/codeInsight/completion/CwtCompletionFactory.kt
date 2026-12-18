@@ -53,15 +53,16 @@ object CwtCompletionFactory {
         .withInsertHandler(BlockInsertHandler())
     private val LOOKUP_ELEMENT_KEYWORD = listOf(LOOKUP_ELEMENT_YES, LOOKUP_ELEMENT_NO, LOOKUP_ELEMENT_BLOCK)
     private val LOOKUP_ELEMENT_BOOL = listOf(LOOKUP_ELEMENT_YES, LOOKUP_ELEMENT_NO)
+
+    // NOTE 3.1.1 这里不能附加 `.withCompletionId()`，否则会导致重复去重（`wrapForConfig` + `computeElement`），从而静默丢弃这些候选项
     private val LOOKUP_ELEMENT_CARDINALITY = listOf("0..1", "1..1", "0..inf", "1..inf").map {
         LookupElementBuilder.create(it)
             .withPriority(CwtCompletionPriorities.constant)
-            .withCompletionId()
     }
 
     // endregion
 
-    // region Lookup Elements (keywords)
+    // region Lookup Elements (constants)
 
     @Suppress("unused")
     fun forYesKeyword(): LookupElementBuilder = LOOKUP_ELEMENT_YES
@@ -70,6 +71,7 @@ object CwtCompletionFactory {
     fun forBlockKeyword(): LookupElementBuilder = LOOKUP_ELEMENT_BLOCK
     fun forKeyword(): List<LookupElementBuilder> = LOOKUP_ELEMENT_KEYWORD
     fun forBool(): List<LookupElementBuilder> = LOOKUP_ELEMENT_BOOL
+
     fun forCardinality(): List<LookupElementBuilder> = LOOKUP_ELEMENT_CARDINALITY
 
     // endregion
@@ -217,7 +219,7 @@ object CwtCompletionFactory {
 
         private fun isRightQuoted(editor: Editor, caretOffset: Int): Boolean {
             val charsSequence = editor.document.charsSequence
-            return charsSequence.get(caretOffset) == '"' && !charsSequence.isEscapedCharAt(caretOffset)
+            return charsSequence.getOrNull(caretOffset) == '"' && !charsSequence.isEscapedCharAt(caretOffset)
         }
     }
 

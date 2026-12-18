@@ -58,7 +58,7 @@ object ParadoxCsvElementFactory {
 
     @JvmStatic
     fun createSeparator(project: Project): PsiElement {
-        val fileText = ParadoxCsvPsiService.getSeparator().toString()
+        val fileText = "a" + ParadoxCsvPsiService.getSeparator().toString()
         return createFileFromText(project, fileText)
             .children().oneBy<ParadoxCsvColumnContainer>()
             .children().oneBy(SEPARATOR)
@@ -68,6 +68,6 @@ object ParadoxCsvElementFactory {
     @JvmStatic
     fun createColumn(project: Project, value: String): ParadoxCsvColumn {
         val text = value.quoteIfNeeded(QuotePatterns.ParadoxCsv)
-        return createColumn(project, text)
+        return createColumnFromText(project, text)
     }
 }

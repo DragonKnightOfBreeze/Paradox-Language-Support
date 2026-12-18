@@ -37,7 +37,7 @@ import javax.swing.ListSelectionModel
  * @see SpecialUrlProvider
  */
 class BrowseSpecialUrlsDialog(
-    project: Project?,
+    private val project: Project?,
     file: VirtualFile? = null,
     gameType: ParadoxGameType? = null,
 ) : DialogWrapper(project, false, IdeModalityType.MODELESS) { // NOTE modeless dialog
@@ -174,7 +174,7 @@ class BrowseSpecialUrlsDialog(
     private fun open() {
         val provider = getProvider() ?: return
         val url = provider.getUrl(selectedFile, selectedGameType) ?: return
-        SpecialUrlService.getInstance().openUrl(url)
+        SpecialUrlService.getInstance().openUrl(url, project)
     }
 
     companion object {

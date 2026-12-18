@@ -1,9 +1,9 @@
 package icu.windea.pls.lang.util
 
 import icu.windea.pls.core.util.ImageFrameInfo
-import icu.windea.pls.ep.util.data.ParadoxSpriteData
 import icu.windea.pls.lang.getDefinitionData
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
+import icu.windea.pls.model.data.ParadoxSpriteData
 
 object ParadoxSpriteManager {
     fun getFrameInfo(element: ParadoxDefinitionElement): ImageFrameInfo? {

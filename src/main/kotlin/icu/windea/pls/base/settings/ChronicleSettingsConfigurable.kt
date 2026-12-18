@@ -825,9 +825,9 @@ class ChronicleSettingsConfigurable : BoundConfigurable(ChronicleBaseBundle.mess
             ChronicleModificationTrackers.ScriptFile.incModificationCount()
             ChronicleModificationTrackers.InlineScripts.incModificationCount()
             ChronicleModificationTrackers.InlineScriptConfigInference.incModificationCount()
-            // 这里只用刷新内联脚本文件
+            // 这里只用刷新内联脚本文件（相关追踪器已在上方精确更新，无需在重新解析时再次刷新全部追踪器）
             val files = ChronicleAnalysisManager.findAllOpenFiles().filter { ParadoxInlineScriptManager.isInlineScriptFile(it) }
-            ChronicleAnalysisManager.reparseFiles(files)
+            ChronicleAnalysisManager.reparseFiles(files, refreshModificationTrackers = false)
         }
 
         fun refreshForScopeContextInference(callbackLock: CallbackLock) {

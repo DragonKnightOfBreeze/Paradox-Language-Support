@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package icu.windea.pls.config.match
 
 import icu.windea.pls.config.CwtDataTypes
@@ -9,7 +11,6 @@ import icu.windea.pls.core.collections.forEachFast
 import icu.windea.pls.core.collections.forEachIndexedFast
 import icu.windea.pls.core.util.cache.CacheBuilder
 
-@Optimized
 object CwtTemplateMatchService {
     /**
      * 尝试将输入文本与模板表达式进行匹配，并得到匹配结果（[CwtTemplateMatchResult]）。
@@ -27,6 +28,7 @@ object CwtTemplateMatchService {
      * @see CwtTemplateMatchResult
      * @see CwtTemplateMatchGroup
      */
+    @Optimized
     fun match(input: String, templateExpression: CwtTemplateExpression, incomplete: Boolean = false): CwtTemplateMatchResult? {
         if (templateExpression.expressionString.isEmpty()) return null // invalid template expression -> fast return
 

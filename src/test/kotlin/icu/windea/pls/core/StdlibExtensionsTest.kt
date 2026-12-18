@@ -122,15 +122,6 @@ class StdlibExtensionsTest {
         Assert.assertTrue("\\\\\\d".isEscapedCharAt(3))
     }
 
-    // @Test
-    // fun escapeBlank_test() {
-    //     Assert.assertEquals("abc", "abc".escapeBlank())
-    //     Assert.assertEquals("abc&nbsp;", "abc ".escapeBlank())
-    //     Assert.assertEquals("abc&nbsp;&nbsp;", "abc  ".escapeBlank())
-    //     Assert.assertEquals("&nbsp;abc&nbsp;&nbsp;", " abc  ".escapeBlank())
-    //     Assert.assertEquals("&nbsp;a&nbsp;bc&nbsp;&nbsp;", " a bc  ".escapeBlank())
-    // }
-
     @Test
     fun substringIn_variants_test() {
         Assert.assertEquals("x", "a[x]b".substringIn('[', ']'))
@@ -151,7 +142,6 @@ class StdlibExtensionsTest {
 
     @Test
     fun splitToPair_test() {
-        // Assert.assertEquals(listOf("A", "b", "c"), " A, ,b; c ".splitOptimized(',', ';'))
         Assert.assertEquals("a" to "b", "a=b".splitToPair('='))
         Assert.assertNull("a".splitToPair('='))
     }
@@ -162,7 +152,6 @@ class StdlibExtensionsTest {
         Assert.assertEquals("abc...", "abcdef".truncate(3))
         Assert.assertEquals("abcdef", "abcdef".truncate(6))
         Assert.assertEquals("abcdef", "abcdef".truncate(9))
-        // Assert.assertEquals("\"abc...\"", "\"abcdef\"".truncateAndKeepQuotes(3))
     }
 
     @Test

@@ -1,5 +1,4 @@
 # Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-# All rights reserved.
 
 """fix_missing_imports.py — Add missing explicit imports to Kotlin files.
 

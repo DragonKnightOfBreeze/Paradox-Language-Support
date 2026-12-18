@@ -2,7 +2,6 @@
 // source: ParadoxScript.InlineMath.flex
 
 // Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-// All rights reserved.
 
 // Lexer for inline math of Paradox Script.
 // Notes:

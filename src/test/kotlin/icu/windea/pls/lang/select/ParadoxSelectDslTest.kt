@@ -41,6 +41,8 @@ class ParadoxSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
         return myFixture.file as ParadoxScriptFile
     }
 
+    // region Basic Query & Traversal
+
     @Test
     fun byPath_simple() {
         val file = configureScriptFile("features/select/select_test_1.test.txt")
@@ -65,16 +67,28 @@ class ParadoxSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
     }
 
     @Test
-    fun members_properties_values_basic() {
+    fun members_basic() {
         val file = configureScriptFile("features/select/select_test_1.test.txt")
         val k1 = selectScope { file.queryBy("k1").asProperty().one() }!!
 
         val members = selectScope { k1.members().list() }
         Assert.assertEquals(3, members.size)
+    }
+
+    @Test
+    fun values_basic() {
+        val file = configureScriptFile("features/select/select_test_1.test.txt")
+        val k1 = selectScope { file.queryBy("k1").asProperty().one() }!!
 
         val values = selectScope { k1.values().asValue().list() }
         Assert.assertEquals(2, values.size)
         Assert.assertEquals(listOf("v1", "v1"), values.map { it.value })
+    }
+
+    @Test
+    fun properties_basic() {
+        val file = configureScriptFile("features/select/select_test_1.test.txt")
+        val k1 = selectScope { file.queryBy("k1").asProperty().one() }!!
 
         val properties = selectScope { k1.properties().list() }
         Assert.assertEquals(1, properties.size)
@@ -99,8 +113,12 @@ class ParadoxSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
         Assert.assertNull(block)
     }
 
+    // endregion
+
+    // region Key & Path Filtering
+
     @Test
-    fun ofKey_ignoreCase_and_usePattern() {
+    fun ofKey_ignoreCase() {
         val file = configureScriptFile("features/select/select_test_1.test.txt")
         val k2 = selectScope { file.queryBy("k1/k2").asProperty().one() }!!
 
@@ -108,11 +126,23 @@ class ParadoxSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
             k2.properties().ofKey("K3", ignoreCase = true, usePattern = false).list()
         }
         Assert.assertEquals(3, k3IgnoreCase.size)
+    }
+
+    @Test
+    fun ofKey_caseSensitive() {
+        val file = configureScriptFile("features/select/select_test_1.test.txt")
+        val k2 = selectScope { file.queryBy("k1/k2").asProperty().one() }!!
 
         val k3CaseSensitive = selectScope {
             k2.properties().ofKey("K3", ignoreCase = false, usePattern = false).list()
         }
         Assert.assertEquals(0, k3CaseSensitive.size)
+    }
+
+    @Test
+    fun ofKey_usePattern() {
+        val file = configureScriptFile("features/select/select_test_1.test.txt")
+        val k2 = selectScope { file.queryBy("k1/k2").asProperty().one() }!!
 
         val k3ByPattern = selectScope {
             k2.properties().ofKey("k*", ignoreCase = false, usePattern = true).list()
@@ -132,7 +162,7 @@ class ParadoxSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
     }
 
     @Test
-    fun queryBy_usePattern_and_emptyPath() {
+    fun queryBy_usePattern() {
         val file = configureScriptFile("features/select/select_test_1.test.txt")
 
         val k4ListByPattern = selectScope {
@@ -140,11 +170,21 @@ class ParadoxSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
         }
         Assert.assertEquals(3, k4ListByPattern.size)
         Assert.assertTrue(k4ListByPattern.all { it.name == "k4" })
+    }
+
+    @Test
+    fun queryBy_literalDisablesPattern() {
+        val file = configureScriptFile("features/select/select_test_1.test.txt")
 
         val k4ListByLiteral = selectScope {
             file.queryBy("k1/*/k3/k4", ignoreCase = false, usePattern = false).list()
         }
         Assert.assertEquals(0, k4ListByLiteral.size)
+    }
+
+    @Test
+    fun queryBy_emptyPath() {
+        val file = configureScriptFile("features/select/select_test_1.test.txt")
 
         val empty = selectScope { file.queryBy("").list() }
         Assert.assertTrue(empty.isEmpty())
@@ -196,7 +236,7 @@ class ParadoxSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
     }
 
     @Test
-    fun sequenceOfContainers_queryBy_and_queryBy() {
+    fun sequenceOfContainers_queryBySinglePath() {
         val file = configureScriptFile("features/select/select_test_1.test.txt")
         val k1 = selectScope { file.queryBy("k1").asProperty().one() }!!
         val k2 = selectScope { file.queryBy("k1/k2").asProperty().one() }!!
@@ -205,12 +245,23 @@ class ParadoxSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
             sequenceOf(k1, k2).queryBy("k3/k4").asProperty().list()
         }
         Assert.assertEquals(3, k4FromContainers.size)
+    }
+
+    @Test
+    fun sequenceOfContainers_queryByMultiplePaths() {
+        val file = configureScriptFile("features/select/select_test_1.test.txt")
+        val k1 = selectScope { file.queryBy("k1").asProperty().one() }!!
+        val k2 = selectScope { file.queryBy("k1/k2").asProperty().one() }!!
 
         val listFromContainers = selectScope {
             sequenceOf(k1, k2).queryBy(listOf("k3", "k3/k4")).asProperty().list()
         }
         Assert.assertEquals(6, listFromContainers.size)
     }
+
+    // endregion
+
+    // region Value, Conditional & Parent Query
 
     @Test
     fun walkDown_withTraversalParameter() {
@@ -224,7 +275,7 @@ class ParadoxSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
     }
 
     @Test
-    fun ofValue_and_ofValues_valueNormalization() {
+    fun ofValue_ignoreCase() {
         val file = configureScriptFile("features/select/select_values.test.txt")
 
         val stringProp = selectScope { file.properties().ofKey("string_value").one() }!!
@@ -241,6 +292,11 @@ class ParadoxSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
         Assert.assertNotNull(vText)
         val vTextSensitive = selectScope { file.properties().ofValue("text", ignoreCase = false).one() }
         Assert.assertNull(vTextSensitive)
+    }
+
+    @Test
+    fun ofValues_excludesBlockValues() {
+        val file = configureScriptFile("features/select/select_values.test.txt")
 
         val list1 = selectScope { file.properties().ofValues(listOf("Text", "1.0", "yes"), ignoreCase = true).list() }
         Assert.assertEquals(3, list1.size) // include properties with literal values
@@ -250,13 +306,19 @@ class ParadoxSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
     }
 
     @Test
-    fun conditional_true_and_false() {
+    fun conditional_false() {
         val file = configureScriptFile("features/select/select_conditional.test.txt")
         val settings = selectScope { file.queryBy("settings").asProperty().one() }!!
 
         val membersConditionalFalse = selectScope { settings.members(conditional = false).list() }
         Assert.assertEquals(2, membersConditionalFalse.size)
         Assert.assertTrue(membersConditionalFalse.none { it is ParadoxScriptProperty && it.name == "conditional_block" })
+    }
+
+    @Test
+    fun conditional_true() {
+        val file = configureScriptFile("features/select/select_conditional.test.txt")
+        val settings = selectScope { file.queryBy("settings").asProperty().one() }!!
 
         val membersConditionalTrue = selectScope { settings.members(conditional = true).list() }
         Assert.assertEquals(3, membersConditionalTrue.size)
@@ -337,4 +399,6 @@ class ParadoxSelectDslTest : BasePlatformTestCase(), ChronicleTestScope {
         val invalidCrossingDirectBlock = selectScope { a.queryParentBy("list", withSelf = false) }
         Assert.assertNull(invalidCrossingDirectBlock)
     }
+
+    // endregion
 }

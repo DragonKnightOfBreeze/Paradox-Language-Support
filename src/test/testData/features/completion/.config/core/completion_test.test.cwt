@@ -1,0 +1,569 @@
+# Neutral CWT config fixture for codeInsight/completion tests (Batch 3C)
+
+system_scopes = {
+    This = {}
+    Root = {}
+    From = {}
+    Prev = {}
+}
+
+locales = {
+    l_default = {
+        codes = { "en" }
+        supports = yes
+    }
+    l_english = {
+        codes = { "en" }
+        supports = yes
+    }
+    l_simp_chinese = {
+        codes = { "zh-CN" }
+        supports = yes
+    }
+}
+
+scopes = {
+    Country = {
+        aliases = { country }
+    }
+    Fleet = {
+        aliases = { fleet }
+    }
+    Planet = {
+        aliases = { planet }
+    }
+}
+
+types = {
+    type[test_item] = {
+        path = "common/test_items"
+        path_extension = .txt
+        subtype[special] = {
+            is_special = yes
+        }
+    }
+
+    type[test_named_item] = {
+        path = "common/test_named_items"
+        path_extension = .txt
+        name_field = id
+    }
+
+    ## type_key_filter = test_entry
+    type[test_filtered_item] = {
+        path = "common/test_filtered"
+        path_extension = .txt
+        skip_root_key = test_container
+    }
+
+    ## type_key_filter = test_prefixed_entry
+    type[test_prefixed_item] = {
+        path = "common/test_prefixed"
+        path_extension = .txt
+        type_key_prefix = prefixed_tag
+    }
+
+    ## push_scope = country
+    type[test_scope_item] = {
+        path = "common/test_scope_items"
+        path_extension = .txt
+    }
+
+    type[test_complex_item] = {
+        path = "common/test_complex"
+        path_extension = .txt
+    }
+
+    type[test_name_parts_list] = {
+        path = "common/name_parts"
+        path_extension = .txt
+    }
+
+    type[scripted_effect] = {
+        path = "common/scripted_effects"
+        path_extension = .txt
+    }
+
+    type[scripted_trigger] = {
+        path = "common/scripted_triggers"
+        path_extension = .txt
+    }
+
+    type[script_value] = {
+        path = "common/script_values"
+        path_extension = .txt
+    }
+
+    ## type_key_filter = namespace
+    type[event_namespace] = {
+        path = "events"
+        path_extension = .txt
+        name_field = "-"
+    }
+
+    type[event] = {
+        path = "events"
+        path_extension = .txt
+        name_field = id
+    }
+
+    type[text_color] = {
+        path = "interface"
+        path_extension = .gfx
+        skip_root_key = textcolors
+    }
+
+    type[sprite] = {
+        path = "interface"
+        path_extension = .gfx
+        skip_root_key = spriteTypes
+        name_field = name
+    }
+
+    type[game_concept] = {
+        path = "common/game_concepts"
+        path_extension = .txt
+    }
+
+    ## type_key_filter = format
+    type[text_format] = {
+        path = "gui"
+        path_extension = .gui
+        skip_root_key = textformatting
+        name_field = name
+    }
+
+    ## type_key_filter = texticon
+    type[text_icon] = {
+        path = "gui"
+        path_extension = .gui
+        name_field = icon
+    }
+
+    type[civic_base] = {
+        path = "common/civics"
+        path_extension = .txt
+    }
+
+    type[civic_swapped] = {
+        path = "common/civics"
+        path_extension = .txt
+    }
+}
+
+enums = {
+    enum[test_enum] = {
+        alpha
+        beta
+    }
+
+    complex_enum[test_complex_enum] = {
+        path = "common/test_enums"
+        path_extension = .txt
+        start_from_root = yes
+        name = {
+            enum_name
+        }
+    }
+}
+
+values = {
+    value[test_flag] = {
+        predefined_flag
+    }
+    value[test_tag] = {
+        tag_alpha
+        tag_beta
+    }
+    value[variable] = {
+        predef_var
+    }
+}
+
+links = {
+    owner = {
+        type = scope
+        input_scopes = { fleet planet }
+        output_scope = country
+    }
+    fleet_link = {
+        type = scope
+        input_scopes = { country }
+        output_scope = fleet
+    }
+    dyn_scope = {
+        type = scope
+        from_data = yes
+        prefix = dyn_scope:
+        data_source = <test_item>
+        input_scopes = { country }
+        output_scope = planet
+    }
+    arg_scope = {
+        type = scope
+        from_argument = yes
+        prefix = arg_scope:
+        data_source = scope_field
+        data_source = <test_item>
+        input_scopes = { any }
+        output_scope = fleet
+    }
+    country_val = {
+        type = value
+        input_scopes = { country }
+        output_scope = float
+    }
+    fleet_val = {
+        type = value
+        input_scopes = { fleet }
+        output_scope = float
+    }
+    dyn_val = {
+        type = value
+        from_data = yes
+        prefix = dyn_val:
+        data_source = enum[test_enum]
+        input_scopes = { any }
+        output_scope = float
+    }
+    sv_ref = {
+        type = value
+        from_data = yes
+        prefix = value:
+        data_source = $script_value_reference
+        input_scopes = { any }
+        output_scope = float
+    }
+    variable = {
+        type = value
+        from_data = yes
+        data_source = value[variable]
+    }
+}
+
+localisation_links = {
+    GetCountry = {
+        type = scope
+        input_scopes = { any }
+        output_scope = country
+    }
+    GetFleet = {
+        type = scope
+        input_scopes = { country }
+        output_scope = fleet
+    }
+    GetDynItem = {
+        type = scope
+        from_argument = yes
+        prefix = GetDynItem
+        data_source = <test_item>
+        input_scopes = { any }
+        output_scope = planet
+    }
+    GetDynLabel = {
+        type = value
+        from_argument = yes
+        prefix = GetDynLabel
+        data_source = enum[test_enum]
+        input_scopes = { any }
+        output_scope = value
+    }
+}
+
+localisation_commands = {
+    GetName = { any }
+    GetCountryCap = { country }
+    GetFleetSpeed = { fleet }
+}
+
+database_object_types = {
+    civic = {
+        type = civic_base
+        swap_type = civic_swapped
+    }
+    item_loc = {
+        type = test_item
+        localisation = "item_loc_"
+    }
+}
+
+defines = {
+    NTestGroup = {
+        TEST_SCALAR = int
+        TEST_ARRAY = {
+            ## cardinality = 0..inf
+            int
+        }
+    }
+}
+
+macro[inline_script] = filepath[common/inline_scripts/,.txt]
+
+macro[inline_script] = {
+    ## cardinality = 1..1
+    script = filepath[common/inline_scripts/,.txt]
+    ## cardinality = 0..inf
+    $parameter = $parameter_value
+}
+
+## scopes = { any }
+alias[trigger:is_test_flag] = bool
+## scopes = { any }
+alias[trigger:min_count] = int
+## scopes = { any }
+alias[trigger:min_count_vf] = value_field
+## scopes = { country }
+alias[trigger:country_trigger] = bool
+## scopes = { fleet }
+alias[trigger:fleet_trigger] = bool
+## scopes = { any }
+alias[trigger:switch] = {
+    trigger = alias_keys_field[trigger]
+    ## cardinality = 0..inf
+    scalar = scalar
+}
+## scopes = { any }
+alias[trigger:complex_trigger_modifier] = {
+    trigger = alias_keys_field[trigger]
+    parameters = {
+        ## cardinality = 0..inf
+        scalar = scalar
+    }
+    mode = scalar
+}
+## scopes = { any }
+alias[trigger:block_trigger] = {
+    ## cardinality = 0..1
+    target_flag = bool
+    ## cardinality = 0..1
+    target_num = int
+}
+
+## scopes = { any }
+alias[effect:set_test_flag] = value_set[test_flag]
+## scopes = { any }
+alias[effect:set_variable] = {
+    which = value_set[variable]
+    value = float
+}
+## scopes = { country }
+alias[effect:country_effect] = bool
+## scopes = { fleet }
+alias[effect:fleet_effect] = bool
+## scopes = { any }
+alias[effect:<scripted_effect>] = bool
+## scopes = { any }
+alias[effect:<scripted_effect>] = {
+    ## cardinality = 0..inf
+    $parameter = $parameter_value
+}
+
+test_item = {
+    ## cardinality = 0..1
+    is_special = bool
+    ## cardinality = 0..1
+    single_opt = bool
+    ## cardinality = 0..2
+    multi_opt = enum[test_enum]
+    const_once = yes
+    ## cardinality = 0..1
+    const_opt = alpha
+    ## cardinality = 0..1
+    clause_opt = {
+        ## cardinality = 0..1
+        flag = bool
+        ## cardinality = 0..1
+        kind = enum[test_enum]
+    }
+    ## cardinality = 0..1
+    clause_alt = {
+        ## cardinality = 0..1
+        flag = bool
+    }
+    ## cardinality = 0..1
+    item_ref = <test_item>
+    ## cardinality = 0..1
+    ce_ref = enum[test_complex_enum]
+    ## cardinality = 0..1
+    dyn_set = value_set[test_flag]
+    ## cardinality = 0..1
+    dyn_get = value[test_flag]
+    ## cardinality = 0..1
+    loc_ref = localisation
+    ## cardinality = 0..1
+    loc_param_block = {
+        ## cardinality = 0..inf
+        $localisation_parameter = scalar
+    }
+    ## cardinality = 0..1
+    icon_ref = icon[gfx/icons]
+    ## cardinality = 0..1
+    tpl_prop = "pre_<test_item>_post"
+}
+
+test_named_item = {
+    id = scalar
+    ## cardinality = 0..1
+    value = int
+}
+
+test_filtered_item = {
+    ## cardinality = 0..1
+    flag = bool
+}
+
+test_prefixed_item = {
+    ## cardinality = 0..1
+    flag = bool
+}
+
+test_scope_item = {
+    ## cardinality = 0..inf
+    alias_name[effect] = alias_match_left[effect]
+    ## cardinality = 0..inf
+    alias_name[trigger] = alias_match_left[trigger]
+    ## scopes = { country }
+    ## cardinality = 0..1
+    country_only_prop = bool
+    ## scopes = { fleet }
+    ## cardinality = 0..1
+    fleet_only_prop = bool
+    ## cardinality = 0..inf
+    scope_field = {
+        ## cardinality = 0..inf
+        alias_name[effect] = alias_match_left[effect]
+    }
+}
+
+test_complex_item = {
+    ## cardinality = 0..1
+    scope_prop = scope_field
+    ## cardinality = 0..1
+    value_prop = value_field
+    ## cardinality = 0..1
+    var_prop = variable_field
+    ## cardinality = 0..1
+    dyn_prop = value[test_flag]
+    ## cardinality = 0..1
+    sv_prop = $script_value_reference
+    ## cardinality = 0..1
+    def_prop = $define_reference
+    ## cardinality = 0..1
+    arr_def_prop = $array_define_reference
+    ## cardinality = 0..1
+    tags_prop = $tags[test_tag]
+    ## cardinality = 0..1
+    tags_cond_prop = $tags_condition[test_tag]
+    ## cardinality = 0..1
+    db_prop = $database_object
+    ## cardinality = 0..1
+    nf_prop = name_format[test]
+    ## cardinality = 0..1
+    tpl_prop = "prefix_<test_item>_suffix"
+}
+
+scripted_effect = {
+    ## cardinality = 0..inf
+    alias_name[effect] = alias_match_left[effect]
+}
+
+scripted_trigger = {
+    ## cardinality = 0..inf
+    alias_name[trigger] = alias_match_left[trigger]
+}
+
+script_value = {
+    ## cardinality = 0..1
+    base = int
+    ## cardinality = 0..1
+    add = value_field
+    ## cardinality = 0..1
+    kind = enum[test_enum]
+}
+
+event = {
+    id = scalar
+}
+
+text_color = {
+    ## cardinality = 3..3
+    int[0..255]
+}
+
+sprite = {
+    name = scalar
+    textureFile = filepath
+}
+
+game_concept = {
+    ## cardinality = 0..1
+    alias = {
+        ## cardinality = 0..inf
+        scalar
+    }
+}
+
+text_format = {
+    name = scalar
+}
+
+text_icon = {
+    icon = scalar
+}
+
+civic_base = {}
+civic_swapped = {}
+test_name_parts_list = {}
+
+definitions = {
+    ## type = test_item
+    ext_test_item
+    ## type = scripted_effect
+    ext_effect
+}
+
+scripted_variables = {
+    ext_scripted_var = 42
+}
+
+parameters = {
+    ## context_key = scripted_effect@my_effect
+    EXT_PARAM
+}
+
+complex_enum_values = {
+    test_complex_enum = {
+        ext_ce_val
+    }
+}
+
+dynamic_values = {
+    test_flag = {
+        ext_dyn_val
+    }
+}
+
+inline_scripts = {
+    ext/inline_helper
+}
+
+rows = {
+    row[test_csv_key] = {
+        path = "common/test_csv"
+        type = key
+        columns = {
+            id = scalar
+            kind = enum[test_enum]
+            item_ref = <test_item>
+        }
+    }
+    row[test_csv_index] = {
+        path = "common/test_csv_indexed"
+        type = index
+        columns = {
+            id = scalar
+            kind = enum[test_enum]
+            item_ref = <test_item>
+        }
+    }
+}

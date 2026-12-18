@@ -21,7 +21,7 @@ import icu.windea.pls.ChronicleBundle
 import icu.windea.pls.core.matchesPath
 import icu.windea.pls.core.toVirtualFile
 import icu.windea.pls.lang.fileInfo
-import icu.windea.pls.lang.util.ParadoxNameValidators
+import icu.windea.pls.lang.text.ParadoxTextValidator
 
 class IntroduceGlobalScriptedVariableDialog(
     private val project: Project,
@@ -118,7 +118,7 @@ class IntroduceGlobalScriptedVariableDialog(
     private fun ValidationInfoBuilder.validateScriptedVariableName(): ValidationInfo? {
         if (variableName.isEmpty()) {
             return error(ChronicleBundle.message("script.dialog.introduceGlobalScriptedVariable.variableName.invalid.0"))
-        } else if (!ParadoxNameValidators.checkScriptedVariableName(variableName)) {
+        } else if (!ParadoxTextValidator.scriptedVariableName(variableName)) {
             return error(ChronicleBundle.message("script.dialog.introduceGlobalScriptedVariable.variableName.invalid.1"))
         }
         return null

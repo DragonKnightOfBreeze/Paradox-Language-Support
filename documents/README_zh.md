@@ -70,7 +70,6 @@ documents/
 - [脚本片段注入机制设计规范](design/script-injection.md) - 参数、本地化与 Markdown 注入宿主，动态规则上下文与嵌套边界
 - [图标设计规范](design/icon-design.md) - 文件类型、AST 语法节点、规则元素、装订线、动作与通用图标的定义与颜色映射
 - [配色方案规范](design/color-scheme.md) - 词法、语义与派生高亮键，主题 XML 重载与平台默认继承
-- [提示词模板引擎规范](design/prompt-template-engine.md) - 内置 AI 提示词模板语法、指令与生命周期
 - [模组导入与导出设计](design/mod-import-export.md) - 模组依赖导入导出架构、启动器格式探测与能力门控
 - [外部检查工具集成：Tiger](design/tool-integration-tiger.md) - 五种 `*-tiger` 校验工具：provider、设置、命令执行、结果与缓存
 - [术语概览与翻译约定](design/terminology-overview.md) - 领域术语设计思路、常见约定、高频消歧与核心词汇速查

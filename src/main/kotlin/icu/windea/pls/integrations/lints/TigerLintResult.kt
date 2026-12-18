@@ -30,14 +30,13 @@ data class TigerLintResult(
         if (items.isEmpty()) return emptyMap()
         val result = mutableMapOf<String, MutableSet<Item>>()
         for (item in items) {
-            val singlePath = item.locations.mapTo(mutableSetOf()) { it.path }.singleOrNull()
+            // 按标准化后的路径分组，避免同一文件因路径分隔符写法不同而被拆成多个条目
+            val singlePath = item.locations.mapTo(mutableSetOf()) { it.path.normalizePath() }.singleOrNull()
             if (singlePath != null) {
-                val p = singlePath.normalizePath()
-                result.getOrPut(p) { mutableSetOf() }.add(item)
+                result.getOrPut(singlePath) { mutableSetOf() }.add(item)
             } else {
-                val locationGroup = item.locations.groupBy { it.path }
-                locationGroup.forEach { (path, locations) ->
-                    val p = path.normalizePath()
+                val locationGroup = item.locations.groupBy { it.path.normalizePath() }
+                locationGroup.forEach { (p, locations) ->
                     val newItem = Item(item.severity, item.confidence, item.key, item.message, item.info, item.wiki, locations)
                     result.getOrPut(p) { mutableSetOf() }.add(newItem)
                 }
@@ -47,7 +46,7 @@ data class TigerLintResult(
     }
 
     fun fromPath(path: String): TigerLintResult? {
-        val items = itemGroups[path]
+        val items = itemGroups[path.normalizePath()]
         if (items.isNullOrEmpty()) return null
         return TigerLintResult(request, error, modificationTracker, items)
     }

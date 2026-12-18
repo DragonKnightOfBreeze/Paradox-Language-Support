@@ -10,9 +10,11 @@ import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.diagnostic.debug
 import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.ide.CopyPasteManager
+import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.SystemInfo
 import icu.windea.pls.ChronicleFacade
 import icu.windea.pls.model.ParadoxGameType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.awt.datatransfer.StringSelection
 
@@ -90,14 +92,25 @@ class SpecialUrlServiceImpl : SpecialUrlService {
     }
 
     override fun isSteamUrl(url: String): Boolean {
-        return url.startsWith("steam://", ignoreCase = true)
+        return url.trimStart().startsWith("steam://", ignoreCase = true)
     }
 
-    override fun openUrl(url: String) {
-        // NOTE 2.1.7 [compatibility] Since IDEA-261, cannot use `BrowserUtil.open(url)` directly to handle Steam hyperlinks as expected
-        if (isCustomUrl(url)) return openCustomUrl(url)
+    override fun openUrl(url: String, project: Project?) {
+        val targetUrl = url.trim { it <= ' ' }
+        if (targetUrl.isEmpty()) return
 
-        BrowserUtil.open(url)
+        // NOTE 2.1.7 [compatibility] Since IDEA-261, `BrowserUtil` via `Desktop.browse` fails to launch `steam://` on Windows.
+        // Platform-wide calls are handled by `BrowserLauncherApplessCodeInjector`; keep direct routing here as fallback if injection is unavailable.
+        if (isCustomUrl(targetUrl)) {
+            openCustomUrl(targetUrl, project)
+            return
+        }
+
+        if (project != null && BrowserUtil.isAbsoluteURL(targetUrl)) {
+            BrowserUtil.browse(targetUrl, project)
+        } else {
+            BrowserUtil.open(targetUrl)
+        }
     }
 
     override fun isCustomUrl(url: String): Boolean {
@@ -105,65 +118,41 @@ class SpecialUrlServiceImpl : SpecialUrlService {
         return isSteamUrl(url)
     }
 
-    override fun openCustomUrl(url: String) {
-        // 1. Use Java native `java.awt.Desktop` API (recommended)
-        //    -> Unexpected behaviour: will open a new tab in the default browser
-        // 2. Use OS-dependent system command (fallback)
+    override fun openCustomUrl(url: String, project: Project?) {
+        val targetUrl = url.trim { it <= ' ' }
+        if (targetUrl.isEmpty()) return
 
-        // see: com.intellij.ide.BrowserUtil.browse
-        // see: com.intellij.ide.browsers.BrowserLauncher.browse
-        // see: com.intellij.ide.browsers.BrowserLauncherAppless.browse
-
-        val coroutine = ChronicleFacade.getCoroutineScope()
-        coroutine.launch {
-            openUrlWithSystemCommand(url)
-
-            // if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-            //     openCustomUrlWithDesktopApi(url)
-            // } else {
-            //     openCustomUrlWithSystemCommand(url)
-            // }
+        // Always launch OS protocol handler via system command (never delegate back to `BrowserUtil` to avoid recursion)
+        val coroutineScope = if (project != null) ChronicleFacade.getCoroutineScope(project) else ChronicleFacade.getCoroutineScope()
+        coroutineScope.launch(Dispatchers.IO) {
+            openUrlWithSystemCommand(targetUrl)
         }
     }
 
-    // private fun openUrlWithDesktopApi(url: String) {
-    //     // see: com.intellij.ide.browsers.BrowserLauncherAppless.openWithDesktopApi(java.net.URI, com.intellij.openapi.project.Project)
-    //
-    //     try {
-    //         logger.debug { "Trying to open url with desktop api: $url" }
-    //         val uri = URI(url) // to make things simple, do not use `VfsUtil.toUri(uri)` here
-    //         Desktop.getDesktop().browse(uri)
-    //     } catch (e: Exception) {
-    //         logger.warn("Failed to open url: $url")
-    //         logger.warn(e.message, e)
-    //         if (SystemInfo.isMac && e.message!!.contains("Error code: -10814")) {
-    //             // if "No application knows how to open" the URL, there is no sense in retrying with the 'open' command
-    //             return
-    //         }
-    //         openUrlWithSystemCommand(url)
-    //     }
-    // }
-
-    private fun openUrlWithSystemCommand(url: String) {
+    internal fun createSystemCommandLine(url: String): GeneralCommandLine? {
         // see: com.intellij.ide.browsers.BrowserLauncherAppless.openWithDefaultBrowserCommand
         val command = when {
             SystemInfo.isWindows -> listOf(CommandLineUtil.getWinShellName(), "/c", "start", GeneralCommandLine.inescapableQuote(""))
             SystemInfo.isMac -> listOf(ExecUtil.openCommandPath)
             PathEnvironmentVariableUtil.isOnPath("xdg-open") -> listOf("xdg-open")
             else -> null
-        }
-        if (command == null) {
+        } ?: return null
+        return GeneralCommandLine(command).withParameters(url)
+    }
+
+    private fun openUrlWithSystemCommand(url: String) {
+        val commandLine = createSystemCommandLine(url)
+        if (commandLine == null) {
             logger.warn("Unfortunately, the IDE doesn't know how to launch the default browser on this system.")
             return
         }
-        val commandLine = GeneralCommandLine(command).withParameters(url)
         logger.debug { "Trying to open url with system command: $url" }
         logger.debug { "Running system command: ${commandLine.commandLineString}" }
         try {
             val output = CapturingProcessHandler.Silent(commandLine).runProcess(10000, false)
             if (!output.checkSuccess(logger) && output.exitCode == 1) {
                 val error = output.stderrLines.firstOrNull()
-                logger.warn(error)
+                if (!error.isNullOrEmpty()) logger.warn(error)
             }
         } catch (e: ExecutionException) {
             logger.warn("Failed to run system command: ${commandLine.commandLineString}")

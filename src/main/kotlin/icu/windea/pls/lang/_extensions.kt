@@ -5,8 +5,6 @@ package icu.windea.pls.lang
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import icu.windea.pls.config.config.delegated.CwtLocaleConfig
-import icu.windea.pls.ep.util.data.ParadoxDefinitionData
-import icu.windea.pls.ep.util.presentation.ParadoxDefinitionPresentation
 import icu.windea.pls.lang.analysis.ParadoxAnalysisManager
 import icu.windea.pls.lang.data.ParadoxDefinitionDataService
 import icu.windea.pls.lang.presentation.ParadoxDefinitionPresentationService
@@ -30,6 +28,8 @@ import icu.windea.pls.model.ParadoxFileInfo
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.model.ParadoxRootInfo
 import icu.windea.pls.model.ParadoxTagType
+import icu.windea.pls.model.data.ParadoxDefinitionData
+import icu.windea.pls.model.presentation.ParadoxDefinitionPresentation
 import icu.windea.pls.script.psi.ParadoxScriptProperty
 import icu.windea.pls.script.psi.ParadoxScriptValue
 
@@ -75,7 +75,9 @@ inline val ParadoxExpressionElement.complexEnumValueInfo: ParadoxComplexEnumValu
 /** @see ParadoxTagManager.getTagType */
 inline val ParadoxScriptValue.tagType: ParadoxTagType? get() = ParadoxTagManager.getTagType(this)
 
+// TODO [review] [api-refactor] 在后续版本中移除这两个扩展方法,以及部分相关代码
 inline fun <reified T : ParadoxDefinitionData> ParadoxDefinitionElement.getDefinitionData(lenient: Boolean = false): T? = ParadoxDefinitionDataService.get(this, lenient)
+@Suppress("unused")
 inline fun <reified T : ParadoxDefinitionPresentation> ParadoxDefinitionElement.getDefinitionPresentation(): T? = ParadoxDefinitionPresentationService.get(this)
 
 // endregion

@@ -40,6 +40,8 @@ class ParadoxLocalisationTextHtmlRendererTest : BasePlatformTestCase(), Chronicl
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Plain Text and Escaping
+
     @Test
     fun text() {
         assertResult("Value", "Value")
@@ -83,6 +85,10 @@ class ParadoxLocalisationTextHtmlRendererTest : BasePlatformTestCase(), Chronicl
         assertResult("Scripted variable: 1", "Scripted variable: $@var$")
         assertResult("Scripted variable: <code>$@unresolved$</code>", "Scripted variable: $@unresolved$")
     }
+
+    // endregion
+
+    // region Empty Markers and Color Styling
 
     @Test
     fun parameter_empty() {
@@ -145,6 +151,10 @@ class ParadoxLocalisationTextHtmlRendererTest : BasePlatformTestCase(), Chronicl
             assertResult("Colorful text: ", "Colorful text: §R§!")
         }
     }
+
+    // endregion
+
+    // region Parameters, Commands, and Concepts
 
     @Test
     fun parameter_withColorful_true() {
@@ -221,6 +231,10 @@ class ParadoxLocalisationTextHtmlRendererTest : BasePlatformTestCase(), Chronicl
         Assert.assertFalse(r.contains("psi_element://"))
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun configureMarkedFile(@TestDataFile testDataPath: String, path: String = testDataPath.removePrefix("features/renderers/")): String {
         markFileInfo(gameType, path)
         myFixture.configureByFile(testDataPath)
@@ -252,4 +266,6 @@ class ParadoxLocalisationTextHtmlRendererTest : BasePlatformTestCase(), Chronicl
         val result = render(input, configure)
         Assert.assertEquals(expect, result)
     }
+
+    // endregion
 }

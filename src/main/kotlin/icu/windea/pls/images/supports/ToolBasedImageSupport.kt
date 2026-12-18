@@ -1,7 +1,6 @@
 package icu.windea.pls.images.supports
 
 import icu.windea.pls.core.util.io.ImageIoService
-import icu.windea.pls.core.util.io.deleteQuietly
 import icu.windea.pls.images.ImageSupport
 import icu.windea.pls.integrations.images.ImageToolProvider
 import icu.windea.pls.integrations.images.ImageToolService
@@ -32,11 +31,7 @@ class ToolBasedImageSupport : ImageSupport {
         // 3.0.5 fast return if necessary
         if (ImageIoService.copyIfSameFormat(path, targetPath, sourceFormat, targetFormat)) return true
         // implementation
-        try {
-            return ImageToolService.getInstance().convertImageFormat(path, targetPath, sourceFormat, targetFormat)
-        } catch (e: Exception) {
-            targetPath.deleteQuietly()
-            throw e
-        }
+        // NOTE 3.1.1 `.part` 临时文件、原子移动落位及失败静默清理已统一上收到 `ImageService.doConvertImageFormat`，此处保持无状态纯转换实现
+        return ImageToolService.getInstance().convertImageFormat(path, targetPath, sourceFormat, targetFormat)
     }
 }

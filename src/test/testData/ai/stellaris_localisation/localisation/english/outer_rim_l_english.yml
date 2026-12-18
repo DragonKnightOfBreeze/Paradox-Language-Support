@@ -1,0 +1,36 @@
+l_english:
+ # === Group 1: Contiguous Prefix Aggregation & Neighbor Window ===
+ coruscant_intro:0 "Galactic Republic Sector Bulletin"
+ coruscant_senate_name:0 "Galactic Senate"
+ coruscant_senate_plural:0 "Galactic Senates"
+ coruscant_senate_desc:0 "§LInside the Senate Rotunda on Coruscant, envoys from thousands of star systems debate [Root.GetName] and ['concept_galactic_senate', the Senate Charter].§!"
+ coruscant_senate_tt:0 "§YWarning§!: $COUNT|G$ envoys at [Root.GetName] generate £unity£['concept_galactic_senate', Unity]."
+ coruscant_senate_effects:0 "Increases Senate diplomatic influence and stabilizes core sectors."
+ coruscant_senate_warning:0 "Senate veto authority is not yet active."
+
+ # === Group 2: Dotted Namespaces & Cascade Parameter / Concept Resolution ===
+ outer_rim.1.title:0 "Holotransmission from $outer_rim_relay_hop1|G$"
+ outer_rim.1.desc:0 "While ['alias_kyber_resonance', Resonance] and ['concept_jedi_archive'] remain active, kyber quota reaches $@kyber_quota$ units alongside $UNRESOLVED_RUNTIME$."
+ outer_rim.1.a:0 "Keep all hyperspace relays online."
+ outer_rim.1.b:0 "Dispatch $outer_rim_envoy_title$ to inspect [Root.GetName]."
+ outer_rim.2.title:0 "Outer Rim Frontier Alert"
+ outer_rim.2.desc:0 "Per ['concept_kyber_attunement'] logs, outposts report anomalous fluctuations in $outer_rim_cycle_a$ and $outer_rim_self_loop$."
+ outer_rim.2.a:0 "Blockade the outer Coruscant hyperlanes."
+
+ # === Group 3: Multi-Type Interleaving & Heterogeneous Prefixes ===
+ trait_force_sensitive:0 "Force-Sensitive"
+ edict_hyperspace_patrol:0 "Hyperspace Patrol Edict"
+ building_jedi_temple:0 "Jedi Temple"
+ job_padawan_scholar:0 "Padawan Scholar"
+ ap_guardians_of_peace:0 "Guardians of Peace"
+ kamino_cloning_alert:0 "Kamino Cloning Facilities report $COUNT|G$ trooper batches ready for deployment."
+ trait_force_sensitive_desc:0 "§LA rare few attune to subtle ripples in the Force, foreseeing crises across the galaxy.§!"
+ building_jedi_temple_desc:0 "Studies the ways of the Force and galactic chronicles within the spires of Coruscant."
+
+ # === Group 4: Long Text, Escape Boundaries, Non-Processable & Memory Anchors ===
+ job_padawan_scholar_desc:0 "Assists Jedi Masters in curating ['concept_jedi_archive'] and maintaining hyperspace beacons."
+ edict_hyperspace_patrol_desc:0 "Directive Note: \"Preserve hyperlane beacon logs\" across [Root.GetHomeWorldName]. Republic patrol fleets continuously monitor Outer Rim jump beacons, archive decaying Jedi holo-dispatches, coordinate hyperspace blockade corridors across frontier systems, synchronize Galactic Senate fleet supply manifests, and verify sector garrison ciphers without halting Coruscant planetary shield maintenance projects, keeping outposts connected during turmoil and submitting quarterly inspection reports."
+ holocron_archive_log:0 "Holocron Entry: \"Star chart coordinates sealed\".\nLine two: Forward the encrypted [Root.GetName] receipt to the Jedi High Council."
+ beskar_icon_only_marker:0 "£alloys£$BESKAR_YIELD$"
+ naboo_diplomatic_note:0 "The Naboo delegation has verified ['concept_galactic_senate'] clauses and awaits final ratification."
+ coruscant_outro:0 "End of transmission."

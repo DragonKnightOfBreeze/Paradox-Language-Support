@@ -1,0 +1,398 @@
+types = {
+    type[test_item] = {
+        path = "common/test_items"
+        path_extension = .txt
+        subtype[special] = {
+            is_special = yes
+        }
+        localisation = {
+            name = "$"
+            desc = "$_desc"
+        }
+        images = {
+            ## primary
+            icon = icon
+            ## optional
+            portrait = "gfx/test/$.dds"
+        }
+        modifiers = {
+            $_speed_mult = Ships
+            subtype[special] = {
+                $_special_bonus = Pops
+            }
+        }
+    }
+
+    ## starts_with = item_
+    type[prefixed_item] = {
+        path = "common/prefixed_items"
+        path_extension = .txt
+        type_key_prefix = "pre_"
+    }
+
+    type[named_item] = {
+        path = "common/named_items"
+        path_extension = .txt
+        name_field = "title"
+    }
+
+    type[direct_named_item] = {
+        path = "common/direct_named_items"
+        path_extension = .txt
+        name_field = "-"
+    }
+
+    type[anonymous_item] = {
+        path = "common/anonymous_items"
+        path_extension = .txt
+        name_field = ""
+    }
+
+    ## starts_with = file_
+    type[file_item] = {
+        path = "common/file_items"
+        path_extension = .txt
+        type_per_file = yes
+        name_from_file = yes
+    }
+
+    type[any_item] = {
+        path = "common/any_items"
+        path_extension = .txt
+    }
+
+    type[loc_item] = {
+        path = "common/loc_items"
+        path_extension = .txt
+        localisation = {
+            ## primary
+            name = "$"
+            title = title_loc
+            inline_title = inline_loc
+            dyn_title = dyn_loc
+        }
+    }
+
+    type[img_item] = {
+        path = "common/img_items"
+        path_extension = .txt
+        images = {
+            ## primary
+            icon = icon
+            ## primary
+            sprite = "GFX_$"
+            ## optional
+            file_img = "gfx/icons/$.dds"
+            ## optional
+            dyn_img = dyn_icon
+        }
+    }
+
+    type[sprite] = {
+        path = "interface"
+        path_extension = .txt
+        skip_root_key = spriteTypes
+        name_field = name
+        images = {
+            ## primary
+            texture = textureFile
+        }
+    }
+
+    type[script_value] = {
+        path = "common/script_values"
+        path_extension = .txt
+    }
+
+    type[scripted_trigger] = {
+        path = "common/scripted_triggers"
+        path_extension = .txt
+    }
+
+    type[snippet_target] = {
+        path = "common/snippet_targets"
+        path_extension = .txt
+    }
+}
+
+enums = {
+    enum[test_enum] = {
+        alpha
+        beta
+    }
+    complex_enum[test_complex_enum] = {
+        path = "common/ce_items"
+        start_from_root = yes
+        name = {
+            enum_name = {
+                ## cardinality = 0..1
+                value = int
+            }
+        }
+    }
+    complex_enum[csv_enum] = {
+        path = "common/csv_items"
+    }
+}
+
+values = {
+    value[test_dyn] = {
+        dyn_one
+    }
+}
+
+rows = {
+    row[test_csv_row] = {
+        path = "common/csv_items"
+        columns = {
+            id = scalar
+            count = int
+            ## declare_complex_enum = csv_enum
+            enum_col = scalar
+            ref_item = <test_item>
+        }
+    }
+}
+
+system_scopes = {
+    This = {}
+    Root = {}
+    From = {}
+    Prev = {}
+}
+
+scopes = {
+    Country = {
+        aliases = { country }
+    }
+    Fleet = {
+        aliases = { fleet }
+    }
+    Planet = {
+        aliases = { planet }
+    }
+}
+
+links = {
+    owner = {
+        type = scope
+        input_scopes = { fleet planet }
+        output_scope = country
+    }
+    num_ships = {
+        type = value
+        input_scopes = { country }
+        output_scope = int
+    }
+    value = {
+        type = value
+        from_data = yes
+        prefix = value:
+        input_scopes = { any }
+        output_scope = any
+        data_source = $script_value_reference
+    }
+}
+
+localisation_links = {
+    Owner = {
+        type = scope
+        input_scopes = { any }
+        output_scope = country
+    }
+}
+
+localisation_commands = {
+    GetName = { any }
+}
+
+modifier_categories = {
+    All = {
+        supported_scopes = { any }
+    }
+    Ships = {
+        supported_scopes = { ship fleet country }
+    }
+    Pops = {
+        supported_scopes = { planet country }
+    }
+    Job = {
+        supported_scopes = { planet country }
+    }
+    "Economic Units" = {
+        supported_scopes = { any }
+    }
+    "AI Economy" = {
+        supported_scopes = { }
+    }
+}
+
+modifiers = {
+    predef_mod = Ships
+    mod_def_<test_item> = Pops
+    mod_enum_enum[test_enum] = Ships
+    mod_ce_enum[test_complex_enum] = Ships
+    mod_val_value[test_dyn] = Pops
+}
+
+defines = {
+    NTest = {
+        TEST_INT = int
+        TEST_NESTED = {
+            nested_flag = bool
+        }
+    }
+}
+
+single_alias[sa_entry] = {
+    ## cardinality = 0..1
+    sub_flag = bool
+}
+
+alias[test_action:flag_action] = bool
+alias[test_action:value_action] = int
+alias[test_action:switch] = {
+    trigger = alias_keys_field[trigger]
+    ## cardinality = 0..inf
+    scalar = scalar
+}
+## scopes = { any }
+alias[trigger:is_valid_flag] = bool
+
+## scopes = { any }
+alias[trigger:<scripted_trigger>] = bool
+## scopes = { any }
+alias[trigger:<scripted_trigger>] = {
+    ## cardinality = 0..inf
+    $parameter = $parameter_value
+}
+
+test_item = {
+    ## cardinality = 0..1
+    is_special = bool
+    ## cardinality = 0..1
+    icon = icon[gfx/icons]
+    ## cardinality = 0..1
+    modifier = modifier
+    ## cardinality = 0..1
+    enum_ref = enum[test_enum]
+    ## cardinality = 0..1
+    ce_ref = enum[test_complex_enum]
+    ## cardinality = 0..1
+    dyn_ref = value[test_dyn]
+    ## cardinality = 0..1
+    dyn_set = value_set[test_dyn]
+    ## cardinality = 0..1
+    loc_ref = localisation
+    ## cardinality = 0..1
+    snippet_def = <snippet_target>|prefix_$_suffix
+    ## cardinality = 0..1
+    snippet_loc = localisation|loc_prefix_$
+    ## cardinality = 0..1
+    shader_prop = $shader_effect
+    ## cardinality = 0..1
+    mesh_prop = $mesh_locator
+}
+
+any_item = {
+    ## cardinality = 0..1
+    any_block = {
+        ## cardinality = 0..inf
+        scalar = $any
+    }
+    ## cardinality = 0..1
+    wildcard_block = {
+        ## cardinality = 0..inf
+        scalar = $$any
+    }
+    ## cardinality = 0..1
+    sa_prop = single_alias_right[sa_entry]
+    ## cardinality = 0..inf
+    alias_name[test_action] = alias_match_left[test_action]
+    ## cardinality = 0..1
+    cmp_val == int
+    ## cardinality = 0..1
+    val_field = value_field
+    ## cardinality = 0..1
+    list_block = {
+        ## cardinality = 0..inf
+        enum[test_enum]
+    }
+    ## cardinality = 0..1
+    str_prop = scalar
+    ## cardinality = 0..1
+    int_prop = int
+    ## cardinality = 0..inf
+    alias_name[trigger] = alias_match_left[trigger]
+    ## cardinality = 0..inf
+    scope_field = {
+        ## cardinality = 0..inf
+        flag_action = bool
+    }
+    ## cardinality = 0..1
+    loc_param_host = localisation
+    ## cardinality = 0..1
+    loc_param_host_block = {
+        ## cardinality = 0..1
+        loc_ref = localisation
+        ## cardinality = 0..inf
+        $localisation_parameter = scalar
+    }
+}
+
+loc_item = {
+    ## cardinality = 0..1
+    title_loc = localisation
+    ## cardinality = 0..1
+    inline_loc = localisation_inline
+    ## cardinality = 0..1
+    dyn_loc = int
+}
+
+img_item = {
+    ## cardinality = 0..1
+    icon = <sprite>
+    ## cardinality = 0..1
+    dyn_icon = int
+    ## cardinality = 0..1
+    frame = int
+}
+
+sprite = {
+    name = scalar
+    textureFile = filepath
+}
+
+script_value = {
+    ## cardinality = 0..1
+    base = int
+    ## cardinality = 0..1
+    add = value_field
+}
+
+scripted_trigger = {
+    ## cardinality = 0..inf
+    alias_name[trigger] = alias_match_left[trigger]
+    ## cardinality = 0..inf
+    scope_field = {
+        ## cardinality = 0..inf
+        flag_action = bool
+    }
+    ## cardinality = 0..inf
+    alias_name[test_action] = alias_match_left[test_action]
+}
+
+inline_scripts = {
+    "ext/known_inline" = {
+        ## cardinality = 0..inf
+        from_ext = int
+    }
+}
+
+parameters = {
+    ## context_key = scripted_trigger@param_trigger
+    FIXED_PARAM = int
+    ## context_key = inline_script@ext/inherit_inline
+    ## inherit
+    INHERIT_PARAM
+}

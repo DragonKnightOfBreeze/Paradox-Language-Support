@@ -29,6 +29,7 @@
 #### AI 代理工作流
 
 - [标准化 AI 代理配置、引导体系与首批项目级 Skill（v3.1.0）](adr/ai-agent-workflow-v3.1.0.md)
+- [跨 CLI 代理 MCP 配置同步工作流（`mcp-sync`，v3.1.1）](adr/cross-cli-mcp-sync-v3.1.1.md)
 
 #### GitHub 工作流
 
@@ -38,6 +39,7 @@
 #### 许可证与合规
 
 - [将插件主仓许可证从 MIT 迁移至 GNU GPL-3.0](adr/switch-license-to-gpl-3.0.md)
+- [许可证合规细节修订：代码级衍生声明补全与历史声明清理（v3.1.1）](adr/license-compliance-refinement-v3.1.1.md)
 
 ### 构建
 
@@ -106,6 +108,7 @@
 - [快速文档文本图标与普通图片的语义消歧](adr/quick-doc-text-icon-disambiguation.md)
 - [图片格式转换动作协程化与图表读锁/IO/UI 三段隔离](adr/image-action-and-diagram-async-isolation.md)
 - [图片缓存策略优化、原子落位与去重复物化](adr/image-caching-and-deduplication.md)
+- [四门语言 `SyntaxHighlighter` 查表化清理与优化（v3.1.1）](adr/syntax-highlighter-optimization-v3.1.1.md)
 
 #### 插件基础设施
 
@@ -171,11 +174,16 @@
 
 - [特殊路径与链接](adr/special-paths-and-urls.md)
 
+#### AI 集成
+
+- [`icu.windea.pls.ai` 模块轻量化重构与自研客户端架构（v3.1.1）](adr/lightweight-ai-module-v3.1.1.md)
+
 ### 测试
 
 #### 通用
 
 - [重构测试作用域方法，提取到 `ChronicleTestScope`](adr/test-scope.md)
+- [测试体系治理、规范校准与覆盖率提升规划（v3.1.1）](adr/test-improvement-and-coverage-v3.1.1.md)
 
 #### 基准测试
 

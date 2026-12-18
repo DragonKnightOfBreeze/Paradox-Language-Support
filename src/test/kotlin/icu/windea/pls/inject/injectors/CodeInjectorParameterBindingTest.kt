@@ -6,6 +6,7 @@ import icu.windea.pls.inject.CodeInjectorBase
 import icu.windea.pls.inject.CodeInjectorContext
 import icu.windea.pls.inject.annotations.InjectMethod
 import icu.windea.pls.inject.annotations.InjectionTarget
+import icu.windea.pls.inject.supports.BaseCodeInjectorSupport
 import javassist.ClassClassPath
 import javassist.CtClass
 import javassist.CtNewConstructor
@@ -20,6 +21,10 @@ import kotlin.coroutines.EmptyCoroutineContext
 
 /**
  * @see CodeInjector
+ * @see CodeInjectorBase
+ * @see CodeInjectorContext
+ * @see BaseCodeInjectorSupport
+ * @see InjectMethod
  */
 @Suppress("unused")
 @RunWith(JUnit4::class)
@@ -69,6 +74,8 @@ class CodeInjectorParameterBindingTest : BasePlatformTestCase() {
             }
         }
     }
+
+    // region Parameter Count & Type Matching
 
     @Test
     fun argsCount_lessThanTarget_test() {
@@ -320,4 +327,6 @@ class CodeInjectorParameterBindingTest : BasePlatformTestCase() {
         val method = clazz.getMethod("len", Array<Any>::class.java)
         assertEquals(3, method.invoke(instance, arrayOf(1, 2, 3)))
     }
+
+    // endregion
 }

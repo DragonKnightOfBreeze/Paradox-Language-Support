@@ -32,12 +32,12 @@ import icu.windea.pls.script.psi.stringValue
 
 object ParadoxEventManipulationService {
     fun getNamespaceFromEventNamespaceDeclaration(element: ParadoxDefinitionElement): String? {
-        if (element !is ParadoxScriptProperty) return null // TODO [inline_definition]
+        if (element !is ParadoxScriptProperty) return null // TODO [inline-definition]
         return element.propertyValue<ParadoxScriptString>()?.stringValue
     }
 
     fun getNamespaceFromEventDeclaration(element: ParadoxDefinitionElement): String? {
-        if (element !is ParadoxScriptProperty) return null // TODO [inline_definition]
+        if (element !is ParadoxScriptProperty) return null // TODO [inline-definition]
         return getName(element).substringBefore('.').orNull() // enough
     }
 
@@ -76,14 +76,20 @@ object ParadoxEventManipulationService {
     fun getEventDeclarationFromEventId(element: ParadoxScriptStringExpressionElement, gameType: ParadoxGameType? = selectGameType(element)): ParadoxScriptProperty? {
         // if (element.text.isParameterized()) return null // can be parameterized
         if (gameType == null || gameType == ParadoxGameType.Core) return null
-        val eventConfig = ChronicleFacade.getConfigGroup(gameType).types[ParadoxDefinitionTypes.event] ?: return null
+        // NOTE 3.1.1 尽管此处仅读取 `eventConfig.nameField` 而不访问 CWT PSI，仍必须传入 `element.project`：
+        //  无参 `getConfigGroup(gameType)` 返回的是 `defaultProject` 级别规则分组，项目本地 `.config/`（`project.guessProjectDir()`）
+        //  与测试框架 `ChronicleTestManager.getConfigGroups` 均仅在项目级别初始化，缺省 `project` 会导致项目自定义与测试注入规则丢失。
+        val configGroup = ChronicleFacade.getConfigGroup(element.project, gameType)
+        val eventConfig = configGroup.types[ParadoxDefinitionTypes.event] ?: return null
         return getEventDeclarationFromEventIdInternal(eventConfig, element)
     }
 
     fun getEventDeclarationCandidateFromEventId(element: ParadoxScriptStringExpressionElement, gameType: ParadoxGameType? = selectGameType(element)): ParadoxScriptMember? {
         // if (element.text.isParameterized()) return null // can be parameterized
         if (gameType == null || gameType == ParadoxGameType.Core) return null
-        val eventConfig = ChronicleFacade.getConfigGroup(gameType).types[ParadoxDefinitionTypes.event] ?: return null
+        // NOTE 3.1.1 与 `getEventDeclarationFromEventId` 同理，必须传入 `element.project` 以兼容项目级 `.config/` 与测试注入的规则分组。
+        val configGroup = ChronicleFacade.getConfigGroup(element.project, gameType)
+        val eventConfig = configGroup.types[ParadoxDefinitionTypes.event] ?: return null
         if (eventConfig.nameField == null) {
             // for code completion
             if (element is ParadoxScriptString && element.parent is ParadoxScriptRootBlock) return element

@@ -13,7 +13,7 @@ import icu.windea.pls.core.unquote
 import icu.windea.pls.core.util.Tuple2
 import icu.windea.pls.core.util.tupleOf
 import icu.windea.pls.lang.psi.properties
-import icu.windea.pls.lang.util.ParadoxNameValidators
+import icu.windea.pls.lang.text.ParadoxTextValidator
 import icu.windea.pls.script.psi.ParadoxScriptBlock
 import icu.windea.pls.script.psi.ParadoxScriptConditionalBlock
 import icu.windea.pls.script.psi.ParadoxScriptElementTypes
@@ -26,7 +26,7 @@ object ParadoxParameterContextService {
         return buildList {
             for (p in element.properties()) {
                 val k = p.propertyKey.name.orNull() ?: continue
-                if (!ParadoxNameValidators.checkParameterName(k)) continue
+                if (!ParadoxTextValidator.parameterName(k)) continue
                 val v = p.propertyValue?.text ?: continue
                 this += tupleOf(k, v)
             }
@@ -46,27 +46,31 @@ object ParadoxParameterContextService {
             val argMap = args.toMap()
             val replacements = mutableListOf<Tuple2<TextRange, String>>()
 
+            // collect post-order first so PSI mutations do not invalidate the walking state
+            val conditionalBlocks = mutableListOf<ParadoxScriptConditionalBlock>()
             element.acceptChildren(object : PsiRecursiveElementWalkingVisitor() {
                 override fun elementFinished(element: PsiElement) {
-                    run {
-                        if (element !is ParadoxScriptConditionalBlock) return@run
-                        val conditionalExpression = element.conditionalExpression ?: return@run
-                        val parameter = conditionalExpression.conditionalParameter
-                        val name = parameter.name
-                        val v = argMap[name] ?: return@run
-                        val revert = v.equals("no", true)
-                        val operator = conditionalExpression.children().oneBy(ParadoxScriptElementTypes.NOT_SIGN) == null
-                        if ((!revert && operator) || (revert && !operator)) {
-                            val start = ParadoxScriptPsiService.findStartElementToExtract(element)
-                            val end = ParadoxScriptPsiService.findEndElementToExtract(element)
-                            if (start != null && end != null) {
-                                element.parent.addRangeAfter(start, end, element)
-                            }
-                        }
-                        element.delete()
+                    if (element is ParadoxScriptConditionalBlock) {
+                        conditionalBlocks.add(element)
                     }
                 }
             })
+            conditionalBlocks.forEachFast { block ->
+                val conditionalExpression = block.conditionalExpression ?: return@forEachFast
+                val parameter = conditionalExpression.conditionalParameter
+                val name = parameter.name
+                val v = argMap[name] ?: return@forEachFast
+                val invert = v.equals("no", true)
+                val operator = conditionalExpression.children().oneBy(ParadoxScriptElementTypes.NOT_SIGN) == null
+                if ((!invert && operator) || (invert && !operator)) {
+                    val start = ParadoxScriptPsiService.findStartElementToExtract(block)
+                    val end = ParadoxScriptPsiService.findEndElementToExtract(block)
+                    if (start != null && end != null) {
+                        block.parent.addRangeAfter(start, end, block)
+                    }
+                }
+                block.delete()
+            }
 
             element.acceptChildren(object : PsiRecursiveElementWalkingVisitor() {
                 override fun visitElement(element: PsiElement) {

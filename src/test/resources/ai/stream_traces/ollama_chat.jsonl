@@ -1,0 +1,4 @@
+{"model":"qwen2.5:7b","message":{"role":"assistant","content":"","thinking":"Local thinking..."},"done":false}
+{"model":"qwen2.5:7b","message":{"role":"assistant","content":"Hello"},"done":false}
+{"model":"qwen2.5:7b","message":{"role":"assistant","content":" Ollama!"},"done":false}
+{"model":"qwen2.5:7b","message":{"role":"assistant","content":""},"done":true,"done_reason":"stop","prompt_eval_count":10,"eval_count":4}

@@ -40,7 +40,7 @@ class CwtRowConfigAttributesEvaluator {
             declareComplexEnum,
             involveDynamicValue,
         )
-        if (result == CwtTypeConfigAttributes.EMPTY) return CwtRowConfigAttributes.EMPTY
+        if (result == CwtRowConfigAttributes.EMPTY) return CwtRowConfigAttributes.EMPTY
         return result
     }
 }

@@ -30,7 +30,7 @@ abstract class ParadoxExpandableScriptExpressionMatcher : ParadoxScriptExpressio
         override fun supports(dataType: CwtDataType) = dataType == CwtDataTypes.AliasKeysField || dataType == CwtDataTypes.AliasName
 
         override fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression, config: CwtConfig<*>?): ParadoxMatchResult {
-            if (!context.expression.type.isLenientNumberOrStringLiteral()) return ParadoxMatchResult.NotMatch
+            if (!context.expression.type.isLenientStringOrNumberLiteral()) return ParadoxMatchResult.NotMatch
             if (context.expression.isParameterized()) return ParadoxMatchResult.ParameterizedMatch // 3.0.2 fast return
             val aliasName = configExpression.metadata.value ?: return ParadoxMatchResult.NotMatch // null -> unexpected
             // NOTE 3.0.3 recursion guard is required here

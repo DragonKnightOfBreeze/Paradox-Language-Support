@@ -31,6 +31,7 @@ import org.junit.runners.JUnit4
 /**
  * @see MarkdownInlineCodeReferenceProvider
  * @see MarkdownInlineCodeSymbol
+ * @see MarkdownInlineCodeSymbolReference
  */
 @RunWith(JUnit4::class)
 class MarkdownInlineCodeReferenceProviderTest : MarkdownTestBase() {

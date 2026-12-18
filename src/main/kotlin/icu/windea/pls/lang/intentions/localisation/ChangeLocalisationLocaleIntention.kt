@@ -50,7 +50,7 @@ class ChangeLocalisationLocaleIntention : ModCommandAction {
         override fun getFamilyName() = ChronicleIntentionBundle.message("intention.changeLocalisationLocale.item", localeConfig.name)
 
         override fun getPresentation(context: ActionContext, element: ParadoxLocalisationLocale): Presentation {
-            return Presentation.of(localeConfig.idWithText).withIcon(ChronicleIcons.Nodes.LocalisationLocale)
+            return Presentation.of(localeConfig.presentableText).withIcon(ChronicleIcons.Nodes.LocalisationLocale)
         }
 
         override fun invoke(context: ActionContext, element: ParadoxLocalisationLocale, updater: ModPsiUpdater) {

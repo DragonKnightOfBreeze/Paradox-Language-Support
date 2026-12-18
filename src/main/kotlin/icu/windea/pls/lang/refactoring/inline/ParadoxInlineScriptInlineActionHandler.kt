@@ -14,7 +14,6 @@ import icu.windea.pls.ChronicleBundle
 import icu.windea.pls.core.castOrNull
 import icu.windea.pls.lang.psi.resolved
 import icu.windea.pls.lang.resolve.ParadoxInlineScriptService
-import icu.windea.pls.lang.resolve.inlineScriptHasRecursion
 import icu.windea.pls.lang.selectGameType
 import icu.windea.pls.lang.util.ParadoxConfigManager
 import icu.windea.pls.lang.util.ParadoxInlineScriptManager
@@ -80,7 +79,7 @@ class ParadoxInlineScriptInlineActionHandler : InlineActionHandler() {
 
     private fun performInline(project: Project, editor: Editor?, element: ParadoxScriptFile, reference: PsiReference?) {
         val configContext = ParadoxConfigManager.getConfigContext(element) ?: return // unexpected
-        if (configContext.inlineScriptHasRecursion == true) {
+        if (ParadoxInlineScriptService.hasRecursion(configContext)) {
             val message = ChronicleBundle.message("refactoring.inlineScript.recursive", getRefactoringName())
             CommonRefactoringUtil.showErrorHint(project, editor, message, getRefactoringName(), null)
             return

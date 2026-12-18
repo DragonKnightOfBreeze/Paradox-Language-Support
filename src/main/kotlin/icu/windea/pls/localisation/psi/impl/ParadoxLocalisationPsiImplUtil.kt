@@ -448,9 +448,9 @@ object ParadoxLocalisationPsiImplUtil {
         val expression = element.conceptName?.presentableText
         val withText = element.conceptString != null
         return if (withText) {
-            ChronicleStrings.localisationConceptCommandFolder(expression.orEmpty().truncate(limit))
-        } else {
             ChronicleStrings.localisationConceptCommandFolderWithText(expression.orEmpty().truncate(limit))
+        } else {
+            ChronicleStrings.localisationConceptCommandFolder(expression.orEmpty().truncate(limit))
         }
     }
 
@@ -460,7 +460,7 @@ object ParadoxLocalisationPsiImplUtil {
 
     @JvmStatic
     fun getIdElement(element: ParadoxLocalisationConceptName): PsiElement? {
-        return element.firstChild?.nextSibling?.takeIf { it.elementType == CONCEPT_NAME_TOKEN }?.takeIf { ParadoxLocalisationPsiService.isIdElement(it) }
+        return element.firstChild?.takeIf { it.elementType == CONCEPT_NAME_TOKEN }?.takeIf { ParadoxLocalisationPsiService.isIdElement(it) }
     }
 
     @JvmStatic

@@ -25,12 +25,12 @@
 为兼顾平台工具识别与作者合法署名保护，拒绝在标准许可证文本中随意篡改塞入私有行：
 - **`LICENSE` 保持纯正官方原文**：放置未经修改的标准 GNU General Public License v3.0 原文（674 行），确保 GitHub、SPDX、JetBrains Marketplace 等合规扫描器能够 100% 准确识别；
 - **根目录 `NOTICE` 集中承载版权署名与第 7 条保留声明**：
-  - **版权声明**：显式载明 `Copyright (c) 2021-2026 DragonKnightOfBreeze Windea <dk_breeze@qq.com>`；
+  - **版权声明**：显式载明 `Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>`；
   - **GPL-3.0 第 7 条（Additional Terms）**：
     - **7(b)**：要求在复制件、衍生品、界面关于对话框中完整保留原作者署名与版权声明；
     - **7(c)**：禁止歪曲派生版本的出处，修改版须有明确的修改标记；
     - **7(e)**：禁止未经书面许可使用项目名称（Paradox Chronicle 等）或作者网名（DragonKnightOfBreeze、Windea）用于商业宣传或背书；
-  - **第三方版权与许可登记**：登记 JetBrains Apache-2.0 源码（`DocumentsSynchronizer.java`）与 UI 图标、Microsoft DirectXTex（`texconv.exe`）、iTitus/dds、TwelveMonkeys、Javassist（明确采用 Apache-2.0 分发路径）等资产归属。
+  - **第三方版权与许可登记**：登记 JetBrains Apache-2.0 源码（`DocumentsSynchronizer.kt`）与 UI 图标、Microsoft DirectXTex（`texconv.exe`）、iTitus/dds、TwelveMonkeys、Javassist（明确采用 Apache-2.0 分发路径）等资产归属。
 
 ### 3. 外部游戏规则仓（`cwt/`）独立性与聚合分发
 

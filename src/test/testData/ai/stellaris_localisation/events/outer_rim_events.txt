@@ -1,0 +1,25 @@
+namespace = outer_rim
+
+country_event = {
+    id = outer_rim.1
+    title = outer_rim.1.title
+    desc = outer_rim.1.desc
+
+    option = {
+        name = outer_rim.1.a
+    }
+
+    option = {
+        name = outer_rim.1.b
+    }
+}
+
+country_event = {
+    id = outer_rim.2
+    title = outer_rim.2.title
+    desc = outer_rim.2.desc
+
+    option = {
+        name = outer_rim.2.a
+    }
+}

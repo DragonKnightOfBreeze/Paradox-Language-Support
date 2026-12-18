@@ -22,9 +22,9 @@ import icu.windea.pls.core.unquote
 import icu.windea.pls.lang.psi.ParadoxLanguageInjectionHost
 import icu.windea.pls.lang.psi.light.ParadoxParameterLightElement
 import icu.windea.pls.lang.resolve.ParadoxParameterService
+import icu.windea.pls.lang.text.ParadoxTextValidator
 import icu.windea.pls.lang.util.ParadoxConfigManager
 import icu.windea.pls.lang.util.ParadoxLocalisationManager
-import icu.windea.pls.lang.util.ParadoxNameValidators
 import icu.windea.pls.lang.util.ParadoxParameterManager
 import icu.windea.pls.model.ParadoxParameterContextReferenceInfo
 import icu.windea.pls.model.injection.ParadoxLocalisationTextInjectionInfo
@@ -61,7 +61,7 @@ object ParadoxLanguageInjectionService {
         val hostRange = host.textRange
         contextReferenceInfo.arguments.forEachFast f@{ referenceInfo ->
             val argumentName = referenceInfo.argumentName.orNull() ?: return  // 排除参数名不存在或为空的情况
-            if (!ParadoxNameValidators.checkParameterName(argumentName)) return  // 参数名必须合法
+            if (!ParadoxTextValidator.parameterName(argumentName)) return  // 参数名必须合法
             val argumentValue = referenceInfo.argumentValue?.orNull() ?: return  // 排除参数值为空的情况
             if (!acceptParameterValueInjection(argumentValue)) return
 
@@ -69,10 +69,11 @@ object ParadoxLanguageInjectionService {
                 ?.takeIf { it.startOffset >= hostRange.startOffset && it.endOffset <= hostRange.endOffset }
                 ?.shiftLeft(hostRange.startOffset)
                 ?: return@f
-            val rangeInsideHost = argumentValueRangeInsideHost.unquote(argumentValue) // 这里需要去除参数值两边的双引号
+            val argumentValueText = argumentValueRangeInsideHost.substring(host.text)
+            val rangeInsideHost = argumentValueRangeInsideHost.unquote(argumentValueText) // 这里需要去除参数值两边的双引号
             val parameterValueQuoted = rangeInsideHost.startOffset != argumentValueRangeInsideHost.startOffset && rangeInsideHost.endOffset != argumentValueRangeInsideHost.endOffset // 这里要求参数值两边都有双引号
             val parameterElementProvider = lazy { resolveParameterForArgumentValue(referenceInfo) }
-            val injectionInfo = ParadoxParameterValueInjectionInfo(argumentValueRangeInsideHost, parameterValueQuoted, parameterElementProvider)
+            val injectionInfo = ParadoxParameterValueInjectionInfo(rangeInsideHost, parameterValueQuoted, parameterElementProvider)
             injectionInfos += injectionInfo
         }
     }
@@ -99,7 +100,7 @@ object ParadoxLanguageInjectionService {
 
         val parameter = host.parent?.castOrNull<ParadoxScriptParameter>() ?: return
         val parameterName = parameter.name?.orNull() ?: return  // 排除参数名不存在或为空的情况
-        if (!ParadoxNameValidators.checkParameterName(parameterName)) return  // 参数名必须合法
+        if (!ParadoxTextValidator.parameterName(parameterName)) return  // 参数名必须合法
         val defaultValue = host.value.orNull() ?: return  // 排除默认值不存在或为空的情况
         if (!acceptParameterValueInjection(defaultValue)) return
 
@@ -141,7 +142,7 @@ object ParadoxLanguageInjectionService {
         val configs = ParadoxConfigManager.getConfigs(host)
         if (!acceptLocalisationTextInjection(configs)) return
 
-        val rangeInsideHost = TextRange.from(1, text.length - 1) // 不包含括起的双引号
+        val rangeInsideHost = TextRange.create(1, text.length - 1) // 不包含两边括起的双引号
         val injectionInfo = ParadoxLocalisationTextInjectionInfo(rangeInsideHost)
         injectionInfos += injectionInfo
     }

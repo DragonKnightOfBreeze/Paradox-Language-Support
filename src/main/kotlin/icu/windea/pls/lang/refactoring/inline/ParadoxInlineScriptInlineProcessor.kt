@@ -58,6 +58,7 @@ class ParadoxInlineScriptInlineProcessor(
             ProgressManager.checkCanceled()
             if (ParadoxInlineScriptService.getUsageElement(reference.element) == null) return@p true
             usages.add(UsageInfo(reference.element))
+            true
         }
         return usages.toArray(UsageInfo.EMPTY_ARRAY)
     }

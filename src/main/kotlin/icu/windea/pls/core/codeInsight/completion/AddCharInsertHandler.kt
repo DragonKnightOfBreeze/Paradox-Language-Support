@@ -11,7 +11,7 @@ class AddCharInsertHandler<T : LookupElement>(private val char: Char) : InsertHa
         val editor = context.editor
         val caretOffset = editor.caretModel.offset
         val charsSequence = editor.document.charsSequence
-        val c = charsSequence.get(caretOffset)
+        val c = charsSequence.getOrNull(caretOffset)
         when (c) {
             char -> {}
             else -> EditorModificationUtil.insertStringAtCaret(editor, char.toString(), false, true, 1)

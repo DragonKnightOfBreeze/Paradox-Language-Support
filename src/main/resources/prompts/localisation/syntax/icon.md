@@ -1,0 +1,4 @@
+- Icons (`£...£`):
+  - Format: `£{id}£` or `£{id}|{args}£`
+  - Example: `£unity£`, `£leader_skill|3£`
+  - Keep `£` delimiters, icon `{id}`, and rendering `{args}` completely unchanged.

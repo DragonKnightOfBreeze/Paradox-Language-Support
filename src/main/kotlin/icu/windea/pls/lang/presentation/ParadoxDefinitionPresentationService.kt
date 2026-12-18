@@ -1,10 +1,10 @@
 package icu.windea.pls.lang.presentation
 
-import icu.windea.pls.ep.util.presentation.ParadoxDefinitionPresentation
 import icu.windea.pls.ep.util.presentation.ParadoxDefinitionPresentationProvider
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
+import icu.windea.pls.model.presentation.ParadoxDefinitionPresentation
 
-// TODO 3.1.0+ refactor
+// TODO [review] [api-refactor] 重构相关代码
 
 object ParadoxDefinitionPresentationService {
     inline fun <reified T : ParadoxDefinitionPresentation> get(element: ParadoxDefinitionElement, lenient: Boolean = false): T? {

@@ -95,7 +95,7 @@ class StellarisTechTreeDiagramSettings(
         val categories = runSmartReadAction { ParadoxTechnologyManager.Stellaris.getAllCategories(project, null) }
         settings.category.retainSettings(categories) { it.name }
         val attributes = ParadoxTechnologyManager.Stellaris.getAllAttributes(gameType)
-        settings.area.retainSettings(attributes)
+        settings.attribute.retainSettings(attributes)
         settings.updateSettings()
 
         val areaNameProviders = mutableMapOf<String, () -> String?>()

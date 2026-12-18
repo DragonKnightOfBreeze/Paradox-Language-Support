@@ -1,5 +1,4 @@
 # Copyright (c) 2026 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-# All rights reserved.
 
 """validate_markdown_links.py — Check internal Markdown links for broken targets.
 

@@ -23,10 +23,8 @@ import icu.windea.pls.core.collections.findFast
 import icu.windea.pls.core.collections.findIsInstance
 import icu.windea.pls.core.collections.forEachFast
 import icu.windea.pls.core.createPointer
-import icu.windea.pls.core.orNull
 import icu.windea.pls.core.util.ReadWriteAccess
 import icu.windea.pls.lang.definitionInfo
-import icu.windea.pls.lang.isParameterized
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
 import icu.windea.pls.lang.psi.light.ParadoxParameterLightElement
 import icu.windea.pls.lang.psi.properties
@@ -37,6 +35,7 @@ import icu.windea.pls.lang.resolve.complexExpression.ParadoxValueFieldExpression
 import icu.windea.pls.lang.resolve.complexExpression.nodes.*
 import icu.windea.pls.lang.select.selectScope
 import icu.windea.pls.lang.selectGameType
+import icu.windea.pls.lang.text.ParadoxResolutionTextValidator
 import icu.windea.pls.lang.util.ParadoxConfigManager
 import icu.windea.pls.lang.util.ParadoxInlineScriptManager
 import icu.windea.pls.model.ParadoxParameterContextInfo
@@ -59,6 +58,7 @@ import icu.windea.pls.script.psi.ParadoxScriptParameter
 import icu.windea.pls.script.psi.ParadoxScriptProperty
 import icu.windea.pls.script.psi.ParadoxScriptPropertyKey
 import icu.windea.pls.script.psi.ParadoxScriptStringExpressionElement
+import icu.windea.pls.script.psi.ParadoxScriptValue
 import java.util.*
 
 @Optimized
@@ -107,10 +107,11 @@ object ParadoxParameterSupportFactory {
         val contextConfig = selectConfigScope { config.asProperty()?.parentConfig.asProperty() } ?: return null
         if (contextConfig.configExpression.type != CwtDataTypes.Definition) return null
         val contextReferenceElement = selectScope { element.queryParentBy("*/*").asProperty() } ?: return null
-        val definitionName = contextReferenceElement.name.orNull() ?: return null
-        if (definitionName.isParameterized()) return null // skip if context name is parameterized
+        val definitionName = contextReferenceElement.name
+        if (!ParadoxResolutionTextValidator.definitionName(definitionName)) return null // skip
         val definitionTypes = contextConfig.configExpression.metadata.value?.split('.') ?: return null
-        val name = element.name.orNull() ?: return null
+        val name = element.name
+        if (!ParadoxResolutionTextValidator.parameterName(name)) return null // skip
         val contextName = definitionName
         val contextIcon = ChronicleIcons.Nodes.Definition(definitionTypes[0])
         val contextKey = "${definitionTypes.joinToString(".")}@${definitionName}"
@@ -133,10 +134,11 @@ object ParadoxParameterSupportFactory {
         val inlineConfig = contextConfig.inlineConfig?.takeIf { ParadoxInlineScriptManager.isMatched(it.name) }
         if (inlineConfig == null) return null
         val contextReferenceElement = selectScope { element.queryParentBy("*/*").asProperty() } ?: return null
-        val argumentName = element.name.orNull()?.takeIf { it != "script" } ?: return null
         val inlineScriptExpression = ParadoxInlineScriptService.getInlineScriptExpressionFromUsageElement(contextReferenceElement) ?: return null
-        val name = argumentName
-        val contextName = inlineScriptExpression.takeIf { !it.isParameterized() } ?: return null
+        if (!ParadoxResolutionTextValidator.inlineScriptExpression(inlineScriptExpression)) return null // skip
+        val name = element.name
+        if (!ParadoxResolutionTextValidator.parameterName(name, forInlineScript = true)) return null // skip
+        val contextName = inlineScriptExpression
         val contextIcon = ChronicleIcons.Nodes.Macro
         val contextKey = "inline_script@$inlineScriptExpression"
         val readWriteAccess = ReadWriteAccess.Write
@@ -159,14 +161,15 @@ object ParadoxParameterSupportFactory {
         val scriptValueReferenceExpression = valueFieldExpression.fieldNode.asDynamic()?.valueNode?.dataSourceNode?.castOrNull<ParadoxScriptValueReferenceExpression>() ?: return null
         val scriptValueNode = scriptValueReferenceExpression.scriptValueNode
         val definitionName = scriptValueNode.text
-        if (definitionName.isParameterized()) return null // skip if context name is parameterized
+        if (!ParadoxResolutionTextValidator.definitionName(definitionName)) return null // skip
         val definitionTypes = listOf(ParadoxDefinitionTypes.scriptValue)
         val argumentNode = scriptValueReferenceExpression.nodes.findFast f@{
             if (it !is ParadoxScriptValueArgumentNameNode) return@f false
             if (it.rangeInExpression != rangeInExpression) return@f false
             true
         } as? ParadoxScriptValueArgumentNameNode ?: return null
-        val name = argumentNode.text.orNull() ?: return null
+        val name = argumentNode.text
+        if (!ParadoxResolutionTextValidator.parameterName(name)) return null // skip
         val contextName = definitionName
         val contextIcon = ChronicleIcons.Nodes.Definition(definitionTypes[0])
         val contextKey = "script_value@${definitionName}"
@@ -238,7 +241,7 @@ object ParadoxParameterSupportFactory {
                 // infer context config
                 contextConfig = selectConfigScope { config.asProperty()?.parentConfig.asProperty() } ?: return null
                 if (contextConfig.configExpression.type != CwtDataTypes.Definition) return null
-                contextReferenceElement = selectScope { element.queryParentBy("*/*").asProperty() } ?: return null
+                contextReferenceElement = findContextReferenceElementForArgument(element) ?: return null
             }
             // extraArgs: contextConfig
             ParadoxParameterContextReferenceInfo.From.ContextReference -> {
@@ -268,8 +271,8 @@ object ParadoxParameterSupportFactory {
         val configGroup = contextConfig.configGroup
         val gameType = configGroup.gameType
         val project = configGroup.project
-        val definitionName = contextReferenceElement.name.orNull() ?: return null
-        if (definitionName.isParameterized()) return null // skip if context name is parameterized
+        val definitionName = contextReferenceElement.name
+        if (!ParadoxResolutionTextValidator.definitionName(definitionName)) return null // skip
         val definitionTypes = contextConfig.configExpression.metadata.value?.split('.') ?: return null
         val contextName = definitionName
         val contextIcon = ChronicleIcons.Nodes.Definition(definitionTypes[0])
@@ -280,8 +283,10 @@ object ParadoxParameterSupportFactory {
             if (completionOffset != -1 && completionOffset in it.textRange) return@f
             val k = it.propertyKey
             val v = it.propertyValue
+            val name = k.value
+            if (!ParadoxResolutionTextValidator.parameterName(name)) return@f // skip
             val argument = ParadoxParameterContextReferenceInfo.Argument(
-                k.value,
+                name,
                 argumentValue = v?.value,
                 argumentNameElementPointer = k.createPointer(project),
                 argumentNameRange = k.textRange,
@@ -322,7 +327,7 @@ object ParadoxParameterSupportFactory {
                 // infer inline config
                 val contextConfig = selectConfigScope { config.asProperty()?.parentConfig.asProperty() } ?: return null
                 inlineConfig = contextConfig.inlineConfig?.takeIf { ParadoxInlineScriptManager.isMatched(it.name) } ?: return null
-                contextReferenceElement = selectScope { element.queryParentBy("*/*").asProperty() } ?: return null
+                contextReferenceElement = findContextReferenceElementForArgument(element) ?: return null
             }
             // extraArgs: contextConfig
             ParadoxParameterContextReferenceInfo.From.ContextReference -> {
@@ -353,7 +358,8 @@ object ParadoxParameterSupportFactory {
         val gameType = configGroup.gameType
         val project = configGroup.project
         val inlineScriptExpression = ParadoxInlineScriptService.getInlineScriptExpressionFromUsageElement(contextReferenceElement) ?: return null
-        val contextName = inlineScriptExpression.takeIf { !it.isParameterized() } ?: return null
+        if (!ParadoxResolutionTextValidator.inlineScriptExpression(inlineScriptExpression)) return null // skip
+        val contextName = inlineScriptExpression
         val contextIcon = ChronicleIcons.Nodes.Macro
         val contextKey = "inline_script@$inlineScriptExpression"
         val contextNameElement = contextReferenceElement.propertyKey
@@ -362,8 +368,10 @@ object ParadoxParameterSupportFactory {
             if (completionOffset != -1 && completionOffset in p.textRange) return@f
             val k = p.propertyKey
             val v = p.propertyValue
+            val name = k.value
+            if (!ParadoxResolutionTextValidator.parameterName(name, forInlineScript = true)) return@f // skip
             val argument = ParadoxParameterContextReferenceInfo.Argument(
-                argumentName = k.value.orNull()?.takeIf { it != "script" } ?: return@f,
+                argumentName = name,
                 argumentValue = v?.value,
                 argumentNameElementPointer = k.createPointer(project),
                 argumentNameRange = k.textRange,
@@ -387,6 +395,17 @@ object ParadoxParameterSupportFactory {
         )
         info.inlineScriptExpression = inlineScriptExpression
         return info
+    }
+
+    private fun findContextReferenceElementForArgument(element: PsiElement): ParadoxScriptProperty? {
+        // NOTE 3.1.1 必须保留 `ParadoxScriptValue` 的 `"*/-"` 分支：
+        //  完整脚本中的参数固然为 `k = v` 属性形态，但代码补全期间在调用块内输入裸标识符（尚未键入 `=`，如 `my_effect = { <caret> }`）时，
+        //  IntelliJ 插入的占位符会解析为直接挂在 `ParadoxScriptBlock` 下的 `ParadoxScriptString`（`ParadoxScriptValue`）。
+        //  此时 `queryParentBy("*/*")` 因父节点为 `ParadoxScriptBlock` 而匹配失败，必须经 `"*/-"` 先匹配 `ParadoxScriptBlock`（`-`）再向上匹配调用属性（`*`）。
+        return when (element) {
+            is ParadoxScriptValue -> selectScope { element.queryParentBy("*/-").asProperty() } ?: selectScope { element.queryParentBy("*/*").asProperty() }
+            else -> selectScope { element.queryParentBy("*/*").asProperty() }
+        }
     }
 
     fun getContextReferenceInfoForScriptValueReference(element: PsiElement, from: ParadoxParameterContextReferenceInfo.From, vararg extraArgs: Any?): ParadoxParameterContextReferenceInfo? {
@@ -428,7 +447,12 @@ object ParadoxParameterSupportFactory {
                 if (!expressionString.contains("value:")) return null // 快速判断
                 val pipeIndex = expressionString.indexOf('|', expressionString.indexOf("value:").let { if (it != -1) it + 6 else return null })
                 if (pipeIndex == -1) return null
-                if (offset != -1 && pipeIndex >= offset - expressionElement.startOffset) return null // 要求光标在管道符之后（如果offset不为-1）
+                // NOTE 3.1.1 `pipeIndex` 基于已去引号的 `expressionString`（`expressionElement.value`），
+                //  而 `offset` 与 `expressionElement.startOffset` 位于文档坐标系：当表达式带双引号时，开头引号占 `expressionOffset`（通常为 1）。
+                //  比较时必须扣减 `expressionOffset`，确保光标紧邻首个 `|` 左侧（`"value:my_sv<caret>|..."`）时与无引号写法（`value:my_sv<caret>|...`）一致返回 `null`，
+                //  仅在光标越过首个 `|` 之后（`pipeOffset + 1` 及以后）才激活参数信息。
+                val expressionOffset = ParadoxExpressionService.getExpressionOffset(expressionElement)
+                if (offset != -1 && pipeIndex >= offset - expressionElement.startOffset - expressionOffset) return null // 要求光标在管道符之后（如果offset不为-1）
                 expressionElementConfig = ParadoxConfigManager.getConfigs(expressionElement).firstOrNull() ?: return null
             }
         }
@@ -440,21 +464,25 @@ object ParadoxParameterSupportFactory {
         val scriptValueReferenceExpression = valueFieldExpression.fieldNode.asDynamic()?.valueNode?.dataSourceNode?.castOrNull<ParadoxScriptValueReferenceExpression>() ?: return null
         val scriptValueNode = scriptValueReferenceExpression.scriptValueNode
         val definitionName = scriptValueNode.text
-        if (definitionName.isParameterized()) return null // skip if context name is parameterized
+        if (!ParadoxResolutionTextValidator.definitionName(definitionName)) return null // skip
         val definitionTypes = listOf(ParadoxDefinitionTypes.scriptValue)
         val contextName = definitionName
         val contextIcon = ChronicleIcons.Nodes.Definition(definitionTypes[0])
         val contextKey = "script_value@${definitionName}"
         val offset = ParadoxExpressionService.getExpressionOffset(expressionElement)
-        val startOffset = element.startOffset + offset
+        // NOTE 3.1.1 `From.InContextReference` 下由调用方传入的 `element` 通常是 `findElementAt(offset)` 得到的内部叶子节点，
+        //  当存在前置参数插值分段（如 `"$SCOPE$.value:my_sv|SV1|10|"` 或 `"value:my_sv|SV1|$X$|SV2|20|"`）时，`element.startOffset` 不等于 `expressionElement.startOffset`。
+        //  `rangeInExpression` 始终以去引号的整串表达式文本为基准，因此必须统一以 `expressionElement.startOffset + offset` 右移。
+        val startOffset = expressionElement.startOffset + offset
         val contextNameRange = scriptValueReferenceExpression.scriptValueNode.rangeInExpression.shiftRight(startOffset) // text range of script value name
         val arguments = mutableListOf<ParadoxParameterContextReferenceInfo.Argument>()
         val pointer = expressionElement.createPointer(project)
-        val expressionStartOffset = expressionElement.startOffset + offset
         scriptValueReferenceExpression.argumentNodes.forEachFast f@{ (nameNode, valueNode) ->
-            if (completionOffset != -1 && completionOffset in nameNode.rangeInExpression.shiftRight(expressionStartOffset)) return@f
+            if (completionOffset != -1 && completionOffset in nameNode.rangeInExpression.shiftRight(startOffset)) return@f
+            val name = nameNode.text
+            if (!ParadoxResolutionTextValidator.parameterName(name)) return@f // skip
             val argument = ParadoxParameterContextReferenceInfo.Argument(
-                argumentName = nameNode.text,
+                argumentName = name,
                 argumentValue = valueNode?.text,
                 argumentNameElementPointer = pointer,
                 argumentNameRange = nameNode.rangeInExpression.shiftRight(startOffset),

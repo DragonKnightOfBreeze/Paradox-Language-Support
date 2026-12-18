@@ -2,6 +2,7 @@ package icu.windea.pls.csv
 
 import com.intellij.testFramework.ParsingTestCase
 import com.intellij.testFramework.TestDataPath
+import icu.windea.pls.csv.parser.ParadoxCsvParserUtil
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
 import org.junit.Before
@@ -11,6 +12,7 @@ import org.junit.runners.JUnit4
 
 /**
  * @see ParadoxCsvParserDefinition
+ * @see ParadoxCsvParserUtil
  */
 @RunWith(JUnit4::class)
 @TestDataPath("\$CONTENT_ROOT/testData")
@@ -41,6 +43,8 @@ class ParadoxCsvParsingTest : ParsingTestCase("csv/syntax", "test.csv", ParadoxC
     fun quoted() = doTest(true)
     @Test
     fun quoted_with_newline() = doTest(true)
+    @Test
+    fun quoted_escapes() = doTest(true)
 
     @Test
     fun edge_empty() = doTest(true)

@@ -1,11 +1,11 @@
 ---
 name: issue-triage
-description: Triage GitHub issues, classify compatibility vs regression labels, diagnose PSI/CWT/platform root causes, add Issue<N>Test regression suites when warranted, and archive non-trivial maintainer case notes. Use when investigating, reproducing, fixing, or documenting a GitHub issue.
+description: Triage GitHub issues, CI failures (test flakiness or build regressions), and ad-hoc user feedback; classify compatibility vs regression labels, diagnose PSI/CWT/platform root causes, add Issue<N>Test regression suites when warranted, and archive non-trivial maintainer case notes. Use when investigating, reproducing, fixing, or documenting a GitHub issue, CI failure, or ad-hoc user report.
 ---
 
-# Paradox Chronicle Issue Triage Workflow
+# Paradox Chronicle Issue and Failure Triage Workflow
 
-Follow this workflow when investigating, reproducing, fixing, and documenting GitHub issues.
+Follow this workflow when investigating, reproducing, fixing, and documenting GitHub issues, CI failures, and ad-hoc user feedback.
 
 ## 1. Canonical Language, Triage, and Label Semantics
 
@@ -25,6 +25,9 @@ Follow this workflow when investigating, reproducing, fixing, and documenting Gi
 - Use `intellij` and `intellij-index` MCP tools first to trace PSI elements, CWT configs, references, inspections, and existing regression tests.
 - For game-compatibility issues, verify the actual upstream game syntax or file encoding/structure before designing a fix.
 - For complex or hard-to-reproduce issues (e.g., indexing races, SOFs, cache inconsistencies, freezes), inspect related entries in `documents/notes/issues.md` and `documents/notes/issues/` for prior patterns.
+- For ad-hoc user feedback, capture concrete reproduction steps, affected files, logs, or screenshots, then match them against existing issue patterns and notes before editing code.
+- For CI failures, pull real log evidence first (e.g., `gh run list --branch <branch> --limit 5` to locate the failed run and `gh run view <run-id> --log-failed` to inspect the failed steps) instead of guessing from summaries.
+- Separate runner/network/environment volatility from real code races or regressions before changing code. For suspected test flakiness or PSI/modification-tracking races, verify by rerunning consecutively with Gradle `--rerun-tasks` or `cleanTest --no-build-cache` (e.g., `./gradlew cleanTest test --tests "<TestClass>" --rerun-tasks --no-build-cache --no-daemon --console=plain`); in Windows PowerShell, quote `-P` arguments such as `"-P..."`.
 
 ## 3. Regression Tests and Fixtures (When Warranted)
 
@@ -44,5 +47,6 @@ Add dedicated regression coverage when an issue warrants deterministic reproduct
 ## 4. Maintainer Archive and Closure
 
 - **Issue case note** (selective—only for non-trivial diagnostics, subtle parser/PSI/index bugs, or reusable lessons): add a Chinese case note in `documents/notes/issues/` and link it in `documents/notes/issues.md` (and update relevant ADRs/guidelines if rules changed). Follow the Markdown formatting rules in `AGENTS.md` and `documents/notes/guidelines.md` (do not wrap lines mid-sentence to fit a line length, and use consistent ending punctuation across multi-line list items).
+- **CI and reusable lessons**: once a stable root cause is confirmed, update `documents/notes/solutions/` and its index in `documents/notes/solutions.md` as needed. Record only project code, rule, or build facts; do not mix in personal device or network environment details.
 - **Commits and local boundaries**: keep commits focused (e.g., fix, regression test, docs/changelog), and reference `(#<N>)` in commit summaries and PR descriptions. Focus execution on local investigation, fixes, tests, notes, and local commits; do not push commits, edit GitHub labels, post Issue comments, or close Issues unless explicitly instructed by the maintainer in the current task.
-- **Issue replies**: when explicitly requested to post a follow-up or closure reply on GitHub, keep it concise, pragmatic, and strictly technical, linking deterministic repository artifacts (e.g., pushed commits, PRs, `Issue<N>Test.kt`, or maintainer notes) without boilerplate.
+- **Public replies**: when explicitly requested to post a follow-up or closure reply on an Issue or PR, keep it restrained, objective, concise, and strictly technical, and linking deterministic repository artifacts (e.g., pushed commits, PRs, `Issue<N>Test.kt`, or maintainer notes) without boilerplate.

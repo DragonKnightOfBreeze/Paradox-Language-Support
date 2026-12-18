@@ -53,8 +53,8 @@ class ParadoxHeavyBraceHighlighter : HeavyBraceHighlighter() {
         val offsetInElement = caretOffset - elementOffset
         val c1 = elementText.getOrNull(offsetInElement - 1)
         val c2 = elementText.getOrNull(offsetInElement)
-        val marker = c1?.takeIf { ParadoxMarkerManager.isLeftOrRightMaker(it) }
-            ?: c2?.takeIf { ParadoxMarkerManager.isLeftOrRightMaker(it) }
+        val marker = c1?.takeIf { ParadoxMarkerManager.isLeftOrRightMarker(it) }
+            ?: c2?.takeIf { ParadoxMarkerManager.isLeftOrRightMarker(it) }
         if (marker == null) return true
 
         val project = file.project
@@ -96,15 +96,15 @@ class ParadoxHeavyBraceHighlighter : HeavyBraceHighlighter() {
         var markerOffsetInElement = offsetInElement
         val c1 = elementText.getOrNull(offsetInElement - 1)
         val c2 = elementText.getOrNull(offsetInElement)
-        val marker = c1?.takeIf { ParadoxMarkerManager.isLeftOrRightMaker(it) }?.also { markerOffsetInElement-- }
-            ?: c2?.takeIf { ParadoxMarkerManager.isLeftOrRightMaker(it) }
+        val marker = c1?.takeIf { ParadoxMarkerManager.isLeftOrRightMarker(it) }?.also { markerOffsetInElement-- }
+            ?: c2?.takeIf { ParadoxMarkerManager.isLeftOrRightMarker(it) }
         if (marker == null) return true
 
         val matchedMarker = ParadoxMarkerManager.getMatchedMarker(marker) ?: return false
         if (matchedMarker == marker) return false // in case
 
         var depth = 0
-        val isLeftMarker = ParadoxMarkerManager.isLeftMaker(marker)
+        val isLeftMarker = ParadoxMarkerManager.isLeftMarker(marker)
         if (isLeftMarker) {
             for (i in markerOffsetInElement + 1 until elementText.length) {
                 val c = elementText[i]

@@ -10,7 +10,6 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.ui.ColorUtil
 import icu.windea.pls.base.annotations.ForGameType
-import icu.windea.pls.ep.util.data.StellarisTechnologyData
 import icu.windea.pls.extensions.diagram.ChronicleDiagramBundle
 import icu.windea.pls.extensions.diagram.getDiagramNodeModel
 import icu.windea.pls.extensions.diagram.settings.ParadoxDiagramSettings
@@ -20,6 +19,7 @@ import icu.windea.pls.lang.definitionInfo
 import icu.windea.pls.lang.getDefinitionData
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
 import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.model.data.StellarisTechnologyData
 import java.awt.Color
 
 @ForGameType(ParadoxGameType.Stellaris)

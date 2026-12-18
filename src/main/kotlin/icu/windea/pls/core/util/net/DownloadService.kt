@@ -3,7 +3,6 @@
 package icu.windea.pls.core.util.net
 
 import com.intellij.openapi.diagnostic.logger
-import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.openapi.progress.checkCanceled
 import com.intellij.platform.util.progress.RawProgressReporter
 import com.intellij.util.concurrency.AppExecutorUtil
@@ -58,10 +57,7 @@ object DownloadService {
                 return withContext(Dispatchers.IO) {
                     downloadOnce(uri, targetPath, partPath, options, sha256, rawReporter)
                 }
-            } catch (e: ProcessCanceledException) {
-                partPath.deleteQuietly()
-                throw e
-            } catch (e: CancellationException) {
+            } catch (e: CancellationException) { // super class of `ProcessCanceledException`
                 partPath.deleteQuietly()
                 throw e
             } catch (e: IllegalArgumentException) {

@@ -1,5 +1,4 @@
 # Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-# All rights reserved.
 
 """game_file_hotspots.py — Game file distribution & hotspot audit for the plugin.
 

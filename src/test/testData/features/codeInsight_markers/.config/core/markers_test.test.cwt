@@ -1,0 +1,49 @@
+types = {
+    type[test_item] = {
+        path = "common/test_items"
+        path_extension = .txt
+        localisation = {
+            name = "$"
+        }
+        images = {
+            icon = "gfx/test/$.dds"
+        }
+    }
+    type[define] = {
+        type_per_file = yes
+        path = "common/defines"
+        path_extension = .txt
+    }
+}
+
+macro[inline_script] = filepath[common/inline_scripts/,.txt]
+
+macro[inline_script] = {
+    ## cardinality = 1..1
+    script = filepath[common/inline_scripts/,.txt]
+    ## cardinality = 0..inf
+    $parameter = $parameter_value
+}
+
+macro[definition_injection] = {
+    modes = { INJECT REPLACE TRY_INJECT TRY_REPLACE INJECT_OR_CREATE REPLACE_OR_CREATE }
+    lenient_modes = { TRY_INJECT TRY_REPLACE INJECT_OR_CREATE REPLACE_OR_CREATE }
+    replace_modes = { REPLACE TRY_REPLACE REPLACE_OR_CREATE }
+    create_modes = { REPLACE_OR_CREATE }
+}
+
+test_item = {
+    ## cardinality = 0..inf
+    hp = int
+}
+
+rows = {
+    row[test_marker_row] = {
+        path = "common/test_marker_csv"
+        type = key
+        columns = {
+            id = scalar
+            hp = int
+        }
+    }
+}

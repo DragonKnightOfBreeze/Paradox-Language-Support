@@ -3,6 +3,7 @@ package icu.windea.pls.core.accessor
 import com.intellij.openapi.diagnostic.thisLogger
 import icu.windea.pls.core.cast
 import icu.windea.pls.core.checkCancellation
+import org.jetbrains.annotations.TestOnly
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.reflect.KClass
 
@@ -31,6 +32,11 @@ internal object AccessorContext {
         if (!reported.add(key)) return
         logger.warn("ERROR while execute $name (suppressed now)", error)
     }
+
+    /** 已记录错误的数量，仅供测试断言去重行为。 */
+    @Suppress("unused")
+    @TestOnly
+    internal fun reportedErrorCount(): Int = reported.size
 
     @PublishedApi
     internal inline fun <T> runInAccessorDelegate(action: () -> T): T {

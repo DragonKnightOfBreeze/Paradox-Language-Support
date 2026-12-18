@@ -1,5 +1,4 @@
 # Copyright (c) 2021 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
-# All rights reserved.
 
 """config_hotspots.py — CWT config distribution & hotspot audit for the plugin.
 

@@ -20,6 +20,7 @@ import icu.windea.pls.model.CwtConfigSymbolInfo
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.model.constants.CwtConfigTextPatternSets
 import icu.windea.pls.model.constants.CwtConfigTextPatterns
+import icu.windea.pls.model.expressions.ParadoxDefinitionSubtypeExpression
 import icu.windea.pls.model.expressions.ParadoxDefinitionTypeExpression
 
 object CwtConfigSymbolService {
@@ -93,20 +94,17 @@ object CwtConfigSymbolService {
     }
 
     private fun collectInfosFromSubtypeExpressions(element: CwtStringExpressionElement, infos: MutableList<CwtConfigSymbolInfo>, gameType: ParadoxGameType, expressionString: String, offset: Int) {
-        // 尝试从 typeExpression 中获取
+        // 尝试从 subtypeExpression 中获取
         val readWriteAccess = ReadWriteAccess.Read
-        val (prefix, suffix) = CwtConfigTextPatterns.definition
+        val (prefix, suffix) = CwtConfigTextPatterns.subtype
         val text = expressionString.removeSurroundingOrNull(prefix, suffix) ?: return
-        val expression = ParadoxDefinitionTypeExpression.resolve(text)
-        val keywords = mutableSetOf<String>()
-        keywords += expression.type
-        keywords += expression.subtypes
+        val expression = ParadoxDefinitionSubtypeExpression.resolve(text)
+        val keywords = expression.parts.mapTo(mutableSetOf()) { it.value }
         val tuples = text.findKeywordsWithTextRanges(keywords)
         if (tuples.isEmpty()) return
         tuples.forEachFast { (keyword, rangeInElement) ->
-            val configType = if (keyword == expression.type) CwtConfigTypes.Type else CwtConfigTypes.Subtype
             val nextOffset = offset + prefix.length + rangeInElement.startOffset
-            val info = CwtConfigSymbolInfo(keyword, configType.id, readWriteAccess, nextOffset, element.startOffset, gameType)
+            val info = CwtConfigSymbolInfo(keyword, CwtConfigTypes.Subtype.id, readWriteAccess, nextOffset, element.startOffset, gameType)
             infos += info
         }
     }

@@ -70,7 +70,7 @@ data class ParadoxMergedIndexScriptContextBase(
         val configs = configs
         val config = CwtConfigManager.selectSinglePrioritizedConfig(configs) ?: return PsiReference.EMPTY_ARRAY
         val role = ParadoxTypeResolver.resolveExpressionRole(element)
-        val referenceRange = ParadoxExpressionService.getExpressionRangeInElement(element)
+        val referenceRange = ParadoxExpressionService.getExpressionRange(element)
         if (referenceRange.isEmpty) return PsiReference.EMPTY_ARRAY
         val reference = ParadoxScriptExpressionPsiReference(element, referenceRange, config, role)
         return reference.collectReferences()
@@ -114,7 +114,7 @@ data class ParadoxMergedIndexLocalisationContextBase(
 
     private fun computeExpressionReferences(): Array<out PsiReference> {
         val element = expressionElement ?: return PsiReference.EMPTY_ARRAY
-        val referenceRange = ParadoxExpressionService.getExpressionRangeInElement(element)
+        val referenceRange = ParadoxExpressionService.getExpressionRange(element)
         if (referenceRange.isEmpty) return PsiReference.EMPTY_ARRAY
         val reference = ParadoxLocalisationExpressionPsiReference(element, referenceRange)
         return reference.collectReferences()
@@ -151,7 +151,7 @@ data class ParadoxMergedIndexCsvContextBase(
     private fun computeExpressionReferences(): Array<out PsiReference> {
         val element = expressionElement ?: return PsiReference.EMPTY_ARRAY
         val columnConfig = columnConfig ?: return PsiReference.EMPTY_ARRAY
-        val referenceRange = ParadoxExpressionService.getExpressionRangeInElement(element)
+        val referenceRange = ParadoxExpressionService.getExpressionRange(element)
         if (referenceRange.isEmpty) return PsiReference.EMPTY_ARRAY
         val reference = ParadoxCsvExpressionPsiReference(element, referenceRange, columnConfig)
         return arrayOf(reference)

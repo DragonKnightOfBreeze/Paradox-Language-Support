@@ -93,11 +93,11 @@ object ChronicleCapabilities {
      */
     object Test {
         var includeAll = getBooleanProperty("chronicle.test.include.all", false)
-        var includeAi = getBooleanProperty("chronicle.test.include.ai", false)
-        var includeRemote = getBooleanProperty("chronicle.test.include.remote", false)
-        var includeLocalEnv = getBooleanProperty("chronicle.test.include.local.env", false)
-        var includeConfigGenerator = getBooleanProperty("chronicle.test.include.config.generator", false)
+        var includeRemote = getBooleanProperty("chronicle.test.include.remote", true)
+        var includeLocalEnv = getBooleanProperty("chronicle.test.include.local.env", true)
         var includeExternalTools = getBooleanProperty("chronicle.test.include.external.tools", true)
+        var includeAi = getBooleanProperty("chronicle.test.include.ai", false)
+        var includeConfigGenerator = getBooleanProperty("chronicle.test.include.config.generator", false)
 
         /**
          * 是否将不正确的执行上下文（EDT/readAction）视为测试失败，而不是仅输出警告。

@@ -56,6 +56,8 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
     @After
     fun doTearDown() = clearIntegrationTest()
 
+    // region Tests
+
     @Test
     fun testInspection_ForModifierNames_ShouldIgnoreCase() {
         enableAllNeededInspections()
@@ -67,13 +69,14 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
             test = {
                 modifier = weapon_damage_mult
                 modifier = weapon_anti_evil_saber_damage_mult
-                modifier = weapon_windea_long_sword_damage_mult
+                modifier = weapon_whisper_long_sword_damage_mult
                 modifier = weapon_type_sword_damage_mult
                 modifier = weapon_type_rifle_damage_mult
                 modifier = weapon_tag_special_damage_mult
                 modifier = weapon_tag_spirit_art_damage_mult
 
                 modifier = weapon_magic_power_mult
+                modifier = weapon_Encyclopedia_magic_power_mult
                 modifier = weapon_guidance_for_Seekers_magic_power_mult
                 modifier = weapon_ode_to_THE_DRAGON_KNIGHT_magic_power_mult
                 modifier = weapon_type_BOOK_magic_power_Mult
@@ -95,7 +98,7 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
         markFileInfo(ParadoxGameType.Stellaris, "common/test/test_1.txt")
         myFixture.configureByText("test_1.txt", """
             test = {
-                modifier = <caret>weapon_windea_long_sword_damage_mult
+                modifier = <caret>weapon_whisper_long_sword_damage_mult
             }
         """.trimIndent())
 
@@ -105,7 +108,7 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
             reference.expectIs<ParadoxScriptExpressionPsiReference>()
             val resolved = reference.resolve().expectNotNull()
             resolved.expectIs<ParadoxModifierLightElement>()
-            resolved.name.expectEquals("weapon_windea_long_sword_damage_mult")
+            resolved.name.expectEquals("weapon_whisper_long_sword_damage_mult")
             val modifierConfig = resolved.modifierConfig.expectNotNull()
             modifierConfig.name.expectEquals("weapon_<weapon>_damage_mult")
         }
@@ -136,18 +139,18 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
         markFileInfo(ParadoxGameType.Stellaris, "localisation/modifiers_l_simp_chinese.yml")
         myFixture.configureByText("modifiers_l_simp_chinese.yml", """
             l_simp_chinese:
-             mod_weapon_windea_long_sword_damage_mult: "风语长剑的伤害加成"
+             mod_weapon_whisper_long_sword_damage_mult: "风语长剑的伤害加成"
              mod_WEAPON_ODE_TO_THE_DRAGON_KNIGHT_MAGIC_POWER_MULT: "《龙骑士的颂歌》的魔法强度加成"
         """.trimIndent())
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
         val contextElement = myFixture.file
         expectScope {
-            val r = ParadoxModifierManager.getPresentableNames("weapon_windea_long_sword_damage_mult", contextElement)
+            val r = ParadoxModifierManager.getPresentableNames("weapon_whisper_long_sword_damage_mult", contextElement)
             r.isNotEmpty().expectTrue()
         }
         expectScope {
-            val r = ParadoxModifierManager.getPresentableNames("weapon_windea_long_sword_damage_mult", contextElement, onlyOne = true)
+            val r = ParadoxModifierManager.getPresentableNames("weapon_whisper_long_sword_damage_mult", contextElement, onlyOne = true)
             r.isNotEmpty().expectTrue()
         }
         expectScope {
@@ -170,7 +173,7 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
         markFileInfo(ParadoxGameType.Stellaris, "localisation/test_1.yml")
         myFixture.configureByText("test_1.yml", """
             l_english:
-             icon: "Icon: £<caret>mod_weapon_windea_long_sword_damage_mult£"
+             icon: "Icon: £<caret>mod_weapon_whisper_long_sword_damage_mult£"
         """.trimIndent())
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
@@ -179,7 +182,7 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
             reference.expectIs<ParadoxLocalisationIconPsiReference>()
             val resolved = reference.resolve().expectNotNull()
             resolved.expectIs<PsiFile>()
-            resolved.name.expectEquals("mod_weapon_windea_long_sword_damage_mult.dds")
+            resolved.name.expectEquals("mod_weapon_whisper_long_sword_damage_mult.dds")
         }
 
         markFileInfo(ParadoxGameType.Stellaris, "localisation/test_2.yml")
@@ -198,6 +201,10 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
         }
     }
 
+    // endregion
+
+    // region Helpers
+
     private fun configureWeaponsAndWeaponTypes() {
         markFileInfo(ParadoxGameType.Stellaris, "common/weapons/00_weapons.txt")
         myFixture.configureByFile("issues/385/common/weapons/00_weapons.txt")
@@ -210,8 +217,8 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
         // so inject the file info onto the copied VirtualFile directly instead.
         myFixture.copyFileToProject("issues/385/gfx/interface/icons/modifiers/mod_weapon_ode_to_the_dragon_knight_magic_power_mult.dds")
             .injectFileInfo(ParadoxGameType.Stellaris, "gfx/interface/icons/modifiers/mod_weapon_ode_to_the_dragon_knight_magic_power_mult.dds")
-        myFixture.copyFileToProject("issues/385/gfx/interface/icons/modifiers/mod_weapon_windea_long_sword_damage_mult.dds")
-            .injectFileInfo(ParadoxGameType.Stellaris, "gfx/interface/icons/modifiers/mod_weapon_windea_long_sword_damage_mult.dds")
+        myFixture.copyFileToProject("issues/385/gfx/interface/icons/modifiers/mod_weapon_whisper_long_sword_damage_mult.dds")
+            .injectFileInfo(ParadoxGameType.Stellaris, "gfx/interface/icons/modifiers/mod_weapon_whisper_long_sword_damage_mult.dds")
     }
 
     private fun enableAllNeededInspections() {
@@ -222,4 +229,6 @@ class Issue385Test : BasePlatformTestCase(), ChronicleTestScope {
         myFixture.enableInspections(TooManyExpressionInspection::class.java)
         myFixture.enableInspections(ConflictingExpressionInspection::class.java)
     }
+
+    // endregion
 }

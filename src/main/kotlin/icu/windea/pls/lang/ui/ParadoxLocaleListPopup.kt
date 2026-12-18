@@ -14,7 +14,7 @@ class ParadoxLocaleListPopup(
 
     override fun getIconFor(value: CwtLocaleConfig) = ChronicleIcons.Nodes.LocalisationLocale
 
-    override fun getTextFor(value: CwtLocaleConfig) = value.idWithText
+    override fun getTextFor(value: CwtLocaleConfig) = value.presentableText
 
     override fun isSpeedSearchEnabled() = true
 

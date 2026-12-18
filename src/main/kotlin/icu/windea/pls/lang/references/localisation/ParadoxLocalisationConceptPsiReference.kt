@@ -24,7 +24,10 @@ class ParadoxLocalisationConceptPsiReference(
         // cannot rename when use alias
         if (element.name != resolve()?.name) throw IncorrectOperationException()
 
-        return element.setName(rangeInElement.replace(element.text, newElementName))
+        // NOTE 3.1.1 `ParadoxLocalisationPsiReferenceProvider.getReference` 已对 `isDatabaseObjectExpression(strict = true)` 返回 `null`，
+        //  含 `:` 的数据库对象表达式由 `ParadoxDatabaseObjectNode.Reference` 在 `ParadoxLocalisationConceptName` 上分段提供引用与重命名；
+        //  因此进入此处的永远是简单概念名，`newElementName` 即完整新名称，直接传给 `element.setName(newElementName)` 即可（避免旧实现双重包裹）。
+        return element.setName(newElementName)
     }
 
     // 缓存解析结果以优化性能

@@ -1,0 +1,6 @@
+macro[definition_injection] = {
+    modes = { INJECT REPLACE INJECT_OR_CREATE REPLACE_OR_CREATE TRY_INJECT }
+    lenient_modes = { TRY_INJECT }
+    replace_modes = { REPLACE REPLACE_OR_CREATE }
+    create_modes = { INJECT_OR_CREATE REPLACE_OR_CREATE }
+}

@@ -29,7 +29,7 @@ abstract class ParadoxBasicScriptExpressionMatcher : ParadoxScriptExpressionMatc
 
         override fun match(context: ParadoxExpressionMatchContext, configExpression: CwtDataExpression, config: CwtConfig<*>?): ParadoxMatchResult {
             // low-priority fallback
-            if (!context.expression.isScalar()) return ParadoxMatchResult.NotMatch
+            if (!context.expression.isLiteral()) return ParadoxMatchResult.NotMatch
             return ParadoxMatchResult.FallbackMatch
         }
     }

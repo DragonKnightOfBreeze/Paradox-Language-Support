@@ -386,7 +386,7 @@ object ParadoxExpressionManager {
     }
 
     private fun resolveExpressionReferences(element: ParadoxExpressionElement): Array<out PsiReference> {
-        val rangeInElement = ParadoxExpressionService.getExpressionRangeInElement(element) // unquoted text
+        val rangeInElement = ParadoxExpressionService.getExpressionRange(element) // unquoted text
         if (rangeInElement.isEmpty) return PsiReference.EMPTY_ARRAY
         return when (element) {
             is ParadoxScriptExpressionElement -> ParadoxExpressionService.resolveScriptExpressionReferences(element)

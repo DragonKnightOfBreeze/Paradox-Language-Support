@@ -81,7 +81,7 @@ object ParadoxCompletionFactory {
 
     // endregion
 
-    // region Lookup Elements (keywords)
+    // region Lookup Elements (constants)
 
     fun forYesKeyword(): LookupElementBuilder = LOOKUP_ELEMENT_YES
     fun forNoKeyword(): LookupElementBuilder = LOOKUP_ELEMENT_NO
@@ -850,7 +850,7 @@ object ParadoxCompletionFactory {
 
         private fun isRightQuoted(editor: Editor, caretOffset: Int): Boolean {
             val charsSequence = editor.document.charsSequence
-            return charsSequence.get(caretOffset) == '"' && !charsSequence.isEscapedCharAt(caretOffset)
+            return charsSequence.getOrNull(caretOffset) == '"' && !charsSequence.isEscapedCharAt(caretOffset)
         }
     }
 
@@ -908,7 +908,7 @@ object ParadoxCompletionFactory {
 
         private fun findNextColonIndex(editor: Editor, c: InsertionContext): Int {
             val charsSequence = editor.document.charsSequence
-            var index = c.startOffset
+            var index = c.tailOffset
             val length = charsSequence.length
             while (index < length) {
                 val c = charsSequence.get(index)
@@ -927,7 +927,7 @@ object ParadoxCompletionFactory {
             if (c.completionChar != '\n' && c.completionChar != '\r') return
             val editor = c.editor
             val offset = editor.caretModel.offset
-            editor.document.deleteString(offset, offset + 1)
+            if (offset < editor.document.textLength) editor.document.deleteString(offset, offset + 1)
         }
     }
 

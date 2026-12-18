@@ -17,6 +17,7 @@
 #### AI 代理工作流
 
 - [AI 代理工作流长期演进蓝图](proposals/ai-agent-workflows.md)
+- [跨 CLI 代理兼容性与 MCP 同步方案](proposals/cross-cli-compatibility.md)
 
 #### GitHub 工作流
 
@@ -54,4 +55,4 @@
 
 ### AI 集成
 
-- [`icu.windea.pls.ai` 模块轻量化瘦身与架构重设计（Spike 1）](proposals/lightweight-ai-module.md)
+- [`icu.windea.pls.ai` 模块轻量化瘦身与架构重设计（Spike 1）](proposals/lightweight-ai-module.md) *（已实施，详见 [ADR](adr/lightweight-ai-module-v3.1.1.md)）*

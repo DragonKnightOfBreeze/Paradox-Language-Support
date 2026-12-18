@@ -107,6 +107,7 @@ private object ParadoxComplexExpressionResolver {
             dataType in CwtDataTypeSets.VariableField -> ParadoxVariableFieldExpression.resolve(text, range, configGroup)
             dataType == CwtDataTypes.Command -> ParadoxCommandExpression.resolve(text, range, configGroup)
             dataType in CwtDataTypeSets.DynamicValue -> ParadoxDynamicValueExpression.resolve(text, range, configGroup, config)
+            dataType == CwtDataTypes.ScriptValueReference -> ParadoxScriptValueReferenceExpression.resolve(text, range, configGroup)
             dataType == CwtDataTypes.DefineReference -> ParadoxDefineReferenceExpression.resolve(text, range, configGroup)
             dataType == CwtDataTypes.ArrayDefineReference -> ParadoxArrayDefineReferenceExpression.resolve(text, range, configGroup)
             dataType == CwtDataTypes.Tags -> ParadoxTagsExpression.resolve(text, range, configGroup, config)

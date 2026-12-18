@@ -24,10 +24,6 @@ import icu.windea.pls.script.psi.ParadoxScriptFile
 import icu.windea.pls.script.psi.ParadoxScriptProperty
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -145,7 +141,7 @@ class ParadoxDiagramElementManagerTest : BasePlatformTestCase(), ChronicleTestSc
         val title: String?,
         val items: Array<Any>,
         val propertyName: SimpleColoredText?,
-        val component: javax.swing.JComponent?,
+        val component: JComponent?,
     )
 
     private fun configureProperty(): ParadoxScriptProperty {
@@ -175,13 +171,13 @@ class ParadoxDiagramElementManagerTest : BasePlatformTestCase(), ChronicleTestSc
 
     private fun defaultValue(type: Class<*>): Any? = when (type) {
         java.lang.Boolean.TYPE -> false
-        java.lang.Integer.TYPE -> 0
+        Integer.TYPE -> 0
         java.lang.Long.TYPE -> 0L
         java.lang.Double.TYPE -> 0.0
         java.lang.Float.TYPE -> 0f
         java.lang.Short.TYPE -> 0.toShort()
         java.lang.Byte.TYPE -> 0.toByte()
-        java.lang.Character.TYPE -> '\u0000'
+        Character.TYPE -> '\u0000'
         else -> null
     }
 

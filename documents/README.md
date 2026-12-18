@@ -70,7 +70,6 @@ Living design specifications for top-level design, visual systems, and core abst
 - [Script Injection](design/script-injection.md) - Parameter, localisation, and Markdown injection hosts, dynamic config context, and nesting boundaries
 - [Icon Design](design/icon-design.md) - File type, AST node, config element, gutter, action, and general icon definitions with color mappings
 - [Color Scheme](design/color-scheme.md) - Lexical, semantic, and derived highlighting keys, theme XML overrides, and platform default inheritance
-- [Prompt Template Engine](design/prompt-template-engine.md) - Built-in AI prompt template syntax, directives, and lifecycle
 - [Mod Import/Export](design/mod-import-export.md) - Mod dependency import/export architecture, launcher format detection, and capability gating
 - [Tool Integration: Tiger](design/tool-integration-tiger.md) - Five `*-tiger` validators: providers, settings, command execution, results, and caching
 - [Terminology Overview](design/terminology-overview.md) - Concise terminology principles, naming conventions, disambiguation, and core quick reference

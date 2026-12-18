@@ -1,0 +1,132 @@
+types = {
+    type[test_item] = {
+        path = "common/test_items"
+        path_extension = .txt
+        subtype[special] = {
+            is_special = yes
+        }
+        localisation = {
+            name = "$"
+        }
+        images = {
+            icon = "gfx/test/$.dds"
+        }
+    }
+    ## type_key_filter = sub_item
+    type[test_sub_item] = {
+        base_type = test_item
+        path = "common/test_items"
+        path_extension = .txt
+        skip_root_key = any
+    }
+    ## type_key_filter = test_event
+    type[event] = {
+        path = "events"
+        path_extension = .txt
+        name_field = "id"
+        subtype[country] = {
+            is_country = yes
+        }
+    }
+    ## type_key_filter = namespace
+    type[event_namespace] = {
+        path = "events"
+        path_extension = .txt
+    }
+}
+
+enums = {
+    complex_enum[test_enum] = {
+        path = "common/test_enums"
+        path_extension = .txt
+        name = {
+            enum_name
+        }
+    }
+}
+
+macro[definition_injection] = {
+    modes = { INJECT REPLACE TRY_INJECT TRY_REPLACE INJECT_OR_CREATE REPLACE_OR_CREATE }
+    lenient_modes = { TRY_INJECT TRY_REPLACE INJECT_OR_CREATE REPLACE_OR_CREATE }
+    replace_modes = { REPLACE TRY_REPLACE REPLACE_OR_CREATE }
+    create_modes = { REPLACE_OR_CREATE }
+}
+
+macro[inline_script] = filepath[common/inline_scripts/,.txt]
+
+macro[inline_script] = {
+    ## cardinality = 1..1
+    script = filepath[common/inline_scripts/,.txt]
+    ## cardinality = 0..inf
+    $parameter = $parameter_value
+}
+
+alias[trigger:test_trigger] = bool
+alias[effect:test_effect] = bool
+
+test_item = {
+    ## cardinality = 0..inf
+    hp = int
+    ## cardinality = 0..1
+    is_special = bool
+    ## cardinality = 0..1
+    target = <test_item>
+    ## cardinality = 0..1
+    loc_ref = localisation
+    ## cardinality = 0..1
+    flag = value_set[test_flag]
+    ## cardinality = 0..1
+    enum_val = enum[test_enum]
+    ## cardinality = 0..inf
+    eval_value = value_field
+    ## cardinality = 0..inf
+    alias_name[trigger] = alias_match_left[trigger]
+    ## cardinality = 0..inf
+    alias_name[effect] = alias_match_left[effect]
+}
+
+scopes = {
+    country = { aliases = { country } }
+}
+
+links = {
+    owner = {
+        input_scopes = { any }
+        output_scope = country
+        type = scope
+    }
+    define = {
+        input_scopes = { any }
+        output_scope = value
+        type = value
+        from_data = yes
+        prefix = define:
+        data_source = $define_reference
+    }
+    array_define = {
+        input_scopes = { any }
+        output_scope = value
+        type = value
+        from_data = yes
+        prefix = array_define:
+        data_source = $array_define_reference
+    }
+}
+
+event = {
+    id = scalar
+    ## cardinality = 0..1
+    is_country = bool
+}
+
+rows = {
+    row[test_row] = {
+        path = "common/test_csv"
+        type = key
+        columns = {
+            id = scalar
+            hp = int
+            ref = <test_item>
+        }
+    }
+}

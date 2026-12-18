@@ -1,0 +1,4 @@
+- Colored text (`§...§!`):
+  - Format: `§{colorId}{richText}§!`
+  - Example: `§RRed text§!`
+  - Keep `{colorId}` (single character) and `§!` (including standalone `§!` markers) unchanged; translate or polish `{richText}` inside.

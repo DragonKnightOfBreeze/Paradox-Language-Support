@@ -24,6 +24,7 @@ import icu.windea.pls.images.ImageContext
 import icu.windea.pls.images.ImageSupport
 import icu.windea.pls.integrations.ExternalToolDownloadTestService
 import icu.windea.pls.test.ChronicleAssume
+import icu.windea.pls.test.collectMatrixFailures
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -116,30 +117,34 @@ class ConvertImageFormatActionTest : BasePlatformTestCase() {
     }
 
     private fun assertMatrix(strategy: String, expectedSuccess: (sourceFormat: String, targetFormat: String) -> Boolean) {
-        for (sourceFormat in formats) {
-            for (targetFormat in formats) {
-                val sourcePath = prepareSource(sourceFormat)
-                val targetDirectoryPath = tempDir("matrix/$strategy/$sourceFormat-to-$targetFormat")
-                val targetFileName = "target.$targetFormat"
-                val targetPath = targetDirectoryPath.resolve(targetFileName).also { it.deleteIfExists() }
-                val action = TestConvertImageFormatAction()
-                action.configureOptions(targetFileName, psiDirectory(targetDirectoryPath), targetFormat.uppercase())
+        collectMatrixFailures("$strategy image conversion matrix") {
+            for (sourceFormat in formats) {
+                for (targetFormat in formats) {
+                    runCase("$sourceFormat -> $targetFormat") {
+                        val sourcePath = prepareSource(sourceFormat)
+                        val targetDirectoryPath = tempDir("matrix/$strategy/$sourceFormat-to-$targetFormat")
+                        val targetFileName = "target.$targetFormat"
+                        val targetPath = targetDirectoryPath.resolve(targetFileName).also { it.deleteIfExists() }
+                        val action = TestConvertImageFormatAction()
+                        action.configureOptions(targetFileName, psiDirectory(targetDirectoryPath), targetFormat.uppercase())
 
-                val sourceFile = psiFile(sourcePath)
-                val result = runSuspending { action.convertSuspend(listOf(sourceFile), project) }
-                val expected = expectedSuccess(sourceFormat, targetFormat)
-                val actual = result.failed.isEmpty() && result.added.size == 1
-                Assert.assertEquals(
-                    "$strategy: $sourceFormat -> $targetFormat, failed=${result.failed.map { it.name }}",
-                    expected,
-                    actual,
-                )
-                if (expected) {
-                    Assert.assertTrue("Missing converted image: $targetPath", targetPath.isRegularFile())
-                    Assert.assertTrue("Empty converted image: $targetPath", targetPath.fileSize() > 0)
-                } else {
-                    Assert.assertEquals("$strategy: $sourceFormat -> $targetFormat", 1, result.failed.size)
-                    Assert.assertFalse("Unexpected converted image: $targetPath", targetPath.isRegularFile() && targetPath.fileSize() > 0)
+                        val sourceFile = psiFile(sourcePath)
+                        val result = runSuspending { action.convertSuspend(listOf(sourceFile), project) }
+                        val expected = expectedSuccess(sourceFormat, targetFormat)
+                        val actual = result.failed.isEmpty() && result.added.size == 1
+                        Assert.assertEquals(
+                            "$strategy: $sourceFormat -> $targetFormat, failed=${result.failed.map { it.name }}",
+                            expected,
+                            actual,
+                        )
+                        if (expected) {
+                            Assert.assertTrue("Missing converted image: $targetPath", targetPath.isRegularFile())
+                            Assert.assertTrue("Empty converted image: $targetPath", targetPath.fileSize() > 0)
+                        } else {
+                            Assert.assertEquals("$strategy: $sourceFormat -> $targetFormat", 1, result.failed.size)
+                            Assert.assertFalse("Unexpected converted image: $targetPath", targetPath.isRegularFile() && targetPath.fileSize() > 0)
+                        }
+                    }
                 }
             }
         }

@@ -1,0 +1,156 @@
+package icu.windea.pls.lang.codeInsight.hints.script
+
+import com.intellij.codeInsight.hints.InlayHintsSink
+import com.intellij.codeInsight.hints.presentation.InlayPresentation
+import com.intellij.psi.SyntaxTraverser
+import com.intellij.testFramework.IndexingTestUtil
+import com.intellij.testFramework.TestDataPath
+import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsProvider
+import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsSettings
+import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.test.ChronicleTestScope
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.JUnit4
+import java.lang.reflect.Proxy
+
+/**
+ * @see ParadoxComplexEnumValueHintTextHintsProvider
+ * @see ParadoxDefinitionHintTextHintsProvider
+ * @see ParadoxDefinitionReferenceHintTextHintsProvider
+ * @see ParadoxDynamicValueHintTextHintsProvider
+ * @see ParadoxScriptedVariableHintTextHintsProvider
+ */
+@Suppress("UnstableApiUsage")
+@RunWith(JUnit4::class)
+@TestDataPath("\$CONTENT_ROOT/testData")
+class ParadoxScriptHintTextHintsProvidersTest : BasePlatformTestCase(), ChronicleTestScope {
+    override fun getTestDataPath() = "src/test/testData"
+
+    private data class CollectedHint(val offset: Int, val presentation: InlayPresentation)
+
+    @Before
+    fun doSetUp() {
+        markIntegrationTest()
+        markRootDirectory("features/codeInsight_hints")
+        markConfigDirectory("features/codeInsight_hints/.config")
+        initInjectedConfigGroups(project, ParadoxGameType.Stellaris)
+    }
+
+    @After
+    fun doTearDown() = clearIntegrationTest()
+
+    private fun collectHints(provider: ParadoxHintsProvider, settings: ParadoxHintsSettings = provider.createSettings()): List<CollectedHint> {
+        val result = mutableListOf<CollectedHint>()
+        val sink = Proxy.newProxyInstance(
+            InlayHintsSink::class.java.classLoader,
+            arrayOf(InlayHintsSink::class.java),
+        ) { _, method, args ->
+            if (method.name == "addInlineElement" && args != null) {
+                val offset = args[0] as Int
+                val presentation = args.filterIsInstance<InlayPresentation>().firstOrNull()
+                if (presentation != null) result += CollectedHint(offset, presentation)
+            }
+            Unit
+        } as InlayHintsSink
+        val collector = provider.getCollectorFor(myFixture.file, myFixture.editor, settings, sink) ?: return emptyList()
+        SyntaxTraverser.psiTraverser(myFixture.file).forEach { element ->
+            collector.collect(element, myFixture.editor, sink)
+        }
+        return result
+    }
+
+    // region ComplexEnumValueHintText
+
+    @Test
+    fun complexEnumValueHintText_collectsPresentableLocalisation() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_tags/00_tags.txt")
+        myFixture.configureByText("00_tags.txt", "tag_alpha")
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/00_tags_l_english.yml")
+        myFixture.configureByText("00_tags_l_english.yml", "l_english:\n tag_alpha: \"Alpha Tag\"")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_items/00_items.txt")
+        myFixture.configureByText("00_items.txt", "item_a = {\n enum_ref = tag_alpha\n enum_ref = tag_missing\n}")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val hints = collectHints(ParadoxComplexEnumValueHintTextHintsProvider())
+        assertEquals(1, hints.size)
+        assertTrue(hints.single().presentation.toString().contains("Alpha Tag"))
+    }
+
+    // endregion
+
+    // region DefinitionHintText & DefinitionReferenceHintText
+
+    @Test
+    fun definitionHintText_collectsPrimaryLocalisation() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/00_items_l_english.yml")
+        myFixture.configureByText("00_items_l_english.yml", "l_english:\n item_a: \"Item Alpha Label\"")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_items/00_items.txt")
+        myFixture.configureByText("00_items.txt", "item_a = {}\nitem_no_loc = {}")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val hints = collectHints(ParadoxDefinitionHintTextHintsProvider())
+        assertEquals(1, hints.size)
+        assertTrue(hints.single().presentation.toString().contains("Item Alpha Label"))
+    }
+
+    @Test
+    fun definitionReferenceHintText_collectsTargetLocalisation() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_targets/00_targets.txt")
+        myFixture.configureByText("00_targets.txt", "target_one = { is_s1 = yes }")
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/00_targets_l_english.yml")
+        myFixture.configureByText("00_targets_l_english.yml", "l_english:\n target_one: \"Target One Text\"")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_items/00_items.txt")
+        myFixture.configureByText("00_items.txt", "item_a = {\n target_ref = target_one\n target_ref = missing_target\n}")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val hints = collectHints(ParadoxDefinitionReferenceHintTextHintsProvider())
+        assertEquals(1, hints.size)
+        assertTrue(hints.single().presentation.toString().contains("Target One Text"))
+    }
+
+    // endregion
+
+    // region DynamicValueHintText & ScriptedVariableHintText
+
+    @Test
+    fun dynamicValueHintText_collectsDynamicValueLocalisation() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/00_dyn_l_english.yml")
+        myFixture.configureByText("00_dyn_l_english.yml", "l_english:\n dyn_alpha: \"Dynamic Alpha\"")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_items/00_items.txt")
+        myFixture.configureByText("00_items.txt", "item_a = {\n dyn_set = dyn_alpha\n dyn_ref = dyn_alpha\n dyn_ref = dyn_missing\n}")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val hints = collectHints(ParadoxDynamicValueHintTextHintsProvider())
+        assertTrue(hints.isNotEmpty())
+        assertTrue(hints.all { it.presentation.toString().contains("Dynamic Alpha") })
+    }
+
+    @Test
+    fun scriptedVariableHintText_collectsSameNameLocalisation() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/00_sv_l_english.yml")
+        myFixture.configureByText("00_sv_l_english.yml", "l_english:\n my_sv: \"My Scripted Var\"")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_variables/00_vars.txt")
+        myFixture.configureByText("00_vars.txt", "@my_sv = 1\n@other_sv = 2")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val hints = collectHints(ParadoxScriptedVariableHintTextHintsProvider())
+        assertEquals(1, hints.size)
+        assertTrue(hints.single().presentation.toString().contains("My Scripted Var"))
+    }
+
+    // endregion
+}

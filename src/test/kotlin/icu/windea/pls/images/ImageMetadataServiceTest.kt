@@ -2,8 +2,10 @@ package icu.windea.pls.images
 
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import icu.windea.pls.core.util.io.deleteQuietly
 import icu.windea.pls.core.util.io.toPath
 import icu.windea.pls.test.ChronicleTestScope
+import org.junit.After
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -13,15 +15,24 @@ import java.nio.file.Path
 
 /**
  * @see ImageMetadataService
+ * @see ImageMetadataReader
  */
 @RunWith(JUnit4::class)
 class ImageMetadataServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     override fun getTestDataPath() = "src/test/testData"
 
+    private val invalidImagePath = Path.of("build", "tmp", "image-metadata-invalid.png")
+
     @Before
     fun doSetUp() {
         // 注册内置的 DDS/TGA ImageIO SPI，确保测试不依赖插件启动生命周期
         ImageContext.init()
+        invalidImagePath.deleteQuietly()
+    }
+
+    @After
+    fun doTearDown() {
+        invalidImagePath.deleteQuietly()
     }
 
     @Test
@@ -76,7 +87,7 @@ class ImageMetadataServiceTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun getMetadataOrNull_invalidImage_test() {
-        val path = Path.of("build", "tmp", "image-metadata-invalid.png")
+        val path = invalidImagePath
         path.toFile().parentFile.mkdirs()
         path.toFile().writeText("not an image")
         Assert.assertNull(ImageMetadataService.getInstance().getMetadataOrNull(path))

@@ -37,6 +37,7 @@
     <codeInjector implementation="icu.windea.pls.inject.injectors.fix.InjectLanguageActionCodeInjector"/>
     <codeInjector implementation="icu.windea.pls.inject.injectors.fix.WithAttributesPresentationCodeInjector"/>
     <codeInjector implementation="icu.windea.pls.inject.injectors.fix.IdentifierHighlightingComputerCodeInjector"/>
+    <codeInjector implementation="icu.windea.pls.inject.injectors.fix.BrowserLauncherApplessCodeInjector"/>
 
     <!-- Code injectors to optimize memory -->
     <codeInjector implementation="icu.windea.pls.inject.injectors.opt.OptimizedFieldCodeInjectors$BasePresentation"/>
@@ -63,8 +64,6 @@
     <codeInjector implementation="icu.windea.pls.inject.injectors.opt.ParadoxScriptPsiCodeInjectors$ForInlineMathParameter"/>
     <codeInjector implementation="icu.windea.pls.inject.injectors.opt.ParadoxLocalisationPsiCodeInjectors$ForLocale"/>
     <codeInjector implementation="icu.windea.pls.inject.injectors.opt.ParadoxLocalisationPsiCodeInjectors$ForProperty"/>
-    <codeInjector implementation="icu.windea.pls.inject.injectors.opt.ParadoxLocalisationPsiCodeInjectors$ForPropertyKey"/>
-    <codeInjector implementation="icu.windea.pls.inject.injectors.opt.ParadoxLocalisationPsiCodeInjectors$ForPropertyValue"/>
     <codeInjector implementation="icu.windea.pls.inject.injectors.opt.ParadoxLocalisationPsiCodeInjectors$ForParameter"/>
     <codeInjector implementation="icu.windea.pls.inject.injectors.opt.ParadoxLocalisationPsiCodeInjectors$ForIcon"/>
     <codeInjector implementation="icu.windea.pls.inject.injectors.opt.ParadoxLocalisationPsiCodeInjectors$ForTextFormat"/>

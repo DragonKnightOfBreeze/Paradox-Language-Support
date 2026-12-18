@@ -1,0 +1,36 @@
+l_simp_chinese:
+ # === Group 1: Contiguous Prefix Aggregation & Neighbor Window ===
+ emp_intro:0 "帝国军事委员会简报"
+ emp_reikland_muster:0 "集结瑞克领战旗"
+ emp_reikland_muster_desc:0 "依据$emp_imperial_decree_term|Y$，[Root.GetName]沿瑞克河征召州郡常备军。"
+ emp_sigmar_cathedral:0 "阿尔道夫要塞大教堂"
+ emp_sigmar_cathedral_tt:0 "§Y警告§!：阿尔道夫的钟楼以£army_experience£$COUNT|G$的意志激励[Root.GetName]守军抵御混沌进犯。"
+ emp_electoral_effects:0 "提升选帝侯卫队动员速度并巩固瑞克领补给线。"
+ emp_electoral_warning:0 "帝国元帅紧急统帅权尚未获批。"
+
+ # === Group 2: Dotted Namespaces & Cascade Parameter / Scripted Variable Resolution ===
+ old_world.1.t:0 "来自$old_world_relay_hop1|G$的急报"
+ old_world.1.d:0 "努恩蒸汽铸造厂依据£command_power£$emp_imperial_decree_term$向[From.GetNameDef]交付$@reikland_cannon_quota$门野战重炮，并附带$UNRESOLVED_RUNTIME$。"
+ old_world.1.a:0 "颁布火炮特许令。"
+ old_world.1.b:0 "派遣$old_world_envoy_title$前往[Root.GetName]巡察。"
+ old_world.2.t:0 "旧世界各地升起战旗"
+ old_world.2.d:0 "传令官从阿尔道夫策马驰往基斯里夫，沿山口防线追踪$old_world_cycle_a$与$old_world_self_loop$动向。"
+ old_world.2.a:0 "死守山口防线。"
+
+ # === Group 3: Multi-Type Interleaving & Heterogeneous Prefixes ===
+ trait_elector_statesman:0 "选帝侯政治家"
+ idea_nuln_artillery_foundry:0 "努恩帝国炮术学院"
+ decision_fortify_helmgart:0 "加固海姆加特山口"
+ char_balthasar_gelt:0 "巴尔萨泽·盖尔特"
+ tech_steam_tank:0 "帝国蒸汽坦克"
+ kislev_ice_guard_alert:0 "基斯里夫冰雪卫队报告：$COUNT|G$支战团正在驻守普拉格渡口。"
+ trait_elector_statesman_desc:0 "§L在诸位选帝侯之间周旋协调帝国政务，同时维持各行省征召军的严明军纪。§!"
+ decision_fortify_helmgart_desc:0 "加固灰山要道防御工事，抵御巴托尼亚袭扰与绿皮战帮。"
+
+ # === Group 4: Long Text, Escape Boundaries, Non-Processable & Memory Anchors ===
+ char_balthasar_gelt_desc:0 "帝国魔法学院大宗师兼阿尔道夫首席炼金术大师。"
+ idea_nuln_artillery_foundry_desc:0 "军械备注：面向[Root.GetName]严格执行\"黑火药配额清单\"。努恩首席铸炮师持续检验重型加农炮炮管、校准试验型地狱风暴火箭炮、沿瑞克河驳船囤积矮人锻造弹药、同步各位选帝侯行省的军火调拨清单，并在不中断阿尔道夫城防修筑工程的情况下核查帝国工程师学院图纸与边境哨所弹药储备，确保各前线要塞在漫长冬季围城战期间维持充足火力支援，同时向帝国军械委员会呈交季度军需核验报告。"
+ karaz_runesmith_ledger:0 "矮人账簿：\"卡拉兹阿卡拉克盟誓已钤印\"。\n第二行：请将加盖火漆的[Root.GetName]点验名册呈交帝国元帅府。"
+ reikland_icon_only_marker:0 "£command_power£$REIKLAND_GARRISON_COUNT$"
+ middenheim_diplomatic_note:0 "米登海姆伯爵已签署$emp_imperial_decree_term$并派遣白狼骑士团驰援。"
+ emp_outro:0 "帝国军报传输结束。"

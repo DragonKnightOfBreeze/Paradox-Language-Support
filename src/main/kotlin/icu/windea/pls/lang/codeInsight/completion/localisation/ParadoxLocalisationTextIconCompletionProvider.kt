@@ -12,7 +12,7 @@ import icu.windea.pls.lang.codeInsight.completion.ParadoxCompletionManager
 import icu.windea.pls.lang.codeInsight.completion.ParadoxCompletionProvider
 import icu.windea.pls.lang.isParameterized
 import icu.windea.pls.localisation.psi.ParadoxLocalisationElementTypes.*
-import icu.windea.pls.localisation.psi.ParadoxLocalisationTextFormat
+import icu.windea.pls.localisation.psi.ParadoxLocalisationTextIcon
 import icu.windea.pls.model.constraints.ParadoxGameTypeConstraint
 
 @ForGameTypeConstraint(ParadoxGameTypeConstraint.JominiBased)
@@ -20,7 +20,7 @@ class ParadoxLocalisationTextIconCompletionProvider : ParadoxCompletionProvider(
     val elementPattern get() = psiElement(TEXT_ICON_TOKEN)
 
     override fun addCompletions(parameters: CompletionParameters, context: ProcessingContext, result: CompletionResultSet) {
-        val element = parameters.position.parent?.castOrNull<ParadoxLocalisationTextFormat>() ?: return
+        val element = parameters.position.parent?.castOrNull<ParadoxLocalisationTextIcon>() ?: return
         if (element.text.isParameterized(conditionBlock = false)) return
 
         val globalContext = GlobalCompletionContext.create(element, parameters, context)

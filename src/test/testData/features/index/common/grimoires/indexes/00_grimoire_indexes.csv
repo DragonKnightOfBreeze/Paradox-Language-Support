@@ -1,0 +1,33 @@
+id;book;magic;tag
+
+# 百科全书
+
+# 风刃
+ew1;wind_blade;book_of_breeze;common
+# 风切
+ew2;wind_slash;book_of_breeze;common
+# 龙卷
+# ew3;tornado;book_of_breeze;rare
+
+# 爆裂之书
+
+# 火炎
+# ee1;flame;book_of_explosion;level_e
+# 火球
+# ee2;fireball;book_of_explosion;level_d
+# 爆裂魔法
+ee5;explosion;book_of_explosion;level_a
+
+# 波纹之书
+
+# 光枪
+sr2;shining_spear;book_of_ripples;attack
+# 治愈术
+sr5;healing;book_of_ripples;protection
+
+# 帷幕之书
+
+# 星降
+sc3;starfall;book_of_the_curtain;in_battle
+# 治愈术
+sc5;healing;book_of_the_curtain;of_serenity

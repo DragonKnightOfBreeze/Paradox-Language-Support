@@ -24,9 +24,6 @@
     <applicationConfigurable id="chronicle.integrations" parentId="chronicle" groupWeight="60"
                              bundle="messages.ChronicleBaseBundle" key="settings.integrations"
                              instance="icu.windea.pls.base.settings.ChronicleIntegrationSettingsConfigurable"/>
-    <applicationConfigurable id="chronicle.ai" parentId="chronicle" groupWeight="40"
-                             bundle="messages.ChronicleBaseBundle" key="settings.ai"
-                             instance="icu.windea.pls.base.settings.ChronicleAiSettingsConfigurable"/>
 
     <notificationGroup id="chronicle" displayType="BALLOON" isLogByDefault="true" bundle="messages.ChronicleBaseBundle" key="notificationGroup"/>
     <notificationGroup id="chronicle.settings" displayType="BALLOON" isLogByDefault="true" bundle="messages.ChronicleBaseBundle" key="notificationGroup.settings"/>

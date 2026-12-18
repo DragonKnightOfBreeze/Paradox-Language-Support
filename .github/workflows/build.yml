@@ -21,20 +21,24 @@ on:
       - "releases/**" # compatibility branches (e.g., IDE versions)
     paths:
       - ".github/workflows/build.yml"
+      - "buildSrc/**"
       - "cwt/**"
       - "gradle/**"
       - "src/**"
       - "build.gradle.kts"
       - "gradle.properties"
+      - "settings.gradle.kts"
   # Trigger the workflow on any pull request
   pull_request:
     paths:
       - ".github/workflows/build.yml"
+      - "buildSrc/**"
       - "cwt/**"
       - "gradle/**"
       - "src/**"
       - "build.gradle.kts"
       - "gradle.properties"
+      - "settings.gradle.kts"
   workflow_dispatch:
     inputs:
       run_benchmarks:
@@ -160,7 +164,7 @@ jobs:
 
       # Run tests
       - name: Run Tests
-        run: ./gradlew check -Dchronicle.test.include.remote=true
+        run: ./gradlew check -Dchronicle.test.include.local.env=false
 
       # Collect Tests Result of failed tests
       - name: Collect Tests Result

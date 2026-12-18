@@ -13,5 +13,5 @@
 - [x] `icu.windea.pls.localisation.editor.ParadoxLocalisationTextSyntaxHighlighter`
 - [x] `icu.windea.pls.localisation.codeInsight.editorActions.ParadoxLocalisationQuoteHandler`
 - [x] `icu.windea.pls.localisation.codeInsight.highlighting.ParadoxLocalisationBraceMatcher`
-- [x] `icu.windea.pls.localisation.annotator.ParadoxLocalisationSyntaxAnnotator`
-- [x] `icu.windea.pls.localisation.annotator.ParadoxLocalisationSyntaxAnnotatorTest`
+- [x] `icu.windea.pls.localisation.codeInsight.ParadoxLocalisationSyntaxAnnotator`
+- [x] `icu.windea.pls.localisation.codeInsight.ParadoxLocalisationSyntaxAnnotatorTest`

@@ -74,7 +74,7 @@ private class MarkdownInlineCodeDeclarationUsage(
     override val range: TextRange
         get() = usageRange
 
-    override val modelUpdater: ModifiableRenameUsage.ModelUpdater
+    override val modelUpdater: ModelUpdater
         get() = MarkdownInlineCodeDeclarationModelUpdater
 
     override fun equals(other: Any?): Boolean {
@@ -86,10 +86,10 @@ private class MarkdownInlineCodeDeclarationUsage(
     }
 }
 
-private object MarkdownInlineCodeDeclarationModelUpdater : ModifiableRenameUsage.ModelUpdater {
-    override fun prepareModelUpdate(usage: ModifiableRenameUsage): ModifiableRenameUsage.ModelUpdate? {
+private object MarkdownInlineCodeDeclarationModelUpdater : ModelUpdater {
+    override fun prepareModelUpdate(usage: ModifiableRenameUsage): ModelUpdate? {
         val element = (usage as? MarkdownInlineCodeDeclarationUsage)?.element ?: return null
-        return object : ModifiableRenameUsage.ModelUpdate {
+        return object : ModelUpdate {
             @Suppress("UsePropertyAccessSyntax")
             override fun updateModel(newName: String) {
                 val namedElement = element as? PsiNamedElement ?: return

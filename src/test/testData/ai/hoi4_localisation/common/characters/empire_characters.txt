@@ -1,0 +1,9 @@
+characters = {
+    char_balthasar_gelt = {
+        portraits = {
+            civilian = {
+                large = "GFX_portrait_emp_balthasar_gelt"
+            }
+        }
+    }
+}

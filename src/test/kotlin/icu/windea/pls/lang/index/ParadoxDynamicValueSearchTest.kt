@@ -63,52 +63,95 @@ class ParadoxDynamicValueSearchTest : BasePlatformTestCase(), ChronicleTestScope
         val selector = ParadoxDynamicValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
         val results = ParadoxDynamicValueSearch.search(null, "grimoire_tag", selector).findAll()
 
-        val magicNames = results.map { it.name }.toSet()
-        assertNotEmpty(magicNames)
+        val names = results.map { it.name }.toSet()
+        assertNotEmpty(names)
 
         val expected = setOf(
-            "spell",
-            "spell_special",
+            "elemental_art",
             "spirit_art",
+            "advanced",
+            "thematic",
+            "narrative",
         )
-        Assert.assertEquals(expected, magicNames)
+        Assert.assertEquals(expected, names)
     }
 
     @Test
-    fun testGrimoires_FromColumn() {
-        configureMarkedFile("features/index/common/grimoire_tocs/00_grimoire_tocs.csv")
+    fun testGrimoireMagics_InDefinition() {
+        configureMarkedFile("features/index/common/grimoires/magics/00_grimoire_magics.txt")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val selector = ParadoxDynamicValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val results = ParadoxDynamicValueSearch.search("arms_processed", "magic_tag", selector).findAll()
+        val results = ParadoxDynamicValueSearch.search("attribute_thrust", "grimoire_magic_tag", selector).findAll()
 
         Assert.assertEquals(1, results.size)
-        Assert.assertEquals("arms_processed", results.single().name)
-        Assert.assertEquals("magic_tag", results.single().type)
+        Assert.assertEquals("attribute_thrust", results.single().name)
+        Assert.assertEquals("grimoire_magic_tag", results.single().type)
     }
 
     @Test
-    fun testGrimoires_FromColumn_FindAll() {
-        configureMarkedFile("features/index/common/grimoire_tocs/00_grimoire_tocs.csv")
+    fun testGrimoireMagics_InDefinition_FindAll() {
+        configureMarkedFile("features/index/common/grimoires/magics/00_grimoire_magics.txt")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val selector = ParadoxDynamicValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val results = ParadoxDynamicValueSearch.search(null, "magic_tag", selector).findAll()
+        val results = ParadoxDynamicValueSearch.search(null, "grimoire_magic_tag", selector).findAll()
 
-        val magicNames = results.map { it.name }.toSet()
-        assertNotEmpty(magicNames)
+        val names = results.map { it.name }.toSet()
+        assertNotEmpty(names)
 
         val expected = setOf(
-            "elemental",
-            "elemental_protection",
-            "arms_processed",
-            "shining",
-            "shining_protection",
-            "shining_special",
+            "elemental_art",
+            "spirit_art",
+            "attribute_slash",
+            "attribute_thrust",
+            "attribute_strike",
+            "attribute_fire",
+            "attribute_light",
+            "type_attack",
+            "type_heal",
+            "type_protection",
         )
-        Assert.assertEquals(expected, magicNames)
+        Assert.assertEquals(expected, names)
+    }
+
+    @Test
+    fun testGrimoireIndexes_FromColumn() {
+        configureMarkedFile("features/index/common/grimoires/indexes/00_grimoire_indexes.csv")
+
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val selector = ParadoxDynamicValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
+        val results = ParadoxDynamicValueSearch.search("protection", "grimoire_index_tag", selector).findAll()
+
+        Assert.assertEquals(1, results.size)
+        Assert.assertEquals("protection", results.single().name)
+        Assert.assertEquals("grimoire_index_tag", results.single().type)
+    }
+
+    @Test
+    fun testGrimoireIndexes_FromColumn_FindAll() {
+        configureMarkedFile("features/index/common/grimoires/indexes/00_grimoire_indexes.csv")
+
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val selector = ParadoxDynamicValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
+        val results = ParadoxDynamicValueSearch.search(null, "grimoire_index_tag", selector).findAll()
+
+        val names = results.map { it.name }.toSet()
+        assertNotEmpty(names)
+
+        val expected = setOf(
+            "common",
+            "level_a",
+            "attack",
+            "protection",
+            "in_battle",
+            "of_serenity",
+        )
+        Assert.assertEquals(expected, names)
     }
 
     // endregion

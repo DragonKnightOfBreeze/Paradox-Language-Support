@@ -10,7 +10,6 @@ import icu.windea.pls.model.ParadoxGameType
 /**
  * 本地化语言区域的存根。
  */
-@Suppress("UnstableApiUsage")
 sealed interface ParadoxLocalisationLocaleStub : ParadoxLocaleAwareStub<ParadoxLocalisationLocale> {
     override fun getParentStub(): ParadoxLocalisationPropertyListStub?
 
@@ -23,7 +22,7 @@ sealed interface ParadoxLocalisationLocaleStub : ParadoxLocaleAwareStub<ParadoxL
         override fun getParentStub() = super.getParentStub() as? ParadoxLocalisationPropertyListStub
 
         override fun toString(): String {
-            return "ParadoxLocalisationPropertyListStub(locale=$locale, gameType=$gameType)"
+            return "ParadoxLocalisationLocaleStub(locale=$locale, gameType=$gameType)"
         }
     }
 

@@ -41,10 +41,10 @@ import icu.windea.pls.lang.search.util.contextSensitive
 import icu.windea.pls.lang.search.util.preferLocale
 import icu.windea.pls.lang.search.util.withFileExtensions
 import icu.windea.pls.lang.search.util.withSearchScopeType
+import icu.windea.pls.lang.text.ParadoxTextValidator
 import icu.windea.pls.lang.util.ParadoxInlineScriptManager
 import icu.windea.pls.lang.util.ParadoxLocaleManager
 import icu.windea.pls.lang.util.ParadoxModifierManager
-import icu.windea.pls.lang.util.ParadoxNameValidators
 import icu.windea.pls.lang.util.ParadoxParameterManager
 import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
 import icu.windea.pls.model.ParadoxLocalisationType
@@ -59,7 +59,7 @@ object ParadoxExpressionCompletionManager {
         if (configExpression.expressionString.isEmpty()) return
         // 要求匹配作用域
         val nextScopeMatched = isNextScopeMatched(context)
-        if (!nextScopeMatched && !ChronicleSettings.getInstance().state.completion.completeOnlyScopeIsMatched) return
+        if (!nextScopeMatched && ChronicleSettings.getInstance().state.completion.completeOnlyScopeIsMatched) return
         val context = context.copy(scopeMatched = nextScopeMatched)
         ParadoxExpressionService.completeScriptExpression(context, result)
     }
@@ -153,7 +153,7 @@ object ParadoxExpressionCompletionManager {
         val config = context.config ?: return
 
         // 优化：如果已经输入的关键词不是合法的本地化的名字，不要尝试进行本地化的代码补全
-        if (context.keyword.isNotEmpty() && !ParadoxNameValidators.checkLocalisationName(context.keyword)) return
+        if (context.keyword.isNotEmpty() && !ParadoxTextValidator.localisationName(context.keyword)) return
 
         // 本地化的提示结果可能有上千条，因此这里改为先按照输入的关键字过滤结果，关键字变更时重新提示
         result.restartCompletionOnPrefixChange(StandardPatterns.string().shorterThan(context.keyword.length))

@@ -24,7 +24,8 @@ abstract class ParadoxComplexExpressionTest : BasePlatformTestCase(), ChronicleT
         return ParadoxComplexExpressionDslRenderer.render(this)
     }
 
-    protected fun ParadoxComplexExpressionNode.renderAndPrintln() {
+    protected fun ParadoxComplexExpressionNode.renderAndPrintln(enabled: Boolean = false) {
+        if (!enabled) return
         println(ParadoxComplexExpressionDslRenderer.render(this))
     }
 }

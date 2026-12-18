@@ -16,6 +16,8 @@ import icu.windea.pls.core.util.cache.CacheBuilder
 import icu.windea.pls.core.util.createKey
 import icu.windea.pls.lang.definitionInfo
 import icu.windea.pls.lang.psi.ParadoxDefinitionElement
+import icu.windea.pls.model.presentation.ParadoxDefinitionPresentation
+import icu.windea.pls.model.presentation.ParadoxDefinitionPresentationBase
 
 /**
  * 支持符合以下条件的定义的数据：
@@ -24,7 +26,7 @@ import icu.windea.pls.lang.psi.ParadoxDefinitionElement
  */
 class ParadoxBaseDefinitionPresentationProvider : ParadoxDefinitionPresentationProvider {
     private val keyCache = CacheBuilder().build<Class<out ParadoxDefinitionPresentation>, Key<CachedValue<ParadoxDefinitionPresentation>>> {
-        val shortKey = it.name.removePrefix("icu.windea.pls.ep.presentation.")
+        val shortKey = it.name.removePrefix("icu.windea.pls.model.presentation.")
         createKey("cached.paradox.definition.presentation:$shortKey")
     }
 

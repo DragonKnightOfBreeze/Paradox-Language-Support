@@ -14,7 +14,7 @@ object ParadoxMarkerManager {
     private val markerPairsL2R = matchedMarkers.chunked(2).associate { it.first() to it.last() }
     private val markerPairs = matchedMarkers.chunked(2).flatMap { listOf(it, it.reversed()) }.associate { it.first() to it.last() }
 
-    fun isLeftMaker(marker: Char, expression: ParadoxComplexExpression? = null): Boolean {
+    fun isLeftMarker(marker: Char, expression: ParadoxComplexExpression? = null): Boolean {
         return when (expression) {
             null -> marker in "([{<"
             is ParadoxScopeFieldExpression, is ParadoxValueFieldExpression, is ParadoxVariableFieldExpression -> marker in "("
@@ -24,7 +24,7 @@ object ParadoxMarkerManager {
         }
     }
 
-    fun isLeftOrRightMaker(marker: Char, expression: ParadoxComplexExpression? = null): Boolean {
+    fun isLeftOrRightMarker(marker: Char, expression: ParadoxComplexExpression? = null): Boolean {
         return when (expression) {
             null -> marker in "()[]{}<>"
             is ParadoxScopeFieldExpression, is ParadoxValueFieldExpression, is ParadoxVariableFieldExpression -> marker in "()"

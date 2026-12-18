@@ -391,16 +391,13 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
     // region Grimoires
 
     @Test
-    fun testGrimoires_FromColumn() {
-        markFileInfo(gameType, "common/grimoires/00_grimoires.txt")
-        myFixture.configureByFile("features/index/common/grimoires/00_grimoires.txt")
-
-        markFileInfo(gameType, "common/grimoire_tocs/00_grimoire_tocs.csv")
-        myFixture.configureByFile("features/index/common/grimoire_tocs/00_grimoire_tocs.csv")
+    fun testGrimoireIndexes_FromColumn() {
+        markFileInfo(gameType, "common/grimoires/indexes/00_grimoire_indexes.csv")
+        myFixture.configureByFile("features/index/common/grimoires/indexes/00_grimoire_indexes.csv")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
-        val key = ChronicleIndexUtil.createTypeKey("magic_name")
+        val key = ChronicleIndexUtil.createTypeKey("grimoire_index_id")
         val scope = GlobalSearchScope.projectScope(project)
         val results = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.ComplexEnumValue, key, scope).flatten()
 
@@ -408,16 +405,13 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
         assertNotEmpty(magicNames)
 
         val expected = setOf(
-            "wind_blade",
-            "tornado",
-            "protective_wind",
-            "auther_saber",
-            "lunar_blade",
-            "streaming_stream",
-            "attacking_wind",
-            "shining_spear",
-            "inner_fire",
-            "dragon_dance_at_dusk",
+            "ew1",
+            "ew2",
+            "ee5",
+            "sc3",
+            "sc5",
+            "sr2",
+            "sr5",
         )
         Assert.assertEquals(expected.sorted(), magicNames.sorted())
     }

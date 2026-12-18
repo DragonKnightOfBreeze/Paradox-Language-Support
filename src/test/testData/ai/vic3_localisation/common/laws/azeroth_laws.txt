@@ -1,0 +1,3 @@
+law_kirin_tor_charter = {
+    progressiveness = 50
+}

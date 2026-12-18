@@ -1,6 +1,7 @@
 package icu.windea.pls.integrations
 
 import icu.windea.pls.core.util.io.deleteQuietly
+import org.junit.After
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -24,6 +25,11 @@ class ExternalToolDownloadServiceTest {
     fun setUp() {
         root.deleteQuietly(recursive = true)
         root.createDirectories()
+    }
+
+    @After
+    fun tearDown() {
+        root.deleteQuietly(recursive = true)
     }
 
     @Test

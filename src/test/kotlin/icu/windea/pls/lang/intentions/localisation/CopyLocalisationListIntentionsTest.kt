@@ -28,29 +28,45 @@ class CopyLocalisationListIntentionsTest : BasePlatformTestCase(), ChronicleTest
         assertEquals(text, contents)
     }
 
+    private fun configureSampleFile() {
+        myFixture.configureByText(
+            "test.yml",
+            """
+            # Comment
+            <caret>l_english:
+             # Comment
+             KEY:0 "Some text."
+             OTHER_KEY:0 "Some other text."
+            """.trimIndent(),
+        )
+    }
+
     @Test
-    fun testSimple() {
-        myFixture.configureByText("test.yml", """
-# Comment
-<caret>l_english:
- # Comment
- KEY:0 "Some text."
- OTHER_KEY:0 "Some other text."
-        """.trimIndent())
+    fun copyWithLocale() {
+        configureSampleFile()
 
         myFixture.launchAction(ChronicleIntentionBundle.message("intention.copyLocalisationListWithLocale"))
-        checkClipboard("""
-l_english:
- # Comment
- KEY:0 "Some text."
- OTHER_KEY:0 "Some other text."
-        """.trimIndent())
+        checkClipboard(
+            """
+            l_english:
+             # Comment
+             KEY:0 "Some text."
+             OTHER_KEY:0 "Some other text."
+            """.trimIndent(),
+        )
+    }
+
+    @Test
+    fun copyWithoutLocale() {
+        configureSampleFile()
 
         myFixture.launchAction(ChronicleIntentionBundle.message("intention.copyLocalisationListWithoutLocale"))
-        checkClipboard("""
-# Comment
-KEY:0 "Some text."
-OTHER_KEY:0 "Some other text."
-        """.trimIndent())
+        checkClipboard(
+            """
+            # Comment
+            KEY:0 "Some text."
+            OTHER_KEY:0 "Some other text."
+            """.trimIndent(),
+        )
     }
 }
