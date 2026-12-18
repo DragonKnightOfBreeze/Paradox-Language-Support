@@ -11,10 +11,11 @@ import icu.windea.pls.core.highlighting.TokenHighlightsBuilder
 import icu.windea.pls.csv.lexer.ParadoxCsvLexerFactory
 import icu.windea.pls.csv.psi.ParadoxCsvElementTypes.*
 
-// NOTE 3.1.1 直接实现 SyntaxHighlighter 并通过静态 optimized() 映射查表（避免 when 线性分支与 SyntaxHighlighterBase.pack 分配），参见 documents/notes/adr/syntax-highlighter-optimization-v3.1.1.md
+// NOTE 3.1.1 改为通过从 `TokenHighlightsBuilder` 构建得到的不可变静态映射查表，避免 when 线性分支与 SyntaxHighlighterBase.pack 分配。
+//  - 参见：`documents/notes/adr/syntax-highlighter-optimization-v3.1.1.md`
 
 /**
- * 提供基础的代码高亮。
+ * 提供 CSV 文件的基础语法高亮。
  */
 class ParadoxCsvSyntaxHighlighter(
     private val project: Project?
