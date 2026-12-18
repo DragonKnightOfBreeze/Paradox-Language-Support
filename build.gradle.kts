@@ -203,7 +203,7 @@ dependencies {
     testCompileOnly("gg.jte:jte-kotlin:3.2.4")
 
     // pebble - https://github.com/PebbleTemplates/pebble
-    testImplementation("io.pebbletemplates:pebble:4.2.0") {
+    testImplementation("io.pebbletemplates:pebble:4.2.1") {
         exclude(group = "org.slf4j", module = "slf4j-api")
     }
 }
