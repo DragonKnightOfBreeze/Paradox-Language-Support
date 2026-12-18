@@ -180,7 +180,7 @@ dependencies {
     // Provided by IntelliJ Platform (1.11.0) at runtime
     compileOnly("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
 
-    compileOnly("com.google.errorprone:error_prone_annotations:2.52.0")
+    compileOnly("com.google.errorprone:error_prone_annotations:2.54.0")
     compileOnly("org.jspecify:jspecify:1.0.1")
     compileOnly("org.slf4j:slf4j-api:2.0.20")
     compileOnly("org.jetbrains:annotations:26.1.0")
