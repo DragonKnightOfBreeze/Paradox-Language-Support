@@ -189,7 +189,7 @@ dependencies {
 
     // Some dependencies are provided by IntelliJ Platform at runtime, but benchmarks run outside the IDE, so need them explicitly
     jmh(kotlin("stdlib"))
-    jmh("com.google.guava:guava:33.7.2-jre")
+    jmh("com.google.guava:guava:33.8.0-jre")
     jmh("it.unimi.dsi:fastutil:8.5.19")
 
     // Rereference only
