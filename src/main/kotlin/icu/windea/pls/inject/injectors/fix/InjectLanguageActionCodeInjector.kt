@@ -15,6 +15,7 @@ import icu.windea.pls.script.psi.ParadoxScriptFile
 class InjectLanguageActionCodeInjector : CodeInjectorBase() {
     // https://youtrack.jetbrains.com/issue/IJPL-226489/Unable-to-disable-inject-language-action-in-language-injector-Eps
     // https://github.com/JetBrains/intellij-community/pull/3366
+    // NOTE 3.1.1 [compatibility] Was fixed after IDEA 2026.3.2, around 2026-12-22
 
     // see: org.intellij.plugins.intelliLang.inject.InjectLanguageAction
     // see: org.intellij.plugins.intelliLang.inject.InjectLanguageAction#findInjectionHost
