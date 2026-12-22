@@ -28,7 +28,7 @@
 - [ ] `icu.windea.pls.model.data.ParadoxData`
 - [ ] `icu.windea.pls.model.data.ParadoxDataSource`
 - [ ] `icu.windea.pls.model.lang.ParadoxDataFactory`
-- [ ] `icu.windea.pls.model.lang.ParadoxDataImpls.kt` - 一组预定义且按需提供的模型实现
+- [ ] `icu.windea.pls.model.lang.ParadoxDataPresets.kt` - 一组预定义且按需提供的模型实现
 
 早期补充思路（原 `api-refactors` 主题，供收敛参考）：
 

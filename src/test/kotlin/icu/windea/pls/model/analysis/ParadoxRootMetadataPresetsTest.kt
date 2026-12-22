@@ -21,9 +21,9 @@ import kotlin.io.path.createDirectories
  * @see ParadoxMetadataJsonBasedModMetadata
  */
 @RunWith(Enclosed::class)
-class ParadoxRootMetadataImplsTest {
+class ParadoxRootMetadataPresetsTest {
     class UnitTests {
-        private val root = Path.of("build", "tmp", "root-metadata-impls-test").toAbsolutePath().normalize()
+        private val root = Path.of("build", "tmp", "root-metadata-presets-test").toAbsolutePath().normalize()
 
         @Before
         fun doSetUp() {

@@ -23,4 +23,4 @@
 - [x] `icu.windea.pls.model.data.annotated.ParadoxAnnotatedData`
 - [x] `icu.windea.pls.model.data.annotated.ParadoxAnnotatedLevel`
 - [x] `icu.windea.pls.model.lang.annotated.ParadoxAnnotatedDataFactory`
-- [x] `icu.windea.pls.model.data.annotated.ParadoxAnnotatedDataImpls.kt` - 一组预定义的模型实现
+- [x] `icu.windea.pls.model.data.annotated.ParadoxAnnotatedDataPresets.kt` - 一组预定义的模型实现
