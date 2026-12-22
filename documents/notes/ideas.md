@@ -855,10 +855,10 @@
 ## 2026-11-30
 
 - [ ] 3.1.0+ 将大多数插件设置的实现方式改为 `SerializablePersistentStateComponent` + kotlinx-serialization `@Serializable data class`，并提供设置迁移器
-- [x] 3.1.0+ 将大多数 kt 文件名中的 `Impls` 改为 `Presets`（预设）
-- [ ] 3.1.0+ 提示词的进一步改进（目前仅限本地化的翻译和润色）
-- [ ] 3.1.0+ 改进：让快速文档中的规则来源（如 `Built-in`）可点击导航
-- [x] 3.1.1 遗留问题：无法从快速文档中的链接正确打开 Steam 客户端（通过注入 `BrowserLauncherAppless.browse(URI, WebBrowser?, Project?)` 并协同重构 `SpecialUrlServiceImpl` 解决，参见：[维护者笔记](solutions/steam-custom-protocol-browser-launcher-injection.md)）
+- [x] 3.1.2 将大多数 kt 文件名中的 `Impls` 改为 `Presets`（预设）
+- [x] 3.1.1 提示词的进一步改进（目前仅限本地化的翻译和润色）
+- [x] 3.1.1 遗留问题：无法从快速文档中的链接正确打开 Steam 客户端（通过注入 `BrowserLauncherAppless.browse(URI, WebBrowser?, Project?)` 并协同重构 `SpecialUrlServiceImpl` 解决
+  - 参见：[solutions/steam-custom-protocol-browser-launcher-injection.md](solutions/steam-custom-protocol-browser-launcher-injection.md)
 
 ## 2026-12-04
 
@@ -869,3 +869,20 @@
 
 - [ ] 3.1.1+ P3 重构 `ParadoxRootInfo`，让 `ParadoxRootInfo.Injected` 可选传入 `name` 和 `version`，并在相关测试（目前应当仅涉及AI数据集测试）补充相关断言。
 - [ ] 3.1.1+ P2 重构 `ParadoxExpressionService` 中涉及引号处理的通用方法，如 `getExpressionOffset`，评估重构方案，以妥善处理表达式中存在 `\"` 等转义引号的场景。
+
+## 2026-12-18
+
+- [ ] 3.3.x 改进：让快速文档中的规则来源（如 `Built-in`）可点击导航
+- [ ] 3.1.x 整理维护者文档中的资源文件（`documents/notes/assets/`，堆栈/线程转储/图片等）
+  - 评估应集中放到何处
+  - 重新评估文件命名和归类的子目录
+- [ ] 3.1.x 整理和补充工具脚本（`scripts/`）
+  - 更加妥善的分类（例如，原本位于根目录中的那些审计脚本，可能应考虑移到子目录 `audit` 中）
+  - 适当补充一些工具脚本（例如，检测空目录）
+- [ ] 3.1.x 继续完善 GitHub 工作流
+  - 将 Release Notes 中给出的 roadmap 链接，替换为（或者额外给出）对应版本的 roadmap 链接。
+  - 由于正式发布前必须经过PR，PR本身就会经过 build CI，正式发布时经过的 build CI 应当是不必要的，移除后可以加快发布流程。
+- [ ] 3.1.x 明确写作指南
+  - 需要先行探讨
+- [ ] 3.1.x 明确注释、文档、提交信息的风格、格式和哲学
+  - 需要先行探讨
