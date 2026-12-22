@@ -6,6 +6,10 @@
 - [ ] 分析与优化构建索引时的性能和内存占用 / Analyze and optimize performance and memory during indexing
 - [ ] 分析与优化完成项目分析后的性能和内存占用 / Analyze and optimize performance and memory after finishing project analysis
 
+## 3.1.2
+
+
+
 ## 3.1.1 - 2026-12-18
 
 - [x] 重构 AI 模块并移除 `LangChain4J` 依赖：改用基于 JDK `HttpClient` 与 Kotlin 协程的轻量客户端（显著瘦身插件包体积），采用 `Protocol -> Provider -> Model` 三层提供商体系（支持主流官方、聚合中转站与本地 Ollama 预设、模型拉取与快速选型、思考能力识别与安全最低思考等级控制）、独立可控上下文注入（参数/封装变量级联、游戏概念双路径解析与跨语言防目标语泄露）、静态英文提示词与按需脱敏审计基础设施，并完善设置持久化与分块默认阈值 / Refactor the AI module and remove `LangChain4J` dependencies: switch to a lightweight client built on JDK `HttpClient` and Kotlin coroutines (significantly slimming the plugin package), adopt a three-layer `Protocol -> Provider -> Model` system (with official/aggregator/Ollama presets, model fetching and fast selection, thinking capability detection, and safe lowest-thinking-level control), independent controllable context injection (cascading parameter/scripted-variable resolution, dual-path game concepts, and target-locale leak prevention), static English prompts, and opt-in redacted audit infrastructure, while refining settings persistence and chunking defaults
