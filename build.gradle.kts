@@ -200,7 +200,7 @@ dependencies {
 
     // jte - https://github.com/casid/jte
     testImplementation("gg.jte:jte:3.2.5")
-    testCompileOnly("gg.jte:jte-kotlin:3.2.4")
+    testCompileOnly("gg.jte:jte-kotlin:3.2.5")
 
     // pebble - https://github.com/PebbleTemplates/pebble
     testImplementation("io.pebbletemplates:pebble:4.2.1") {
