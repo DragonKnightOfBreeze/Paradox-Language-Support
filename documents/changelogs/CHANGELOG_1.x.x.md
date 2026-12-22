@@ -1,4 +1,4 @@
-# Changelog 1.X.X
+# Changelog 1.x.x
 
 ## 1.4.2 - 2025-06-05
 

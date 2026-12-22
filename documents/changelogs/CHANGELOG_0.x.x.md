@@ -1,4 +1,4 @@
-# Changelog 0.X.X
+# Changelog 0.x.x
 
 ## 0.10.3
 
