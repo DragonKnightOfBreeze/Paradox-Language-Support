@@ -145,7 +145,9 @@
 - 组件与策略：`icu.windea.pls.core` 中提供了许多有用的组件与策略，以及对应的服务和扩展方法。诸如 `AntMatcher` `QuotePattern` `ProcessExecutor`。
 - 工具：`icu.windea.pls.core.util` 中提供了许多有用的工具、服务和扩展方法。诸如 `Keys.kt` `KeyAccessors.kt` `Caches.kt` `SoftValue` `RecursionGuard`。
 
-## 代码格式（语法文件）
+## 代码格式
+
+### 语法文件
 
 对于 `flex` 文件：
 

@@ -3,6 +3,8 @@ name: changelog
 description: Draft and finalize bilingual changelogs in CHANGELOG.md and CHANGELOG_zh.md from commits, maintainer notes, and roadmaps since the previous release tag, covering both ## Unreleased drafts and finalized version headings. Use when updating changelogs, summarizing commits for a release, or preparing bilingual release notes.
 ---
 
+<!-- TODO [review] 3.1.2 SKILL 文档应作为使用指南，而非一并记载不明显的踩坑笔记、不重要的实现细节等；这些内容如需保留，应放到单独的“参考笔记”中。 -->
+<!-- TODO [review] 3.1.2 同样的，避免记录历史性更改，以及过度的实现细节。 -->
 # Paradox Chronicle Bilingual Changelog Workflow
 
 Follow this workflow to draft, update, or finalize `CHANGELOG.md` (English) and `CHANGELOG_zh.md` (Simplified Chinese) from repository history and maintainer records.

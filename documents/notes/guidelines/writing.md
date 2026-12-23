@@ -1,3 +1,4 @@
+<!-- TODO [review] 3.1.2 避免记录历史性更改，以及过度的实现细节。 -->
 # 写作规范
 
 > 本文档拆自 [开发规范](../guidelines.md)，作为文字载体、注释、提交信息、i18n 文案与双语更新日志的现行写作规范。
@@ -145,7 +146,7 @@ Ref: documents/notes/adr/writing-guidelines-and-bilingual-changelog-v3.1.2.md
 
 仓库根目录并行维护纯英文 [`CHANGELOG.md`](../../../CHANGELOG.md) 与纯中文 [`CHANGELOG_zh.md`](../../../CHANGELOG_zh.md) 两份更新日志，历史归档（`documents/changelogs/`）保持原样不回溯改写。
 
-- **语言分离与切换徽章**：两份文件顶部均放置与 `README.md` / `README_zh.md` 同款风格的 `#2f89d7` 引用式语言切换徽章；**彻底废除单行内 `中文 / English` 斜线混排**，以及旧版的 `[tag] [topic] 描述 / Description (issue) (commit) (contributor)` 与 `HIDDEN` 过滤规则。
+- **语言分离与切换徽章**：两份文件顶部均放置与 `README.md` / `README_zh.md` 同款风格的 `#2f89d7` 引用式语言切换徽章。
 - **双轨选材口径**：
   - **面向 Mod 开发者**：清晰准确地记录新特性、游戏与 IDE 兼容性适配、可感知的性能优化与缺陷修复。
   - **工程治理与内部演进**：对于测试体系、CI/工作流、构建管线或代码清理等改进，提炼对用户或贡献者有参考价值的简洁概括条目，不堆砌内部私有类名或琐碎实现细节。

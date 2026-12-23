@@ -1,3 +1,4 @@
+<!-- TODO [review] 3.1.2 避免记录历史性更改，以及过度的实现细节。 -->
 # 测试指南
 
 > 本文档拆自 [开发规范](../guidelines.md)，作为平台测试、集成测试与单元测试的现行活规范。
@@ -56,11 +57,11 @@
 - 对于脚本文件、本地化文件和 CSV 文件，需在 `doSetUp()` 中调用 `markIntegrationTest()`，以允许从文件名推断文件类型和游戏类型。
 - 部分功能测试会在测试数据目录下提供测试专用的 `.config/` 目录（如 `features/index/.config`、`features/inspections/.config`）。**规则文件必须放在 `.config/` 的特定子目录中**（如 `core/`、`stellaris/`），不得直接放在 `.config/` 根目录下。
 
-## 测试作用域（`icu.windea.pls.test.ChronicleTestScope`）
+## 测试作用域
 
 ### 概述
 
-对于平台测试，`ChronicleTestScope` 中提供了一组实用的作用域方法。其中一部分相对通用的方法用于处理 PSI 和 VFS 等，另一部分领域特定的方法则用于注入上下文信息、处理规则数据等。
+对于平台测试，`icu.windea.pls.test.ChronicleTestScope` 中提供了一组实用的作用域方法。其中一部分相对通用的方法用于处理 PSI 和 VFS 等，另一部分领域特定的方法则用于注入上下文信息、处理规则数据等。
 
 插件通过在运行时重载游戏类型以识别特定的游戏/模组文件，许多语义和语言功能也依赖于游戏/模组上下文以及规则数据。因此，进行相关的平台测试时，往往需要按需混入 `ChronicleTestScope`，以使其具备确定性。特别的，纯 CWT 语法测试，或是无上下文依赖于规则数据依赖的纯工具单元测试，通常无需混入。
 
@@ -153,6 +154,7 @@
 - 测试类位于 `icu.windea.pls.test.issues` 包下（如 `Issue430Test`、`Issue451Test`）。
 - 测试数据位于 `src/test/testData/issues/<number>/`（并非强制一一对应，视用例形态而定）。
 - 原则上，带有 `regression` 等回归性质标记的 GitHub Issue 均应补充回归测试并沉淀对应案卷。
+<!-- TODO [review] 3.1.2 作为次要的清理任务，历史已有回归测试需要批量回改 -->
 - **回归测试类的 KDoc 规范**（全中文编写，与 `features.XxxTest` 如 `SnippetMatchTest` 对齐；历史已有回归测试暂不批量回改）：
   - 首句：`<link> 的回归测试。`（例如 `[#430](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/430) 的回归测试。`）。
   - 正文：问题概述、原因分析与解决方案（段落或列表，按需标出关键代码位置）。
