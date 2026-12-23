@@ -12,10 +12,11 @@ Follow this SOP when preparing a pre-release, stable release, or hotfix for Para
 Verify version metadata and maintainer records before merging or tagging:
 
 - **`gradle.properties`**: verify `pluginVersion` (strip `-dev` for stable releases such as `3.1.0`, or keep `-dev` for pre-releases such as `3.1.0-dev`), `pluginSinceBuild`, `platformVersion`, and related properties.
-- **`CHANGELOG.md`**:
+- **`CHANGELOG.md` & `CHANGELOG_zh.md`**:
+  - Use the `changelog` skill (`.agents/skills/changelog/SKILL.md`) and follow `documents/notes/guidelines/writing.md` to draft or finalize single-language entries synchronously in `CHANGELOG.md` (English) and `CHANGELOG_zh.md` (Chinese).
   - Use heading `## <version> - YYYY-MM-DD` for a finalized stable release.
   - For pre-releases (e.g., `3.1.0-dev`), `buildSrc/.../ChangelogSupport.kt` strips the `-dev` suffix when matching headings (matching `## 3.1.0`) and falls back to `## Unreleased` if missing, so do not create a separate `## <version>-dev` heading.
-  - Mark finalized entries with `[x]` in the bilingual format (`- [x] 中文描述 / English description`) documented in `documents/notes/guidelines.md`. Keep in mind that `ChangelogSupport.kt` drops `- [ ]` items and any line containing `HIDDEN` (case-insensitive) from JetBrains Marketplace `changeNotes`, while preserving `- [x]` and `- [ ]` checkboxes in GitHub Release Notes.
+  - Mark finalized entries with `- [x] ` in both files without `中文 / English` slash-mixed lines, `###` grouping subheadings, or `HIDDEN` markers. `ChangelogSupport.kt` extracts both languages in "English first, Chinese second" order under bold lead-in lines (`**Update notes:**` and `**更新说明：**`), drops `- [ ] ` items from JetBrains Marketplace `changeNotes`, and preserves `- [x]` and `- [ ]` checkboxes in GitHub Release Notes.
 - **Roadmap**: update `documents/notes/roadmap/v<version>.md` (completion checkboxes, end date, status `已完成`) and `documents/notes/roadmap.md` (status, date range, summary).
 - **ADRs**: ensure major release decisions (e.g., license or baseline upgrades) are recorded under `documents/notes/adr/` and indexed in `documents/notes/adr.md`.
 
@@ -39,7 +40,7 @@ Locally, run only fast, deterministic checks through the built-in shell with `--
 
 - **Feature or minor releases**: develop on `dev/<version>-dev`, open a PR into `master`, and merge once CI checks pass.
 - **Hotfixes**: branch `dev/<version>` from `master`, land focused commits (code fix, regression test, changelog/roadmap update), open a PR into `master`, and merge.
-- **Stable release ordering**: commit and merge `gradle.properties` (without `-dev`), `CHANGELOG.md` (`## <version> - YYYY-MM-DD`), and `roadmap/` updates into `master` **before** dispatching `release-github.yml`. The workflow builds and tags that exact `master` commit, and `release.yml` later checks out that tag to run `publishPlugin`.
+- **Stable release ordering**: commit and merge `gradle.properties` (without `-dev`), `CHANGELOG.md` and `CHANGELOG_zh.md` (`## <version> - YYYY-MM-DD`), and `roadmap/` updates into `master` **before** dispatching `release-github.yml`. The workflow builds and tags that exact `master` commit, and `release.yml` later checks out that tag to run `publishPlugin`.
 - Do not rewrite or force-push `master`.
 
 ## 4. Decoupled GitHub and Marketplace Workflows
@@ -79,8 +80,8 @@ gh workflow run release-github.yml \
 Do **not** assume a fixed linear next version number (e.g., `3.1.0` might be followed by `3.1.1`, `3.2.0`, or an open pause).
 
 - **Immediate hygiene**:
-  - After a hotfix (e.g., `dev/3.0.7` merged to `master`), merge or fast-forward `master` back into any active `dev/*` branches so fixes, `CHANGELOG.md`, and `roadmap/` stay aligned.
-  - Ensure `CHANGELOG.md` keeps an `## Unreleased` section at the top for incoming changes.
+  - After a hotfix (e.g., `dev/3.0.7` merged to `master`), merge or fast-forward `master` back into any active `dev/*` branches so fixes, `CHANGELOG.md`, `CHANGELOG_zh.md`, and `roadmap/` stay aligned.
+  - Ensure both `CHANGELOG.md` and `CHANGELOG_zh.md` keep an `## Unreleased` section at the top for incoming changes.
 - **Optional next-cycle setup** (only after the maintainer confirms the next target version `<next>`):
   1. Cut or fast-forward `dev/<next>-dev` from `master` if not already active.
   2. Bump `pluginVersion` in `gradle.properties` to `<next>-dev`.
