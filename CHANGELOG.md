@@ -11,6 +11,11 @@
 
 ## 3.1.2
 
+- [x] Split writing conventions into `documents/notes/guidelines/writing.md`, adopt Conventional Commits by default, and align `AGENTS.md`, `testing.md`, and `issue-triage` guidance
+- [x] Split `CHANGELOG.md` and `CHANGELOG_zh.md` into separate single-language files with a bilingual release-notes pipeline and a dedicated `changelog` skill
+- [x] Streamline project skills under `.agents/skills/` and move detailed reference tables into `references/` subdirectories
+- [x] Standardize KDoc on historical `Issue<N>Test` regression tests to Simplified Chinese
+
 ## 3.1.1 - 2026-12-18
 
 - [x] Refactor the AI module and remove `LangChain4J` dependencies: switch to a lightweight client built on JDK `HttpClient` and Kotlin coroutines (significantly slimming the plugin package), adopt a three-layer `Protocol -> Provider -> Model` system (with official/aggregator/Ollama presets, model fetching and fast selection, thinking capability detection, and safe lowest-thinking-level control), independent controllable context injection (cascading parameter/scripted-variable resolution, dual-path game concepts, and target-locale leak prevention), static English prompts, and opt-in redacted audit infrastructure, while refining settings persistence and chunking defaults

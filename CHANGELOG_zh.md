@@ -11,6 +11,11 @@
 
 ## 3.1.2
 
+- [x] 切分独立写作规范 `documents/notes/guidelines/writing.md`，明确默认使用约定式提交（Conventional Commits），并对齐 `AGENTS.md`、`testing.md` 与 `issue-triage` 指引
+- [x] 将更新日志拆分为纯英文 `CHANGELOG.md` 与纯中文 `CHANGELOG_zh.md`，配套双语发布说明构建管线与独立的 `changelog` Skill
+- [x] 精简 `.agents/skills/` 下的项目 Skill 文档，并将深层参考表与排障细则下沉至 `references/` 目录
+- [x] 批量统一历史 `Issue<N>Test` 回归测试类的简体中文 KDoc 格式
+
 ## 3.1.1 - 2026-12-18
 
 - [x] 重构 AI 模块并移除 `LangChain4J` 依赖：改用基于 JDK `HttpClient` 与 Kotlin 协程的轻量客户端（显著瘦身插件包体积），采用 `Protocol -> Provider -> Model` 三层提供商体系（支持主流官方、聚合中转站与本地 Ollama 预设、模型拉取与快速选型、思考能力识别与安全最低思考等级控制）、独立可控上下文注入（参数/封装变量级联、游戏概念双路径解析与跨语言防目标语泄露）、静态英文提示词与按需脱敏审计基础设施，并完善设置持久化与分块默认阈值
