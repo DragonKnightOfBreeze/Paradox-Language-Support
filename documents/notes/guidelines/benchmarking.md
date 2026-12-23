@@ -1,4 +1,3 @@
-<!-- TODO [review] 3.1.2 避免记录历史性更改，以及过度的实现细节。 -->
 # 基准测试指南
 
 > 本文档拆自 [开发规范](../guidelines.md)，明确微基准测试的工程约定、执行方式以及与性能剖析（Profiling）的适用边界。
@@ -18,8 +17,8 @@
 - **JMH 基准类**：统一位于 `src/jmh/kotlin/` 目录下，类名以 `Benchmark` 结尾（如 `AntMatcherBenchmark`、`SimilarityMatchServiceBenchmark`）。
 - **基准行为校验测试**：用于验证基准相关行为不变量（如缓存命中、淘汰策略、容量边界）的 JUnit 单元测试放在 `src/test/kotlin/` 下，类名以 `BenchmarkTest` 结尾（如 `SimilarityMatchServiceBenchmarkTest`）。
 - **技术选型**：基准必须基于 **JMH**，禁止直接使用 `measureTimeMillis` 等粗粒度标准库计时方法。
-- **独立启动与精简类路径原因**：如果在 Windows 上将 JMH `Runner` 放入依赖整个 IntelliJ Platform 测试框架的 `Test` 任务中，JMH fork 拼接完整类路径会超出命令行长度限制并触发 `CreateProcess error=206`。因此本项目采用 **JMH Gradle Plugin + 独立精简类路径的 `benchmark` JavaExec 任务 + `ChronicleBenchmarkLauncher`**（位于 `src/jmh/kotlin/icu/windea/pls/test/ChronicleBenchmarkLauncher.kt`），不再通过 `ChronicleAssume` 门控。
-- **运行时依赖声明**：由于基准进程不包含 IntelliJ Platform 运行时类路径，平台在运行期提供的库（如 `kotlin-stdlib`、`guava`、`fastutil`）已在 `jmh` Gradle 配置中显式声明；如果新增基准引入了类似平台运行时依赖，需要同步补充到 `jmh` 配置中。
+- **独立启动与精简类路径**：项目通过 JMH Gradle Plugin、独立精简类路径的 `benchmark` 任务与 `ChronicleBenchmarkLauncher`（位于 `src/jmh/kotlin/icu/windea/pls/test/ChronicleBenchmarkLauncher.kt`）运行基准，避免将 JMH `Runner` 混入完整平台测试类路径。
+- **运行时依赖声明**：基准进程不包含 IntelliJ Platform 运行时类路径，新增依赖若由平台在运行期提供，需同步声明到 `jmh` Gradle 配置中。
 
 ## 编写规范与防失真准则
 
@@ -35,7 +34,7 @@
   ```bash
   ./gradlew benchmark
   ```
-- 按类名、方法名或通配符过滤运行（`--benchmarks` 可重复传入；PowerShell 中含 `*` 或 `?` 时建议加引号）：
+- 按类名、方法名或通配符过滤运行（`--benchmarks` 可重复传入，PowerShell 中含 `*` 或 `?` 时建议加引号）：
   ```bash
   ./gradlew benchmark --benchmarks=AntMatcherBenchmark
   ./gradlew benchmark --benchmarks="icu.windea.pls.core.match.*Benchmark"

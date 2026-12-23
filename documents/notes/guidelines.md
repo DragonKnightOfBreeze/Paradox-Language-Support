@@ -17,7 +17,7 @@
 - `icu.windea.pls.images` - 图片支持的基础设施。包括 SPI、编辑器、动作、渲染、元数据以及其他相关代码。
 - `icu.windea.pls.config` - 规则系统的基础设施。包括规则、规则表达式、规则分组以及其他相关代码。
 - `icu.windea.pls.lang` - 语义模块。包括语义匹配、语义解析、语言构造支持、语言功能支持、领域特定逻辑以及其他相关代码。
-  - `match` - 语义匹配（规则、引用解析、索引、特定策略等。
+  - `match` - 语义匹配（规则、引用解析、索引、特定策略等）。
   - `resolve` - 语义解析（规则、引用解析、索引、特定策略等）。
   - `util` - 高级管理器（门面、可能经过缓存）和特殊组件（评估器、渲染器等）。
 - `icu.windea.pls.extensions` - 扩展模块。提供对第三方插件的集成和扩展。
@@ -100,7 +100,7 @@
 - 显式导入适用于绝大多数情况。
 - 星号导入仅适用于少数特殊情况。例如，DSL 风格的包。
 - 如果同包的显式导入超过上限（50），改为使用星号导入。
-- 逻辑与结构优先于导入排序与清理；不因少量未排序或未使用的导入阻塞协作，但在使用 IDE 整理导入时应留意保留下述星号导入白名单。
+- 逻辑与结构优先于导入排序与清理。不因少量未排序或未使用的导入阻塞协作，但在使用 IDE 整理导入时应留意保留下述星号导入白名单。
 
 优先使用星号导入的包名（包含子包）：
 
@@ -114,7 +114,7 @@
 
 原则：
 
-- 优先使用 `icu.windea.pls.core.util.CachesKt.CacheBuilder` 构建缓存。
+- 优先使用 `icu.windea.pls.core.util.cache.CacheBuilder` 构建缓存。
 - 优先使用 `com.github.benmanes.caffeine.cache.Interner` 去重字符串。
 - `icu.windea.pls.core` 中的全局缓存，一般使用强引用的值，同时指定上限和超时。
 - 规则对象这类可能数据量巨大的缓存，一般使用软引用的值。
@@ -227,8 +227,8 @@
 - 核心意思完全相同，都是指“执行一段代码（如函数或方法）”。
 - **call 偏向基础、直接的操作**：最常见于**静态调用**。即在编译阶段就确定了要执行哪个函数，也泛指任何普通的函数执行。
 - **invoke 偏向间接、动态或特殊的执行**：常见于**反射**（通过名称调用未知方法）、**委托/回调**、**动态调用**（如 JavaScript 的 `apply`），以及**跨线程操作**（如在 UI 线程执行代码）等场景。
-- 对于 scripted_trigger/scripted_effect/script_value/inline_script - 使用 *call*
-- 对于 event - 使用 *invoke*（或 *trigger/fire*）
+- 对于 scripted_trigger/scripted_effect/script_value/inline_script - 使用 *call*。
+- 对于 event - 使用 *invoke*（或 *trigger/fire*）。
 
 ## 排序
 
@@ -254,28 +254,28 @@
 
 脚本语言：
 
-- *属性/property*
-- *值/value*
-- *封装变量/scripted variable*
-- *颜色/color*
+- *属性/property*。
+- *值/value*。
+- *封装变量/scripted variable*。
+- *颜色/color*。
 - *内联数学/inline math* - 懒加载其中的内容。
 - *参数/parameter* - 作为插值的其中一种形式，应放到末尾。
 - *条件化块/conditional block* - 作为插值的其中一种形式，应放到末尾。
 
 本地化语言：
 
-- *本地化列表/property list*
-- *语言环境/locale*
-- *属性/property*
-- *属性键/property key*
+- *本地化列表/property list*。
+- *语言环境/locale*。
+- *属性/property*。
+- *属性键/property key*。
 - *属性值/property value* - 懒加载其中的内容。
 
 本地化语言，富文本：
 
-- *普通文本/text*
+- *普通文本/text*。
 - *彩色文本/colorful text* - TODO：可能需要考虑重命名为 *文本颜色/text color*。可能不受所有主要游戏类型支持，因此需要降低优先级。
-- *参数/parameter*
-- *命令/command*
+- *参数/parameter*。
+- *命令/command*。
 - *概念命令/concept command* - 仅限 Stellaris。
 - *图标/icon* - TODO：可能不受所有主要游戏类型支持，因此需要降低优先级。
 - *文本图标/text icon* - 仅限基于 Jomini 的游戏类型。

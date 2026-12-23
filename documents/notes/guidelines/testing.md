@@ -1,4 +1,3 @@
-<!-- TODO [review] 3.1.2 避免记录历史性更改，以及过度的实现细节。 -->
 # 测试指南
 
 > 本文档拆自 [开发规范](../guidelines.md)，作为平台测试、集成测试与单元测试的现行活规范。
@@ -26,17 +25,17 @@
 
 ### 矩阵测试约定
 
-面对“多配置/多协议/多游戏类型 × 多测试数据”的组合矩阵与参数化遍历测试，无论纯单元测试还是依赖 `BasePlatformTestCase` 的平台集成测试，全仓统一采用**延迟统一报错（失败收集器）**模式（不使用 JUnit4 `@RunWith(Parameterized::class)`）：
+面对“多配置/多协议/多游戏类型 × 多测试数据”的组合矩阵与参数化遍历测试，无论纯单元测试还是依赖 `BasePlatformTestCase` 的平台集成测试，全仓统一采用**延迟统一报错（失败收集器）**模式：
 
 - 使用 `icu.windea.pls.test` 下的 `MatrixFailureCollector`（`collectMatrixFailures`）包裹矩阵遍历，通过 `runCase(caseName) { ... }` 为每个参数组合或 `ParadoxGameType` 赋予清晰的 `caseName` 标识，并在失败信息中附带关键上下文（如 `gameType.id`、URL、HTTP 状态码或输入标签），在整轮结束后聚合抛出，避免首个维度失败后屏蔽其余维度的反馈。
-- 对于纯单元测试（无 `BasePlatformTestCase` 夹具），不再需要仅为配合 `Parameterized` 而引入 `@RunWith(Enclosed::class)`，仅在确实需要区分无夹具单测与 `BasePlatformTestCase` 平台测试、或纯逻辑离线组与门控环境组时保留 `Enclosed`。
-- 在遍历本地游戏目录等受限环境循环中，前置整体门控（如 `ChronicleAssume.includeLocalEnv()`、`ChronicleAssume.includeRemote()`）应当置于 `collectMatrixFailures` 外层；单款未安装或不适用的游戏应直接跳过并累计有效检查数，避免在 `runCase` 内直接抛出 `AssumptionViolatedException` 中断后续游戏，仅当没有任何特定游戏可用时在循环外统一提示或跳过。
+- 对于纯单元测试（无 `BasePlatformTestCase` 夹具），仅在确实需要区分无夹具单测与 `BasePlatformTestCase` 平台测试、或纯逻辑离线组与门控环境组时保留 `@RunWith(Enclosed::class)`。
+- 在遍历本地游戏目录等受限环境循环中，前置整体门控（如 `ChronicleAssume.includeLocalEnv()`、`ChronicleAssume.includeRemote()`）应当置于 `collectMatrixFailures` 外层。单款未安装或不适用的游戏应直接跳过并累计有效检查数，避免在 `runCase` 内直接抛出 `AssumptionViolatedException` 中断后续游戏，仅当没有任何特定游戏可用时在循环外统一提示或跳过。
 - `MatrixFailureCollector` 等通用辅助工具统一置于 `icu.windea.pls.test` 下（无需加 `Chronicle` 前缀，也无需混入 `ChronicleTestScope`）。
 
 ### 相关命令
 
 - 全量测试：`./gradlew test`（耗时数十分钟，不推荐日常迭代使用）
-- 针对特定测试类：`./gradlew test --tests "fully.qualified.TestClass"n`
+- 针对特定测试类：`./gradlew test --tests "fully.qualified.TestClass"`
 - 针对特定关键词：`./gradlew test --tests "*SomeKeyword*"`
 
 ## 平台测试
@@ -63,7 +62,7 @@
 
 对于平台测试，`icu.windea.pls.test.ChronicleTestScope` 中提供了一组实用的作用域方法。其中一部分相对通用的方法用于处理 PSI 和 VFS 等，另一部分领域特定的方法则用于注入上下文信息、处理规则数据等。
 
-插件通过在运行时重载游戏类型以识别特定的游戏/模组文件，许多语义和语言功能也依赖于游戏/模组上下文以及规则数据。因此，进行相关的平台测试时，往往需要按需混入 `ChronicleTestScope`，以使其具备确定性。特别的，纯 CWT 语法测试，或是无上下文依赖于规则数据依赖的纯工具单元测试，通常无需混入。
+插件通过在运行时重载游戏类型以识别特定的游戏/模组文件，许多语义和语言功能也依赖于游戏/模组上下文以及规则数据。因此，进行相关的平台测试时，往往需要按需混入 `ChronicleTestScope`，以使其具备确定性。特别的，纯 CWT 语法测试，或是无上下文或规则数据依赖的纯工具单元测试，通常无需混入。
 
 ### 关键作用域方法说明
 
@@ -81,7 +80,7 @@
 ### 实践要点与排错检查
 
 - 需要在 `doSetUp()` 中按需调用 `markRootDirectory()`、`markConfigDirectory()` 和 `initConfigGroups()`，并在测试方法中按需注入文件信息。
-- **二进制夹具注入规范（IDEA 263+）**：从 `263` 基线起，通过 `copyFileToProject(...)` 复制的二进制测试夹具（如 `.dds` 图标文件）在复制过程中不再受待决的 `markFileInfo` 生效；必须改为在返回的 `VirtualFile` 上**直接链式调用 `.injectFileInfo(...)`**（参见 `Issue385Test`）。
+- **二进制夹具注入规范**：通过 `copyFileToProject(...)` 复制的二进制测试夹具（如 `.dds` 图标文件）不会自动消费待决的 `markFileInfo`，需在返回的 `VirtualFile` 上**直接链式调用 `.injectFileInfo(...)`**（参见 `Issue385Test`）。
 - 注入的文件路径与实际测试文件路径无需对齐，也可直接使用 `myFixture.configureByText(fileName, text)`。
 - 如果规则驱动测试意外失败，优先排查是否漏掉了 `markRootDirectory(...)`（部分缓存以根目录为键）、规则文件未放入子目录，或对应的规则分组未初始化。
 
@@ -154,8 +153,7 @@
 - 测试类位于 `icu.windea.pls.test.issues` 包下（如 `Issue430Test`、`Issue451Test`）。
 - 测试数据位于 `src/test/testData/issues/<number>/`（并非强制一一对应，视用例形态而定）。
 - 原则上，带有 `regression` 等回归性质标记的 GitHub Issue 均应补充回归测试并沉淀对应案卷。
-<!-- TODO [review] 3.1.2 作为次要的清理任务，历史已有回归测试需要批量回改 -->
-- **回归测试类的 KDoc 规范**（全中文编写，与 `features.XxxTest` 如 `SnippetMatchTest` 对齐；历史已有回归测试暂不批量回改）：
+- **回归测试类的 KDoc 规范**（全中文编写，与 `features.XxxTest` 如 `SnippetMatchTest` 对齐）：
   - 首句：`<link> 的回归测试。`（例如 `[#430](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/430) 的回归测试。`）。
   - 正文：问题概述、原因分析与解决方案（段落或列表，按需标出关键代码位置）。
   - 末尾：关键代码位置的 `@see <fullQualifiedName>` 引用。
