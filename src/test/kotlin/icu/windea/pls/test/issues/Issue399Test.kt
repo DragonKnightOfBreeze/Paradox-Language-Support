@@ -15,14 +15,12 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#399](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/399)
+ * [#399](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/399) 的回归测试。
  *
- * Color types were matched case-sensitively: `rgb { ... }` was recognized as a `color_field`, but
- * `RGB { ... }` (and other capitalizations) was not. The same applied to `hsv` and `hsv360`.
+ * 颜色类型先前按大小写敏感匹配：`rgb { ... }` 可被识别为 `color_field`，但 `RGB { ... }` 等大写写法无法识别，同样影响 `hsv` 与 `hsv360`。
  *
- * Cause: the lexer/parser matched the color type keywords case-sensitively, but they should be
- * case-insensitive (the patterns are defined in the color patterns).
- * 
+ * 原因：词法/语法分析器按大小写敏感匹配颜色类型关键字，而实际上应忽略大小写（相关模式定义在颜色模式中）。
+ *
  * @see icu.windea.pls.script.psi.ParadoxScriptColor
  */
 @RunWith(JUnit4::class)

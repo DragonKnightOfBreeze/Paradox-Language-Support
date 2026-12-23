@@ -24,28 +24,21 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#458](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/458)
+ * [#458](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/458) 的回归测试。
  *
- * Localisation links for ship section templates (`ship_section_template` in
- * `common/section_templates`) were lost: no localisation hints/quick doc on the definition side,
- * and the localisation could not index back to the section definition.
+ * 舰船区段模板（`common/section_templates` 中的 `ship_section_template`）的本地化关联丢失：定义侧缺少本地化提示与快速文档，本地化侧也无法反向索引到对应定义。
  *
- * The Stellaris rules declare section template localisation only under the `needs_locs` subtype,
- * whose selector requires the referenced `ship_size` definition to be `designable`:
+ * Stellaris 规则仅在 `needs_locs` 子类型下声明了区段模板本地化，该子类型要求所引用的 `ship_size` 定义满足 `designable`：
  *
  * ```cwt
  * subtype[needs_locs] = { ship_size = <ship_size.designable> }
  * localisation = { subtype[needs_locs] = { name = "$" } }
  * ```
  *
- * Cause:
- * - `ParadoxDefinitionInfo` eagerly initialized its subtype-dependent derived properties
- *   (`localisations`, `images`, `modifiers`, `primaryLocalisations`, `primaryImages`) in the
- *   constructor.
- * - Its `element` is assigned by `ParadoxDefinitionService` only after construction, so these
- *   properties computed subtypes from an empty element and stayed permanently empty.
- * - Types whose localisation is declared only under a subtype (like `section_template`'s
- *   `needs_locs`) therefore lost their localisation links in both directions.
+ * 原因：
+ * - `ParadoxDefinitionInfo` 在构造函数中提前初始化了依赖子类型的派生属性（`localisations`、`images`、`modifiers`、`primaryLocalisations`、`primaryImages`）。
+ * - 其 `element` 属性由 `ParadoxDefinitionService` 在构造完成后才赋值，导致这些属性基于空元素计算子类型并永久为空。
+ * - 因此，像 `section_template`（`needs_locs`）这类仅在子类型下声明本地化的定义丢失了双向本地化关联。
  *
  * @see icu.windea.pls.model.ParadoxDefinitionInfo
  * @see icu.windea.pls.lang.resolve.ParadoxDefinitionService

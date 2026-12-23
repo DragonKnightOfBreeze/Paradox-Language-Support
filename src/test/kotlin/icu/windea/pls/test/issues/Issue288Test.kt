@@ -13,17 +13,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#288](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/288)
+ * [#288](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/288) 的回归测试。
  *
- * When injecting into an existing data object (e.g., `INJECT:city = { build_time = 365 }` in EU5), the
- * plugin still required the required fields of the target definition to be present, producing a
- * false-positive unresolved expression error (`Cannot resolve value expression {...}`). The injection
- * works without errors in-game.
+ * 向已有数据对象注入内容时（如 EU5 中的 `INJECT:city = { build_time = 365 }`），插件仍要求目标定义的必填字段存在，并误报未解析表达式错误（`Cannot resolve value expression {...}`），而游戏内可正常注入。
  *
- * Cause: the block match logic did not correctly retain lazily-matched block candidates, so a partially
- * matched injection block was treated as unmatched. The candidate processing was extracted into a dedicated
- * service and adjusted so that lazily-matched candidates are retained instead of being re-checked against
- * the block content.
+ * 原因：块匹配逻辑未正确保留惰性匹配的块候选，导致部分匹配的注入块被判定为不匹配。候选处理逻辑已抽离为独立服务，并调整为保留惰性匹配候选而不再对其重复校验块内容。
  *
  * @see icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspection
  * @see icu.windea.pls.lang.match.ParadoxMatchCandidateService.process

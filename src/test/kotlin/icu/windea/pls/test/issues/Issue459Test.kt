@@ -12,22 +12,15 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#459](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/459)
+ * [#459](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/459) 的回归测试。
  *
- * Various EP interfaces eagerly computed their `LazyValue` caches inside the companion object
- * `init { ... }` block. That block runs during `<clinit>`, so reading `EP_NAME.extensionList` while
- * a read action was unavailable or the thread was canceled (`ReadAction.CannotReadException` /
- * `ProcessCanceledException`) made the class initialization fail permanently with
- * `ExceptionInInitializerError`, because `<clinit>` is only attempted once per class.
+ * 若干扩展点接口在伴生对象的 `init { ... }` 块中提前计算 `LazyValue` 缓存。该代码在 `<clinit>` 期间执行，若此时缺少读锁或线程已被取消（`ReadAction.CannotReadException` / `ProcessCanceledException`），读取 `EP_NAME.extensionList` 会导致类初始化永久失败并抛出 `ExceptionInInitializerError`。
  *
- * Cause: `CACHE.initialize { ... }` / `CACHE.reinitialize { ... }` was invoked eagerly from `init`,
- * instead of lazily from the cache read entry point.
+ * 原因：`CACHE.initialize { ... }` / `CACHE.reinitialize { ... }` 在 `init` 中被提前调用，而非延迟到缓存读取入口执行。
  *
- * Solution: `init { ... }` only registers `EP_NAME.addExtensionPointListener { ... }`; the first cache
- * read calls `CACHE.initialize { ... }`. A throwing (e.g. canceled) initializer never marks the value
- * as initialized, so a later retry can complete normally and the class load never executes EP reads.
+ * 解决方案：`init { ... }` 仅注册 `EP_NAME.addExtensionPointListener { ... }`，首次读取缓存时再调用 `CACHE.initialize { ... }`。抛出异常（如被取消）的初始化不会将值标记为已初始化，因此后续重试可正常完成，类加载过程也不会触发 EP 读取。
  *
- * see:
+ * 参见：
  * - `src/main/kotlin/icu/windea/pls/ep/resolve/config/CwtRelatedConfigProvider.kt`
  * - `src/main/kotlin/icu/windea/pls/core/util/values/LazyValue.kt`
  *

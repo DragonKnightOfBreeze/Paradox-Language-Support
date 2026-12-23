@@ -35,7 +35,7 @@ import java.nio.file.Path
 import kotlin.io.path.isDirectory
 
 /**
- * See: [#396](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/396)
+ * [#396](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/396) 的回归测试。
  *
  * Tiger 检查逻辑和 `ChronicleTigerLintInspection` 的进阶测试。
  *

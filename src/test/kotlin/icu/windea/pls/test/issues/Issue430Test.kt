@@ -21,27 +21,15 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#430](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/430)
+ * [#430](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/430) 的回归测试。
  *
- * Geographic region short keys (e.g., `greek_heartlands`) and their `any_*_in_<geographic_region>`
- * iterators were broken: the short keys were no longer resolved, and the iterators were neither
- * recognized nor completed.
+ * 地理区域短键（如 `greek_heartlands`）及其 `any_*_in_<geographic_region>` 迭代器失效：短键无法解析，迭代器既无法识别也无法补全。
  *
- * Cause:
- * - When resolving `ParadoxTemplateExpression` in `incomplete` mode, parsing was aborted directly when
- *   the matched reference fragment text was empty (the definition name is not typed yet). An empty
- *   fragment should not abort parsing in `incomplete` mode.
- * - When collecting the configs applicable to code completion, the parent config was not inlined before
- *   reading its child configs, so the inlined child configs were missing.
- * - For code completion in template expressions, in addition to providing it for reference snippets (e.g., definition references),
- *   it is also necessary to provide it for constant snippets which was not done previously.
- *   This requires improving the matching and resolution logic in incomplete-mode.
- * - After the template matching refactor, `ParadoxScriptExpressionMatchers.Core.ForTemplate` required a non-null config
- *   to resolve the template string, but expanded aliases (e.g., `alias[trigger:any_state_in_<geographic_region_short_key>]`)
- *   only expose their sub-name expression while matching (`config` is `null`). Such template aliases therefore never matched,
- *   and the generic `value_field` fallback reported a false `IncorrectValueFieldExpressionInspection` error.
- *   Matching without an owning config should fall back to a mock config built from the matched data expression,
- *   which `ForTemplate`, `ForTags`, and `ForNameFormat` now do.
+ * 原因：
+ * - 在 `incomplete` 模式下解析 `ParadoxTemplateExpression` 时，一旦匹配到的引用片段文本为空（定义名尚未输入）便直接中止解析，但该模式下空片段不应中止。
+ * - 收集补全适用规则时未先内联父规则即读取子规则，导致缺失内联子规则。
+ * - 模板表达式的代码补全此前仅覆盖引用片段（如定义引用），未覆盖常量片段，需要完善 `incomplete` 模式下的匹配与解析逻辑。
+ * - 模板匹配重构后，`ParadoxScriptExpressionMatchers.Core.ForTemplate` 要求传入非空规则以解析模板字符串，而展开别名（如 `alias[trigger:any_state_in_<geographic_region_short_key>]`）在匹配时仅暴露子名表达式（`config` 为 `null`），导致此类模板别名无法匹配，通用 `value_field` 兜底分支误报 `IncorrectValueFieldExpressionInspection`。现已让 `ForTemplate`、`ForTags` 与 `ForNameFormat` 在缺少所属规则时回退至基于数据表达式构造的模拟规则。
  *
  * @see icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspection
  * @see icu.windea.pls.lang.inspections.script.complexExpression.IncorrectValueFieldExpressionInspection

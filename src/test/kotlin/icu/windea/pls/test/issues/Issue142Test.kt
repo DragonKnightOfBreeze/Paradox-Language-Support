@@ -13,17 +13,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#142](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/142)
+ * [#142](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/142) 的回归测试。
  *
- * In VIC3, the `var` link is declared with `type = both`, so `var:xxx` can match both `scope_field` and
- * `value_field`. In trigger context both `alias[trigger:scope_field]` and `alias[trigger:value_field]`
- * are applicable, so a `var:xxx` block value matches multiple configs, and the conflicting expression
- * inspection reports it if the block content is still ambiguous.
+ * 在 Vic3 中，`var` 链接声明为 `type = both`，因此 `var:xxx` 同时可匹配 `scope_field` 与 `value_field`。在触发器上下文中，`alias[trigger:scope_field]` 与 `alias[trigger:value_field]` 均适用，`var:xxx` 块值会匹配多个规则，若块内容仍存在歧义则会触发冲突表达式检查。
  *
- * Cause: the ambiguity is inherent to the `var` link (e.g., an empty block value), so it cannot always be
- * resolved at match time. If the block content only matches one of the candidate clauses (e.g., only
- * triggers), the conflict is resolved by the clause content, and no conflict is reported. (see #284)
- * In effect context only `scope_field` applies, so no conflict is reported there.
+ * 原因：该歧义源于 `var` 链接本身（例如空块值），无法总在匹配阶段消除。若块内容仅匹配其中一个候选子句（例如仅包含触发器），冲突会由子句内容消解而不报错（参见 #284）。在效果上下文中仅适用 `scope_field`，因此不报冲突。
  *
  * @see icu.windea.pls.lang.inspections.script.expression.ConflictingExpressionInspection
  */

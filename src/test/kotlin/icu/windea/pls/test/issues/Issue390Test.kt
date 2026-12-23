@@ -13,14 +13,11 @@ import org.junit.runners.JUnit4
 import icu.windea.pls.script.highlighting.ParadoxScriptHighlighterColors as Colors
 
 /**
- * See: [#390](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/390)
+ * [#390](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/390) 的回归测试。
  *
- * Syntax highlighting for event targets was broken: the highlighting range was negatively offset by the
- * length of the prefix string `event_target:`, so the prefix and its name were colored incorrectly. Both
- * `event_target:` and its name were still of the correct length.
+ * 事件目标的语义高亮存在偏移错误：高亮范围被错误地负向偏移了前缀 `event_target:` 的长度，导致前缀与名称着色错位，尽管两者各自的长度仍正确。
  *
- * Cause: the highlight range used `rangeInFile` (or `rangeInElement`) where `rangeInExpression` was
- * expected, so the offset was wrong. The distinct ranges must be converted correctly.
+ * 原因：高亮逻辑在预期使用 `rangeInExpression` 之处误用了 `rangeInFile`（或 `rangeInElement`），导致偏移计算错误。必须正确转换不同坐标系下的区间。
  *
  * @see icu.windea.pls.lang.highlighting.ParadoxScriptSemanticHighlightingAnnotator
  * @see icu.windea.pls.ep.resolve.expression.ParadoxScriptExpressionSupport.annotate

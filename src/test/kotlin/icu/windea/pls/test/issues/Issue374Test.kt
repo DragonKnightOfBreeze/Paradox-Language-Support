@@ -17,15 +17,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#374](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/374)
+ * [#374](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/374) 的回归测试。
  *
- * For a config expression like `alias[x] = union[y]`, the match logic did not work as expected: aliases
- * contained in a `union` were not recognized/resolved correctly (e.g., `value[variable]` swallowed values
- * that should match a more specific link).
+ * 对于类似 `alias[x] = union[y]` 的规则表达式，匹配逻辑未按预期工作：`union` 中包含的别名无法被正确识别或解析（例如 `value[variable]` 会吞没本应匹配更具体链接的值）。
  *
- * Cause: when processing the candidate configs of a union, the recursion guard was applied across
- * different contexts, so candidates reachable in a different context were skipped. The recursion guard
- * should not be applied directly there, since the context may differ.
+ * 原因：处理 `union` 候选规则时，递归守卫跨越了不同上下文生效，导致在其他上下文中可达的候选规则被跳过。此处不应直接复用跨上下文的递归守卫。
  *
  * @see icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspection
  * @see icu.windea.pls.config.manipulation.CwtConfigExpansionService.expandUnion

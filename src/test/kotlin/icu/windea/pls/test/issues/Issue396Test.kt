@@ -25,14 +25,11 @@ import javax.imageio.ImageReadParam
 import javax.imageio.stream.ImageInputStream
 
 /**
- * See: [#396](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/396)
+ * [#396](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/396) 的回归测试。
  *
- * 回归测试关注 Issue #396 的关键路径：
- * `DDSImageReaderCodeInjector.read` -> `ImageToolService.read` -> 命令行图片工具。
+ * 关注关键路径：`DDSImageReaderCodeInjector.read` -> `ImageToolService.read` -> 命令行图片工具。
  *
- * 当图片读取发生在 EDT 或 readAction 中时，`ImageToolService` 必须跳过外部工具，
- * 交回内置 ImageIO 实现，从而避免在内嵌提示计算图标宽度的过程中同步执行命令行并冻结 IDE。
- * 这里使用记录调用的测试 `ImageToolProvider` 模拟外部工具。
+ * 当图片读取发生在 EDT 或 readAction 中时，`ImageToolService` 必须跳过外部工具，交回内置 ImageIO 实现，从而避免在内嵌提示计算图标宽度的过程中同步执行命令行并冻结 IDE。这里使用记录调用的测试 `ImageToolProvider` 模拟外部工具。
  *
  * @see ImageToolService
  * @see DDSImageReaderCodeInjector

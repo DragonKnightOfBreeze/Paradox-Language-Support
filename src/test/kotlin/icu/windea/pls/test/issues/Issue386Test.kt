@@ -20,16 +20,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#386](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/386)
+ * [#386](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/386) 的回归测试。
  *
- * For any block config type, invalid syntax (e.g., a bare key `bar` inside a block) did not raise an error
- * unless at least one `## tag` was defined in the config. The game parser discards an invalid token and
- * tries again, which can cause cascading errors, so the plugin should detect this as an error.
+ * 对于任意块规则类型，除非规则中至少定义了 `## tag`，否则块内的非法语法（如裸键 `bar`）不会报错。游戏解析器在丢弃非法词元后会尝试继续解析并引发级联错误，因此插件应将其检出为错误。
  *
- * Cause: the plugin could not distinguish between "no contextual configs exist, and it is not necessarily
- * expected to exist" and "no contextual configs exist, and it is expected to exist", so the unresolved
- * expression check skipped cases that should have been reported. The expected configs are now collected
- * with the overridden configs taken into account.
+ * 原因：原逻辑无法区分“不存在上下文规则且不预期存在”与“不存在上下文规则但预期存在”，导致未解析表达式检查跳过了应报错的情形。现改为在收集预期规则时计入覆写规则。
  *
  * @see icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspection
  * @see icu.windea.pls.lang.inspections.ParadoxExpressionInspectionService.checkForUnresolvedExpression

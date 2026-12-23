@@ -13,15 +13,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#284](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/284)
+ * [#284](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/284) 的回归测试。
  *
- * A scope link that is defined only once (e.g., `owner`) was reported as a conflicting resolved expression
- * in both trigger and effect context. The regression was introduced together with the script value
- * implementation.
+ * 仅定义一次的作用域链接（如 `owner`）在触发器与效果上下文中均被误报为冲突表达式，该回归随脚本值实现一并引入。
  *
- * Cause: the match logic conflated the scope link with an unrelated value link, so a single link matched
- * multiple configs and produced conflicting resolved configs. The regression test ensures that a scope link
- * no longer produces a conflict; no special-casing by context is needed.
+ * 原因：匹配逻辑将作用域链接与无关的值链接混淆，导致单个链接匹配到多个规则并产生冲突的已解析规则。本测试确保作用域链接不再产生冲突，无需按上下文做特判。
  *
  * @see icu.windea.pls.lang.inspections.script.expression.ConflictingExpressionInspection
  * @see icu.windea.pls.lang.match.ParadoxConfigMatchService

@@ -17,13 +17,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#389](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/389)
+ * [#389](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/389) 的回归测试。
  *
- * The `enum_name` of a `complex_enum` did not match pure-number values: only string literals were
- * considered, so numeric literals (e.g., `123`) were not matched (nor were boolean literals).
+ * `complex_enum` 的 `enum_name` 无法匹配纯数字值：原逻辑仅考虑字符串字面量，导致数字字面量（如 `123`）以及布尔字面量均无法匹配。
  *
- * Cause: the complex enum match logic checked for `ParadoxScriptString`, which excluded the other literal
- * values; it should accept any literal value (`ParadoxScriptLiteralValue`).
+ * 原因：复杂枚举匹配逻辑仅检查 `ParadoxScriptString`，排除了其他字面量类型。现改为接受任意字面量值（`ParadoxScriptLiteralValue`）。
  *
  * @see icu.windea.pls.lang.match.ParadoxConfigMatchService.matchesEnumNameForComplexEnum
  * @see icu.windea.pls.lang.references.ParadoxComplexEnumValuePsiReference

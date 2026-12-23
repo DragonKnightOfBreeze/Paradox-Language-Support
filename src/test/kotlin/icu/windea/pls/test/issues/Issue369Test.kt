@@ -17,16 +17,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#369](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/369)
+ * [#369](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/369) 的回归测试。
  *
- * Definitions whose names contain spaces (e.g., `name = "spaced out"`) were neither resolved nor completed
- * correctly: completion offered the raw name without quotes, and the quoted form did not resolve either
- * because the quotes were stripped from the definition name. Definitions whose root key acts as the name
- * (e.g., `"spaced out" = {...}`) were also matched as an arbitrary property.
+ * 名称包含空格的定义（如 `name = "spaced out"`）既无法正确解析也无法正确补全：补全候选缺少引号，带引号形式又因定义名被剥离引号而无法解析。以根键作为名称的定义（如 `"spaced out" = {...}`）也会被误匹配为普通属性。
  *
- * Cause: definition names were assumed to be valid identifiers, but they should be allowed to be any string
- * literal. In addition, the completion lookup string was not quoted when the value is blank or contains a
- * blank, so a name containing spaces could not be inserted/resolved correctly.
+ * 原因：原逻辑假设定义名是合法标识符，但实际上定义名应允许为任意字符串字面量。此外，补全插入文本在值为空白或包含空格时未自动加引号，导致含空格名称无法正确插入与解析。
  *
  * @see icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspection
  * @see icu.windea.pls.lang.resolve.ParadoxMemberService.getTypeKey

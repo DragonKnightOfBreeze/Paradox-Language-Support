@@ -18,15 +18,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#387](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/387)
+ * [#387](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/387) 的回归测试。
  *
- * Several `localisation_links` elements that share the same `prefix` and `type`, where at least one of them
- * has `data_source = value[something]`, conflicted: values were always resolved as the `value[x]` type, and
- * the other types (e.g., scripted loc) could not be resolved.
+ * 当多个 `localisation_links` 共享相同 `prefix` 与 `type`，且至少一个声明了 `data_source = value[something]` 时会发生冲突：值总被解析为 `value[x]` 类型，而其他类型（如 scripted loc）无法被解析。
  *
- * Cause: `value[x]` matches anything, and the dynamic value data source was resolved before the other data
- * sources regardless of the order of the link definitions. The dynamic value data source should only be
- * used as a fallback (here, when the text contains `@`).
+ * 原因：`value[x]` 可匹配任意值，且动态值数据源不论链接定义顺序如何均被优先解析。动态值数据源应仅作为兜底分支使用（此处为文本包含 `@` 时）。
  *
  * @see icu.windea.pls.lang.resolve.complexExpression.ParadoxCommandExpression
  * @see icu.windea.pls.lang.resolve.complexExpression.nodes.ParadoxCommandFieldValueNode.resolveDsNode

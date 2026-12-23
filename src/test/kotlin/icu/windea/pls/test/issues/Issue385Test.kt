@@ -24,15 +24,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#385](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/385)
+ * [#385](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/385) 的回归测试。
  *
- * Interpolated parts of generated modifiers (e.g., `<species_archetype.use_modifiers>_logistic_growth_mult`)
- * were treated case-sensitively in match/resolve/completion, although in-game they are case-insensitive.
- * Localisation key matching and icon file matching should ignore case accordingly, while the localisation
- * key is still formed with the lowercase static parts and the interpolated parts kept as is.
+ * 生成修正（如 `<species_archetype.use_modifiers>_logistic_growth_mult`）的插值部分在匹配、解析与补全中被按大小写敏感处理，而游戏内实际不区分大小写。本地化键与图标文件匹配应相应忽略大小写，同时本地化键仍由小写静态部分与原样插值部分拼接而成。
  *
- * Cause: the generated modifier support and related services compared the generated modifier name and its
- * interpolated parts case-sensitively.
+ * 原因：生成修正支持及相关服务按大小写敏感方式比较了生成修正名称及其插值部分。
  *
  * @see icu.windea.pls.ep.resolve.modifier.ParadoxModifierSupport
  * @see icu.windea.pls.ep.resolve.modifier.ParadoxModifierNameDescProvider

@@ -34,28 +34,19 @@ import java.nio.file.Path
 import kotlin.io.path.createDirectories
 
 /**
- * See: [#464](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/464)
+ * [#464](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/464) 的回归测试。
  *
- * Quick documentation icons were broken in several places:
- * - a civic without an explicit `icon` property did not show its icon, even though the subtype-inferred
- *   path (`gfx/interface/icons/governments/civics/$.dds`) existed;
- * - an icon rendered into quick documentation was scaled down to the documentation text height, so a
- *   normal definition image (e.g., a civic icon) became tiny;
- * - a `scripted_modifier` with the `hidden` subtype still reported a missing localisation, although its
- *   localisation is declared only under `subtype[!hidden]`.
+ * 快速文档图标存在多处异常：
+ * - 未显式声明 `icon` 属性的国策（civic）未显示图标，尽管按子类型推导的路径（`gfx/interface/icons/governments/civics/$.dds`）存在。
+ * - 快速文档中的常规定义图标（如国策图标）被误按文档文本高度缩小。
+ * - 具有 `hidden` 子类型的 `scripted_modifier` 仍被误报缺少本地化，尽管其本地化仅在 `subtype[!hidden]` 下声明。
  *
- * Cause:
- * - `ParadoxDefinitionInfo` eagerly initialized subtype-dependent derived properties (`images`,
- *   `localisations`, ...) in the constructor, while its `element` is assigned only after construction.
- *   Subtypes were therefore resolved from an empty element, which dropped subtype-scoped rules. This was
- *   fixed by `f0243c563f`, which restored these properties as computed getters.
- * - `ImageRenderService.applyImageScaling` scaled every image whose height did not exceed
- *   `quickDocTextIconHeightLimit`, without distinguishing inline localisation `textIcon`s from other
- *   documentation images. Small definition icons were therefore misclassified as text icons.
+ * 原因：
+ * - `ParadoxDefinitionInfo` 在构造函数中提前初始化了依赖子类型的派生属性（`images`、`localisations` 等），而 `element` 在构造后才赋值，导致子类型基于空元素解析并丢失子类型规则（已通过提交 `f0243c563f` 恢复为计算属性）。
+ * - `ImageRenderService.applyImageScaling` 会缩放所有高度不超过 `quickDocTextIconHeightLimit` 的图片，未区分内联本地化 `textIcon` 与其他文档图片，导致小型定义图标被误判为文本图标。
  *
- * Solution:
- * - Mark images resolved from localisation text icons as text icons in the render session, and let
- *   `applyImageScaling` scale only those marked requests.
+ * 解决方案：
+ * - 在渲染会话中将来自本地化文本图标的图片显式标记为文本图标，`applyImageScaling` 仅对带标记的请求执行缩放。
  *
  * @see icu.windea.pls.model.ParadoxDefinitionInfo
  * @see icu.windea.pls.lang.resolve.ParadoxDefinitionService
