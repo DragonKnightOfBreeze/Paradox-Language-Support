@@ -5,56 +5,22 @@ description: Regenerate JFlex lexers and Grammar-Kit BNF parsers into src/main/g
 
 # Grammar-Kit and JFlex Codegen Workflow
 
-This project hosts four custom languages (Paradox Script, Paradox Localisation, Paradox CSV, and CWT) with multiple JFlex lexers and Grammar-Kit BNF parsers generated into `src/main/gen/`.
+This repository generates lexers and parsers for Paradox Script, Paradox Localisation, Paradox CSV, and CWT into `src/main/gen/`.
 
-## 1. Prefer Targeted Grammar Tasks
+- [Named tasks and standalone CLI](references/tasks.md)
 
-Prefer running only the named Gradle task(s) for the `.flex` or `.bnf` file(s) you modified, rather than regenerating untouched languages:
+## 1. Run Targeted Tasks
 
-- **Named lexer tasks** (`GenerateLexerTask` in `build.gradle.kts`):
-  - `generateParadoxScriptLexer` (`src/main/kotlin/icu/windea/pls/script/ParadoxScript.flex`)
-  - `generateParadoxScriptInlineMathLexer` (`src/main/kotlin/icu/windea/pls/script/ParadoxScript.InlineMath.flex`)
-  - `generateParadoxLocalisationLexer` (`src/main/kotlin/icu/windea/pls/localisation/ParadoxLocalisation.flex`)
-  - `generateParadoxLocalisationTextLexer` (`src/main/kotlin/icu/windea/pls/localisation/ParadoxLocalisation.Text.flex`)
-  - `generateParadoxCsvLexer` (`src/main/kotlin/icu/windea/pls/csv/ParadoxCsv.flex`)
-  - `generateCwtLexer` (`src/main/kotlin/icu/windea/pls/cwt/Cwt.flex`)
-- **Named parser tasks** (`GenerateParserTask` in `build.gradle.kts`):
-  - `generateParadoxScriptParser` (`src/main/kotlin/icu/windea/pls/script/ParadoxScript.bnf`)
-  - `generateParadoxLocalisationParser` (`src/main/kotlin/icu/windea/pls/localisation/ParadoxLocalisation.bnf`)
-  - `generateParadoxCsvParser` (`src/main/kotlin/icu/windea/pls/csv/ParadoxCsv.bnf`)
-  - `generateCwtParser` (`src/main/kotlin/icu/windea/pls/cwt/Cwt.bnf`)
-- **Aggregate tasks** (use only when intentionally regenerating all grammars or a whole category):
-  - `./gradlew generateLexers --no-daemon --console=plain`
-  - `./gradlew generateParsers --no-daemon --console=plain`
-  - `./gradlew generateGrammars --no-daemon --console=plain`
-
-Example targeted run:
+Run only the named Gradle task(s) matching the modified `.flex` or `.bnf` files with `--no-daemon --console=plain`:
 
 ```bash
 ./gradlew generateParadoxLocalisationLexer generateParadoxLocalisationParser --no-daemon --console=plain
 ```
 
-## 2. Guardrails
+Never invoke the unconfigured default `generateLexer` or `generateParser` tasks directly.
 
-- **Never** invoke the unconfigured default Gradle tasks `generateLexer` or `generateParser` directly, as they are not bound to a single `sourceFile` and fail.
-- Always run Gradle tasks via the built-in shell with `--no-daemon --console=plain`.
-- **Standalone JFlex fallback**: when testing a single `.flex` file outside Gradle, run:
+## 2. Clean Up and Verify
 
-```bash
-java -jar jflex-1.10.17.jar --skel idea-flex.skeleton -d src/main/gen/<package_dir> <flex_file_path>
-```
-
-## 3. Post-Generation Cleanup and Verification
-
-1. **Check for stale generated files**: both `GenerateLexerTask` and `GenerateParserTask` configure `purgeOldFiles.set(false)` in `build.gradle.kts`. If you rename or delete BNF rules, PSI types, or lexers, inspect `src/main/gen/` with `git status` and remove orphaned `.java` files manually.
-2. **Isolate unrelated churn**: inspect `git diff src/main/gen/` and revert accidental regeneration noise in untouched languages before committing. Keep codegen updates in a clean, identifiable commit or clearly separated from unrelated refactors.
-3. **Verify compilation, parsing snapshots, and related tests**:
-   - Check compilation when PSI signatures or `ElementTypes` changed (`./gradlew compileKotlin compileTestKotlin --no-daemon --console=plain`).
-   - Run the affected `*ParsingTest` (snapshots live under `src/test/testData/<lang>/syntax/`) plus any related expression, syntax, or issue regression tests (e.g., `Issue*Test`):
-
-```bash
-./gradlew test --tests "icu.windea.pls.script.ParadoxScriptParsingTest" --no-daemon --console=plain
-./gradlew test --tests "icu.windea.pls.localisation.ParadoxLocalisationParsingTest" --no-daemon --console=plain
-./gradlew test --tests "icu.windea.pls.csv.ParadoxCsvParsingTest" --no-daemon --console=plain
-./gradlew test --tests "icu.windea.pls.cwt.CwtParsingTest" --no-daemon --console=plain
-```
+1. **Stale files**: `purgeOldFiles` is disabled in `build.gradle.kts`, so inspect `git status src/main/gen/` after renaming or deleting rules, PSI types, or lexers, and remove orphaned files manually.
+2. **Isolate churn**: inspect `git diff src/main/gen/` and revert accidental regeneration noise in untouched languages.
+3. **Verify**: run `./gradlew compileKotlin compileTestKotlin --no-daemon --console=plain` when PSI signatures or `ElementTypes` change, then run the affected `*ParsingTest` (snapshots under `src/test/testData/<lang>/syntax/`) and related regression tests.
