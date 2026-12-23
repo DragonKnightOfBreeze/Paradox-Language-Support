@@ -153,11 +153,10 @@
 - 测试类位于 `icu.windea.pls.test.issues` 包下（如 `Issue430Test`、`Issue451Test`）。
 - 测试数据位于 `src/test/testData/issues/<number>/`（并非强制一一对应，视用例形态而定）。
 - 原则上，带有 `regression` 等回归性质标记的 GitHub Issue 均应补充回归测试并沉淀对应案卷。
-- **回归测试类的 KDoc 规范**（使用英文编写，参考 `Issue430Test`）：
-  - 指向问题的链接文本。
-  - 问题概述。
-  - 原因分析（段落或列表）。
-  - 关键代码位置的 `fullQualifiedName` 引用。
+- **回归测试类的 KDoc 规范**（全中文编写，与 `features.XxxTest` 如 `SnippetMatchTest` 对齐；历史已有回归测试暂不批量回改）：
+  - 首句：`<link> 的回归测试。`（例如 `[#430](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/430) 的回归测试。`）。
+  - 正文：问题概述、原因分析与解决方案（段落或列表，按需标出关键代码位置）。
+  - 末尾：关键代码位置的 `@see <fullQualifiedName>` 引用。
 - **测试数据目录 `README.md` 规范**（参考 `src/test/testData/issues/430/README.md`）：
   - 仅包含指向问题的链接文本与对应回归测试类的 `fullQualifiedName` 行内代码引用。
 

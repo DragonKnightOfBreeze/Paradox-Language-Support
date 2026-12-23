@@ -9,7 +9,7 @@ Follow this workflow when investigating, reproducing, fixing, and documenting Gi
 
 ## 1. Canonical Language, Triage, and Label Semantics
 
-- **Canonical language**: write public issues, PRs, commits, KDoc in regression tests, and public replies in standard technical **English** by default. Switch to Chinese only when mirroring a Chinese-speaking reporter or discussing Chinese-specific features (avoid mixing both languages arbitrarily in one post).
+- **Canonical language**: write public issues, PRs, commits, and public replies in standard technical **English** by default. Switch to Chinese only when mirroring a Chinese-speaking reporter or discussing Chinese-specific features (avoid mixing both languages arbitrarily in one post). Write Kotlin regression test KDoc (`Issue<N>Test`) in **Simplified Chinese** per `documents/notes/guidelines/writing.md` and `documents/notes/guidelines/testing.md`.
 - **Initial triage**: distinguish actionable plugin bugs from upstream game-engine bugs/limitations, user misconfigurations, or duplicate/already-resolved reports before jumping into code changes.
 - **Label classification**:
   - `regression`: self-inflicted breakage of previously working plugin behavior caused by recent code changes.
@@ -34,7 +34,10 @@ Follow this workflow when investigating, reproducing, fixing, and documenting Gi
 Add dedicated regression coverage when an issue warrants deterministic reproduction (non-trivial bugs, parser/config regressions, or compatibility edge cases), following `documents/notes/guidelines/testing.md`:
 
 - **Test class**: place under `src/test/kotlin/icu/windea/pls/test/issues/Issue<N>Test.kt` using JUnit4 (`BasePlatformTestCase` + `ChronicleTestScope`).
-  - Document `See: [#<N>](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/<N>)`, problem summary, `Cause:`, `Solution:`, and `@see` target classes in KDoc.
+  - Write KDoc in **Simplified Chinese** (aligned with `features.XxxTest`; existing historical regression tests do not need bulk retroactive rewriting):
+    - Opening sentence: `[#<N>](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/<N>) 的回归测试。`
+    - Body: problem summary, cause analysis, and solution (paragraphs or lists).
+    - Trailing `@see` references with `fullQualifiedName` pointing to key code locations.
 - **Test data**: place fixtures under `src/test/testData/issues/<N>/` (or `<N>_<shortTopic>/`) with a short `README.md` linking the issue and `Issue<N>Test`.
   - Keep local test configs inside subdirectories of `.config/` (e.g., `.config/core/`, `.config/stellaris/`), never directly inside `.config/`.
   - When copying binary fixtures (e.g., `.dds`, `.tga`, `.png`), chain `myFixture.copyFileToProject(...).injectFileInfo(...)` directly rather than relying on a pending `markFileInfo(...)`.
@@ -46,7 +49,7 @@ Add dedicated regression coverage when an issue warrants deterministic reproduct
 
 ## 4. Maintainer Archive and Closure
 
-- **Issue case note** (selective—only for non-trivial diagnostics, subtle parser/PSI/index bugs, or reusable lessons): add a Chinese case note in `documents/notes/issues/` and link it in `documents/notes/issues.md` (and update relevant ADRs/guidelines if rules changed). Follow the Markdown formatting rules in `AGENTS.md` and `documents/notes/guidelines.md` (do not wrap lines mid-sentence to fit a line length, and use consistent ending punctuation across multi-line list items).
+- **Issue case note** (selective—only for non-trivial diagnostics, subtle parser/PSI/index bugs, or reusable lessons): add a Chinese case note in `documents/notes/issues/` and link it in `documents/notes/issues.md` (and update relevant ADRs/guidelines if rules changed). Follow the Markdown formatting rules in `AGENTS.md` and `documents/notes/guidelines/writing.md` (do not wrap lines mid-sentence to fit a line length, and use consistent ending punctuation across multi-line list items).
 - **CI and reusable lessons**: once a stable root cause is confirmed, update `documents/notes/solutions/` and its index in `documents/notes/solutions.md` as needed. Record only project code, rule, or build facts; do not mix in personal device or network environment details.
-- **Commits and local boundaries**: keep commits focused (e.g., fix, regression test, docs/changelog), and reference `(#<N>)` in commit summaries and PR descriptions. Focus execution on local investigation, fixes, tests, notes, and local commits; do not push commits, edit GitHub labels, post Issue comments, or close Issues unless explicitly instructed by the maintainer in the current task.
-- **Public replies**: when explicitly requested to post a follow-up or closure reply on an Issue or PR, keep it restrained, objective, concise, and strictly technical, and linking deterministic repository artifacts (e.g., pushed commits, PRs, `Issue<N>Test.kt`, or maintainer notes) without boilerplate.
+- **Commits and local boundaries**: keep commits focused (e.g., fix, regression test, docs/changelog), and reference `(#<N>)` in commit summaries and PR descriptions (or `Fixes: #N` / `Closes: #N` when auto-closing). Focus execution on local investigation, fixes, tests, notes, and local commits; do not push commits, edit GitHub labels, post Issue comments, or close Issues unless explicitly instructed by the maintainer in the current task.
+- **Public replies**: when explicitly requested to post a follow-up or closure reply on an Issue or PR, keep it restrained, objective, concise, and strictly technical, linking deterministic repository artifacts (e.g., pushed commits, PRs, `Issue<N>Test.kt`, or maintainer notes) without boilerplate. In addition to posting links to the regression test and maintainer notes, you may also translate the body of the regression test's KDoc (excluding the opening `<link> 的回归测试。` sentence and trailing `参见：...` / `@see ...` lines) into the language matching the reporter and attach it to the reply.
