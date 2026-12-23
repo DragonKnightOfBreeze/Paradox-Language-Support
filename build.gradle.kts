@@ -45,10 +45,15 @@ intellijPlatform {
 
         description = MarkdownSupport.toHtml(projectDir.resolve("DESCRIPTION.md").readText())
 
-        // Extract change notes for the current version from CHANGELOG.md, then converts the result to HTML
+        // Extract change notes for the current version from CHANGELOG.md and CHANGELOG_zh.md, then convert the result to HTML
         changeNotes = providers.gradleProperty("pluginVersion").map { pluginVersion ->
-            val changelogText = projectDir.resolve("CHANGELOG.md").readText()
-            val sectionText = ChangelogSupport.extractSectionForVersion(changelogText, pluginVersion)
+            val englishChangelogText = projectDir.resolve("CHANGELOG.md").readText()
+            val chineseChangelogText = projectDir.resolve("CHANGELOG_zh.md").readText()
+            val sectionText = ChangelogSupport.extractBilingualSectionForVersion(
+                englishChangelog = englishChangelogText,
+                chineseChangelog = chineseChangelogText,
+                targetVersion = pluginVersion,
+            )
             if (sectionText.isBlank()) "" else MarkdownSupport.toHtml(sectionText)
         }
 
@@ -383,9 +388,10 @@ tasks {
 
     register("generateReleaseNotes") {
         group = "publishing"
-        description = "Generate GitHub Release Notes from CHANGELOG.md."
+        description = "Generate bilingual GitHub Release Notes from CHANGELOG.md and CHANGELOG_zh.md."
 
-        val changelogFile = layout.projectDirectory.file("CHANGELOG.md")
+        val englishChangelogFile = layout.projectDirectory.file("CHANGELOG.md")
+        val chineseChangelogFile = layout.projectDirectory.file("CHANGELOG_zh.md")
         val pluginVersionProp = providers.gradleProperty("pluginVersion")
         val repoUrlProp = providers.gradleProperty("pluginRepositoryUrl")
         val releaseVersionProp = providers.gradleProperty("releaseVersion").orElse(pluginVersionProp)
@@ -394,7 +400,8 @@ tasks {
         val outputFileProp = providers.gradleProperty("outputFile")
 
         doLast {
-            val changelogText = changelogFile.asFile.readText()
+            val englishChangelogText = englishChangelogFile.asFile.readText()
+            val chineseChangelogText = chineseChangelogFile.asFile.readText()
             val targetVersion = releaseVersionProp.get().removePrefix("v")
             val roadmapRef = roadmapRefProp.get()
             val repositoryUrl = repoUrlProp.get()
@@ -405,7 +412,8 @@ tasks {
                 ?.readText()
 
             val notes = ChangelogSupport.buildGitHubReleaseNotes(
-                fullChangelog = changelogText,
+                englishChangelog = englishChangelogText,
+                chineseChangelog = chineseChangelogText,
                 targetVersion = targetVersion,
                 repositoryUrl = repositoryUrl,
                 roadmapRef = roadmapRef,
