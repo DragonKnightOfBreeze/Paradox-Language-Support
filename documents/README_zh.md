@@ -15,15 +15,15 @@
 
 ### 生命周期与认识论原则
 
-本目录以**文档生命周期与权威度**（而非“人类手写 vs AI 生成”的作者身份）作为唯一组织坐标：
+本目录以**文档生命周期与权威度**（而非“人类手写 vs AI 生成”的作者身份）作为组织坐标：
 
 - **现行活规范（Living Specifications）**：随代码与工程实践持续演进的权威规范与看板（`design/`、`notes/guidelines*`、`notes/roadmap*`、`notes/proposals*`、`notes/ideas.md`、`notes/cheatsheet.md`）。
-- **不可变历史卷宗（Immutable Archives）**：一经实施或结案即封存的历史切片（`notes/adr/`、`notes/issues/`、`notes/solutions/`、`notes/analysis/`、`notes/evaluations/`、`notes/reports/`）。历史案卷不追随后续微观代码重命名而回写；架构前提被推翻时，另立新 ADR 并标注 `Supersedes`。
+- **不可变历史卷宗（Immutable Archives）**：一经实施或结案即封存的历史切片（`notes/adr/`、`notes/issues/`、`notes/solutions/`、`notes/analysis/`、`notes/evaluations/`、`notes/reports/`）。历史案卷不追随后续微观代码重命名而回写。架构前提被推翻时，另立新 ADR 并标注 `Supersedes`。
 - **事实层级校准**：文档仅记录意图、规范约定与历史切片，并非“唯一事实来源”。经过编译器与测试套件检验的项目源码更为准确可信，同时仍受制于 IntelliJ Platform 运行时机制、Paradox 游戏引擎实际行为以及当前尚未修复的缺陷。
 
 ### 语言与命名策略
 
-- **正文语言**：主要以**简体中文**编写，以保证单人核心维护时的思维密度与表达精准度。非中文读者可借助翻译工具或 AI 助手查阅；外部贡献者补充维护者笔记时亦欢迎直接使用英文。
+- **正文语言**：主要以**简体中文**编写，以保证单人核心维护时的思维密度与表达精准度。非中文读者可借助翻译工具或 AI 助手查阅。外部贡献者补充维护者笔记时亦欢迎直接使用英文。
 - **文件系统与路径**：全量推行**小写 kebab-case 英文命名**（如 `snippet-match.md`、`roadmap.md`），避免跨平台文件系统、Git 引用与 GitHub Web 端锚点兼容问题。
 
 ---

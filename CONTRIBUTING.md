@@ -33,14 +33,14 @@ Please read the relevant material before opening an issue or a pull request. A l
   - Language syntax reference: [`docs/en/ref-syntax.md`](docs/en/ref-syntax.md) and [`docs/zh/ref-syntax.md`](docs/zh/ref-syntax.md)
   - Config format reference: [`docs/en/ref-config-format.md`](docs/en/ref-config-format.md) and [`docs/zh/ref-config-format.md`](docs/zh/ref-config-format.md)
   - [Reference Documentation Website](https://windea.icu/Paradox-Language-Support)
-  - Built on VuePress 2, and provides documentation in both Chinese and English.
+  - Built on VuePress 2, and provides documentation in both Chinese and English
 - Maintainer documents (under `documents/`):
   - [`documents/README.md`](documents/README.md) and [`documents/README_zh.md`](documents/README_zh.md)
   - Development guidelines: [`documents/notes/guidelines.md`](documents/notes/guidelines.md) (with [`writing.md`](documents/notes/guidelines/writing.md), [`testing.md`](documents/notes/guidelines/testing.md), and [`benchmarking.md`](documents/notes/guidelines/benchmarking.md))
   - Project roadmap & proposals: [`documents/notes/roadmap.md`](documents/notes/roadmap.md) and [`documents/notes/proposals.md`](documents/notes/proposals.md)
   - Architecture decision records: [`documents/notes/adr.md`](documents/notes/adr.md)
-  - Primarily written in Simplified Chinese for core maintenance efficiency.
-  - Non-Chinese contributors are encouraged to use AI assistants or translation engines, while English contributions to maintainer notes are also welcome.
+  - Primarily written in Simplified Chinese for core maintenance efficiency
+  - Non-Chinese contributors are encouraged to use AI assistants or translation engines, while English contributions to maintainer notes are also welcome
 - Plugin entry:
   - [plugin.xml](src/main/resources/META-INF/plugin.xml)
 - IntelliJ Platform background:
@@ -84,7 +84,7 @@ The trick is to extend rather than rewrite: follow existing reference points lik
 
 The project uses **Gradle** with the **IntelliJ Platform Gradle Plugin**.
 
-- Requirements: **JDK 25** (the build uses `kotlin.jvmToolchain(25)`) and the Gradle wrapper.
+- Requirements: **JDK 25** and the Gradle wrapper
 - Run the IDE for debugging: `./gradlew runIde`
 - Build the plugin ZIP: `./gradlew buildPlugin`
 - Run tests: `./gradlew test`

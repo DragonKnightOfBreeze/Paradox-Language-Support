@@ -56,7 +56,7 @@ This project uses Gradle and the IntelliJ Platform Gradle Plugin (JDK 25 + Gradl
 - Build the plugin ZIP: `./gradlew buildPlugin --no-daemon --console=plain`
 - Run targeted tests: `./gradlew test --tests "<fully.qualified.TestClass>" --no-daemon --console=plain`
 - Run tests by keyword: `./gradlew test --tests "*SomeKeyword*" --no-daemon --console=plain`
-- Enable optional assume-gated tests (e.g., `-Dchronicle.test.include.local.env=true`, also supports `ai`, `remote`, `config.generator`, `external.tools`, `all`)
+- Enable optional assume-gated tests via `-Dchronicle.test.include.<group>=true` (see `documents/notes/guidelines/testing.md`)
 - Run JMH micro benchmarks: `./gradlew benchmark --no-daemon --console=plain` (optional: `--benchmarks=<pattern>`)
 - Generate JMH benchmark reports: `./gradlew benchmarkReport --no-daemon --console=plain`
 
@@ -69,7 +69,6 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
   - `./gradlew generateLexers --no-daemon --console=plain` - generate all lexers only.
   - `./gradlew generateParsers --no-daemon --console=plain` - generate all parsers only.
 - Do not invoke the unconfigured default `generateLexer` / `generateParser` tasks directly (they fail without a single `sourceFile`).
-- Alternative standalone JFlex CLI: `java -jar jflex-1.10.17.jar --skel idea-flex.skeleton -d src/main/gen/<package_dir> <flex_file_path>`.
 
 ### Gradle execution
 
@@ -145,13 +144,23 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 
 ### Writing
 
-Follow `documents/notes/guidelines/writing.md` as the complete specification; key quick-start rules:
+Follow `documents/notes/guidelines/writing.md` as the complete specification. Key quick-start rules:
 
 - **Tone & scope**: Keep prose pragmatic, objective, and restrained, stating only technical facts grounded in the repository and confirmed features.
-- **Native Core, English Facade**: Match the audience in conversation; write maintainer notes (`documents/notes/`), JVM KDoc, and most inline comments in Simplified Chinese by default; write non-JVM scripts, agent commits, and public facades in English; maintain `CHANGELOG.md` (English) and `CHANGELOG_zh.md` (Chinese) in parallel.
+- **Native Core, English Facade**:
+  - Match the audience in conversation.
+  - Write maintainer notes (`documents/notes/`), JVM KDoc, and most inline comments in Simplified Chinese by default.
+  - Write non-JVM scripts, agent commits, and public facades in English.
+  - Maintain `CHANGELOG.md` (English) and `CHANGELOG_zh.md` (Chinese) in parallel.
 - **Markdown It**: Use Markdown syntax (inline code backticks for symbols, files, paths, keys, and snippets) across docs, KDoc, and commits. In `.properties` runtime/inspection messages, use inline code backticks only (to avoid `MessageFormat` quote escaping), except directly after a colon (`: {0}`).
-- **Markdown layout**: Never wrap paragraphs mid-sentence just to limit line length; break lines only after a colon, semicolon, or period when needed, and keep ending punctuation consistent across every item in a multi-line list.
-- **Commits**: Use Conventional Commits (`type(scope): description`, no extra `:` in subject; split mixed changes or use the primary `type`; reserve `Minor updates` strictly for trivial housekeeping). Use `Ref:` only for high-density notes (`adr/`, `solutions/`, `issues/`, `analysis/`) or external URLs (never `roadmap/`), do not mix `See:`, use `Fixes: #N` / `Closes: #N` for closing issues, and never add `Co-authored-by` AI trailers.
+- **Markdown layout**:
+  - Never wrap paragraphs mid-sentence just to limit line length. Break lines only after a colon, semicolon, or period when needed.
+  - Keep ending punctuation consistent across every item in a multi-line list.
+- **Commits**:
+  - Use Conventional Commits (`type(scope): description`, no extra `:` in subject).
+  - Split mixed changes or use the primary `type`, and reserve `Minor updates` strictly for trivial housekeeping.
+  - Use `Ref:` only for high-density notes (`adr/`, `solutions/`, `issues/`, `analysis/`) or external URLs (never `roadmap/`), and do not mix `See:`.
+  - Use `Fixes: #N` / `Closes: #N` for closing issues, and never add `Co-authored-by` AI trailers.
 - **Inline comments & KDoc**: Indent continuation lines of multi-line comments and `TODO` blocks by +1 space after `//` (`//  ...`) so IDEA treats them as one `TODO` entry. Preserve existing `// NOTE <version>` comments and split independent reasons. Write KDoc in Simplified Chinese along the complexity spectrum (single-line `[Symbol]`/`@see` up to detailed implementation notes and `@Deprecated` notices).
 
 Standard English examples:

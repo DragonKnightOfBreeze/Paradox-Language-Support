@@ -18,12 +18,12 @@ They record system design specifications, development guidelines, version roadma
 Documents here are organized by **lifecycle and authority** rather than authorship (human-written vs. AI-generated):
 
 - **Living Specifications**: Authoritative, actively evolving documents maintained alongside the codebase (`design/`, `notes/guidelines*`, `notes/roadmap*`, `notes/proposals*`, `notes/ideas.md`, `notes/cheatsheet.md`).
-- **Immutable Archives**: Point-in-time historical snapshots sealed once closed or verified (`notes/adr/`, `notes/issues/`, `notes/solutions/`, `notes/analysis/`, `notes/evaluations/`, `notes/reports/`). Historical slices are not rewritten merely to chase routine code renames; when an architectural premise is overturned, a new ADR is added marking `Supersedes`.
+- **Immutable Archives**: Point-in-time historical snapshots sealed once closed or verified (`notes/adr/`, `notes/issues/`, `notes/solutions/`, `notes/analysis/`, `notes/evaluations/`, `notes/reports/`). Historical slices are not rewritten merely to chase routine code renames. When an architectural premise is overturned, a new ADR is added marking `Supersedes`.
 - **Epistemic Hierarchy**: Documentation captures intent, agreements, and historical context—never a "single source of truth". The verified codebase is a more reliable source of truth, which itself remains subject to IntelliJ Platform runtime behavior and Paradox game engine realities.
 
 ### Language & Naming Policy
 
-- **Content Language**: Primarily written in **Simplified Chinese** for cognitive density and precision during core maintenance. Non-Chinese readers are encouraged to use translation tools or AI assistants; English contributions to maintainer notes are also welcome.
+- **Content Language**: Primarily written in **Simplified Chinese** for cognitive density and precision during core maintenance. Non-Chinese readers are encouraged to use translation tools or AI assistants. English contributions to maintainer notes are also welcome.
 - **File System & Paths**: Strictly **lowercase kebab-case English naming** (e.g., `snippet-match.md`, `roadmap.md`) for cross-platform filesystem, Git reference, and GitHub Web anchor compatibility.
 
 ---
