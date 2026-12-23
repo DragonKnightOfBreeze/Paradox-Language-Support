@@ -95,7 +95,7 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 
 ### Required reading by task
 
-- Before writing or modifying code, comments, commit messages, or docs: read relevant sections of `documents/notes/guidelines.md` (covering module boundaries, `Service`/`Manager`/`Util` layering, naming, imports, KDoc, caching, indexing, and formatting).
+- Before writing or modifying code, comments, commit messages, or docs: read relevant sections of `documents/notes/guidelines.md` (architecture, module boundaries, `Service`/`Manager`/`Util` layering, naming, imports, caching, indexing, and grammar formatting) and `documents/notes/guidelines/writing.md` (tone, `Native Core, English Facade`, `Markdown It`, commits, inline comments, KDoc, and bilingual changelogs).
 - Before writing or debugging non-trivial tests or JMH benchmarks: read `documents/notes/guidelines/testing.md` or `documents/notes/guidelines/benchmarking.md`.
 - When touching domain terminology, inspection or intention messages, icons, colors, or user-facing docs: read `documents/design/terminology-overview.md` and `documents/design/terminology.md` (e.g., refer to CWT configs as `config`/`规则` instead of `rule`), and consult `documents/design/icon-design.md` or `documents/design/color-scheme.md` when applicable.
 - When working on CWT configs, Paradox Script syntax, or language semantics: consult `docs/en/config.md`, `docs/en/ref-syntax.md`, `docs/en/ref-config-format.md`, `cwt/`, and fixtures under `src/test/testData/`.
@@ -145,10 +145,30 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 
 ### Writing
 
-- Follow comment, document, commit, naming, and terminology rules in `documents/notes/guidelines.md`.
-- In Markdown prose, never wrap paragraphs mid-sentence just to limit line length, and break lines only after a colon, semicolon, or period when needed.
-- Keep ending punctuation consistent across every item in a multi-line list (either end every item with a period, or omit it on all items).
-- Keep commit messages concise with optional bracketed tags (e.g., `[fix]`, `[refactor/match]`) or brief summaries (e.g., `Minor updates`), format symbols/files/snippets in backticks, link code or notes instead of long commit bodies, and place related issue/PR/commit references at the end (e.g., `(#468)`).
+Follow `documents/notes/guidelines/writing.md` as the complete specification; key quick-start rules:
+
+- **Tone & scope**: Keep prose pragmatic, objective, and restrained, stating only technical facts grounded in the repository and confirmed features.
+- **Native Core, English Facade**: Match the audience in conversation; write maintainer notes (`documents/notes/`), JVM KDoc, and most inline comments in Simplified Chinese by default; write non-JVM scripts, agent commits, and public facades in English; maintain `CHANGELOG.md` (English) and `CHANGELOG_zh.md` (Chinese) in parallel.
+- **Markdown It**: Use Markdown syntax (inline code backticks for symbols, files, paths, keys, and snippets) across docs, KDoc, and commits. In `.properties` runtime/inspection messages, use inline code backticks only (to avoid `MessageFormat` quote escaping), except directly after a colon (`: {0}`).
+- **Markdown layout**: Never wrap paragraphs mid-sentence just to limit line length; break lines only after a colon, semicolon, or period when needed, and keep ending punctuation consistent across every item in a multi-line list.
+- **Commits**: Use Conventional Commits (`type(scope): description`, no extra `:` in subject; split mixed changes or use the primary `type`; reserve `Minor updates` strictly for trivial housekeeping). Use `Ref:` only for high-density notes (`adr/`, `solutions/`, `issues/`, `analysis/`) or external URLs (never `roadmap/`), do not mix `See:`, use `Fixes: #N` / `Closes: #N` for closing issues, and never add `Co-authored-by` AI trailers.
+- **Inline comments & KDoc**: Indent continuation lines of multi-line comments and `TODO` blocks by +1 space after `//` (`//  ...`) so IDEA treats them as one `TODO` entry. Preserve existing `// NOTE <version>` comments and split independent reasons. Write KDoc in Simplified Chinese along the complexity spectrum (single-line `[Symbol]`/`@see` up to detailed implementation notes and `@Deprecated` notices).
+
+Standard English examples:
+
+```text
+fix(resolve): avoid `StringIndexOutOfBoundsException` for quoted `localisationArgument` keys (#476)
+
+Clamp `rangeInElement` against surrounding quotes in `ParadoxExpressionService.getExpressionRangeInExpression` before slicing `element.value`.
+
+Fixes: #476
+Ref: documents/notes/issues/issue-476-quoted-localisation-argument.md
+```
+
+```kotlin
+// NOTE 3.1.1 `kotlinx-serialization-json` forbids custom `prettyPrintIndent` when `prettyPrint = false`
+//  Keep the default 4-space indent untouched here so non-pretty round-trips stay valid
+```
 
 ## Tooling preferences
 

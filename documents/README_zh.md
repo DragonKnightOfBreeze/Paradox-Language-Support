@@ -34,8 +34,8 @@
 documents/
 ├── design/                 # 系统设计规范（UI/视觉体系、语言抽象模型、核心子系统等活规范）
 ├── notes/                  # 统一的维护者知识库（按“活规范 vs 不可变历史卷宗”组织）
-│   ├── guidelines.md       # 现行代码架构、模块依赖、命名与格式规范
-│   ├── guidelines/         # 测试指南与 JMH 微基准测试专册
+│   ├── guidelines.md       # 现行代码架构、模块依赖、命名与编码规范
+│   ├── guidelines/         # 写作规范、测试指南与 JMH 微基准测试专册
 │   ├── roadmap.md          # 按版本号总览索引与跨版本主题路由
 │   ├── roadmap/            # 单版本开发路线与任务进度文件
 │   ├── proposals.md        # 探索沙盒与未定稿架构蓝图索引
@@ -81,6 +81,7 @@ documents/
 #### 现行活规范
 
 - [开发规范](notes/guidelines.md) - 插件的代码架构约定、模块依赖约束、命名与编码规范
+  - [写作指南](notes/guidelines/writing.md) - 写作基调、`Native Core, English Facade`、`Markdown It`、提交、注释、KDoc 与双语更新日志规范
   - [测试指南](notes/guidelines/testing.md) - 单元测试、平台集成测试（`ChronicleTestScope`）、测试 DSL、快照与受限测试
   - [基准测试指南](notes/guidelines/benchmarking.md) - JMH 微基准约定及其与真实环境 IDEA Profiling 的适用边界
 - [开发路线](notes/roadmap.md) - 单版本索引（`notes/roadmap/`）与主题规划路由
