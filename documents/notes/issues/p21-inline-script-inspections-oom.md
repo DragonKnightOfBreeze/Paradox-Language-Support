@@ -67,7 +67,7 @@ icu.windea.pls.lang.resolve.ParadoxConfigService.flattenConfigsForConfigContext 
 2 = {CwtPropertyConfigDelegate@63210} (property) inverse = bool
 ```
 
-线程转储：[thread-dump-202609212154.txt](../assets/thread-dump-202609212154.txt)
+线程转储：[20260921-2154.txt](../.assets/thread-dumps/20260921-2154.txt)
 
 结论：
 - 在 `icu.windea.pls.lang.match.ParadoxExpressionMatchService.getMatchedAliasKeys` 中，由于兼容带参数的表达式，但未预先通过正则过滤来匹配 aliasKey，导致展开后的规则的规模过高。

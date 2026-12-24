@@ -2,7 +2,7 @@
 
 > - 状态：不再复现
 
-堆栈跟踪：[stack-trace-3](../assets/stack-trace-3.txt)
+堆栈跟踪：[p03.txt](../.assets/stack-traces/p03.txt)
 
 ```
 is@stellaris:0#0#astral_rift/unlock_from_pool_if_relic_not_owned:if/limit/prev/NOT

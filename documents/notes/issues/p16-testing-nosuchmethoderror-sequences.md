@@ -1,6 +1,6 @@
 # P16 测试过程中的 `java.lang.NoSuchMethodError: 'kotlin.sequences.Sequence kotlin.sequences.SequencesKt.sequenceOf(java.lang.Object)'`
 
-`com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl` L160 可能会抛出异常：[stack-trace-202607132250.txt](../assets/stack-trace-202607132250.txt)
+`com.intellij.util.indexing.UnindexedFilesScannerExecutorImpl` L160 可能会抛出异常：[20260713-2250.txt](../.assets/stack-traces/20260713-2250.txt)
 
 > - IDE 版本：IDEA 2025.2
 > - 版本：v3.0.0

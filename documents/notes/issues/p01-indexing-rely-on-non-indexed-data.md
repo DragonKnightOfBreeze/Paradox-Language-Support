@@ -2,7 +2,7 @@
 
 > - 状态：已解决
 
-堆栈跟踪：[stack-trace-1](../assets/stack-trace-1.txt)
+堆栈跟踪：[p01.txt](../.assets/stack-traces/p01.txt)
 
 推测：
 

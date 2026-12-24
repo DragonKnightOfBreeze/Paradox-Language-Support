@@ -4,7 +4,7 @@
 > - 日期：2026-09-05
 > - 状态：已解决
 
-堆栈跟踪：[stack-trace-p19.txt](../assets/stack-trace-p19.txt)
+堆栈跟踪：[p19.txt](../.assets/stack-traces/p19.txt)
 
 初步结论：
 - 直接将 `FindUsagesProvider` 中的相关方法委托给 `ElementDescriptionUtil.getElementDescription` 可能导致意外的 SOF。考虑显式检查或显式实现。

@@ -16,7 +16,7 @@ religion = religion:catholic
 - 可能与 `referencesSearch` 有关？
 - IDE 有时会报错 `expressionReferences` 缓存不一致，可能与这个有关？
 
-可能与这个堆栈有关：[stack-trace-9](../assets/stack-trace-9.txt)
+可能与这个堆栈有关：[p09.txt](../.assets/stack-traces/p09.txt)
 
 即使对以下文件片段中的命令（如 `GetIcon`），也有可能会错误地高亮。
 

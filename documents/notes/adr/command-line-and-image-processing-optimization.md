@@ -773,14 +773,14 @@ com.intellij.diagnostic.Freeze
 #### 2026-10-31
 
 - [x] 不正确的上下文状态（EDT / readAction） - 更新内嵌提示时
-  - 堆栈：[stack-trace-202610311612.txt](.assets/stack-trace-202610311612.txt) - EDT
-  - 堆栈：[stack-trace-202610312033.txt](.assets/stack-trace-202610312033.txt) - RA
+  - 堆栈：[20261031-1612.txt](../.assets/stack-traces/20261031-1612.txt) - EDT
+  - 堆栈：[20261031-2033.txt](../.assets/stack-traces/20261031-2033.txt) - RA
   - 断点：`icu.windea.pls.core.execution.ProcessExecutor.warnIfIncorrectContext`
   - 相关代码位置：`icu.windea.pls.lang.codeInsight.hints.localisation.ParadoxLocalisationIconHintsProvider.collectFromElement`
   - 临时解决方案：~~调用 `icon.iconHeight`，确保图片加载~~ -> 仍然会在 readAction 中
   - 状态：已解决
 - [x] 使用 `DefaultImageSupport`（TwelveMonkeys）时，图片格式转换失败 - DDS -> TGA（至少）
-  - 堆栈：[stack-trace-202610311808.txt](.assets/stack-trace-202610311808.txt)
+  - 堆栈：[20261031-1808.txt](../.assets/stack-traces/20261031-1808.txt)
   - 解决方案：需要补充 `DdsImageWriterSpi` 和 `TgaImageWriterSpi` 并在 `ImageService` 中显式挂载
   - 状态：已解决
 - [x] 需要重新设计图片渲染和解析的流程，避免重复渲染，以及不正确的上下文状态

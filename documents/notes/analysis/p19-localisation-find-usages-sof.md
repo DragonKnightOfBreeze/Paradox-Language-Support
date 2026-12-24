@@ -3,7 +3,7 @@
 > 版本：v3.0.2
 > 日期：2026-09-02
 > 相关：`documents/notes/issues/p19-localisation-find-usages-sof.md`
-> 素材：`documents/notes/assets/stack-trace-p19.txt`
+> 素材：`documents/notes/.assets/stack-traces/p19.txt`
 > 平台：IDEA 2025.2（`platformVersion=2025.2`，源码为 `ideaIU-252.23892.409-sources.jar`）
 
 基于 P19 的堆栈跟踪与 IDEA 2025.2 平台源码，分析 `ParadoxLocalisationFindUsagesProvider` 相关 StackOverflowError（SOF）的根本原因。本次仅作分析报告，未更改任何代码。

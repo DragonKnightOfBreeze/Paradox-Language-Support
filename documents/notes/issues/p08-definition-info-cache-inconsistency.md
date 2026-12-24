@@ -2,6 +2,6 @@
 
 > - 状态：待分析
 
-堆栈跟踪：[stack-trace-7](../assets/stack-trace-7.txt)
+堆栈跟踪：[p08.txt](../.assets/stack-traces/p08.txt)
 
 需要研究，但并不紧急。

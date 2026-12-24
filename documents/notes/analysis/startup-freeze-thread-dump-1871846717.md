@@ -3,7 +3,7 @@
 > 版本：v3.0.2
 > 日期：2026-09-02
 > 相关：`documents/notes/issues/` 中的 P18、P3、P17
-> 素材：`documents/notes/assets/thread-dump-1871846717.txt`
+> 素材：`documents/notes/.assets/thread-dumps/1871846717.txt`
 
 基于线程转储（约 1.2 MB，6329 行）与 P18 中记录的 async-profiler 墙钟采样数据，分析 IDE 在 IDEA 2025.2（通过 `runIde`）上启动时明显卡顿（冻结数分钟）的根本原因。
 

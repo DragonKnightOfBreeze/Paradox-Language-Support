@@ -2,4 +2,4 @@
 
 > - 状态：应当已解决
 
-堆栈跟踪：[stack-trace-4](../assets/stack-trace-4.txt)
+堆栈跟踪：[p05.txt](../.assets/stack-traces/p05.txt)
