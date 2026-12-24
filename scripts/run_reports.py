@@ -36,7 +36,7 @@ SCRIPTS: list[tuple[str, list[str]]] = [
 
 def main() -> None:
     repo_root   = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-    scripts_dir = os.path.join(repo_root, "scripts")
+    scripts_dir = os.path.join(repo_root, "scripts", "audit")
 
     ts      = datetime.now().strftime("%Y%m%d_%H%M%S")
     out_dir = os.path.join(repo_root, "documents", "reports", "statistics", ts)

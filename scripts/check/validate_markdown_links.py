@@ -12,9 +12,9 @@ and links containing a ``$`` placeholder are ignored. Fenced code blocks and inl
 code spans are stripped before scanning.
 
 Usage:
-  python scripts/util/validate_markdown_links.py
-  python scripts/util/validate_markdown_links.py --dir documents
-  python scripts/util/validate_markdown_links.py --file README.md --file AGENTS.md
+  python scripts/check/validate_markdown_links.py
+  python scripts/check/validate_markdown_links.py --dir documents
+  python scripts/check/validate_markdown_links.py --file README.md --file AGENTS.md
 """
 
 from __future__ import annotations

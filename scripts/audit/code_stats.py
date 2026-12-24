@@ -18,7 +18,7 @@ Output defaults to stdout; use --output FILE to write to a file.
 For --markdown, output defaults to a timestamped file under tmp/reports/.
 
 Usage:
-  python scripts/code_stats.py [--summary] [--markdown] [--output FILE]
+  python scripts/audit/code_stats.py [--summary] [--markdown] [--output FILE]
 """
 
 from __future__ import annotations
@@ -308,7 +308,7 @@ def main() -> None:
                         help="Write output to FILE (for --markdown, defaults to a timestamped file)")
     args = parser.parse_args()
 
-    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
     targets = ["src", os.path.join("src", "main"), os.path.join("src", "test")]
     languages = [("Kotlin", ".kt"), ("Java", ".java")]
     dir_data = collect_dir_data(repo_root, targets, languages)

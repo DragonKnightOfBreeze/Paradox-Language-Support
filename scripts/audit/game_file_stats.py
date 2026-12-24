@@ -29,7 +29,7 @@ Output defaults to stdout; use --output FILE to write to a file.
 For --markdown, output defaults to a timestamped file under tmp/reports/.
 
 Usage:
-  python scripts/game_file_stats.py [--summary] [--markdown] [--output FILE]
+  python scripts/audit/game_file_stats.py [--summary] [--markdown] [--output FILE]
 """
 
 from __future__ import annotations
@@ -645,7 +645,7 @@ def main() -> None:
             md_path = args.output
         else:
             ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-            repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+            repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
             report_dir = os.path.join(repo_root, "tmp", "reports")
             os.makedirs(report_dir, exist_ok=True)
             md_path = os.path.join(report_dir, f"game_file_stats_{ts}.md")
