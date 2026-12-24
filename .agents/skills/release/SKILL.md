@@ -25,11 +25,12 @@ Do **not** run full `./gradlew check` or `./gradlew verifyPlugin` locally as a r
 
 Use targeted `--tests` or `compileKotlin compileTestKotlin` for last-minute edits, and `buildPlugin` only when checking ZIP packaging layout.
 
-## 3. Branching and Merge Order
+## 3. Branching, CI Gate, and Release Execution
 
-- **Feature/minor releases**: develop on `dev/<version>-dev` and merge into `master` via PR once CI passes.
+- **Feature/minor releases**: develop on `dev/<version>-dev` and merge into `master` via PR once `Build` CI passes.
 - **Hotfixes**: branch `dev/<version>` from `master` and merge focused changes back into `master` via PR.
 - **Stable ordering**: merge `gradle.properties`, `CHANGELOG.md`, `CHANGELOG_zh.md`, and `roadmap/` updates into `master` **before** dispatching `release-github.yml`. Never force-push `master`.
+- **Closed-loop execution**: confirm the target commit's `Build` workflow (`build.yml`) has completed with `success` before dispatching a stable release, then watch the dispatched `release-github.yml` run to completion (foreground `gh run watch` or background monitoring) and verify the generated release notes and ZIP artifact before publishing the Draft release.
 
 ## 4. Post-Release Hygiene
 

@@ -151,7 +151,44 @@ class ChangelogSupportTest {
     }
 
     @Test
-    fun buildGitHubReleaseNotes_formatsBilingualBodyAndRoadmap() {
+    fun buildGitHubReleaseNotes_formatsBilingualBodyAndVersionedRoadmap() {
+        val notes = ChangelogSupport.buildGitHubReleaseNotes(
+            englishChangelog = englishChangelog,
+            chineseChangelog = chineseChangelog,
+            targetVersion = "3.1.1-dev",
+            repositoryUrl = "https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/",
+            roadmapRef = "dev/3.1.1-dev",
+            extraNotes = "Extra section",
+            hasVersionRoadmap = true,
+        )
+
+        val expected = """
+            ## Release Notes
+
+            **Update notes:**
+
+            - [x] Fix `hidden` subtype handling
+            - [x] Keep HIDDEN keyword in description
+            - [ ] Unfinished English item
+
+            **更新说明：**
+
+            - [x] 修复 `hidden` 子类型处理
+            - [x] 在描述中保留 HIDDEN 关键字
+            - [ ] 未完成的中文条目
+
+            ## Roadmap
+
+            See [roadmap/v3.1.1.md](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/blob/dev/3.1.1-dev/documents/notes/roadmap/v3.1.1.md) (and [roadmap.md](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/blob/dev/3.1.1-dev/documents/notes/roadmap.md) for the overall roadmap).
+
+            Extra section
+        """.trimIndent()
+
+        assertEquals(expected, notes)
+    }
+
+    @Test
+    fun buildGitHubReleaseNotes_fallsBackToOverallRoadmapWhenVersionFileMissing() {
         val notes = ChangelogSupport.buildGitHubReleaseNotes(
             englishChangelog = englishChangelog,
             chineseChangelog = chineseChangelog,
@@ -159,6 +196,7 @@ class ChangelogSupportTest {
             repositoryUrl = "https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/",
             roadmapRef = "v3.1.1",
             extraNotes = "Extra section",
+            hasVersionRoadmap = false,
         )
 
         val expected = """

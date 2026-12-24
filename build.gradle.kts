@@ -411,6 +411,12 @@ tasks {
                 ?.takeIf { it.isFile }
                 ?.readText()
 
+            val roadmapVersion = targetVersion.substringBefore('-')
+            val hasVersionRoadmap = layout.projectDirectory
+                .file("documents/notes/roadmap/v$roadmapVersion.md")
+                .asFile
+                .isFile
+
             val notes = ChangelogSupport.buildGitHubReleaseNotes(
                 englishChangelog = englishChangelogText,
                 chineseChangelog = chineseChangelogText,
@@ -418,6 +424,7 @@ tasks {
                 repositoryUrl = repositoryUrl,
                 roadmapRef = roadmapRef,
                 extraNotes = extraNotes,
+                hasVersionRoadmap = hasVersionRoadmap,
             )
 
             val outputPath = outputFileProp.orNull?.takeIf { it.isNotBlank() }

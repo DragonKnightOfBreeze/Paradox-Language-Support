@@ -43,6 +43,7 @@ object ChangelogSupport {
      * 构建用于 GitHub Release 的双语 Markdown 正文。
      *
      * 遵循项目惯例，依次包含 `## Release Notes`（保留任务列表格式，英文在前、中文在后）、`## Roadmap` 链接，以及可选的附加说明。
+     * 当 [hasVersionRoadmap] 为 `true` 时优先链接对应版本的 `documents/notes/roadmap/v<version>.md`（并附总览 `roadmap.md` 链接），否则回退为总览 `roadmap.md` 链接。
      */
     fun buildGitHubReleaseNotes(
         englishChangelog: String,
@@ -51,6 +52,7 @@ object ChangelogSupport {
         repositoryUrl: String,
         roadmapRef: String,
         extraNotes: String? = null,
+        hasVersionRoadmap: Boolean = false,
     ): String {
         val releaseNotes = extractBilingualSectionForVersion(
             englishChangelog = englishChangelog,
@@ -59,6 +61,7 @@ object ChangelogSupport {
             keepTaskList = true,
         )
         val normalizedRepoUrl = repositoryUrl.trimEnd('/')
+        val roadmapVersion = targetVersion.removePrefix("v").substringBefore('-')
         return buildString {
             appendLine("## Release Notes")
             if (releaseNotes.isNotBlank()) {
@@ -68,7 +71,11 @@ object ChangelogSupport {
             appendLine()
             appendLine("## Roadmap")
             appendLine()
-            append("See [roadmap.md]($normalizedRepoUrl/blob/$roadmapRef/documents/notes/roadmap.md)")
+            if (hasVersionRoadmap) {
+                append("See [roadmap/v$roadmapVersion.md]($normalizedRepoUrl/blob/$roadmapRef/documents/notes/roadmap/v$roadmapVersion.md) (and [roadmap.md]($normalizedRepoUrl/blob/$roadmapRef/documents/notes/roadmap.md) for the overall roadmap).")
+            } else {
+                append("See [roadmap.md]($normalizedRepoUrl/blob/$roadmapRef/documents/notes/roadmap.md)")
+            }
             val extra = extraNotes?.trim()
             if (!extra.isNullOrEmpty()) {
                 appendLine()
