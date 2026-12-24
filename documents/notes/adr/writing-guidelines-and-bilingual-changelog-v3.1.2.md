@@ -21,7 +21,7 @@
 - 从 `documents/notes/guidelines.md` 拆出独立活规范 [writing.md](../guidelines/writing.md)（与 `testing.md`、`benchmarking.md` 并列），`guidelines.md` 聚焦代码架构、模块依赖、命名、导入、缓存、索引与语法文件格式。
 - 明确 `Native Core, English Facade`（笔记、JVM KDoc 与多数行内注释默认简体中文，非 JVM 脚本、代理提交与公开门面默认英文，核心文档双语同步）与 `Markdown It`（富文本完整启用 Markdown，`.properties` 运行时文案仅限反引号以规避 `MessageFormat` 单引号转义，冒号后例外）。
 - 确立英文 Conventional Commits 默认规范（严格限制 `Minor updates` 防偷懒边界、单主 `type`、首行无多余冒号、`Ref:` 仅关联高密度笔记或外链而不含 `roadmap/`、不混用 `See:`、推荐 `Fixes: #N` / `Closes: #N` 自动关单尾注、禁止 AI 冗余署名）。
-- 统一 `Issue<N>Test` 回归测试 KDoc 为全中文（对齐 `features.XxxTest`，历史测试不批量回改），并在 [issue-triage/SKILL.md](../../../.agents/skills/issue-triage/SKILL.md) 中补充按需将 KDoc 正文译为提问者语言附入公开回复的 SOP。
+- 统一 `Issue<N>Test` 回归测试 KDoc 为全中文（对齐 `features.XxxTest`，历史 `Issue<N>Test` 回归测试 KDoc 已在 `v3.1.2` 批量规范化为简体中文），并在 [issue-triage/SKILL.md](../../../.agents/skills/issue-triage/SKILL.md) 中补充按需将 KDoc 正文译为提问者语言附入公开回复的 SOP。
 - 精简重构 `AGENTS.md` 中的写作章节作为高密度快速开始与英文示范入口。
 
 ### 2. 双文件更新日志管线与 `changelog` Skill
