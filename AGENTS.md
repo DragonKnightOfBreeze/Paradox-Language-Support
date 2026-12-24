@@ -97,18 +97,10 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 - Before writing or modifying code, comments, commit messages, or docs: read relevant sections of `documents/notes/guidelines.md` (architecture, module boundaries, `Service`/`Manager`/`Util` layering, naming, imports, caching, indexing, and grammar formatting) and `documents/notes/guidelines/writing.md` (tone, `Native Core, English Facade`, `Markdown It`, commits, inline comments, KDoc, and bilingual changelogs).
 - Before writing or debugging non-trivial tests or JMH benchmarks: read `documents/notes/guidelines/testing.md` or `documents/notes/guidelines/benchmarking.md`.
 - When touching domain terminology, inspection or intention messages, icons, colors, or user-facing docs: read `documents/design/terminology-overview.md` and `documents/design/terminology.md` (e.g., refer to CWT configs as `config`/`规则` instead of `rule`), and consult `documents/design/icon-design.md` or `documents/design/color-scheme.md` when applicable.
-- When working on CWT configs, Paradox Script syntax, or language semantics: consult `docs/en/config.md`, `docs/en/ref-syntax.md`, `docs/en/ref-config-format.md`, `cwt/`, and fixtures under `src/test/testData/`.
+- When working on CWT configs, language syntax, or language semantics: consult `docs/en/config.md`, `docs/en/ref-syntax.md`, `docs/en/ref-config-format.md`, `cwt/`, and fixtures under `src/test/testData/`.
 - When investigating architecture, historical decisions, open design questions, or known bugs and workarounds: read `documents/README.md` to locate the relevant spec in `documents/design/` or note under `documents/notes/` (`ideas.md`, `roadmap.md`, `proposals.md`, `adr.md`, `issues.md`, `solutions.md`, `analysis.md`, `evaluations.md`, `reports.md`).
 
 ## Architecture and conventions
-
-### Testing quick pointers
-
-- Tests use JUnit4 and the IntelliJ Platform test framework (e.g., `BasePlatformTestCase`, `ParsingTestCase`).
-- Mix in `ChronicleTestScope` via interface composition only when file/root injection or config group initialization is needed (pure CWT syntax tests generally do not need it).
-- Follow a one-to-one or many-to-one mapping between `@Test` methods and test points, except for symmetric round-trips and controlled matrix tests (use `MatrixFailureCollector` / `collectMatrixFailures` under `icu.windea.pls.test`).
-- Add `@see <TestTarget>` in test KDoc only when targeting one or a few named classes or objects, rather than top-level Kotlin extension files.
-- Test data lives under `src/test/testData/`. Local test configs inside `.config/` must sit in subdirectories (e.g., `core/`, `stellaris/`), instead of directly under `.config/`.
 
 ### Common code patterns
 
@@ -124,6 +116,47 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 
 - Many registrations live under `src/main/resources/META-INF/chronicle-*.xml` included by `plugin.xml`.
 - Optional dependencies (enabled only when present): e.g., JSON, Markdown, Diagrams (Ultimate), Translation plugin.
+
+### Testing quick pointers
+
+- Tests use JUnit4 and the IntelliJ Platform test framework (e.g., `BasePlatformTestCase`, `ParsingTestCase`).
+- Mix in `ChronicleTestScope` via interface composition only when file/root injection or config group initialization is needed (pure CWT syntax tests generally do not need it).
+- Follow a one-to-one or many-to-one mapping between `@Test` methods and test points, except for symmetric round-trips and controlled matrix tests (use `MatrixFailureCollector` / `collectMatrixFailures` in `icu.windea.pls.test`).
+- Add `@see <TestTarget>` in test KDoc only when targeting one or a few named classes or objects, rather than top-level Kotlin extension files.
+- Test data lives under `src/test/testData/`. Local test configs inside `.config/` must sit in subdirectories (e.g., `core/`, `stellaris/`), instead of directly under `.config/`.
+
+### Writing quick pointers
+
+- Tone & scope:
+  - Keep prose pragmatic, objective, and restrained, stating only technical facts grounded in the repository and confirmed features.
+- `Native Core, English Facade` principle:
+  - Match the audience in conversation.
+  - Write maintainer notes (e.g., `documents/notes/`), JVM KDoc, and most inline comments in Simplified Chinese by default.
+  - Write non-JVM scripts, agent commits, and public facades in English by default.
+  - Maintain core public facades (e.g., `CHANGELOG.md` and `CHANGELOG_zh.md`) and reference documentation (`docs/en/` and `docs/zh/`) for both language version in parallel.
+- `Markdown It` principle:
+  - Use Markdown syntax (inline code backticks for symbols, files, paths, keys, and snippets) across docs, KDoc, comments and commits.
+  - In `.properties` runtime/inspection messages, use inline code backticks only (to avoid `MessageFormat` quote escaping), except directly after a colon (e.g., `: {0}`).
+- Markdown layout:
+  - Never wrap paragraphs mid-sentence just to limit line length. Break lines only after a colon, semicolon, or period when needed.
+  - Keep ending punctuation consistent across every item in a multi-line list.
+- Commits:
+  - Use Conventional Commits (`type(scope): description`) with optional concise body and trailers.
+  - Split mixed changes or use the primary `type`, and reserve `Minor updates` strictly for trivial housekeeping.
+  - Use `Ref:` only for high-density notes (e.g., `adr/`, `solutions/`, `issues/`, `analysis/`) or external URLs (exclude `roadmap/`).
+  - Use `Fixes: #N` / `Closes: #N` for closing issues, and never add `Co-authored-by` AI trailers.
+- Inline comments & KDoc:
+  - Indent continuation lines of multi-line comments and `TODO` blocks by +1 space after `//` (`//  ...`) so IDEA treats them as one `TODO` entry.
+  - Preserve existing `// NOTE <version>` comments and split independent reasons.
+  - Write KDoc in Simplified Chinese along the complexity spectrum (single-line `[Symbol]`/`@see` up to detailed implementation notes and `@Deprecated` notices).
+
+Here is a simple example:
+
+```text
+docs(guidelines): split `writing.md` and align `AGENTS.md`
+
+Ref: documents/notes/adr/writing-guidelines-and-bilingual-changelog-v3.1.2.md
+```
 
 ## Agent instructions
 
@@ -141,43 +174,6 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 
 - Communicate in Chinese or English matching the conversation (usually Chinese).
 - Start from `###` (H3) in conversational responses when headings are needed (not for standalone documents).
-
-### Writing
-
-Follow `documents/notes/guidelines/writing.md` as the complete specification. Key quick-start rules:
-
-- **Tone & scope**: Keep prose pragmatic, objective, and restrained, stating only technical facts grounded in the repository and confirmed features.
-- **Native Core, English Facade**:
-  - Match the audience in conversation.
-  - Write maintainer notes (`documents/notes/`), JVM KDoc, and most inline comments in Simplified Chinese by default.
-  - Write non-JVM scripts, agent commits, and public facades in English.
-  - Maintain `CHANGELOG.md` (English) and `CHANGELOG_zh.md` (Chinese) in parallel.
-- **Markdown It**: Use Markdown syntax (inline code backticks for symbols, files, paths, keys, and snippets) across docs, KDoc, and commits. In `.properties` runtime/inspection messages, use inline code backticks only (to avoid `MessageFormat` quote escaping), except directly after a colon (`: {0}`).
-- **Markdown layout**:
-  - Never wrap paragraphs mid-sentence just to limit line length. Break lines only after a colon, semicolon, or period when needed.
-  - Keep ending punctuation consistent across every item in a multi-line list.
-- **Commits**:
-  - Use Conventional Commits (`type(scope): description`, no extra `:` in subject).
-  - Split mixed changes or use the primary `type`, and reserve `Minor updates` strictly for trivial housekeeping.
-  - Use `Ref:` only for high-density notes (`adr/`, `solutions/`, `issues/`, `analysis/`) or external URLs (never `roadmap/`), and do not mix `See:`.
-  - Use `Fixes: #N` / `Closes: #N` for closing issues, and never add `Co-authored-by` AI trailers.
-- **Inline comments & KDoc**: Indent continuation lines of multi-line comments and `TODO` blocks by +1 space after `//` (`//  ...`) so IDEA treats them as one `TODO` entry. Preserve existing `// NOTE <version>` comments and split independent reasons. Write KDoc in Simplified Chinese along the complexity spectrum (single-line `[Symbol]`/`@see` up to detailed implementation notes and `@Deprecated` notices).
-
-Standard English examples:
-
-```text
-fix(resolve): avoid `StringIndexOutOfBoundsException` for quoted `localisationArgument` keys (#476)
-
-Clamp `rangeInElement` against surrounding quotes in `ParadoxExpressionService.getExpressionRangeInExpression` before slicing `element.value`.
-
-Fixes: #476
-Ref: documents/notes/issues/issue-476-quoted-localisation-argument.md
-```
-
-```kotlin
-// NOTE 3.1.1 `kotlinx-serialization-json` forbids custom `prettyPrintIndent` when `prettyPrint = false`
-//  Keep the default 4-space indent untouched here so non-pretty round-trips stay valid
-```
 
 ## Tooling preferences
 

@@ -1,8 +1,8 @@
-# 写作规范
+# 写作指南
 
 > 本文档拆自 [开发规范](../guidelines.md)，作为文字载体、注释、提交信息、i18n 文案与双语更新日志的现行写作规范。
 >
-> 关于代码命名、模块边界、缓存与索引约定，参见 [guidelines.md](../guidelines.md)；关于测试与基准测试约定，参见 [testing.md](testing.md) 与 [benchmarking.md](benchmarking.md)。
+> 关于代码命名、模块边界、缓存与索引约定，参见 [guidelines.md](../guidelines.md)；关于测试与基准测试的规范，参见 [testing.md](testing.md) 与 [benchmarking.md](benchmarking.md)。
 
 ## 总体原则
 
@@ -12,7 +12,7 @@
 - **信息密度优先**：优先用准确术语、文件路径、符号引用与因果关系代替空泛修辞、堆砌形容词或重复套话。
 - **客观聚焦当前仓库**：公开仓库中的文档、注释、提交信息与回复仅陈述与当前代码和已确认功能相关的技术事实，保持语言客观克制，避免情感化渲染或脱离项目范围的随意发挥。
 
-### `Native Core, English Facade`
+### `Native Core, English Facade` 原则
 
 项目采取“内部核心中文高密度推理、外部公开门面英文优先”的语言分层边界：
 
@@ -61,13 +61,13 @@ script.missingParameter.desc.1=No value passed for required parameter: `{0}`
 
 - **段落禁止句中折行**：绝对不要为了控制每行字符数（如 80 列）而在句子中途换行，段落可以整段不换行，仅在必要或合适时于冒号、分号或句号之后换行（适用于中文、英文及其他任何语言）。
 - **列表结尾标点一致**：多行列表等列举中每项结尾应使用一致的结束标记（统一使用句号，或统一省略结尾符号），不要前面几项用分号、最后一项用句号。行内列举不受此限制，必要时可使用分号。
-- **术语一致性**：涉及领域词汇、游戏机制与平台概念时，遵循 [术语概览与翻译约定](../../design/terminology-overview.md) 与 [领域名词与术语表](../../design/terminology.md)（例如英文语境下 CWT 规则统一称为 `config` 而非 `rule`，本地化统一使用英式拼写 `localisation`）。
+- **术语一致性**：涉及领域词汇、游戏机制与平台概念时，遵循 [术语概览与翻译约定](/documents/design/terminology-overview.md) 与 [领域名词与术语表](/documents/design/terminology.md)（例如英文语境下 CWT 规则统一称为 `config` 而非 `rule`，本地化统一使用英式拼写 `localisation`）。
 
 ## 提交信息规范
 
 ### 格式与结构
 
-- **默认采用 Conventional Commits**：使用 `<type>[optional (<scope>)]: <description>` 格式编写首行，并结合 `Markdown It`（对符号、文件名、配置键与代码片段使用反引号）。常用 `type` 包括 `feat`、`fix`、`refactor`、`perf`、`test`、`docs`、`build`、`ci`、`chore`、`style`。
+- **默认采用 Conventional Commits**：使用 `<type>[optional (<scope>)]: <description>` 格式编写首行，并结合 `Markdown It`（对符号、文件名、配置键与代码片段使用反引号）。常用 `type` 包括 `feat`、`fix`、`refactor`、`perf`、`test`、`docs`、`build`、`ci`、`chore`、`style` 等。
 - **首行简洁无多余冒号**：首行描述使用简洁的英文祈使短语，**描述正文中避免再出现冒号 `:`**，以免与 Conventional Commits 的 `type(scope): ` 分隔符混淆。
 - **单提交单主 `type`**：每次提交应当对应一个清晰独立的逻辑单元。若混合多种性质的改动，优先**拆分为多个独立提交**。确需合并提交时，**仅标注最核心的主 `type`**（不在 `type` 位使用 `feat/fix` 等斜杠拼接）。
 - **极简单行例外与防偷懒边界**：对于确实琐碎且无实质语义变化的日常微调（如无语义影响的格式整理、笔误修正或杂项同步），允许使用极简单行摘要（例如 `Minor updates`）。但**严禁以 `Minor updates`、`Update` 等空泛标题敷衍掩盖实质性的代码修改、功能演进或缺陷修复**。
@@ -76,7 +76,6 @@ script.missingParameter.desc.1=No value passed for required parameter: `{0}`
 
 - **简明正文**：对于需要交代因果、背景或边界的提交，在首行后空一行附上简短正文。避免流水账式长篇大论，复杂背景与决策应沉淀至维护者笔记并引用。
 - **`Ref:` 尾注**：仅用于关联高密度工程笔记（如 `documents/notes/adr/...`、`documents/notes/solutions/...`、`documents/notes/issues/...`、`documents/notes/analysis/...`）或外部权威参考链接（如上游文档或 Issue/PR URL），**不包含 `documents/notes/roadmap/`**（路线图属于过程看板而非决策或排障依据）。
-- **禁止与 `See:` 混用**：提交尾注统一使用 `Ref:`，不与 `See:` 混用（`See:` 仅保留用于代码 KDoc 与测试数据目录 `README.md`）。
 - **GitHub 自动关单尾注**：支持 `Fixes: #N`、`Closes: #N`、`Resolves: #N`。本仓库统一推荐带冒号写法 `Fixes: #N` / `Closes: #N`，以与 `Ref:` 保持结构对齐。
   - 跨仓库引用须写全 `owner/repo#N`。
   - 一次关联多个 Issue 时，须为每个 Issue 分别写出关键字（如 `Fixes: #10, Fixes: #12`）。
@@ -144,7 +143,7 @@ Ref: documents/notes/adr/writing-guidelines-and-bilingual-changelog-v3.1.2.md
 
 ## 双文件更新日志规范
 
-仓库根目录并行维护纯英文 [`CHANGELOG.md`](../../../CHANGELOG.md) 与纯中文 [`CHANGELOG_zh.md`](../../../CHANGELOG_zh.md) 两份更新日志，历史归档（`documents/changelogs/`）保持原样不回溯改写。
+仓库根目录并行维护纯英文 [`CHANGELOG.md`](/CHANGELOG.md) 与纯中文 [`CHANGELOG_zh.md`](/CHANGELOG_zh.md) 两份更新日志，历史归档（`documents/changelogs/`）保持原样不回溯改写。
 
 - **语言分离与切换徽章**：两份文件顶部均放置与 `README.md` / `README_zh.md` 同款风格的 `#2f89d7` 引用式语言切换徽章。
 - **双轨选材口径**：
@@ -157,4 +156,4 @@ Ref: documents/notes/adr/writing-guidelines-and-bilingual-changelog-v3.1.2.md
   - **Issue 链接**：关联 Issue 放在行尾，格式为 `([#N](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/N))`。
   - **扁平结构**：版本标题（`## <version> - YYYY-MM-DD`、`## <version>` 或 `## Unreleased`）下保持单层扁平列表，**不设 `Fix` / `Feature` / `Improvement` 等三级分组标题**。
   - **独立成条**：**不随机合并互不相关的小更新**，也不将不相关改动硬塞入笼统兜底条目。
-- **双语发布管线**：构建时分别从 `CHANGELOG.md` 与 `CHANGELOG_zh.md` 提取对应版本段落并拼接为双语发布说明。具体流程参见 [changelog Skill](../../../.agents/skills/changelog/SKILL.md) 与 [release Skill](../../../.agents/skills/release/SKILL.md)。
+- **双语发布管线**：构建时分别从 `CHANGELOG.md` 与 `CHANGELOG_zh.md` 提取对应版本段落并拼接为双语发布说明。具体流程参见 [changelog Skill](/.agents/skills/changelog/SKILL.md) 与 [release Skill](/.agents/skills/release/SKILL.md)。
