@@ -141,7 +141,8 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
   - Never wrap paragraphs mid-sentence just to limit line length. Break lines only after a colon, semicolon, or period when needed.
   - Keep ending punctuation consistent across every item in a multi-line list.
 - Commits:
-  - Use Conventional Commits (`type(scope): description`) with optional concise body and trailers.
+  - Use Conventional Commits (`type(scope): description`) with a lowercase summary start (except proper nouns, backticked identifiers, or bare housekeeping titles) and no trailing period.
+  - Put a blank line between subject, body, paragraphs, and trailers, and keep list items and consecutive trailers (`Ref:`, `Fixes:`) compact without blank lines between them.
   - Split mixed changes or use the primary `type`, and reserve `Minor updates` strictly for trivial housekeeping.
   - Use `Ref:` only for high-density notes (e.g., `adr/`, `solutions/`, `issues/`, `analysis/`) or external URLs (exclude `roadmap/`).
   - Use `Fixes: #N` / `Closes: #N` for closing issues, and never add `Co-authored-by` AI trailers.

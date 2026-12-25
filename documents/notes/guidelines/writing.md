@@ -69,12 +69,19 @@ script.missingParameter.desc.1=No value passed for required parameter: `{0}`
 
 - **默认采用 Conventional Commits**：使用 `<type>[optional (<scope>)]: <description>` 格式编写首行，并结合 `Markdown It`（对符号、文件名、配置键与代码片段使用反引号）。常用 `type` 包括 `feat`、`fix`、`refactor`、`perf`、`test`、`docs`、`build`、`ci`、`chore`、`style` 等。
 - **首行简洁无多余冒号**：首行描述使用简洁的英文祈使短语，**描述正文中避免再出现冒号 `:`**，以免与 Conventional Commits 的 `type(scope): ` 分隔符混淆。
+- **首行大小写与结尾标点**：Conventional Commits 的描述开头一律使用小写字母（专有名词或反引号标识符开头除外），结尾不加句号；仅无前缀的极简杂务提交（如 `Optimize imports`、`Minor updates`）保持首字母大写且结尾不加句号。
 - **单提交单主 `type`**：每次提交应当对应一个清晰独立的逻辑单元。若混合多种性质的改动，优先**拆分为多个独立提交**。确需合并提交时，**仅标注最核心的主 `type`**（不在 `type` 位使用 `feat/fix` 等斜杠拼接）。
 - **极简单行例外与防偷懒边界**：对于确实琐碎且无实质语义变化的日常微调（如无语义影响的格式整理、笔误修正或杂项同步），允许使用极简单行摘要（例如 `Minor updates`）。但**严禁以 `Minor updates`、`Update` 等空泛标题敷衍掩盖实质性的代码修改、功能演进或缺陷修复**。
 
 ### 正文与尾注（Trailers）
 
 - **简明正文**：对于需要交代因果、背景或边界的提交，在首行后空一行附上简短正文。避免流水账式长篇大论，复杂背景与决策应沉淀至维护者笔记并引用。
+- **空行与紧凑排版规则**：
+  - 首行与正文之间空一行。
+  - 正文与尾注（如 `Ref:`、`Fixes:`）之间空一行。
+  - 正文普通段落之间空一行。
+  - **列表项之间不空行**（采用紧凑列表，贴合 Markdown 惯例）。
+  - **多条尾注项之间绝不空行**（连续排列以符合 Git Trailer 规范，避免工具链将前序尾注误判为正文段落）。
 - **`Ref:` 尾注**：仅用于关联高密度工程笔记（如 `documents/notes/adr/...`、`documents/notes/solutions/...`、`documents/notes/issues/...`、`documents/notes/analysis/...`）或外部权威参考链接（如上游文档或 Issue/PR URL），**不包含 `documents/notes/roadmap/`**（路线图属于过程看板而非决策或排障依据）。
 - **GitHub 自动关单尾注**：支持 `Fixes: #N`、`Closes: #N`、`Resolves: #N`。本仓库统一推荐带冒号写法 `Fixes: #N` / `Closes: #N`，以与 `Ref:` 保持结构对齐。
   - 跨仓库引用须写全 `owner/repo#N`。
@@ -91,6 +98,19 @@ Clamp `rangeInElement` against surrounding quotes in `ParadoxExpressionService.g
 
 Fixes: #476
 Ref: documents/notes/issues/issue-476-quoted-localisation-argument.md
+```
+
+```text
+test(lang): add tests for `type`, `data`, `overrides`, and expression inspections
+
+Cover core service contracts and ADR-tracked inspection scenarios:
+- Add `ParadoxTypeServiceTest` and `ParadoxScriptDataResolverTest`.
+- Add ADR-tracked cases in expression inspection tests.
+- Fix `ParadoxScriptDataResolver.resolveBlock` ignoring constructor options.
+
+Ref: documents/notes/adr/missing-expression-inspection-fix.md
+Ref: documents/notes/adr/too-many-expression-inspection-fix.md
+Ref: documents/notes/adr/unresolved-expression-inspection-fix.md
 ```
 
 ```text

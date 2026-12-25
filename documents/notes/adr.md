@@ -187,6 +187,7 @@
 
 - [重构测试作用域方法，提取到 `ChronicleTestScope`](adr/test-scope.md)
 - [测试体系治理、规范校准与覆盖率提升规划（v3.1.1）](adr/test-improvement-and-coverage-v3.1.1.md)
+- [测试数据分层清理、`lang` 语义模块补测与关联缺陷修复（v3.1.2）](adr/test-improvement-and-data-cleanup-v3.1.2.md)
 
 #### 基准测试
 
