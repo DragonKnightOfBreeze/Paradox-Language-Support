@@ -49,4 +49,32 @@ class ReplaceInlineMathWithEvaluationResultIntentionTest : BasePlatformTestCase(
         myFixture.configureByText("inline_maths.test.txt", "key = <caret>@[ 1 + ${p("NUM")} ]")
         assertThrows(AssertionError::class.java) { myFixture.findSingleIntention(intentionName) }
     }
+
+    // region Arithmetic Boundaries
+
+    @Test
+    fun negativeAndDecimal_test() {
+        val intentionName = ChronicleIntentionBundle.message("intention.replaceInlineMathWithEvaluationResult")
+
+        myFixture.configureByText("inline_maths_neg.test.txt", "key = <caret>@[ 2 - 5 ]")
+        myFixture.launchAction(myFixture.findSingleIntention(intentionName))
+        myFixture.checkResult("key = -3")
+
+        myFixture.configureByText("inline_maths_dec.test.txt", "key = <caret>@[ 1.5 + 2.25 ]")
+        myFixture.launchAction(myFixture.findSingleIntention(intentionName))
+        myFixture.checkResult("key = 3.75")
+    }
+
+    @Test
+    fun divisionByZeroAndEmpty_notAvailable_test() {
+        val intentionName = ChronicleIntentionBundle.message("intention.replaceInlineMathWithEvaluationResult")
+
+        myFixture.configureByText("inline_maths_div0.test.txt", "key = <caret>@[ 1 / 0 ]")
+        assertThrows(AssertionError::class.java) { myFixture.findSingleIntention(intentionName) }
+
+        myFixture.configureByText("inline_maths_empty.test.txt", "key = <caret>@[]")
+        assertThrows(AssertionError::class.java) { myFixture.findSingleIntention(intentionName) }
+    }
+
+    // endregion
 }

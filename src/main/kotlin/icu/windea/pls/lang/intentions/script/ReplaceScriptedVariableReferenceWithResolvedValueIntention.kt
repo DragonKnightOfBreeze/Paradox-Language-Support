@@ -32,6 +32,7 @@ class ReplaceScriptedVariableReferenceWithResolvedValueIntention : PsiUpdateModC
 
     private fun getResult(element: ParadoxScriptedVariableReference): String? {
         val resolved = element.resolved() ?: return null
-        return resolved.value
+        // 保留字面量原始文本（含引号），避免 `value` 去引号后破坏带空格字符串
+        return resolved.text
     }
 }

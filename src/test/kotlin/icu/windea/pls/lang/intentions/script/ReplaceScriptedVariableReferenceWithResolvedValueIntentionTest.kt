@@ -44,4 +44,50 @@ class ReplaceScriptedVariableReferenceWithResolvedValueIntentionTest : BasePlatf
         myFixture.configureByText("scripted_variable_references.test.txt", "@var = 1\nkey = <caret>@v")
         assertThrows(AssertionError::class.java) { myFixture.findSingleIntention(intentionName) }
     }
+
+    // region Value Forms and Negative Boundaries
+
+    @Test
+    fun signedFloatAndStringValues_test() {
+        val intentionName = ChronicleIntentionBundle.message("intention.replaceScriptedVariableReferenceWithResolvedValue")
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/test/sv_signed.test.txt")
+        myFixture.configureByText("sv_signed.test.txt", "@neg = -3.5\nkey = <caret>@neg")
+        myFixture.launchAction(myFixture.findSingleIntention(intentionName))
+        myFixture.checkResult("@neg = -3.5\nkey = -3.5")
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/test/sv_string.test.txt")
+        myFixture.configureByText("sv_string.test.txt", "@label = \"hello world\"\nkey = <caret>@label")
+        myFixture.launchAction(myFixture.findSingleIntention(intentionName))
+        myFixture.checkResult("@label = \"hello world\"\nkey = \"hello world\"")
+    }
+
+    @Test
+    fun booleanAndMissingValue_test() {
+        val intentionName = ChronicleIntentionBundle.message("intention.replaceScriptedVariableReferenceWithResolvedValue")
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/test/sv_bool.test.txt")
+        myFixture.configureByText("sv_bool.test.txt", "@flag = yes\nkey = <caret>@flag")
+        myFixture.launchAction(myFixture.findSingleIntention(intentionName))
+        myFixture.checkResult("@flag = yes\nkey = yes")
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/test/sv_missing_value.test.txt")
+        myFixture.configureByText("sv_missing_value.test.txt", "@empty =\nkey = <caret>@empty")
+        assertThrows(AssertionError::class.java) { myFixture.findSingleIntention(intentionName) }
+    }
+
+    @Test
+    fun nonReferenceCaret_notAvailable_test() {
+        val intentionName = ChronicleIntentionBundle.message("intention.replaceScriptedVariableReferenceWithResolvedValue")
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/test/sv_decl.test.txt")
+        myFixture.configureByText("sv_decl.test.txt", "@<caret>var = 1\nkey = @var")
+        assertThrows(AssertionError::class.java) { myFixture.findSingleIntention(intentionName) }
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/test/sv_plain.test.txt")
+        myFixture.configureByText("sv_plain.test.txt", "key = <caret>123")
+        assertThrows(AssertionError::class.java) { myFixture.findSingleIntention(intentionName) }
+    }
+
+    // endregion
 }

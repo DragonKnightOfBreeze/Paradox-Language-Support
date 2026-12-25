@@ -94,4 +94,43 @@ class CopyOnElementIntentionsTest : BasePlatformTestCase(), ChronicleTestScope {
         launchAndAssertClipboard("intention.copyLocalisationTextAsPlain", "Hello World [Root.GetName]")
         launchAndAssertClipboard("intention.copyLocalisationTextAsHtml", "", assertHtml = true)
     }
+
+    // region Negative Boundaries
+
+    @Test
+    fun testCopyIntentions_unavailableOnPlainLiteralsAndUnresolvedReferences() {
+        val svName = ChronicleIntentionBundle.message("intention.copyScriptedVariableName")
+        val svPresentable = ChronicleIntentionBundle.message("intention.copyScriptedVariablePresentableName")
+        val defName = ChronicleIntentionBundle.message("intention.copyDefinitionName")
+        val defPresentable = ChronicleIntentionBundle.message("intention.copyDefinitionPresentableName")
+        val locName = ChronicleIntentionBundle.message("intention.copyLocalisationName")
+        val locText = ChronicleIntentionBundle.message("intention.copyLocalisationText")
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/copy_items/plain_copy.test.txt")
+        myFixture.configureByText("plain_copy.test.txt", "item_1 = { val = <caret>42 }")
+        val plainTexts = myFixture.availableIntentions.map { it.text }.toSet()
+        Assert.assertFalse(svName in plainTexts)
+        Assert.assertFalse(defName in plainTexts)
+        Assert.assertFalse(locName in plainTexts)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/copy_items/sv_missing_copy.test.txt")
+        myFixture.configureByText("sv_missing_copy.test.txt", "item_1 = { val = @<caret>missing_var }")
+        val svTexts = myFixture.availableIntentions.map { it.text }.toSet()
+        Assert.assertFalse(svName in svTexts)
+        Assert.assertFalse(svPresentable in svTexts)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/copy_items/def_missing_copy.test.txt")
+        myFixture.configureByText("def_missing_copy.test.txt", "item_1 = { target_ref = <caret>missing_target }")
+        val defTexts = myFixture.availableIntentions.map { it.text }.toSet()
+        Assert.assertFalse(defName in defTexts)
+        Assert.assertFalse(defPresentable in defTexts)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/copy_items/loc_missing_copy.test.txt")
+        myFixture.configureByText("loc_missing_copy.test.txt", "item_1 = { loc_ref = <caret>missing_loc_key }")
+        val locTexts = myFixture.availableIntentions.map { it.text }.toSet()
+        Assert.assertFalse(locName in locTexts)
+        Assert.assertFalse(locText in locTexts)
+    }
+
+    // endregion
 }

@@ -61,4 +61,57 @@ class ReplaceDefineReferenceWithEvaluationResultIntentionTest : BasePlatformTest
         myFixture.configureByText("define_references.test.txt", "description = <caret>define:NEntrance|INTRODUCE_UNDEFINED")
         assertThrows(AssertionError::class.java) { myFixture.findSingleIntention(intentionName) }
     }
+
+    // region Negative Boundaries and Value Types
+
+    @Test
+    fun nonDefineOrMalformed_notAvailable_test() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
+        myFixture.configureByFile("features/intentions/common/defines/00_defines.test.txt")
+
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/entrance.txt")
+
+        val intentionName = ChronicleIntentionBundle.message("intention.replaceDefineReferenceWithEvaluationResult")
+        myFixture.configureByText("define_references_plain.test.txt", "description = <caret>plain_value")
+        assertThrows(AssertionError::class.java) { myFixture.findSingleIntention(intentionName) }
+
+        myFixture.configureByText("define_references_malformed.test.txt", "description = <caret>define:NEntrance")
+        assertThrows(AssertionError::class.java) { myFixture.findSingleIntention(intentionName) }
+    }
+
+    @Test
+    fun numericAndBooleanDefineValue_test() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/defines/01_extra_defines.txt")
+        myFixture.configureByText(
+            "01_extra_defines.test.txt",
+            """
+            NEntrance = {
+                COUNT = 42
+                RATIO = 0.75
+                ENABLED = yes
+            }
+            """.trimIndent(),
+        )
+
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/entrance.txt")
+
+        val intentionName = ChronicleIntentionBundle.message("intention.replaceDefineReferenceWithEvaluationResult")
+        myFixture.configureByText("define_references_int.test.txt", "description = <caret>define:NEntrance|COUNT")
+        myFixture.launchAction(myFixture.findSingleIntention(intentionName))
+        myFixture.checkResult("description = 42")
+
+        myFixture.configureByText("define_references_float.test.txt", "description = <caret>define:NEntrance|RATIO")
+        myFixture.launchAction(myFixture.findSingleIntention(intentionName))
+        myFixture.checkResult("description = 0.75")
+
+        myFixture.configureByText("define_references_bool.test.txt", "description = <caret>define:NEntrance|ENABLED")
+        myFixture.launchAction(myFixture.findSingleIntention(intentionName))
+        myFixture.checkResult("description = yes")
+    }
+
+    // endregion
 }
