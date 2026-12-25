@@ -63,6 +63,21 @@ class ReplaceScriptedVariableReferenceWithResolvedValueIntentionTest : BasePlatf
     }
 
     @Test
+    fun inlineMathAndTrailingCommentValues_test() {
+        val intentionName = ChronicleIntentionBundle.message("intention.replaceScriptedVariableReferenceWithResolvedValue")
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/test/sv_inline_math.test.txt")
+        myFixture.configureByText("sv_inline_math.test.txt", "@calc = @[ 1 + 2 ]\nkey = <caret>@calc")
+        myFixture.launchAction(myFixture.findSingleIntention(intentionName))
+        myFixture.checkResult("@calc = @[ 1 + 2 ]\nkey = @[ 1 + 2 ]")
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/test/sv_comment.test.txt")
+        myFixture.configureByText("sv_comment.test.txt", "@tag = alpha # trailing note\nkey = <caret>@tag")
+        myFixture.launchAction(myFixture.findSingleIntention(intentionName))
+        myFixture.checkResult("@tag = alpha # trailing note\nkey = alpha")
+    }
+
+    @Test
     fun booleanAndMissingValue_test() {
         val intentionName = ChronicleIntentionBundle.message("intention.replaceScriptedVariableReferenceWithResolvedValue")
 

@@ -75,7 +75,10 @@ class ReplaceLocalisationFromLocaleIntentionTest : BasePlatformTestCase(), Chron
             Thread.sleep(20)
         }
         PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
-        Assert.assertTrue("Timed out waiting for doHandle coroutine to finish", job.isCompleted)
+        if (!job.isCompleted) {
+            job.cancel()
+            Assert.fail("Timed out waiting for doHandle coroutine to finish")
+        }
         errorRef.get()?.let { throw it }
     }
 

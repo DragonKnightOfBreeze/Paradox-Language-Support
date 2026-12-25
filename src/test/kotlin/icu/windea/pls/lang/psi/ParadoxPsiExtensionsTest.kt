@@ -3,15 +3,16 @@ package icu.windea.pls.lang.psi
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import icu.windea.pls.model.constants.ChronicleStrings
 import icu.windea.pls.core.sequences.forward
 import icu.windea.pls.csv.psi.ParadoxCsvColumn
 import icu.windea.pls.csv.psi.ParadoxCsvFile
 import icu.windea.pls.localisation.psi.ParadoxLocalisationExpressionElement
 import icu.windea.pls.localisation.psi.ParadoxLocalisationFile
 import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.model.constants.ChronicleStrings
 import icu.windea.pls.script.psi.ParadoxScriptFile
 import icu.windea.pls.script.psi.ParadoxScriptProperty
+import icu.windea.pls.script.psi.ParadoxScriptValue
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
 import org.junit.Before
@@ -34,7 +35,7 @@ class ParadoxPsiExtensionsTest : BasePlatformTestCase(), ChronicleTestScope {
     @After
     fun doTearDown() = clearIntegrationTest()
 
-    private fun propertyValue(text: String, key: String): icu.windea.pls.script.psi.ParadoxScriptValue {
+    private fun propertyValue(text: String, key: String): ParadoxScriptValue {
         val file = myFixture.configureByText("test.txt", text) as ParadoxScriptFile
         return PsiTreeUtil.findChildrenOfType(file, ParadoxScriptProperty::class.java)
             .first { it.name == key }

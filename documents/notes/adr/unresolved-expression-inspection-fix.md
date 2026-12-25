@@ -3,7 +3,7 @@
 > - 模块：后端 > 语言功能支持
 > - 版本：v3.0.2+
 > - 日期：2026-09-08+
-> - 状态：告一段落（待补充测试）
+> - 状态：已实施
 
 计划：
 - [x] 如果注入的上下文中不存在上下文规则（例如参数值中不存在可以推断得到的规则），应保证返回空列表，否则会引发误报
@@ -21,7 +21,7 @@
 - [x] 需要检查 `lenient = isKey` 的场景（通常可以替换为 `lenient = false, forExpression = true`）
 
 任务（2026-09-08+）：
-- [ ] 补充测试 `icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspectionTest`
+- [x] 补充测试 `icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspectionTest`
 
 ```
 # status: resolved

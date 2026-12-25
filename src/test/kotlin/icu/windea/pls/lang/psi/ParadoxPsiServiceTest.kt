@@ -3,6 +3,8 @@ package icu.windea.pls.lang.psi
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiComment
+import com.intellij.psi.PsiElement
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.parentOfType
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
@@ -542,6 +544,27 @@ class ParadoxPsiServiceTest : BasePlatformTestCase(), ChronicleTestScope {
     }
 
     @Test
+    fun inlineInlineScript_blankAfterArgReplacement_deletesUsage() {
+        val declaration = ParadoxScriptElementFactory.createFileFromText(project, $$"$BODY$")
+        val file = myFixture.configureByText(
+            "test.txt",
+            """
+            root = {
+                inline_script = {
+                    script = <caret>"foo/blank"
+                    BODY = "   "
+                }
+            }
+            """.trimIndent()
+        ) as ParadoxScriptFile
+        val value = myFixture.findElementAtCaret()?.parentOfType<ParadoxScriptValue>(withSelf = true)!!
+        WriteCommandAction.runWriteCommandAction(project) {
+            ParadoxPsiService.inlineInlineScript(value, TextRange.create(0, value.textLength), declaration, project)
+        }
+        assertFalse(file.text.contains("inline_script"))
+    }
+
+    @Test
     fun inlineInlineScript_nonUsage_noOp() {
         val declaration = ParadoxScriptElementFactory.createFileFromText(project, "a = 1")
         val file = myFixture.configureByText(
@@ -755,7 +778,7 @@ class ParadoxPsiServiceTest : BasePlatformTestCase(), ChronicleTestScope {
 
     // endregion
 
-    private inline fun <reified T : com.intellij.psi.PsiElement> com.intellij.psi.PsiElement.findChildrenOfType(): List<T> {
-        return com.intellij.psi.util.PsiTreeUtil.findChildrenOfType(this, T::class.java).toList()
+    private inline fun <reified T : PsiElement> PsiElement.findChildrenOfType(): List<T> {
+        return PsiTreeUtil.findChildrenOfType(this, T::class.java).toList()
     }
 }

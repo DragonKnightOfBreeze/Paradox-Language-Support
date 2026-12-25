@@ -1,9 +1,14 @@
 package icu.windea.pls.lang.inspections.script.common
 
+import com.intellij.psi.util.parentOfType
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import icu.windea.pls.core.executeWriteCommand
+import icu.windea.pls.core.fixes.DeleteStringByElementTypeFix
 import icu.windea.pls.lang.inspections.ChronicleInspectionBundle
 import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.script.psi.ParadoxScriptElementTypes
+import icu.windea.pls.script.psi.ParadoxScriptParameter
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
 import org.junit.Before
@@ -82,6 +87,29 @@ class UnsupportedParameterInspectionTest : BasePlatformTestCase(), ChronicleTest
         val fix = myFixture.getAllQuickFixes().find { it.text == fixName }
         assertNotNull(fix)
         myFixture.launchAction(fix!!)
+        myFixture.checkResult("key = \$PARAM$")
+    }
+
+    @Test
+    fun inlineScriptFile_withPipeOnly_noWarningAndFixBoundaries() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/inline_scripts/test.txt")
+        myFixture.configureByText("test.txt", "key = \$PA<caret>RAM|$")
+        // 仅含 `|` 且无 `normal_parameter_argument` 时 `defaultValue == null`，不会触发 `desc.3`
+        myFixture.checkHighlighting()
+
+        val parameter = myFixture.findElementAtCaret()!!.parentOfType<ParadoxScriptParameter>()!!
+        // 反转起止元素（`end.startOffset < e1.startOffset`）应安全早退
+        val reversedFix = DeleteStringByElementTypeFix(parameter, "Reversed", ParadoxScriptElementTypes.PARAMETER_END, ParadoxScriptElementTypes.PIPE, endInclusive = false)
+        executeWriteCommand(project, "Reversed Delete", makeWritable = myFixture.file) {
+            reversedFix.invoke(project, myFixture.file, myFixture.editor, parameter, parameter)
+        }
+        myFixture.checkResult("key = \$PARAM|$")
+
+        // `endInclusive = false` 且 `end == e1` 时仅删除 `|`，保留结尾 `$`
+        val fix = DeleteStringByElementTypeFix(parameter, "Delete Default", ParadoxScriptElementTypes.PIPE, ParadoxScriptElementTypes.PARAMETER_END, endInclusive = false)
+        executeWriteCommand(project, "Delete Default", makeWritable = myFixture.file) {
+            fix.invoke(project, myFixture.file, myFixture.editor, parameter, parameter)
+        }
         myFixture.checkResult("key = \$PARAM$")
     }
 }

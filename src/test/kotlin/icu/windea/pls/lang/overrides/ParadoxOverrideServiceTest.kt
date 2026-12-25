@@ -1,5 +1,6 @@
 package icu.windea.pls.lang.overrides
 
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.util.parentOfType
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
@@ -23,14 +24,13 @@ import icu.windea.pls.model.overrides.ParadoxOverrideStrategy
 import icu.windea.pls.script.psi.ParadoxScriptProperty
 import icu.windea.pls.script.psi.ParadoxScriptScriptedVariable
 import icu.windea.pls.test.ChronicleTestScope
-import com.intellij.openapi.vfs.VirtualFile
-import java.nio.file.Path
 import org.junit.After
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
+import java.nio.file.Path
 
 /**
  * @see ParadoxOverrideService
@@ -429,5 +429,3 @@ class ParadoxOverrideServiceTest : BasePlatformTestCase(), ChronicleTestScope {
 
     // endregion
 }
-
-

@@ -70,6 +70,19 @@ class IncorrectScopeSwitchInspectionTest : BasePlatformTestCase(), ChronicleTest
     }
 
     @Test
+    fun chainedScopeSwitch_reportsPreSwitchScopeFromPreviousStep() {
+        val m1 = ChronicleInspectionBundle.message("localisation.incorrectScopeSwitch.desc.1", "test_fleet_only_scope", "fleet", "country")
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/test_l_english.yml")
+        myFixture.configureByText("test_l_english.yml") {
+            """
+            l_english:
+             key: "[test_fleet_scope.test_country_scope.${warning(m1)}test_fleet_only_scope${warningEnd()}.GetName]"
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
+
+    @Test
     fun singleScopeLinkWithInitialAnyScope_noWarning() {
         markFileInfo(ParadoxGameType.Stellaris, "localisation/english/test_l_english.yml")
         myFixture.configureByText("test_l_english.yml") {

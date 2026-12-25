@@ -28,7 +28,6 @@ class ReplaceDefineReferenceWithEvaluationResultIntentionTest : BasePlatformTest
         initInjectedConfigGroups(project, ParadoxGameType.Stellaris)
     }
 
-
     @After
     fun doTearDown() = clearIntegrationTest()
 

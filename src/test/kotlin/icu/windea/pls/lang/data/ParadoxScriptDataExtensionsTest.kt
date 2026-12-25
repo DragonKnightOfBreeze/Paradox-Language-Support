@@ -25,7 +25,10 @@ class ParadoxScriptDataExtensionsTest : BasePlatformTestCase(), ChronicleTestSco
     }
 
     @After
-    fun doTearDown() = clearIntegrationTest()
+    fun doTearDown() {
+        NestedData.resetCounter()
+        clearIntegrationTest()
+    }
 
     // region Test Fixtures
 

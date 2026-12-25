@@ -6,6 +6,7 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.core.executeWriteCommand
 import icu.windea.pls.lang.inspections.ChronicleInspectionBundle
 import icu.windea.pls.localisation.psi.ParadoxLocalisationCommand
+import icu.windea.pls.localisation.psi.ParadoxLocalisationConceptCommand
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
@@ -47,6 +48,42 @@ class EscapeCommandFixTest : BasePlatformTestCase(), ChronicleTestScope {
             fix.invoke(project, myFixture.file, myFixture.editor, childElement, childElement)
         }
         myFixture.checkResult("l_english:\n key:0 \"Hello [[GetName]!\"")
+    }
+
+    @Test
+    fun escapeCommand_conceptCommand_insertsOpeningBracketBeforeConceptCommand() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/test_l_english.yml")
+        myFixture.configureByText(
+            "test_l_english.yml",
+            "l_english:\n key:0 \"Hello ['<caret>civic:test', \"Label\"]!\""
+        )
+        val caretElement = myFixture.findElementAtCaret()!!
+        val concept = caretElement.parentOfType<ParadoxLocalisationConceptCommand>(withSelf = true)!!
+        val nameElement = concept.children.first { it != concept.firstChild && it.text.contains("civic:test") }
+        val fix = EscapeCommandFix(nameElement)
+
+        executeWriteCommand(project, "Escape Command", makeWritable = myFixture.file) {
+            fix.invoke(project, myFixture.file, myFixture.editor, nameElement, nameElement)
+        }
+        myFixture.checkResult("l_english:\n key:0 \"Hello [['civic:test', \"Label\"]!\"")
+    }
+
+    @Test
+    fun escapeCommand_conceptCommandAfterEscapedBrackets_insertsOpeningBracket() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/test_l_english.yml")
+        myFixture.configureByText(
+            "test_l_english.yml",
+            "l_english:\n key:0 \"[[['<caret>civic:test']\""
+        )
+        val caretElement = myFixture.findElementAtCaret()!!
+        val concept = caretElement.parentOfType<ParadoxLocalisationConceptCommand>(withSelf = true)!!
+        val nameElement = concept.children.first { it.text.contains("civic:test") }
+        val fix = EscapeCommandFix(nameElement)
+
+        executeWriteCommand(project, "Escape Command", makeWritable = myFixture.file) {
+            fix.invoke(project, myFixture.file, myFixture.editor, nameElement, nameElement)
+        }
+        myFixture.checkResult("l_english:\n key:0 \"[[[['civic:test']\"")
     }
 
     @Test

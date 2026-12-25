@@ -821,7 +821,5 @@ class UnresolvedExpressionInspectionTest : BasePlatformTestCase(), ChronicleTest
 
     // TODO 3.1.0+ [test] subtypesMismatchedDefinition
 
-    // TODO 3.1.0+ [test] from ADR, #unresolved-expression-inspection-fix
-
     // TODO [test] more tests
 }
