@@ -107,12 +107,12 @@ class UnresolvedExpressionInspectionTest : BasePlatformTestCase(), ChronicleTest
     fun unresolvedLeafPropertyValue_failed() {
         markFileInfo(ParadoxGameType.Stellaris, "common/messages/test.txt")
         myFixture.configureByText("test.txt") {
-            val m1 = "Cannot resolve key expression `send` (expect matching: hint, say)"
+            val m1 = "Cannot resolve value expression `{...}` (expect matching: scalar)"
             """
             start_message = {
                 index = 0
                 tags = { start }
-                message_part = { ${error(m1)}send${errorEnd()} = farewell }
+                message_part = { say = ${error(m1)}{}${errorEnd()} }
             }
             """.trimIndent()
         }
@@ -230,12 +230,12 @@ class UnresolvedExpressionInspectionTest : BasePlatformTestCase(), ChronicleTest
 
         markFileInfo(ParadoxGameType.Stellaris, "common/messages/test.txt")
         myFixture.configureByText("test.txt") {
-            val m1 = "Cannot resolve key expression `send` (expect matching: hint, say)"
+            val m1 = "Cannot resolve value expression `{...}` (expect matching: scalar)"
             """
             start_message = {
                 index = 0
                 tags = { start }
-                message_$p = { ${error(m1)}send${errorEnd()} = farewell }
+                message_$p = { say = ${error(m1)}{}${errorEnd()} }
             }
             """.trimIndent()
         }
@@ -314,18 +314,14 @@ class UnresolvedExpressionInspectionTest : BasePlatformTestCase(), ChronicleTest
     fun fullParameterizedTopProperty_unresolvedLeafPropertyValue_failed() {
         val p = "\$param$"
 
-        // $param$ -> message_part (mismatched)
-        // contextConfigs = [hint, say] (no `note`)
-        // expectedConfigs = [hint, say, note] (flatten and collect context configs from parent context configs)
-        // this is correct and designed so atm for full parameterized property keys
         markFileInfo(ParadoxGameType.Stellaris, "common/messages/test.txt")
         myFixture.configureByText("test.txt") {
-            val m1 = "Cannot resolve key expression `send` (expect matching: hint, say, note)"
+            val m1 = "Cannot resolve value expression `{...}` (expect matching: scalar)"
             """
             start_message = {
                 index = 0
                 tags = { start }
-                $p = { ${error(m1)}send${errorEnd()} = farewell }
+                $p = { say = ${error(m1)}{}${errorEnd()} }
             }
             """.trimIndent()
         }
@@ -758,6 +754,63 @@ class UnresolvedExpressionInspectionTest : BasePlatformTestCase(), ChronicleTest
             test = {
                 status = ${error(m("\"<yes?>\""))}"<yes?>"${errorEnd()}
                 status = ${error(m("\"<no...>\""))}"<no...>"${errorEnd()}
+            }
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
+
+    // endregion
+
+    // region adrRegression
+
+    @Test
+    fun parameterValue_scriptSnippet_noFalsePositive_success() {
+        // 对应 ADR `unresolved-expression-inspection-fix`：普通参数值整段为脚本片段时不应误报
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_effects/00_callee.txt")
+        myFixture.configureByText(
+            "00_callee.txt",
+            $$"""
+            callee_effect = {
+                if = {
+                    limit = {
+                        $PRE_LOOP_CONDITIONS$
+                    }
+                    $PRE_LOOP_EFFECTS$
+                }
+            }
+            """.trimIndent(),
+        )
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_effects/01_caller.txt")
+        myFixture.configureByText("01_caller.txt") {
+            """
+            caller_effect = {
+                callee_effect = {
+                    PRE_LOOP_CONDITIONS = "NOT = { always = yes }"
+                    PRE_LOOP_EFFECTS = "clear_aura_clashing_flags = yes"
+                }
+            }
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
+
+    @Test
+    fun invertedSwitch_unresolvedKey_reportsOnKeyNotValue() {
+        // 对应 ADR `unresolved-expression-inspection-fix`：`lenient = false, forExpression = true` 应将错误定位在未解析的键上
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_effects/00_switch.txt")
+        myFixture.configureByText("00_switch.txt") {
+            val m1 = "Cannot resolve key expression `unknown_predefined_effect` (expect matching: alias_name[effect])"
+            """
+            test_switch_effect = {
+                inverted_switch = {
+                    trigger = is_storm_type
+                    case_1 = {
+                        ${error(m1)}unknown_predefined_effect${errorEnd()} = { TECH = tech_1 }
+                    }
+                }
             }
             """.trimIndent()
         }

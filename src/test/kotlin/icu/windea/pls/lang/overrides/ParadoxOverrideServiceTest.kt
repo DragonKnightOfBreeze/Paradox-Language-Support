@@ -6,17 +6,25 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.base.settings.ParadoxGameSettingsState
 import icu.windea.pls.base.settings.ParadoxModDependencySettingsState
 import icu.windea.pls.base.settings.ParadoxModSettingsState
+import icu.windea.pls.lang.analysis.ParadoxAnalysisInjectionManager
 import icu.windea.pls.lang.search.ParadoxDefineVariableSearch
 import icu.windea.pls.lang.search.ParadoxDefinitionSearch
 import icu.windea.pls.lang.search.ParadoxFilePathSearch
 import icu.windea.pls.lang.search.ParadoxScriptedVariableSearch
 import icu.windea.pls.model.ParadoxGameType
+import icu.windea.pls.model.ParadoxGameTypeInfo
+import icu.windea.pls.model.ParadoxModSource
+import icu.windea.pls.model.ParadoxRootInfo
 import icu.windea.pls.model.ParadoxScriptedVariableType
+import icu.windea.pls.model.analysis.ParadoxRootMetadata
+import icu.windea.pls.model.analysis.ParadoxRootMetadataInfo
 import icu.windea.pls.model.overrides.ParadoxOverrideResult
 import icu.windea.pls.model.overrides.ParadoxOverrideStrategy
 import icu.windea.pls.script.psi.ParadoxScriptProperty
 import icu.windea.pls.script.psi.ParadoxScriptScriptedVariable
 import icu.windea.pls.test.ChronicleTestScope
+import com.intellij.openapi.vfs.VirtualFile
+import java.nio.file.Path
 import org.junit.After
 import org.junit.Assert
 import org.junit.Before
@@ -332,6 +340,46 @@ class ParadoxOverrideServiceTest : BasePlatformTestCase(), ChronicleTestScope {
         Assert.assertTrue(ParadoxOverrideService.isOverrideCorrect(result))
     }
 
+    @Test
+    fun isOverrideCorrect_dupl_comparesAgainstVanillaGameRoot() {
+        val gameDir = myFixture.tempDirFixture.findOrCreateDir("dupl_game")
+        val modDir = myFixture.tempDirFixture.findOrCreateDir("dupl_mod")
+        val vanillaRoot = createGameRootInfo(gameDir)
+        val modRoot = createModRootInfo(modDir, "mod")
+
+        val vanillaProp = configurePropertyWithRoot(vanillaRoot, "common/test_entities_game/01_vanilla.txt", "dupl_vanilla.txt", "<caret>my_entity = { a = 1 }")
+        val samePathModProp = configurePropertyWithRoot(modRoot, "common/test_entities_game/01_vanilla.txt", "dupl_mod_same.txt", "<caret>my_entity = { a = 2 }")
+        val diffPathModProp = configurePropertyWithRoot(modRoot, "common/test_entities_game/99_mod.txt", "dupl_mod_diff.txt", "<caret>my_entity = { a = 3 }")
+
+        val samePathResult = ParadoxOverrideResult("my_entity", samePathModProp, listOf(vanillaProp, samePathModProp), ParadoxOverrideStrategy.DUPL)
+        val diffPathResult = ParadoxOverrideResult("my_entity", diffPathModProp, listOf(vanillaProp, diffPathModProp), ParadoxOverrideStrategy.DUPL)
+        val noVanillaResult = ParadoxOverrideResult("my_entity", diffPathModProp, listOf(samePathModProp, diffPathModProp), ParadoxOverrideStrategy.DUPL)
+
+        Assert.assertTrue(ParadoxOverrideService.isOverrideCorrect(samePathResult))
+        Assert.assertFalse(ParadoxOverrideService.isOverrideCorrect(diffPathResult))
+        // results 中不存在原版 Game 文件时，不判定为错误覆盖
+        Assert.assertTrue(ParadoxOverrideService.isOverrideCorrect(noVanillaResult))
+    }
+
+    @Test
+    fun isOverrideCorrect_fiosAndLios_crossRootDirectoryReturnsFalse() {
+        val rootDirA = myFixture.tempDirFixture.findOrCreateDir("cross_root_a")
+        val rootDirB = myFixture.tempDirFixture.findOrCreateDir("cross_root_b")
+        val rootA = createModRootInfo(rootDirA, "mod_a")
+        val rootB = createModRootInfo(rootDirB, "mod_b")
+
+        val propA = configurePropertyWithRoot(rootA, "common/test_entities_core/01_shared.txt", "cross_a.txt", "<caret>my_entity = { a = 1 }")
+        val propASameRoot = configurePropertyWithRoot(rootA, "common/test_entities_core/01_shared.txt", "cross_a2.txt", "<caret>my_entity = { a = 2 }")
+        val propB = configurePropertyWithRoot(rootB, "common/test_entities_core/01_shared.txt", "cross_b.txt", "<caret>my_entity = { a = 3 }")
+
+        for (strategy in listOf(ParadoxOverrideStrategy.FIOS, ParadoxOverrideStrategy.LIOS)) {
+            val crossRootResult = ParadoxOverrideResult("my_entity", propB, listOf(propA, propB), strategy)
+            val sameRootResult = ParadoxOverrideResult("my_entity", propASameRoot, listOf(propA, propASameRoot), strategy)
+            Assert.assertFalse("Expected $strategy cross-root override to be incorrect", ParadoxOverrideService.isOverrideCorrect(crossRootResult))
+            Assert.assertTrue("Expected $strategy same-root override to be correct", ParadoxOverrideService.isOverrideCorrect(sameRootResult))
+        }
+    }
+
     // endregion
 
     // region Helpers
@@ -340,6 +388,43 @@ class ParadoxOverrideServiceTest : BasePlatformTestCase(), ChronicleTestScope {
         markFileInfo(gameType, path)
         myFixture.configureByText(fileName, text.trimIndent())
         return myFixture.findElementAtCaret()!!.parentOfType<ParadoxScriptProperty>()!!
+    }
+
+    private fun configurePropertyWithRoot(rootInfo: ParadoxRootInfo, path: String, fileName: String, text: String): ParadoxScriptProperty {
+        val file = myFixture.configureByText(fileName, text.trimIndent())
+        ParadoxAnalysisInjectionManager.injectFileInfo(file.virtualFile, rootInfo, path, "", null)
+        return myFixture.findElementAtCaret()!!.parentOfType<ParadoxScriptProperty>()!!
+    }
+
+    private fun createGameRootInfo(rootDir: VirtualFile): ParadoxRootInfo.Game {
+        val metadata = object : ParadoxRootMetadata.Game {
+            override val gameType: ParadoxGameType = this@ParadoxOverrideServiceTest.gameType
+            override val name: String = gameType.title
+            override val version: String? = "3.14"
+            override val rootPath: Path = Path.of("/test_roots", rootDir.name)
+            override val infoPath: Path? = null
+            override val info: ParadoxRootMetadataInfo? = null
+            override val infoPresentablePath: String? = null
+        }
+        return ParadoxRootInfo.Game(rootDir, metadata)
+    }
+
+    private fun createModRootInfo(rootDir: VirtualFile, modName: String): ParadoxRootInfo.Mod {
+        val metadata = object : ParadoxRootMetadata.Mod {
+            override val gameTypeInfo: ParadoxGameTypeInfo = ParadoxGameTypeInfo(this@ParadoxOverrideServiceTest.gameType) { "test" }
+            override val supportedVersion: String? = null
+            override val picture: String? = null
+            override val tags: Set<String> = emptySet()
+            override val remoteId: String? = null
+            override val source: ParadoxModSource = ParadoxModSource.Local
+            override val name: String = modName
+            override val version: String? = "1.0"
+            override val rootPath: Path = Path.of("/test_roots", rootDir.name)
+            override val infoPath: Path? = null
+            override val info: ParadoxRootMetadataInfo? = null
+            override val infoPresentablePath: String? = null
+        }
+        return ParadoxRootInfo.Mod(rootDir, metadata)
     }
 
     // endregion

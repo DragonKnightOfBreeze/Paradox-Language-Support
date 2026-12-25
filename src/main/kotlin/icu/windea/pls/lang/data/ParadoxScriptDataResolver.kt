@@ -4,6 +4,8 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import icu.windea.pls.core.children
 import icu.windea.pls.core.select.oneBy
+import icu.windea.pls.core.sequences.context
+import icu.windea.pls.core.sequences.forward
 import icu.windea.pls.lang.psi.members
 import icu.windea.pls.script.psi.ParadoxScriptBlock
 import icu.windea.pls.script.psi.ParadoxScriptFile
@@ -36,7 +38,8 @@ class ParadoxScriptDataResolver(
     fun resolveBlock(element: ParadoxScriptMemberContainer): ParadoxScriptData {
         val value = element as? ParadoxScriptBlock
         val children: MutableList<ParadoxScriptData> = mutableListOf()
-        element.members(conditional = true, inline = true).forEach { e ->
+        // 使用构造参数控制遍历方向、条件块与内联展开
+        element.members(conditional = conditional, inline = inline).context { forward(forward) }.forEach { e ->
             when {
                 e is ParadoxScriptValue -> resolveValue(e).let { children.add(it) }
                 e is ParadoxScriptProperty -> resolveProperty(e)?.let { children.add(it) }
