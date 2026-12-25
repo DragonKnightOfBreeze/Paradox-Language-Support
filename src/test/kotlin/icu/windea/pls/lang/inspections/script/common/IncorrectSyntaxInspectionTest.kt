@@ -4,6 +4,7 @@ import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.base.settings.ChronicleConfigSettings
 import icu.windea.pls.ep.ChronicleEpBundle
+import icu.windea.pls.lang.inspections.ChronicleInspectionBundle
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
@@ -221,6 +222,73 @@ class IncorrectSyntaxInspectionTest : BasePlatformTestCase(), ChronicleTestScope
             }
         """.trimIndent())
         myFixture.checkHighlighting()
+    }
+
+    @Test
+    fun safeAssignOperator_stellaris_replaceWithAssignFix() {
+        markFileInfo(createRootInfo(ParadoxGameType.Stellaris, "4.4.4444"), "common/test/test.txt")
+        myFixture.configureByText("test.txt", "owner <warning descr=\"Safe assign operators (`?=`) are not supported in Stellaris\">?=</warning> {}")
+        myFixture.checkHighlighting()
+
+        val fixName = ChronicleInspectionBundle.message("lang.incorrectSyntax.safeAssign.fix.1")
+        val fix = myFixture.getAllQuickFixes().find { it.text == fixName }
+        assertNotNull(fix)
+        myFixture.launchAction(fix!!)
+        myFixture.checkResult("owner = {}")
+    }
+
+    @Test
+    fun safeAssignOperator_stellaris_replaceWithSafeCallAssignFix() {
+        markFileInfo(createRootInfo(ParadoxGameType.Stellaris, "4.4.4444"), "common/test/test.txt")
+        myFixture.configureByText("test.txt", "owner <warning descr=\"Safe assign operators (`?=`) are not supported in Stellaris\">?=</warning> {}")
+        myFixture.checkHighlighting()
+
+        val fixName = ChronicleInspectionBundle.message("lang.incorrectSyntax.safeAssign.fix.2")
+        val fix = myFixture.getAllQuickFixes().find { it.text == fixName }
+        assertNotNull(fix)
+        myFixture.launchAction(fix!!)
+        myFixture.checkResult("owner? = {}")
+    }
+
+    @Test
+    fun safeCallAssignOperator_eu5_replaceWithAssignFix() {
+        markFileInfo(createRootInfo(ParadoxGameType.Eu5), "common/test/test.txt")
+        myFixture.configureByText("test.txt", "owner<warning descr=\"Safe call assign operators (`? =`) are not supported in Europa Universalis V\">? =</warning> {}")
+        myFixture.checkHighlighting()
+
+        val fixName = ChronicleInspectionBundle.message("lang.incorrectSyntax.safeAssign.fix.1")
+        val fix = myFixture.getAllQuickFixes().find { it.text == fixName }
+        assertNotNull(fix)
+        myFixture.launchAction(fix!!)
+        myFixture.checkResult("owner = {}")
+    }
+
+    @Test
+    fun safeCallAssignOperator_eu5_replaceWithSafeAssignFix() {
+        markFileInfo(createRootInfo(ParadoxGameType.Eu5), "common/test/test.txt")
+        myFixture.configureByText("test.txt", "owner<warning descr=\"Safe call assign operators (`? =`) are not supported in Europa Universalis V\">? =</warning> {}")
+        myFixture.checkHighlighting()
+
+        val fixName = ChronicleInspectionBundle.message("lang.incorrectSyntax.safeAssign.fix.3")
+        val fix = myFixture.getAllQuickFixes().find { it.text == fixName }
+        assertNotNull(fix)
+        myFixture.launchAction(fix!!)
+        myFixture.checkResult("owner ?= {}")
+    }
+
+    @Test
+    fun safeCallAssignOperator_stellaris_oldVersion_noReplaceFix() {
+        // Stellaris 3.1415 下游戏类型匹配但版本 < 4.4，`getFixesByConstraint` 不应提供替换 Fix
+        markFileInfo(createRootInfo(ParadoxGameType.Stellaris, "3.1415"), "common/test/test.txt")
+        myFixture.configureByText("test.txt", "owner<warning descr=\"Safe call assign operators (`? =`) are not supported in Stellaris (game version < 4.4)\">? =</warning> {}")
+        myFixture.checkHighlighting()
+
+        val replaceFixNames = setOf(
+            ChronicleInspectionBundle.message("lang.incorrectSyntax.safeAssign.fix.1"),
+            ChronicleInspectionBundle.message("lang.incorrectSyntax.safeAssign.fix.2"),
+            ChronicleInspectionBundle.message("lang.incorrectSyntax.safeAssign.fix.3"),
+        )
+        assertTrue(myFixture.getAllQuickFixes().none { it.text in replaceFixNames })
     }
 
     // endregion

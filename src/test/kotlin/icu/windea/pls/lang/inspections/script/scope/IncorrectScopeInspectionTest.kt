@@ -66,4 +66,34 @@ class IncorrectScopeInspectionTest : BasePlatformTestCase(), ChronicleTestScope 
         }
         myFixture.checkHighlighting()
     }
+
+    @Test
+    fun validChainedScopeSwitch_noWarning() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/test_scope_items/test.txt")
+        myFixture.configureByText("test.txt") {
+            """
+            item_1 = {
+                capital_scope = {
+                    owner = {
+                        country_only = yes
+                    }
+                }
+            }
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
+
+    @Test
+    fun nonScopeAwareDefinitionType_noWarning() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/test_mechs/test.txt")
+        myFixture.configureByText("test.txt") {
+            """
+            mech_1 = {
+                hp = 10
+            }
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
 }

@@ -64,6 +64,7 @@ class UnsupportedParameterInspection : LocalInspectionTool() {
 
     private fun getDeleteDefaultValueFix(element: PsiElement): DeleteStringByElementTypeFix {
         val name = ChronicleInspectionBundle.message("script.unsupportedParameter.fix.1.name")
-        return DeleteStringByElementTypeFix(element, name, ParadoxScriptElementTypes.PIPE, ParadoxScriptElementTypes.PARAMETER_END)
+        // 保留结尾的 `$`（`PARAMETER_END`），仅删除 `|` 及其后的默认值文本
+        return DeleteStringByElementTypeFix(element, name, ParadoxScriptElementTypes.PIPE, ParadoxScriptElementTypes.PARAMETER_END, endInclusive = false)
     }
 }

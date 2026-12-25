@@ -48,6 +48,10 @@ class UnsupportedParameterInspectionTest : BasePlatformTestCase(), ChronicleTest
         markFileInfo(ParadoxGameType.Stellaris, "common/test.txt")
         myFixture.configureByText("test.txt", "key = ${tag.start}\$PARAM|0$${tag.end}")
         myFixture.checkHighlighting()
+
+        // 普通文件仅报 desc.1，不应提供删除默认值的 QuickFix
+        val fixName = ChronicleInspectionBundle.message("script.unsupportedParameter.fix.1.name")
+        assertTrue(myFixture.getAllQuickFixes().none { it.text == fixName })
     }
 
     @Test
@@ -73,5 +77,11 @@ class UnsupportedParameterInspectionTest : BasePlatformTestCase(), ChronicleTest
         markFileInfo(ParadoxGameType.Stellaris, "common/inline_scripts/test.txt")
         myFixture.configureByText("test.txt", "key = ${tag.start}\$PARAM|0$${tag.end}")
         myFixture.checkHighlighting()
+
+        val fixName = ChronicleInspectionBundle.message("script.unsupportedParameter.fix.1.name")
+        val fix = myFixture.getAllQuickFixes().find { it.text == fixName }
+        assertNotNull(fix)
+        myFixture.launchAction(fix!!)
+        myFixture.checkResult("key = \$PARAM$")
     }
 }

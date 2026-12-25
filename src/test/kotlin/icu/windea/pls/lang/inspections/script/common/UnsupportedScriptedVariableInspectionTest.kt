@@ -46,4 +46,20 @@ class UnsupportedScriptedVariableInspectionTest : BasePlatformTestCase(), Chroni
         myFixture.configureByText("test.txt", "[[PARAM] ${tag.start}@var = 1${tag.end} ]")
         myFixture.checkHighlighting()
     }
+
+    @Test
+    fun inRegularBlock_noWarning() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/test.txt")
+        myFixture.configureByText("test.txt", "block = { @var = 1 }")
+        myFixture.checkHighlighting()
+    }
+
+    @Test
+    fun nestedBlockInConditionalBlock_reportsWarning() {
+        val tag = ChronicleInspectionBundle.message("script.unsupportedScriptedVariable.desc.1").toWarningTag()
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/test.txt")
+        myFixture.configureByText("test.txt", "[[PARAM] block = { ${tag.start}@var = 1${tag.end} } ]")
+        myFixture.checkHighlighting()
+    }
 }

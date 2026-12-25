@@ -54,13 +54,21 @@ class IncorrectCommandExpressionInspectionTest : BasePlatformTestCase(), Chronic
         myFixture.configureByText("test_l_english.yml") {
             """
             l_english:
-             key: "[${error(m1)}Root.bad!field${errorEnd()}]"
+             key: "prefix [${error(m1)}Root.bad!field${errorEnd()}] suffix"
             """.trimIndent()
         }
         IndexingTestUtil.waitUntilIndexesAreReady(project)
         myFixture.checkHighlighting()
 
         val fixName = ChronicleInspectionBundle.message("fix.escapeCommand.name")
-        assertTrue(myFixture.getAllQuickFixes().any { it.text == fixName })
+        val fix = myFixture.getAllQuickFixes().find { it.text == fixName }
+        assertNotNull(fix)
+        myFixture.launchAction(fix!!)
+        myFixture.checkResult(
+            """
+            l_english:
+             key: "prefix [[Root.bad!field] suffix"
+            """.trimIndent()
+        )
     }
 }

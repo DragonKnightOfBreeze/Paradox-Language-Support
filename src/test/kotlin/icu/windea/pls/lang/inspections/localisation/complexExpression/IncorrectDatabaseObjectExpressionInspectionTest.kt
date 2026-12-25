@@ -89,13 +89,21 @@ class IncorrectDatabaseObjectExpressionInspectionTest : BasePlatformTestCase(), 
         myFixture.configureByText("test_l_english.yml") {
             """
             l_english:
-             key: "['${error(m1)}civic:${errorEnd()}']"
+             key: "prefix ['${error(m1)}civic:${errorEnd()}'] suffix"
             """.trimIndent()
         }
         IndexingTestUtil.waitUntilIndexesAreReady(project)
         myFixture.checkHighlighting()
 
         val fixName = ChronicleInspectionBundle.message("fix.escapeCommand.name")
-        assertTrue(myFixture.getAllQuickFixes().any { it.text == fixName })
+        val fix = myFixture.getAllQuickFixes().find { it.text == fixName }
+        assertNotNull(fix)
+        myFixture.launchAction(fix!!)
+        myFixture.checkResult(
+            """
+            l_english:
+             key: "prefix [['civic:'] suffix"
+            """.trimIndent()
+        )
     }
 }

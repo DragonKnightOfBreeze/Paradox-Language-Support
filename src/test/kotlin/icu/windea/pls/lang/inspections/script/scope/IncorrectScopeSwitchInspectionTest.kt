@@ -91,4 +91,20 @@ class IncorrectScopeSwitchInspectionTest : BasePlatformTestCase(), ChronicleTest
         val highlights = myFixture.doHighlighting()
         assertTrue(highlights.any { it.description == expected })
     }
+
+    @Test
+    fun systemScopeCheckDisabled_unknownSystemScope_noWarning() {
+        // 默认 `checkForSystemScopes = false` 时，不应针对未知系统作用域 `from` 报错
+        markFileInfo(ParadoxGameType.Stellaris, "common/test_scope_items/test.txt")
+        myFixture.configureByText("test.txt") {
+            """
+            item_1 = {
+                from = {
+                    country_only = yes
+                }
+            }
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
 }
