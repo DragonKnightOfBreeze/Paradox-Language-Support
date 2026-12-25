@@ -193,18 +193,21 @@ object ParadoxPsiService {
             is ParadoxScriptString -> pass()
             is ParadoxScriptBlock -> {
                 val args = ParadoxParameterContextManager.getArguments(valueElement, "script")
-                if (args.isNotEmpty()) {
+                if (args.isNotEmpty() && newText.isNotEmpty()) {
                     val newRef = ParadoxScriptElementFactory.createRootBlockFromText(project, newText)
                     newText = ParadoxParameterContextManager.replaceTextWithArgs(newRef, args, direct = true)
                 }
             }
             else -> return
         }
-        val newRef = ParadoxScriptElementFactory.createRootBlockFromText(project, newText)
-        val start = ParadoxScriptPsiService.findStartElementToExtract(newRef)
-        val end = ParadoxScriptPsiService.findEndElementToExtract(newRef)
-        if (start != null && end != null) {
-            usageElement.parent.addRangeAfter(start, end, usageElement)
+        // NOTE 空文件或替换后为空文本时 `createRootBlockFromText` 会抛 `IncorrectOperationException`，此时直接删除原用法
+        if (newText.isNotEmpty()) {
+            val newRef = ParadoxScriptElementFactory.createRootBlockFromText(project, newText)
+            val start = ParadoxScriptPsiService.findStartElementToExtract(newRef)
+            val end = ParadoxScriptPsiService.findEndElementToExtract(newRef)
+            if (start != null && end != null) {
+                usageElement.parent.addRangeAfter(start, end, usageElement)
+            }
         }
         usageElement.delete()
     }
