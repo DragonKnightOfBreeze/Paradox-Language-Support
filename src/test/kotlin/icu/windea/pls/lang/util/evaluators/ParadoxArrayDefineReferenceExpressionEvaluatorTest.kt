@@ -27,9 +27,9 @@ class ParadoxArrayDefineReferenceExpressionEvaluatorTest : BasePlatformTestCase(
     @Before
     fun doSetUp() {
         markIntegrationTest()
-        markRootDirectory("features/inlayHints")
-        markConfigDirectory("chronicle/.config")
-        initConfigGroups(project, ParadoxGameType.Stellaris)
+        markRootDirectory("features/evaluators")
+        markConfigDirectory("features/evaluators/.config")
+        initInjectedConfigGroups(project, ParadoxGameType.Stellaris)
     }
 
     @After
@@ -38,7 +38,7 @@ class ParadoxArrayDefineReferenceExpressionEvaluatorTest : BasePlatformTestCase(
     @Test
     fun simple() {
         markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
-        myFixture.configureByFile("chronicle/common/defines/00_defines.txt")
+        myFixture.configureByFile("features/evaluators/common/defines/00_defines.test.txt")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 

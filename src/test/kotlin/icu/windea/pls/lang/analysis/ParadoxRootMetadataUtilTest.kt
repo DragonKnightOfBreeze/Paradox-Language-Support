@@ -40,8 +40,8 @@ class ParadoxRootMetadataUtilTest : BasePlatformTestCase() {
         val info = ParadoxRootMetadataUtil.getMetadataJsonInfo(path)
         Assert.assertNotNull(info)
         info!!
-        Assert.assertEquals("Chapters of the Chronicle", info.name)
-        Assert.assertEquals("chronicle.chapters", info.id)
+        Assert.assertEquals("Sample Mod", info.name)
+        Assert.assertEquals("sample.mod", info.id)
         Assert.assertEquals("1.0", info.version)
         Assert.assertEquals("victoria3", info.gameId)
         Assert.assertEquals("thumbnail.png", info.picture)
@@ -55,7 +55,7 @@ class ParadoxRootMetadataUtilTest : BasePlatformTestCase() {
         val info = ParadoxRootMetadataUtil.getDescriptorModInfo(path)
         Assert.assertNotNull(info)
         info!!
-        Assert.assertEquals("Chapters of the Chronicle", info.name)
+        Assert.assertEquals("Sample Mod", info.name)
         Assert.assertEquals("1.0", info.version)
         Assert.assertEquals("thumbnail.png", info.picture)
         Assert.assertEquals(setOf("narrative"), info.tags)

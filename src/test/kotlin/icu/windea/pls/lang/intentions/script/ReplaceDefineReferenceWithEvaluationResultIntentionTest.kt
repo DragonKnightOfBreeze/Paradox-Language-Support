@@ -24,8 +24,8 @@ class ReplaceDefineReferenceWithEvaluationResultIntentionTest : BasePlatformTest
     fun doSetUp() {
         markIntegrationTest()
         markRootDirectory("features/intentions")
-        markConfigDirectory("chronicle/.config")
-        initConfigGroups(project, ParadoxGameType.Stellaris)
+        markConfigDirectory("features/intentions/.config")
+        initInjectedConfigGroups(project, ParadoxGameType.Stellaris)
     }
 
 
@@ -35,7 +35,7 @@ class ReplaceDefineReferenceWithEvaluationResultIntentionTest : BasePlatformTest
     @Test
     fun smoke_test() {
         markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
-        myFixture.configureByFile("chronicle/common/defines/00_defines.txt")
+        myFixture.configureByFile("features/intentions/common/defines/00_defines.test.txt")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
@@ -51,7 +51,7 @@ class ReplaceDefineReferenceWithEvaluationResultIntentionTest : BasePlatformTest
     @Test
     fun unresolved_notAvailable_test() {
         markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
-        myFixture.configureByFile("chronicle/common/defines/00_defines.txt")
+        myFixture.configureByFile("features/intentions/common/defines/00_defines.test.txt")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 

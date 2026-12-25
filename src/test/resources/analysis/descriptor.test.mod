@@ -1,4 +1,4 @@
-name = "Chapters of the Chronicle"
+name = "Sample Mod"
 version = "1.0"
 picture = thumbnail.png
 tags = { narrative }

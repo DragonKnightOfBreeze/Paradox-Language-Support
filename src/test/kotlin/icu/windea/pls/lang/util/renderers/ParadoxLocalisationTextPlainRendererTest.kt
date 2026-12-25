@@ -109,8 +109,8 @@ class ParadoxLocalisationTextPlainRendererTest : BasePlatformTestCase(), Chronic
         assertResult("Unresolved: \$unresolved$", "Unresolved: \$unresolved$")
         assertResult("Recursion: \$key$", "Recursion: \$key$")
 
-        assertResult("Hello world from Windea", "Hello world from \$name_windea$")
-        assertResult("Windea The Unfading", "\$name_windea$ \$title_windea|B$")
+        assertResult("Hello world from Alice", "Hello world from \$name_alice$")
+        assertResult("Alice The Pioneer", "\$name_alice$ \$title_alice|B$")
     }
 
     @Test

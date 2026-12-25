@@ -1,0 +1,19 @@
+links = {
+    define = {
+        input_scopes = { any }
+        output_scope = value
+        type = value
+        from_data = yes
+        prefix = define:
+        data_source = $define_reference
+    }
+
+    array_define = {
+        input_scopes = { any }
+        output_scope = value
+        type = value
+        from_data = yes
+        prefix = array_define:
+        data_source = $array_define_reference
+    }
+}

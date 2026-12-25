@@ -1,11 +1,11 @@
 {
-  "name": "Chapters of the Chronicle",
-  "id": "chronicle.chapters",
+  "name": "Sample Mod",
+  "id": "sample.mod",
   "version": "1.0",
   "game_id": "victoria3",
   "picture": "thumbnail.png",
   "supported_game_version": "*",
-  "short_description": "Chapters of the book that records all the past and future",
+  "short_description": "Sample mod metadata for tests",
   "tags": [],
   "relationships": [],
   "game_custom_data": {

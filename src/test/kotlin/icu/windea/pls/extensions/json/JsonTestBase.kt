@@ -25,7 +25,6 @@ abstract class JsonTestBase : BasePlatformTestCase(), ChronicleTestScope {
     @Before
     fun setUpJson() {
         markIntegrationTest()
-        markRootDirectory("chronicle")
     }
 
     @After

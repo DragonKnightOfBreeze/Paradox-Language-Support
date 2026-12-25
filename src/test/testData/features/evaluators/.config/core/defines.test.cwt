@@ -1,0 +1,23 @@
+types = {
+    type[entrance] = {
+        path_file = entrance.txt
+        type_per_file = yes
+    }
+}
+
+entrance = {
+    ## cardinality = 0..inf
+    description = value_field
+    ## cardinality = 0..inf
+    tip = value_field
+}
+
+defines = {
+    NEntrance = {
+        INTRODUCE = localisation
+        WELCOMES = {
+            ## cardinality = 0..inf
+            localisation
+        }
+    }
+}

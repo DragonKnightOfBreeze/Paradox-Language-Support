@@ -62,8 +62,8 @@ class DataModelsValidationTest {
     fun parseMetadataJson_fromResources() {
         val ins = getResource("/analysis/metadata.test.json")
         val model = ins.use { JsonService.read<ParadoxMetadataJsonInfo>(it) }
-        assert(model.name == "Chapters of the Chronicle")
-        assert(model.id == "chronicle.chapters")
+        assert(model.name == "Sample Mod")
+        assert(model.id == "sample.mod")
         assert(model.gameId == "victoria3")
         assert(model.supportedGameVersion == "*")
         assert(model.tags.isEmpty())
