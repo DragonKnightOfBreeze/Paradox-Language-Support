@@ -1,0 +1,5 @@
+l_simp_chinese:
+ name_alice:0 "爱丽丝"
+ title_alice:0 "开拓者"
+ desc_alice:0 "用于 Markdown 测试的示例角色描述。"
+ narrative:0 "叙事性"

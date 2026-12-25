@@ -320,21 +320,21 @@ class MarkdownExtensionManagerTest : MarkdownTestBase() {
     @Test
     fun testResolveTargetFromInlineCode_definition() {
         prepareInlineCodeTargets()
-        configureMarkdown("`windea`")
+        configureMarkdown("`alice`")
 
-        val target = MarkdownExtensionManager.resolveTargetFromInlineCode(findCodeSpan(), "", "windea")
+        val target = MarkdownExtensionManager.resolveTargetFromInlineCode(findCodeSpan(), "", "alice")
         assertTrue(target is ParadoxDefinitionElement)
-        assertEquals("windea", (target as ParadoxDefinitionElement).name)
+        assertEquals("alice", (target as ParadoxDefinitionElement).name)
     }
 
     @Test
     fun testResolveTargetFromInlineCode_localisation() {
         prepareInlineCodeTargets()
-        configureMarkdown("`title_windea`")
+        configureMarkdown("`title_alice`")
 
-        val target = MarkdownExtensionManager.resolveTargetFromInlineCode(findCodeSpan(), "", "title_windea")
+        val target = MarkdownExtensionManager.resolveTargetFromInlineCode(findCodeSpan(), "", "title_alice")
         assertTrue(target is ParadoxLocalisationProperty)
-        assertEquals("title_windea", (target as ParadoxLocalisationProperty).name)
+        assertEquals("title_alice", (target as ParadoxLocalisationProperty).name)
     }
 
     @Test
@@ -344,9 +344,9 @@ class MarkdownExtensionManagerTest : MarkdownTestBase() {
         val oldPreferredLocale = state.preferredLocale
         try {
             state.preferredLocale = "l_simp_chinese"
-            configureMarkdown("`title_windea`")
+            configureMarkdown("`title_alice`")
 
-            val target = MarkdownExtensionManager.resolveTargetFromInlineCode(findCodeSpan(), "", "title_windea")
+            val target = MarkdownExtensionManager.resolveTargetFromInlineCode(findCodeSpan(), "", "title_alice")
             assertTrue(target is ParadoxLocalisationProperty)
             assertEquals("main_l_simp_chinese.yml", target!!.containingFile.name)
         } finally {
@@ -365,17 +365,17 @@ class MarkdownExtensionManagerTest : MarkdownTestBase() {
     @Test
     fun testResolveTargetFromInlineCode_invalidLocalisationName() {
         prepareInlineCodeTargets()
-        configureMarkdown("`windea`")
+        configureMarkdown("`alice`")
 
-        assertNull(MarkdownExtensionManager.resolveTargetFromInlineCode(findCodeSpan(), "", "windea!"))
+        assertNull(MarkdownExtensionManager.resolveTargetFromInlineCode(findCodeSpan(), "", "alice!"))
     }
 
     @Test
     fun testResolveTargetFromInlineCode_unsupportedPrefix() {
         prepareInlineCodeTargets()
-        configureMarkdown("`windea`")
+        configureMarkdown("`alice`")
 
-        assertNull(MarkdownExtensionManager.resolveTargetFromInlineCode(findCodeSpan(), "x", "windea"))
+        assertNull(MarkdownExtensionManager.resolveTargetFromInlineCode(findCodeSpan(), "x", "alice"))
     }
 
     @Test
@@ -402,16 +402,16 @@ class MarkdownExtensionManagerTest : MarkdownTestBase() {
 
     @Test
     fun testResolveTargetNameFromInlineCode_definition() {
-        val target = findElement(copyFixture("common/characters/00_characters.txt"), ParadoxDefinitionElement::class.java)
+        val target = findElement(copyFixture("common/characters/00_characters.test.txt"), ParadoxDefinitionElement::class.java)
 
-        assertEquals("windea", MarkdownExtensionManager.resolveTargetNameFromInlineCode(target))
+        assertEquals("alice", MarkdownExtensionManager.resolveTargetNameFromInlineCode(target))
     }
 
     @Test
     fun testResolveTargetNameFromInlineCode_localisation() {
         val target = findElement(copyFixture("localisation/main_l_english.yml"), ParadoxLocalisationProperty::class.java)
 
-        assertEquals("name_windea", MarkdownExtensionManager.resolveTargetNameFromInlineCode(target))
+        assertEquals("name_alice", MarkdownExtensionManager.resolveTargetNameFromInlineCode(target))
     }
 
     @Test

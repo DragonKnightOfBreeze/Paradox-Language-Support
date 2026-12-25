@@ -28,14 +28,14 @@ import org.junit.Before
 /**
  * Markdown 扩展测试的公共基类。
  *
- * 提供 `chronicle` 测试数据的根目录与规则目录，并统一管理扩展设置的状态恢复。
+ * 提供 `features/markdown` 中性测试数据的根目录与规则目录，并统一管理扩展设置的状态恢复。
  */
 abstract class MarkdownTestBase : BasePlatformTestCase(), ChronicleTestScope {
     override fun getTestDataPath() = "src/test/testData"
 
     protected open val gameType: ParadoxGameType get() = ParadoxGameType.Stellaris
-    protected open val rootDirectory: String get() = "chronicle"
-    protected open val configDirectory: String get() = "chronicle/.config"
+    protected open val rootDirectory: String get() = "features/markdown"
+    protected open val configDirectory: String get() = "features/markdown/.config"
 
     private var oldResolveLinks = true
     private var oldResolveInlineCodes = true
@@ -87,7 +87,7 @@ abstract class MarkdownTestBase : BasePlatformTestCase(), ChronicleTestScope {
      * 准备解析内联代码目标所需的通用测试数据（定义、本地化、封装变量）。
      */
     protected fun prepareInlineCodeTargets() {
-        copyFixture("common/characters/00_characters.txt")
+        copyFixture("common/characters/00_characters.test.txt")
         copyFixture("localisation/main_l_english.yml")
         copyFixture("localisation/main_l_simp_chinese.yml")
         addScriptedVariableFile("common/scripted_variables/00_test.txt", "@greeting = \"hello\"")

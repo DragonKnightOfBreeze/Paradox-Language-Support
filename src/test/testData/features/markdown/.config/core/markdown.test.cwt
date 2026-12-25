@@ -1,0 +1,19 @@
+types = {
+    type[character] = {
+        path = "game/common/characters"
+        path_extension = .txt
+        localisation = {
+            ## primary
+            name = name
+            title = title
+        }
+    }
+}
+
+character = {
+    name = localisation
+    ## cardinality = 0..1
+    title = localisation
+    ## cardinality = 0..1
+    desc = localisation
+}

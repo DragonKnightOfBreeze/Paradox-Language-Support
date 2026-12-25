@@ -27,7 +27,7 @@ import org.junit.runners.JUnit4
 class MarkdownInlineCodeRenameUsageSearcherTest : MarkdownTestBase() {
     @Test
     fun testCollectSearchRequests_returnsEmptyForNamelessSymbol() {
-        configureMarkdown("`windea`")
+        configureMarkdown("`alice`")
         val codeSpan = findCodeSpan()
         val symbol = MarkdownInlineCodeSymbol(codeSpan.firstChild ?: error("Expected a leaf element"))
 
