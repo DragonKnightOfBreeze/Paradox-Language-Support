@@ -47,8 +47,8 @@ grimoire = {
     tag = narrative
     magic = ancient_dragon_flame
     magic = stasis_winter
-    magic = wildfire_prairie
-    magic = matter_reformation
+    magic = plains_aflame
+    magic = matter_transformation
     magic = edge_of_reality
     magic = summon_sylphs_blessing
 }
@@ -113,7 +113,7 @@ grimoire = {
 
 # 龙骑士的颂歌
 grimoire = {
-    name = ode_of_the_dragon_knight
+    name = ode_to_the_dragon_knight
     tag = chronicle
 }
 
@@ -133,7 +133,7 @@ grimoire = {
 
 # 行商遇上贤狼
 grimoire = {
-    name = merchant_and_wise_wolf
+    name = merchant_meets_the_wise_wolf
     tag = trade
     tag = narrative
 }

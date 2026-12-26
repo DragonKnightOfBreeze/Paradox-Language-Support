@@ -163,7 +163,7 @@ grimoire_magic = {
 
 # 烈火燎原
 grimoire_magic = {
-    name = wildfire_prairie
+    name = plains_aflame
     is_elemental_art = yes
     system = natural_science
     ability = knowledge
@@ -174,7 +174,7 @@ grimoire_magic = {
 
 # 物质改造
 grimoire_magic = {
-    name = matter_reformation
+    name = matter_transformation
     is_elemental_art = yes
     is_spirit_art = yes
     system = natural_science
