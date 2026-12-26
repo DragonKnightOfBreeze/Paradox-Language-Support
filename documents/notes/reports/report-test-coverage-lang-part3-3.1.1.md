@@ -28,7 +28,7 @@
 | `codeInsight/completion/` | 44 | 0 | 0 | `Issue369Test`、`Issue374Test`、`Issue430Test`、`SnippetMatchTest` 通过 `myFixture.complete(CompletionType.BASIC)` 覆盖少数脚本引用、枚举与模板片段补全；CWT、Localisation、CSV 及复杂表达式补全等其余 40 余文件基本空白。 | **极弱间接覆盖**（90%+ 盲区） |
 | `index/` | 42 | 22（含 11 个 SearchTest；针对索引自身 11 类） | 79（索引自身） | 11 个专项索引类覆盖率高；`ParadoxDynamicValueSearchTest` 间接覆盖 `ParadoxMergedIndex` 中 `DynamicValue` 切片；`ParadoxLocalisationIndexConstraint` 受 `Issue385Test` 间接牵涉；其余 9 个合并索引切片、5 个受约束定义索引及 `StubBuilder` / `ChronicleIndexService` 缺直接验证。 | **核心基础高覆盖，边缘/合并切片缺失** |
 | `search/` | 71 | 0（测试置于 `lang/index/`） | 114（`index/*SearchTest`） | 11 个 `*Search` 已测；`ParadoxDefinitionSearch` / `FilePathSearch` / `LocalisationSearch` 等亦被 `ParadoxOverrideServiceTest`、`Issue458Test`、`Issue464Test`、`RelatedItemsTest` 经过；`implementations/`、`usages/`、`scope/` 及 6 个专项 `*Search` 无直接测试。 | **核心实体搜索高覆盖，作用域/用法/实现搜索盲区** |
-| `select/` | 4 | 2 | 32 | `ParadoxSelectDslTest` 与 `ParadoxSelectDslSemanticTest` 直接覆盖路径查询、过滤、名称元素、内联与条件块；`Issue399Test`、`Issue458Test`、`Issue464Test`、`ParadoxDefinitionManagerTest` 广泛复用。 | **高覆盖** |
+| `select/` | 4 | 2 | 32 | `ParadoxSelectDslTest` 与 `ParadoxSelectDslSemanticTest` 直接覆盖路径查询、过滤、名称元素、内联与条件化块；`Issue399Test`、`Issue458Test`、`Issue464Test`、`ParadoxDefinitionManagerTest` 广泛复用。 | **高覆盖** |
 | `injection/` | 4 | 0 | 0 | `Issue412Test` 与 `Issue418Test` 通过高亮注解间接验证参数值脚本注入与本地化富文本注入；存在 2 处未暴露的注入文本范围缺陷。 | **极弱间接覆盖**（存在已定位实现缺陷） |
 | `match/` | 18 | 1 | 7 | `ParadoxTemplateMatchServiceTest` 直接测模板匹配；`ParadoxScriptExpressionMatcherMockConfigTest`、`SnippetMatchTest` 与 `Issue142Test`/`284`/`288`/`374`/`389`/`430`/`468` 间接覆盖候选处理与部分表达式匹配；`ParadoxConfigMatchService`（类型/子类型/复杂枚举/CSV 行匹配）与 `ParadoxPatternMatchService` 缺直接单测。 | **部分间接覆盖，核心匹配矩阵缺失** |
 | `overrides/` | 2 | 1 | 25 | `ParadoxOverrideServiceTest` 覆盖策略解析与常见覆写检查；`RelatedItemsTest`、`PresentableItemsTest` 与 `OverrideFor*InspectionTest` 间接触发排序器；`DUPL`/跨根 `isOverrideCorrect` 与 `ParadoxOverrideComparator` 缺直接测试。 | **中高覆盖** |
@@ -108,7 +108,7 @@
 
 #### 盲区、风险与补测建议
 
-- **主要盲区**：`ParadoxScriptDataResolver` 的 `INLINE`（内联脚本展开）、`conditional`（条件块过滤）、`forward = false` 反向读取分支；`ParadoxScriptDataImpl.getData` / `getAllData` 多级路径查询与重复键语义；`ParadoxScriptDataValueProvider` 反射构建嵌套 `ParadoxDefinitionData`、`Color`、类型不匹配容错及用户数据缓存命中；`ParadoxDefinitionDataService` 的 `lenient = true/false` 行为；`ParadoxAnnotatedDataFactory` 在 CSV 表头跳过、空列回退及作用域未变化过滤分支。
+- **主要盲区**：`ParadoxScriptDataResolver` 的 `INLINE`（内联脚本展开）、`conditional`（条件化块过滤）、`forward = false` 反向读取分支；`ParadoxScriptDataImpl.getData` / `getAllData` 多级路径查询与重复键语义；`ParadoxScriptDataValueProvider` 反射构建嵌套 `ParadoxDefinitionData`、`Color`、类型不匹配容错及用户数据缓存命中；`ParadoxDefinitionDataService` 的 `lenient = true/false` 行为；`ParadoxAnnotatedDataFactory` 在 CSV 表头跳过、空列回退及作用域未变化过滤分支。
 - **后续补测路径**：在 `BasePlatformTestCase` 中新建 `ParadoxScriptDataResolverTest` 与 `ParadoxScriptDataExtensionsTest`（使用 `myFixture.configureByText` 即可覆盖 `ParadoxScriptDataResolver` 与反射委托契约，无需复杂外部夹具）。
 
 ---
@@ -223,13 +223,13 @@
 
 #### 生产架构与规模
 
-- `ParadoxSelectDsl`（声明 `selectScope { ... }` 及按成员/路径/属性/值/块/定义/名称字段查询流式 DSL）、`ParadoxSelectScope`、`ParadoxSelectScopeImpl`（支撑 `inline` 内联脚本展开、`conditional` 条件块穿透、`-` 直接值段与 `*` 通配匹配）、`_extensions.kt`。
+- `ParadoxSelectDsl`（声明 `selectScope { ... }` 及按成员/路径/属性/值/块/定义/名称字段查询流式 DSL）、`ParadoxSelectScope`、`ParadoxSelectScopeImpl`（支撑 `inline` 内联脚本展开、`conditional` 条件化块穿透、`-` 直接值段与 `*` 通配匹配）、`_extensions.kt`。
 
 #### 直接与间接覆盖实况
 
 - **直接测试（2 类 32 `@Test`）**：
   - `ParadoxSelectDslTest`（19 `@Test`）：系统覆盖简单/通配/忽略大小写路径查询、`walkDown`、`members`/`properties`/`values`、`asBlock`、`-` 直接值段、多路径集合及无效路径过滤。
-  - `ParadoxSelectDslSemanticTest`（13 `@Test`）：系统覆盖 `nameElement`/`nameFieldElement`、内联脚本单层/多层/循环安全忽略/带扩展名跳过/缺失跳过/多用法互不干扰、条件块（`conditional = true/false`）与真实配置组合。
+  - `ParadoxSelectDslSemanticTest`（13 `@Test`）：系统覆盖 `nameElement`/`nameFieldElement`、内联脚本单层/多层/循环安全忽略/带扩展名跳过/缺失跳过/多用法互不干扰、条件化块（`conditional = true/false`）与真实配置组合。
 - **间接覆盖**：几乎全仓所有涉及 PSI 树提取的测试（`Issue399Test`、`Issue458Test`、`Issue464Test`、`ParadoxDefinitionManagerTest`、`ParadoxMemberServiceTest`、`ParadoxTechnologyService`）均高频使用 `selectScope`。
 
 #### 盲区、风险与补测建议
@@ -367,7 +367,7 @@
 
 - **主要盲区**：
   1. `csv/`（`ParadoxCsvExpressionPsiReference`）、`cwt/`（`CwtConfigSymbolPsiReference` 的 `resolve()`/`isReferenceTo()`/`handleElementRename()`）与 `paths/`（`ParadoxPathReference`）几乎完全未在测试中被直接解析或验证 `getUnresolvedMessagePattern()`。
-  2. `script/` 中的 `ParadoxEventNamespacePsiReference`、`ParadoxScriptTypeKeyPrefixPsiReference`、`ParadoxDefinitionInjectionModePsiReference`、`ParadoxDefinitionInjectionTargetPsiReference`、`ParadoxScriptConditionParameterPsiReference`（尤其跨文件条件块参数定位）以及 `ParadoxConstrainedPsiReference.canResolveFor` 过滤逻辑无直接测试。
+  2. `script/` 中的 `ParadoxEventNamespacePsiReference`、`ParadoxScriptTypeKeyPrefixPsiReference`、`ParadoxDefinitionInjectionModePsiReference`、`ParadoxDefinitionInjectionTargetPsiReference`、`ParadoxScriptConditionParameterPsiReference`（尤其跨文件条件化块参数定位）以及 `ParadoxConstrainedPsiReference.canResolveFor` 过滤逻辑无直接测试。
   3. `localisation/` 中的 `ParadoxLocalisationTextColorPsiReference`、`ParadoxLocalisationTextFormatPsiReference`、`ParadoxLocalisationTextIconPsiReference`、`ParadoxLocalisationIconPsiReference`、`ParadoxLocalisationLocalePsiReference`、`ParadoxLocalisationConceptPsiReference` 的直接引用解析与 `multiResolve` 行为无专项断言。
 - **后续补测路径**：在 `lang/references/` 下按语言与特征分批建立轻量 `BasePlatformTestCase` 集成测试（`ParadoxScriptPsiReferenceTest`、`ParadoxLocalisationPsiReferenceTest`、`ParadoxCsvAndCwtPsiReferenceTest`），用 `findReferenceAtCaret()` 集中断言 `resolve()`、`multiResolve()`、`isReferenceTo()`、`rangeInElement`（含引号偏移边界）及 `handleElementRename()`。
 

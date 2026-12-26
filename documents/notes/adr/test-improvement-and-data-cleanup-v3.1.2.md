@@ -53,7 +53,7 @@
    - **根因**：`resolveBlock` 硬编码调用 `element.members(conditional = true, inline = true)`，完全忽略了构造参数 `forward`、`conditional` 与 `inline`。
    - **修复**：改为传递 `element.members(conditional = conditional, inline = inline).context { forward(forward) }`。
    - **回归验证**：`ParadoxScriptDataResolverTest`。
-   - **延伸待评估提示**：`ParadoxScriptDataResolver.DEFAULT` 默认 `conditional = false, inline = false`，`INLINE` 默认 `conditional = false, inline = true`。修复后生产调用方 `ParadoxTechnologyService`（使用 `DEFAULT`）、`ParadoxBaseDefinitionDataProvider`（使用 `INLINE`）与 `ParadoxRootMetadataUtil`（使用 `DEFAULT`）不再默认展开条件块；后续需结合真实模组样本评估上述调用方是否依赖条件块展开语义。
+   - **延伸待评估提示**：`ParadoxScriptDataResolver.DEFAULT` 默认 `conditional = false, inline = false`，`INLINE` 默认 `conditional = false, inline = true`。修复后生产调用方 `ParadoxTechnologyService`（使用 `DEFAULT`）、`ParadoxBaseDefinitionDataProvider`（使用 `INLINE`）与 `ParadoxRootMetadataUtil`（使用 `DEFAULT`）不再默认展开条件化块；后续需结合真实模组样本评估上述调用方是否依赖条件化块展开语义。
 2. **`ParadoxTypeService.findTypeDeclarations` 属性键提前返回导致漏查复杂枚举值（`13ab3c66cf`）**
    - **根因**：处理 `ParadoxScriptPropertyKey` 时直接 `return findTypeDeclarations(element.parent)`，即使父节点结果为空也不再继续下探 `complexEnumValueInfo`。
    - **修复**：仅在 `fromParent.isNotEmpty()` 时提前返回，允许空结果继续走后续复杂枚举值声明查找分支。
@@ -106,8 +106,8 @@
 - **`ParadoxScriptedVariableImplementationsSearcher` 的包含语义**：当前实现依次调用 `searchLocal`（仅匹配光标前置局部定义）与 `searchGlobal`，后续需确认是否应当包含或排除源元素自身，以及局部定义搜索范围是否符合预期。
 <!-- TODO [review] 3.1.2 也许可以考虑改为统一使用 atomic -->
 - **`ParadoxSearchSelector` 默认回退值的并发锁边界**：`selectOne()` 在 `defaultValueLock` 保护下更新 `defaultValue` 与 `defaultValuePriority`，而 `resetDefaultValue()` 与 `getDefaultValue()` 未加锁；若同一 selector 实例被跨线程并发复用，理论上存在读写竞态。
-<!-- TODO [review] 3.1.2 通常来说这些地方不应该使用到，也不能使用条件块，因此对于真实游戏和模组文件来说，是没什么影响的；后续版本中可能需要重新评估和设计  -->
-- **`ParadoxScriptDataResolver` 默认 `conditional = false` 的影响**：第 1 类修复后，`ParadoxTechnologyService`、`ParadoxBaseDefinitionDataProvider` 与 `ParadoxRootMetadataUtil` 不再默认展开条件块，需结合真实模组样本核查语义影响。
+<!-- TODO [review] 3.1.2 通常来说这些地方不应该使用到，也不能使用条件化块，因此对于真实游戏和模组文件来说，是没什么影响的；后续版本中可能需要重新评估和设计  -->
+- **`ParadoxScriptDataResolver` 默认 `conditional = false` 的影响**：第 1 类修复后，`ParadoxTechnologyService`、`ParadoxBaseDefinitionDataProvider` 与 `ParadoxRootMetadataUtil` 不再默认展开条件化块，需结合真实模组样本核查语义影响。
 
 ## 后续预留（第 2 类）
 

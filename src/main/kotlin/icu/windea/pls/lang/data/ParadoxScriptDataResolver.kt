@@ -38,7 +38,7 @@ class ParadoxScriptDataResolver(
     fun resolveBlock(element: ParadoxScriptMemberContainer): ParadoxScriptData {
         val value = element as? ParadoxScriptBlock
         val children: MutableList<ParadoxScriptData> = mutableListOf()
-        // 使用构造参数控制遍历方向、条件块与内联展开
+        // 使用构造参数控制遍历方向、条件化块与内联展开
         element.members(conditional = conditional, inline = inline).context { forward(forward) }.forEach { e ->
             when {
                 e is ParadoxScriptValue -> resolveValue(e).let { children.add(it) }
