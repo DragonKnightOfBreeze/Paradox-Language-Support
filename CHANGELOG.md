@@ -11,6 +11,9 @@
 
 ## 3.1.2
 
+- [x] Improve the workflow (AI agent, GitHub, writing)
+- [ ] Improve test data (semantics and language features)
+- [ ] Add test cases (semantics and language features)
 - [x] Split writing conventions into `documents/notes/guidelines/writing.md`, adopt Conventional Commits by default, and align `AGENTS.md`, `testing.md`, and `issue-triage` guidance
 - [x] Split `CHANGELOG.md` and `CHANGELOG_zh.md` into separate single-language files with a bilingual release-notes pipeline and a dedicated `changelog` skill
 - [x] Streamline project skills under `.agents/skills/` and move detailed reference tables into `references/` subdirectories

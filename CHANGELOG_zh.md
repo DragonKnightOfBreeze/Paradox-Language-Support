@@ -11,6 +11,9 @@
 
 ## 3.1.2
 
+- [x] 完善工作流（AI 代理，GitHub，写作）
+- [ ] 改进测试数据（语义和语言功能）
+- [ ] 补充测试用例（语义和语言功能）
 - [x] 切分独立写作规范 `documents/notes/guidelines/writing.md`，明确默认使用约定式提交（Conventional Commits），并对齐 `AGENTS.md`、`testing.md` 与 `issue-triage` 指引
 - [x] 将更新日志拆分为纯英文 `CHANGELOG.md` 与纯中文 `CHANGELOG_zh.md`，配套双语发布说明构建管线与独立的 `changelog` Skill
 - [x] 精简 `.agents/skills/` 下的项目 Skill 文档，并将深层参考表与排障细则下沉至 `references/` 目录
