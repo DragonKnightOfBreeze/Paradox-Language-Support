@@ -135,19 +135,20 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
   - Write non-JVM scripts, agent commits, and public facades in English by default.
   - Maintain core public facades (e.g., `CHANGELOG.md` and `CHANGELOG_zh.md`) and reference documentation (`docs/en/` and `docs/zh/`) for both language version in parallel.
 - `Markdown It` principle:
-  - Use Markdown syntax (inline code backticks for symbols, files, paths, keys, and snippets) across docs, KDoc, comments and commits.
-  - In `.properties` runtime/inspection messages, use inline code backticks only (to avoid `MessageFormat` quote escaping), except directly after a colon (e.g., `: {0}`).
+  - Use Markdown syntax (inline code backticks for symbols, files, paths, snippets; italics, bold, links, lists, etc. on demand) across commits, docs, KDoc and even normal comments.
+  - In `.properties` runtime/inspection messages, use inline code backticks only, except directly after a colon (e.g., `: {0}`).
 - Markdown layout:
   - Never wrap paragraphs mid-sentence just to limit line length. Break lines only after a colon, semicolon, or period when needed.
   - Keep ending punctuation consistent across every item in a multi-line list.
 - Commits:
-  - Use Conventional Commits (`type(scope): description`) with a lowercase summary start (except proper nouns, backticked identifiers, or bare housekeeping titles) and no trailing period.
+  - Use Conventional Commits (`type(scope): description`) with optional concise body and trailers.
   - Put a blank line between subject, body, paragraphs, and trailers, and keep list items and consecutive trailers (`Ref:`, `Fixes:`) compact without blank lines between them.
   - Split mixed changes or use the primary `type`, and reserve `Minor updates` strictly for trivial housekeeping.
-  - Use `Ref:` only for high-density notes (e.g., `adr/`, `solutions/`, `issues/`, `analysis/`) or external URLs (exclude `roadmap/`).
-  - Use `Fixes: #N` / `Closes: #N` for closing issues, and never add `Co-authored-by` AI trailers.
+  - Use `Fixes: #N` / `Closes: #N` for closing issues. Cross-repository references should be written in full as `owner/repo#N`.
+  - Use `Ref:` for high-density notes (e.g., `adr/`, `solutions/`, `issues/`, `analysis/`) or external URLs (e.g., upstream docs). Notes that belong to dashboards or facades (e.g., `roadmap/`) are usually excluded.
+  - Do not use redundant trailers (e.g., `Co-authored-by:`).
 - Inline comments & KDoc:
-  - Indent continuation lines of multi-line comments and `TODO` blocks by +1 space after `//` (`//  ...`) so IDEA treats them as one `TODO` entry.
+  - Indent continuation lines of multi-line comments and `TODO/NOTE/FIXME` blocks by +1 space after `//` (`//  ...`) so IDEA treats them as one TODO entry.
   - Preserve existing `// NOTE <version>` comments and split independent reasons.
   - Write KDoc in Simplified Chinese along the complexity spectrum (single-line `[Symbol]`/`@see` up to detailed implementation notes and `@Deprecated` notices).
 

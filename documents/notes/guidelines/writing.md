@@ -16,13 +16,15 @@
 
 项目采取“内部核心中文高密度推理、外部公开门面英文优先”的语言分层边界：
 
-- **沟通随对象**：GitHub Issue/PR、社区问答与协作沟通随对方语言匹配（默认英文，对方使用中文或讨论中文专属特性时切换为简体中文，不在同一回复中任意混杂双语）。
+- **沟通随对象**：
+  - GitHub Issue/PR、社区问答与协作沟通随对方语言匹配（默认英文，对方使用中文或讨论中文专属特性时切换为简体中文，不在同一回复中任意混杂双语）。
 - **内部笔记与 JVM 主体源码（默认简体中文）**：
-  - `documents/notes/` 下的一手维护者笔记（`adr/`、`roadmap/`、`proposals/`、`issues/`、`solutions/`、`analysis/`、`evaluations/`、`reports/`、`guidelines/` 等）默认使用简体中文编写（路径与文件名统一使用小写 `kebab-case` 英文）。
+  - `documents/notes/` 下的一手维护者笔记（`roadmap/`、`proposals/`、`adr/` 等）默认使用简体中文编写（路径与文件名统一使用小写 `kebab-case` 英文）。
   - Kotlin / Java 主体源码与测试类的 KDoc，以及大多数行内注释默认使用简体中文，除非需与所处文件上下文或衍生自上游英文源码的注释对齐。
-- **非 JVM 脚本与自动化配置（默认英文）**：`.agents/skills/`、`.github/`、Python / Shell 工具脚本与 Gradle 构建脚本中的提示和注释（`buildSrc` 面向维护者的中文 KDoc 例外）默认使用英文。
+- **非 JVM 脚本与自动化配置（默认英文）**：
+  - `.agents/skills/`、`.github/`、Python / Shell 工具脚本与 Gradle 构建脚本中的提示和注释（`buildSrc` 面向维护者的中文 KDoc 例外）默认使用英文。
 - **公开门面与双语文档（确保英文，核心双语）**：
-  - 提交信息（Commit messages）使用英文，**AI 代理默认使用全英文编写提交信息**。
+  - 提交信息（Commit messages）默认使用英文。
   - 更新日志通过根目录 `CHANGELOG.md`（纯英文）与 `CHANGELOG_zh.md`（纯中文）双文件同步维护。
   - 根目录文档（`README.md` / `README_zh.md`、`CONTRIBUTING.md`、`AGENTS.md`）与 `docs/` 参考文档必须确保英文版完整可用，核心页面同步维护中文版。
 
@@ -30,13 +32,13 @@
 
 在不引入语法歧义或渲染破坏的前提下，统一优先用 Markdown 语法清晰标注技术实体：
 
-- **富文本与 Markdown 载体**（`README*.md`、`CHANGELOG*.md`、`documents/`、`docs/`、KDoc、GitHub Issue/PR 描述与评论、提交说明）：
-  - 完整启用 Markdown 语法，对符号名、文件名、路径、配置键、命令与代码片段统一使用反引号（内联代码）标出，按需使用内联链接、列表与代码块。
-  - 提交首行（subject）同样遵循内联代码规则，使用反引号标注关键符号、文件名或字面量片段。
-- **纯文本与运行时 i18n 文案边界**（`src/main/resources/messages/*.properties` 中的报错文本、代码检查描述、Tooltip、弹窗与进度文案）：
-  - **仅限使用内联代码（反引号）**标出英文标识符（名字、类型、代码片段等），**不得使用**链接、标题、加粗等其他 Markdown 语法。
+- **富文本与 Markdown 载体**（提交信息、文档、KDoc、普通注释等）：
+  - 完整启用 Markdown 语法，对符号名、文件名、路径、命令与代码片段统一使用反引号（内联代码）标出。
+  - 按需使用斜体、加粗、链接、列表等格式。
+- **纯文本与运行时 i18n 文案边界**（报错文本、代码检查描述、提示文案等）：
+  - 仅限使用内联代码（反引号）标出标识符（名字、类型、代码片段等），不使用链接、标题、加粗等其他 Markdown 语法。
   - 使用反引号而非单引号 `'` 或双引号 `"`，可彻底避免 `java.text.MessageFormat` 对单引号的特殊转义语义（如 `''{0}''` 容易遗漏或误写）以及引号嵌套冲突。
-  - **冒号后例外**：当标识符占位符直接出现在冒号 `:` 之后时，不需要使用反引号或任何引号括起。多个标识符之间优先使用英文逗号 `,` 隔开。
+  - 当标识符占位符直接出现在冒号 `:` 之后时，不需要使用反引号或任何引号括起。多个标识符之间优先使用英文逗号 `,` 隔开。
 
 **正反示例（纯英文 i18n 与提交/文档示范）**：
 
@@ -68,28 +70,39 @@ script.missingParameter.desc.1=No value passed for required parameter: `{0}`
 ### 格式与结构
 
 - **默认采用 Conventional Commits**：使用 `<type>[optional (<scope>)]: <description>` 格式编写首行，并结合 `Markdown It`（对符号、文件名、配置键与代码片段使用反引号）。常用 `type` 包括 `feat`、`fix`、`refactor`、`perf`、`test`、`docs`、`build`、`ci`、`chore`、`style` 等。
-- **首行简洁无多余冒号**：首行描述使用简洁的英文祈使短语，**描述正文中避免再出现冒号 `:`**，以免与 Conventional Commits 的 `type(scope): ` 分隔符混淆。
+- **首行简洁无多余冒号**：首行描述使用简洁的英文祈使短语，描述正文中避免再出现冒号 `:`，以免与 Conventional Commits 的 `type(scope): ` 分隔符混淆。
 - **首行大小写与结尾标点**：Conventional Commits 的描述开头一律使用小写字母（专有名词或反引号标识符开头除外），结尾不加句号；仅无前缀的极简杂务提交（如 `Optimize imports`、`Minor updates`）保持首字母大写且结尾不加句号。
-- **单提交单主 `type`**：每次提交应当对应一个清晰独立的逻辑单元。若混合多种性质的改动，优先**拆分为多个独立提交**。确需合并提交时，**仅标注最核心的主 `type`**（不在 `type` 位使用 `feat/fix` 等斜杠拼接）。
-- **极简单行例外与防偷懒边界**：对于确实琐碎且无实质语义变化的日常微调（如无语义影响的格式整理、笔误修正或杂项同步），允许使用极简单行摘要（例如 `Minor updates`）。但**严禁以 `Minor updates`、`Update` 等空泛标题敷衍掩盖实质性的代码修改、功能演进或缺陷修复**。
+- **单提交单主 `type`**：每次提交应当对应一个清晰独立的逻辑单元。如果混合多种性质的改动，优先**拆分为多个独立提交**。确需合并提交时，**仅标注最核心的主 `type`**（不在 `type` 位使用 `feat/fix` 等斜杠拼接）。
+- **极简单行例外与防偷懒边界**：对于确实琐碎且无实质语义变化的日常微调（如无语义影响的格式整理、笔误修正或杂项同步），允许使用极简单行摘要（例如 `Minor updates`）。**不以 `Minor updates`、`Update` 等空泛标题敷衍掩盖实质性的代码修改、功能演进或缺陷修复**。
 
 ### 正文与尾注（Trailers）
 
-- **简明正文**：对于需要交代因果、背景或边界的提交，在首行后空一行附上简短正文。避免流水账式长篇大论，复杂背景与决策应沉淀至维护者笔记并引用。
+- **简明正文**：
+  - 对于需要交代因果、背景或边界的提交，在首行后空一行附上简短正文。避免流水账式长篇大论，复杂背景与决策应沉淀至维护者笔记并引用。
 - **空行与紧凑排版规则**：
   - 首行与正文之间空一行。
   - 正文与尾注（如 `Ref:`、`Fixes:`）之间空一行。
   - 正文普通段落之间空一行。
-  - **列表项之间不空行**（采用紧凑列表，贴合 Markdown 惯例）。
-  - **多条尾注项之间绝不空行**（连续排列以符合 Git Trailer 规范，避免工具链将前序尾注误判为正文段落）。
-- **`Ref:` 尾注**：仅用于关联高密度工程笔记（如 `documents/notes/adr/...`、`documents/notes/solutions/...`、`documents/notes/issues/...`、`documents/notes/analysis/...`）或外部权威参考链接（如上游文档或 Issue/PR URL），**不包含 `documents/notes/roadmap/`**（路线图属于过程看板而非决策或排障依据）。
-- **GitHub 自动关单尾注**：支持 `Fixes: #N`、`Closes: #N`、`Resolves: #N`。本仓库统一推荐带冒号写法 `Fixes: #N` / `Closes: #N`，以与 `Ref:` 保持结构对齐。
+  - 列表项之间不空行（采用紧凑列表，贴合 Markdown 惯例）。
+  - 尾注项之间不空行（连续排列以符合 Git Trailer 规范，避免工具链将前序尾注误判为正文段落）。
+- **GitHub 自动关单尾注**：
+  - 支持 `Fixes: #N`、`Closes: #N`、`Resolves: #N`。本仓库统一推荐带冒号写法 `Fixes: #N` / `Closes: #N`，以与 `Ref:` 保持结构对齐。
   - 跨仓库引用须写全 `owner/repo#N`。
   - 一次关联多个 Issue 时，须为每个 Issue 分别写出关键字（如 `Fixes: #10, Fixes: #12`）。
-  - 若某提交仅与 Issue 相关但尚不应触发自动关单，则在首行末尾附上 `(#N)` 或使用 `Ref: #N`。
-- **禁止冗余 AI 署名**：不得在提交尾注中保留 `Co-authored-by` 等 AI 工具署名或推广性模板尾注。
+  - 如果某提交仅与 Issue 相关但尚不应触发自动关单，则在首行末尾附上 `(#N)` 或使用 `Ref: #N`。
+- **`Ref:` 尾注**：
+  - 用于关联高密度工程笔记（如 `adr/`、`solutions/`、`issues/`、`analysis/`）或外部参考链接（如上游文档或 Issue/PR URL）。
+  - 作为看板或门面的笔记（如 `roadmap/`）通常不被包括在内。
+- **避免使用冗余尾注**：
+  - 不要在尾注中保留 `Co-authored-by:` 等 AI 工具署名或推广性模板尾注。
 
 **标准示范（纯英文）**：
+
+```text
+docs(guidelines): split `writing.md` and align `AGENTS.md`
+
+Ref: documents/notes/adr/writing-guidelines-and-bilingual-changelog-v3.1.2.md
+```
 
 ```text
 fix(resolve): avoid `StringIndexOutOfBoundsException` for quoted `localisationArgument` keys (#476)
@@ -113,12 +126,6 @@ Ref: documents/notes/adr/too-many-expression-inspection-fix.md
 Ref: documents/notes/adr/unresolved-expression-inspection-fix.md
 ```
 
-```text
-docs(guidelines): split `writing.md` and align `AGENTS.md`
-
-Ref: documents/notes/adr/writing-guidelines-and-bilingual-changelog-v3.1.2.md
-```
-
 ## 行内注释规范
 
 ### 与 KDoc 的分界
@@ -129,8 +136,8 @@ Ref: documents/notes/adr/writing-guidelines-and-bilingual-changelog-v3.1.2.md
 ### 多行注释与 `TODO` 缩进规则
 
 - 单行注释使用 `// <内容>`。
-- 当行内注释（尤其是多行 `TODO`）跨越多个连续注释行时，**从第二行起必须在 `//` 后额外缩进 1 个空格**（首行 `// ...`，续行 `//  ...`）。
-- **直接原因**：IntelliJ IDEA 原生通过续行在 `//` 后比首行额外多缩进 1 格空格来识别多行 `TODO` 块并归入同一个 TODO 条目。若续行未多缩进 1 格，IDEA 会将其截断为普通注释或独立条目。
+- 当行内注释（尤其是多行 `TODO/NOTE/FIXME`）跨越多个连续注释行时，**从第二行起必须在 `//` 后额外缩进 1 个空格**（首行 `// ...`，续行 `//  ...`）。
+- **直接原因**：IntelliJ IDEA 原生通过续行在 `//` 后比首行额外多缩进 1 格空格来将多个单行注释归入同一个 TODO 条目。如果续行未多缩进 1 格，IDEA 会将其截断为普通注释或独立条目。
 
 ```kotlin
 // TODO 3.1.2+ 评估是否抽离线程本地上下文，避免索引构建期的重复缓存查询
