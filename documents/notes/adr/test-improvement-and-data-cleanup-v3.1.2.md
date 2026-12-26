@@ -3,7 +3,7 @@
 > - 模块：测试 > 通用
 > - 版本：`v3.1.2`
 > - 日期：`2026-12-25`
-> - 状态：进行中（第 1 类已落地，第 2–3 类待后续补充，第 4 类暂不纳入本版本）
+> - 状态：进行中（第 1、3 类已落地，第 2 类待后续补充，第 4 类暂不纳入本版本）
 > - 标签：`testing` / `fixtures` / `lang` / `bugfix` / `v3.1.2`
 > - 现行规范：[testing.md](../guidelines/testing.md)
 > - 承接档案：[测试体系治理、规范校准与覆盖率提升规划（v3.1.1）](test-improvement-and-coverage-v3.1.1.md)
@@ -20,8 +20,8 @@
 结合夹具耦合度与版本控制边界，将 `v3.1.2` 的测试数据清理与补测工作拆分为四类渐进推进：
 
 - **第 1 类：外围夹具脱钩中性化与 `lang` 补测（已落地）**：完成外围模块与 `chronicle/` 根挂载解耦及占位名中性化，补齐 `type/`、`data/`、`overrides/`、表达式检查、`psi/`、`complexExpression/`、意向动作与检查快速修复等板块的测试与回归用例，并通过对抗性复核收口。
-- **第 2 类：`inlayHints/` 彩蛋整理与同步（待后续补充）**：聚焦内嵌提示既有特征夹具的主题整理与对应断言校准，不与第 1 类混合改动。
-- **第 3 类：索引魔法书主题整理与补测（待后续补充）**：聚焦索引相关既有特征夹具的主题收敛及 `index/`、`search/` 后续补测规划。
+- **第 2 类：`inlayHints/` 主题化测试数据整理与同步（待后续补充）**：聚焦内嵌提示既有特征夹具的主题整理与对应断言校准，不与第 1 类混合改动。
+- **第 3 类：索引夹具整理与 `index`/`search` 补测（已落地）**：将 `features/index/` 重构为以 `common/grimoires/` 与附属目录为中心的两层夹具，清理旧混合目录并补齐 `lang/index/` 受约束索引、`ParadoxMergedIndex`、`ParadoxDefinitionInjection*` 以及 `lang/search/` 及其子包的测试与回归用例，并通过对抗性复核收口。
 - **第 4 类：`chronicle/` 快照（暂不纳入本版本）**：维持既有展示快照目录只读冻结，不在 `v3.1.2` 中调整其结构与内容。
 
 ## 第 1 类实施结果
@@ -36,9 +36,18 @@
 - **代码检查快速修复验证与边界补强（`f535d2cd76`）**：验证 `UnsupportedParameterInspection`、`IncorrectSyntaxInspection`、`IncorrectCommandExpressionInspection` 与 `IncorrectDatabaseObjectExpressionInspection` 的快速修复应用效果，并补充作用域、脚本变量与颜色检查的负向边界。
 - **对抗性复核收口（`059f7148f3`）**：补齐 `inlineInlineScript` 参数替换后仅剩空白文本的守卫与回归用例；补充 `EscapeCommandFix` 概念命令、本地化三步链式作用域切换、`DeleteStringByElementTypeFix` 仅管道符与反向区间及内联数学/行尾注释场景的边界测试；取消 `ReplaceLocalisationFromLocaleIntentionTest` 超时协程任务，在 `ParadoxScriptDataExtensionsTest` 拆卸阶段重置 `NestedData` 计数器，并同步将 `missing-expression-inspection-fix.md`、`too-many-expression-inspection-fix.md`、`unresolved-expression-inspection-fix.md` 状态标记为已实施。
 
-## 延伸事项：顺带暴露并修复的 7 处生产代码缺陷
+## 第 3 类实施结果
 
-第 1 类补测与对抗性复核过程中共暴露并就地修复了 7 处真实生产代码缺陷：
+第 3 类共按 3 轮夹具整理与补测提交、3 笔生产代码缺陷修复提交及 1 轮对抗性复核加固提交落地（对应 `dev/3.1.2-dev` 上 `00ddf7d4dc`–`2d7fd3a89b`）：
+
+- **夹具重构与既有 `lang/index/` 迁移（`00ddf7d4dc`）**：将 `src/test/testData/features/index/` 收敛为以 `common/grimoires/`（12 本书目定义、36 个魔法、2 件武器、`grimoire_category` 与 `localisation/`、`localisation_synced/` 下带 UTF-8 BOM 的双语本地化）为核心的两层夹具；修复 `common/grimoires/indexes/00_grimoire_indexes.csv` 中 `book` 与 `magic` 列顺序错位问题并扩充目录条目；清理 `arcane_tomes/`、`academy_spells/`、`spell_schools/`、`whispered_words/`、`starships/` 等旧混合目录，整理为 `l_cluster/`、`empty_tome/`、`merchant_wolf/`、`solved_mysteries/` 与 `briefest_history/`，保留 `config_symbols.test.cwt`、`jomini/`、`common/.hidden.test.txt`、`common/ai_strategies/`、`common/defines/` 与 `gfx/` 等纯技术夹具；在 `grimoires.test.cwt` 中改用显式布尔子类型标记并在 `solved_mysteries.test.cwt` 中声明 `type[solved_mystery]`；同步迁移 15 个既有 `icu.windea.pls.lang.index` 测试类。
+- **受约束索引、`ParadoxMergedIndex` 与定义注入全模式补测（`688e4d9f76`）**：新增 `ParadoxDefinitionConstrainedIndexTest`（覆盖 `EconomicCategoryIndex`、`TextColorIndex`、`TextIconIndex`、`TextFormatIndex` 与 `LocalisationIconResolvableIndex`）、`ParadoxLocalisationConstrainedIndexTest`（覆盖大小写不敏感 `ModifierIndex` 与支持 `inferred` 回退的 `EventIndex`）及 `ParadoxMergedIndexTest`（覆盖 `DynamicValue`、`Parameter`、`ParameterWithReadAccess`、`LocalisationParameter`、`ScopeInferrableDefinition`、`EventInOnAction`、`EventInEvent`、`OnActionInEvent`、`ShaderEffect` 与 `MeshLocator`，仅断言构建后查询结果与契约而不耦合内部构建过程）；扩充 `ParadoxDefinitionInjectionIndexTest` 与 `ParadoxDefinitionInjectionSearchTest` 覆盖全部 6 种注入模式及容错边界。
+- **`lang/search/` 核心 API、Searcher 与选择器/排序补测（`31bc6e7f45`、`ab459786eb`、`870ccc2535`）**：新增 `ParadoxInlineScriptUsageSearchTest`、`ParadoxParameterSearchTest`、`ParadoxLocalisationParameterSearchTest`、`ParadoxMeshLocatorSearchTest`、`ParadoxShaderEffectSearchTest`、`ParadoxTargetByTextSearchTest` 与 `ParadoxFilePathShortcutsSearchTest`（`searchImage`、`searchModifierIcon`、`searchInlineScript`）；新增 `searchers/implementations/` 全部 5 个与 `searchers/usages/` 全部 8 个类的单元测试；新增 `ParadoxSearchSelectorAndQueryTest` 覆盖 `distinct()`、`contextSensitive()`、`locale()`、`preferLocale()`、`withConstraint()`、`onlyMostRelevant()`、`withFileExtensions()`、`withGameType()`、`filterBy()` 与 `processVariants()`，并新增 `ParadoxOverrideOrderSearchTest` 覆盖 `FIOS`、`LIOS`、`DUPL`、`ORDERED` 及同路径上下文排序；补充 `common/inline_scripts/solved_mystery_entry.txt` 与 `type[grimoire]` 的 `localisation` 规则块。
+- **对抗性复核与加固（`2d7fd3a89b`）**：将 `grimoires_l_english.test.yml` 中的 `solved_mysteries_of_the_world_desc` 拆回两句描述加首条内容的完整结构（与 `grimoires_l_simp_chinese.test.yml` 对齐，保持 UTF-8 BOM）；将 `ParadoxFilteredRequestResultProcessorTest` 的 `acceptElement` 镜像自证断言替换为具体正/负用例（`ParadoxScriptString` 为 `true`、`ParadoxScriptProperty` 为 `false`）；在 `ParadoxTargetByTextSearchTest` 的 `Definition` 过滤分支中显式断言命中 `book_of_the_curtain`。复核后定向执行 `icu.windea.pls.lang.search.*` 与 `icu.windea.pls.lang.index.*`，共 48 个测试类、289 条用例（`lang.index` 233 条、`lang.search` 56 条）全部通过（0 失败、0 错误、0 跳过）。
+
+## 延伸事项：顺带暴露并修复的 11 处生产代码缺陷
+
+第 1 类与第 3 类补测及对抗性复核过程中共暴露并就地修复了 11 处真实生产代码缺陷：
 
 1. **`ParadoxScriptDataResolver.resolveBlock` 忽略构造参数（`13ab3c66cf`）**
    - **根因**：`resolveBlock` 硬编码调用 `element.members(conditional = true, inline = true)`，完全忽略了构造参数 `forward`、`conditional` 与 `inline`。
@@ -69,15 +78,41 @@
    - **根因**：切换失败时传入消息模板的是切换后的 `outputScopeContext.scope` 对象，而非切换前的作用域 id。
    - **修复**：在更新上下文前暂存 `val currentScope = inputScopeContext.scope`，报错时传入 `currentScope.id`。
    - **回归验证**：`IncorrectScopeSwitchInspectionTest`。
+8. **`ParadoxMeshLocatorMergedIndexSupport.buildDataFromResolved` 类型与索引模型复制粘贴错误（`b84ecee278`）**
+   - **根因**：实现中误判断 `resolved !is ParadoxShaderEffectLightElement` 并产出 `ParadoxShaderEffectIndexInfo`，导致 `MeshLocator` 合并索引无法正确记录网格定位点。
+   - **修复**：改为检查 `ParadoxMeshLocatorLightElement` 并构造 `ParadoxMeshLocatorIndexInfo(resolved.name, resolved.gameType)`。
+   - **回归验证**：`ParadoxMergedIndexTest`、`ParadoxMeshLocatorSearchTest`。
+9. **`ParadoxOnActionInEventMergedIndexSupport.getScopesElementOffset` 查询父键复制粘贴错误（`b84ecee278`）**
+   - **根因**：定位 `fire_on_action` 块时误调用 `element.queryParentBy("*/id")`，导致无法解析携带 `scopes` 块的 `scopesElementOffset`。
+   - **修复**：改为调用 `element.queryParentBy("*/on_action").asProperty()`。
+   - **回归验证**：`ParadoxMergedIndexTest`。
+10. **`ParadoxSearchScope` 中 `modWithDependenciesScope` 与 `gameWithDependenciesScope` 设置读取对调（`dfe06131e2`）**
+    - **根因**：`modWithDependenciesScope` 误读 `gameSettings`（且未使用 `finalGameDirectory` 与 `getDependencyDirectories(settings, modDirectory)`），`gameWithDependenciesScope` 误读 `modSettings`。
+    - **修复**：改为与 `ParadoxSearchScope.fromFile` 一致，`modWithDependenciesScope` 读取 `modSettings` 并传入 `finalGameDirectory` 与 `modDirectory`，`gameWithDependenciesScope` 读取 `gameSettings`。
+    - **回归验证**：`ParadoxSearchScopeTest`。
+11. **`ParadoxQueryImpl.find` 未在查询前重置默认回退值（`e656fed872`）**
+    - **根因**：复用同一 `ParadoxSearchSelector` 实例连续查询时，前一次查询留下的 `defaultValue` 可能泄漏至后续空结果查询中（尤其在 `onlyMostRelevant(true)` 场景下）。
+    - **修复**：在 `ParadoxQueryImpl.find()` 入口调用 `selector.resetDefaultValue()`，与 `ChronicleIndexService.processFirstElementByKeys` 契约对齐。
+    - **回归验证**：`ParadoxSearchSelectorAndQueryTest`。
 
-## 后续预留（第 2–3 类）
+## 待评估提示
 
-本 ADR 维持进行中状态，待以下两类完成后按同结构补充实施记录与关联缺陷：
+本批次审查中识别出以下存在兼容性或设计权衡的待评估项，暂不直接在测试批次中改动生产语义：
 
-- [ ] **第 2 类：`inlayHints/` 彩蛋整理与同步**（完成后补充夹具清单、改动提交与验证结果）。
-- [ ] **第 3 类：索引魔法书主题整理与补测**（完成后补充夹具收敛方案、`index/` 与 `search/` 补测范围及验证结果）。
-- [ ] **延伸评估跟进**：核查 `ParadoxScriptDataResolver` 修复后 `ParadoxTechnologyService` 与 `ParadoxBaseDefinitionDataProvider`（以及 `ParadoxRootMetadataUtil`）默认 `conditional = false` 的语义影响。
+- **`ChronicleIndexKeys.DefinitionForLocalisationIconResolvable` 历史拼写**：索引 ID 字面量为 `"paradox.definition.index.localisaionIconResolvable"`（缺字母 `t`），直接更名会改变持久化索引 ID 并导致旧索引失效与全量重建，需在后续版本单独评估是否迁移。
+- **`ParadoxScriptedVariableImplementationsSearcher` 的包含语义**：当前实现依次调用 `searchLocal`（仅匹配光标前置局部定义）与 `searchGlobal`，后续需确认是否应当包含或排除源元素自身，以及局部定义搜索范围是否符合预期。
+- **`ParadoxSearchSelector` 默认回退值的并发锁边界**：`selectOne()` 在 `defaultValueLock` 保护下更新 `defaultValue` 与 `defaultValuePriority`，而 `resetDefaultValue()` 与 `getDefaultValue()` 未加锁；若同一 selector 实例被跨线程并发复用，理论上存在读写竞态。
+- **`ParadoxScriptDataResolver` 默认 `conditional = false` 的影响**：第 1 类修复后，`ParadoxTechnologyService`、`ParadoxBaseDefinitionDataProvider` 与 `ParadoxRootMetadataUtil` 不再默认展开条件块，需结合真实模组样本核查语义影响。
+
+## 后续预留（第 2 类）
+
+本 ADR 维持进行中状态，待第 2 类完成后按同结构补充实施记录与关联缺陷：
+
+- [ ] **第 2 类：`inlayHints/` 主题化测试数据整理与同步**（完成后补充夹具清单、改动提交与验证结果）。
+- [x] **第 3 类：索引夹具整理与 `index`/`search` 补测**（已按 `00ddf7d4dc`–`2d7fd3a89b` 落地并通过审查验收）。
+- [ ] **延伸评估跟进**：逐项核查上方“待评估提示”中的 4 项兼容性与语义问题。
 
 ## 修订记录
 
+- `2026-12-26`：归档第 3 类 `features/index/` 夹具重构、`lang/index/` 与 `lang/search/` 补测、顺带修复的 4 处生产代码缺陷（编号 8–11）、对抗性复核收口（`2d7fd3a89b`）及 3 项新增待评估提示。
 - `2026-12-25`：创建本 ADR，确立 `v3.1.2` 测试数据清理与补测四类分层决策，归档第 1 类 6 轮与对抗性复核落地结果及顺带修复的 7 处生产代码缺陷。
