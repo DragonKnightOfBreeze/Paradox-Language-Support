@@ -20,13 +20,13 @@
  merchant_and_wise_wolf:0 "行商遇上贤狼"
  merchant_and_wise_wolf_desc:0 "咱就是赫萝，约伊兹的贤狼赫萝！"
  solved_mysteries_of_the_world:0 "世界已解之谜"
- solved_mysteries_of_the_world_desc:0 "涵盖了诸多世界已解之谜的引人入胜的科普书。在过去的时代里，这些往往被视为不可能的难题。第一条：如何穿越时间？"
+ solved_mysteries_of_the_world_desc:0 "涵盖了诸多世界已解之谜的引人入胜的科普书。在过去的时代里，这些往往被视为不可能的难题。"
  briefest_history_of_time:0 "极简时间史"
 
  wind_blade:0 "风刃"
  wind_slash:0 "风切"
  tornado:0 "龙卷"
- light_breeze:0 "轻盈之风"
+ light_wind:0 "轻盈之风"
  guarding_wind:0 "守护之风"
  healing_wind:0 "疗愈之风"
 
@@ -44,9 +44,9 @@
  edge_of_reality:0 "现实锋刃"
  summon_sylphs_blessing:0 "召唤「风之祝福」"
 
- light_mote:0 "光粒"
+ shining_mote:0 "光粒"
  shining_spear:0 "光枪"
- rain_of_light:0 "光雨"
+ shining_rain:0 "光雨"
  mind_flame:0 "心灵之火"
  healing:0 "治愈术"
  purify:0 "净化术"

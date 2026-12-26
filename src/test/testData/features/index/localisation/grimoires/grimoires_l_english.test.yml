@@ -20,14 +20,14 @@
  merchant_and_wise_wolf:0 "The Merchant and the Wise Wolf"
  merchant_and_wise_wolf_desc:0 "I am Holo, the Wise Wolf of Yoitsu."
  solved_mysteries_of_the_world:0 "Solved Mysteries of the World"
- solved_mysteries_of_the_world_desc:0 "An engaging popular science book covering many solved mysteries of the world. In bygone eras, these were often deemed impossible problems. First entry: how to travel through time?"
+ solved_mysteries_of_the_world_desc:0 "An engaging popular science book covering many solved mysteries of the world. In bygone eras, these were often deemed impossible problems."
  briefest_history_of_time:0 "A Briefest History of Time"
  briefest_history_of_time_desc:0 "Time is nothing more than a fundamental form of the existence of matter."
 
  wind_blade:0 "Wind Blade"
  wind_slash:0 "Wind Slash"
  tornado:0 "Tornado"
- light_breeze:0 "Light Breeze"
+ light_wind:0 "Light Wind"
  guarding_wind:0 "Guarding Wind"
  healing_wind:0 "Healing Wind"
 
@@ -45,9 +45,9 @@
  edge_of_reality:0 "Edge of Reality"
  summon_sylphs_blessing:0 "Summon: Sylph's Blessing"
 
- light_mote:0 "Light Mote"
+ shining_mote:0 "Shining Mote"
  shining_spear:0 "Shining Spear"
- rain_of_light:0 "Rain of Light"
+ shining_rain:0 "Shining Rain"
  mind_flame:0 "Mind Flame"
  healing:0 "Healing"
  purify:0 "Purify"

@@ -37,7 +37,7 @@ grimoire_magic = {
 
 # 轻盈之风
 grimoire_magic = {
-    name = light_breeze
+    name = light_wind
     is_elemental_art = yes
     system = natural_science
     ability = knowledge
@@ -217,7 +217,7 @@ grimoire_magic = {
 
 # 光粒
 grimoire_magic = {
-    name = light_mote
+    name = shining_mote
     is_spirit_art = yes
     system = social_science
     ability = knowledge
@@ -242,7 +242,7 @@ grimoire_magic = {
 
 # 光雨
 grimoire_magic = {
-    name = rain_of_light
+    name = shining_rain
     is_spirit_art = yes
     system = social_science
     ability = knowledge
