@@ -94,14 +94,19 @@
     - **根因**：复用同一 `ParadoxSearchSelector` 实例连续查询时，前一次查询留下的 `defaultValue` 可能泄漏至后续空结果查询中（尤其在 `onlyMostRelevant(true)` 场景下）。
     - **修复**：在 `ParadoxQueryImpl.find()` 入口调用 `selector.resetDefaultValue()`，与 `ChronicleIndexService.processFirstElementByKeys` 契约对齐。
     - **回归验证**：`ParadoxSearchSelectorAndQueryTest`。
+    - **备注**：这确实是有必要的，例如某些场景下，查询可能存在多步，而其中某步可能且应当保持在空结果查询。
 
 ## 待评估提示
 
 本批次审查中识别出以下存在兼容性或设计权衡的待评估项，暂不直接在测试批次中改动生产语义：
 
+<!-- TODO [review] 3.1.2 修复拼写错误后，一并更新（仅相关的）索引版本常量 -->
 - **`ChronicleIndexKeys.DefinitionForLocalisationIconResolvable` 历史拼写**：索引 ID 字面量为 `"paradox.definition.index.localisaionIconResolvable"`（缺字母 `t`），直接更名会改变持久化索引 ID 并导致旧索引失效与全量重建，需在后续版本单独评估是否迁移。
+<!-- TODO [review] 3.1.2 为与其他 `implementationsSearcher` 对其，应当是需要包含源元素自身的；同文件中后续本地封装变量也应该被包含在内，因此，应该要改为调用 `selector(project, file)` -->
 - **`ParadoxScriptedVariableImplementationsSearcher` 的包含语义**：当前实现依次调用 `searchLocal`（仅匹配光标前置局部定义）与 `searchGlobal`，后续需确认是否应当包含或排除源元素自身，以及局部定义搜索范围是否符合预期。
+<!-- TODO [review] 3.1.2 也许可以考虑改为统一使用 atomic -->
 - **`ParadoxSearchSelector` 默认回退值的并发锁边界**：`selectOne()` 在 `defaultValueLock` 保护下更新 `defaultValue` 与 `defaultValuePriority`，而 `resetDefaultValue()` 与 `getDefaultValue()` 未加锁；若同一 selector 实例被跨线程并发复用，理论上存在读写竞态。
+<!-- TODO [review] 3.1.2 通常来说这些地方不应该使用到，也不能使用条件块，因此对于真实游戏和模组文件来说，是没什么影响的；后续版本中可能需要重新评估和设计  -->
 - **`ParadoxScriptDataResolver` 默认 `conditional = false` 的影响**：第 1 类修复后，`ParadoxTechnologyService`、`ParadoxBaseDefinitionDataProvider` 与 `ParadoxRootMetadataUtil` 不再默认展开条件块，需结合真实模组样本核查语义影响。
 
 ## 后续预留（第 2 类）
