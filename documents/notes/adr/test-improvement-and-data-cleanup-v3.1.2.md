@@ -115,6 +115,7 @@
 
 ## 修订记录
 
-- `2026-12-26`：根据审查结果修复 `ChronicleIndexKeys.DefinitionForLocalisationIconResolvable` 拼写并递增 `ChronicleIndexVersions.Definition`、`ParadoxScriptedVariableImplementationsSearcher` 改为 `selector(project, file)`（`VirtualFile`）以包含自身与同文件后续局部封装变量、`ParadoxSearchSelector` 默认回退值改为 `AtomicReference`；保留 `ParadoxQueryImpl.find` 备注与 `ParadoxScriptDataResolver` 评估结论，移除已处理 review 注释。
-- `2026-12-26`：归档第 3 类 `features/index/` 夹具重构、`lang/index/` 与 `lang/search/` 补测、顺带修复的 4 处生产代码缺陷（编号 8–11）、对抗性复核收口（`2d7fd3a89b`）及 3 项新增待评估提示。
 - `2026-12-25`：创建本 ADR，确立 `v3.1.2` 测试数据清理与补测四类分层决策，归档第 1 类 6 轮与对抗性复核落地结果及顺带修复的 7 处生产代码缺陷。
+- `2026-12-26`：归档第 3 类 `features/index/` 夹具重构、`lang/index/` 与 `lang/search/` 补测、顺带修复的 4 处生产代码缺陷（编号 8–11）、对抗性复核收口（`2d7fd3a89b`）及 3 项新增待评估提示。
+- `2026-12-26`：根据审查结果修复 `ChronicleIndexKeys.DefinitionForLocalisationIconResolvable` 拼写并递增 `ChronicleIndexVersions.Definition`、`ParadoxScriptedVariableImplementationsSearcher` 改为 `selector(project, file)`（`VirtualFile`）以包含自身与同文件后续局部封装变量、`ParadoxSearchSelector` 默认回退值改为 `AtomicReference`；保留 `ParadoxQueryImpl.find` 备注与 `ParadoxScriptDataResolver` 评估结论，移除已处理 review 注释。
+- `2026-12-26`：移除 `features/index/` 中测试数据文件的文件名中的 `.test` 后缀（约定主题化的测试数据统一不使用）。
