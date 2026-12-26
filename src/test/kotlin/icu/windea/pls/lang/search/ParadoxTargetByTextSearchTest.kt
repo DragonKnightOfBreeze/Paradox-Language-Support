@@ -80,6 +80,7 @@ class ParadoxTargetByTextSearchTest : BasePlatformTestCase(), ChronicleTestScope
         ).findAll()
         Assert.assertTrue(defOnly.isNotEmpty())
         Assert.assertTrue(defOnly.all { it is ParadoxDefinitionElement })
+        Assert.assertTrue(defOnly.any { it is ParadoxDefinitionElement && it.definitionInfo?.name == "book_of_the_curtain" })
     }
 
     @Test

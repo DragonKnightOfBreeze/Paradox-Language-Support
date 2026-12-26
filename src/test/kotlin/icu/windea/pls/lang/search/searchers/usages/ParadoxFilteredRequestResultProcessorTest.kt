@@ -1,11 +1,13 @@
 package icu.windea.pls.lang.search.searchers.usages
 
+import com.intellij.psi.PsiElement
 import com.intellij.psi.util.parentOfType
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.model.constraints.ParadoxReferenceConstraint
 import icu.windea.pls.script.psi.ParadoxScriptProperty
+import icu.windea.pls.script.psi.ParadoxScriptString
 import icu.windea.pls.test.ChronicleTestScope
 import org.junit.After
 import org.junit.Assert
@@ -46,7 +48,7 @@ class ParadoxFilteredRequestResultProcessorTest : BasePlatformTestCase(), Chroni
 
         val processor = ParadoxFilteredRequestResultProcessor(paradoxElement, ParadoxReferenceConstraint.Definition)
         // ParadoxFilteredRequestResultProcessor.applyFor 仅对 ParadoxLanguage 生效
-        val applyFor = ParadoxFilteredRequestResultProcessor::class.java.getDeclaredMethod("applyFor", com.intellij.psi.PsiElement::class.java)
+        val applyFor = ParadoxFilteredRequestResultProcessor::class.java.getDeclaredMethod("applyFor", PsiElement::class.java)
             .apply { isAccessible = true }
         Assert.assertTrue(applyFor.invoke(processor, paradoxElement) as Boolean)
         Assert.assertFalse(applyFor.invoke(processor, cwtElement) as Boolean)
@@ -54,16 +56,15 @@ class ParadoxFilteredRequestResultProcessorTest : BasePlatformTestCase(), Chroni
 
     @Test
     fun testAcceptElement_matchesConstraintRule() {
-        markFileInfo(gameType, "common/grimoires/00_grimoires.txt")
-        myFixture.configureByText("00_grimoires.txt", "<caret>grimoire = { name = book_of_breeze }")
-        val target = myFixture.findElementAtCaret()!!.parentOfType<ParadoxScriptProperty>()!!
+        markFileInfo(gameType, "common/merged_samples/00_merged_samples.txt")
+        myFixture.configureByText("00_merged_samples.txt", "sample = { description = \"<caret>LEDGER_TITLE\" }")
+        val stringValue = myFixture.findElementAtCaret()!!.parentOfType<ParadoxScriptString>()!!
+        val property = stringValue.parentOfType<ParadoxScriptProperty>()!!
 
-        val processor = ParadoxFilteredRequestResultProcessor(target, ParadoxReferenceConstraint.Localisation)
-        val acceptElement = ParadoxFilteredRequestResultProcessor::class.java.getDeclaredMethod("acceptElement", com.intellij.psi.PsiElement::class.java)
+        val processor = ParadoxFilteredRequestResultProcessor(property, ParadoxReferenceConstraint.Localisation)
+        val acceptElement = ParadoxFilteredRequestResultProcessor::class.java.getDeclaredMethod("acceptElement", PsiElement::class.java)
             .apply { isAccessible = true }
-        Assert.assertEquals(
-            ParadoxReferenceConstraint.Localisation.canResolveReference(target),
-            acceptElement.invoke(processor, target) as Boolean,
-        )
+        Assert.assertTrue(acceptElement.invoke(processor, stringValue) as Boolean)
+        Assert.assertFalse(acceptElement.invoke(processor, property) as Boolean)
     }
 }
