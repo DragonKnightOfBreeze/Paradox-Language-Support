@@ -96,18 +96,14 @@
     - **回归验证**：`ParadoxSearchSelectorAndQueryTest`。
     - **备注**：这确实是有必要的，例如某些场景下，查询可能存在多步，而其中某步可能且应当保持在空结果查询。
 
-## 待评估提示
+## 待评估提示与复核结论
 
-本批次审查中识别出以下存在兼容性或设计权衡的待评估项，暂不直接在测试批次中改动生产语义：
+本批次审查中识别出以下 4 项兼容性或设计权衡项，经复核后已逐项收口：
 
-<!-- TODO [review] 3.1.2 修复拼写错误后，一并更新（仅相关的）索引版本常量 -->
-- **`ChronicleIndexKeys.DefinitionForLocalisationIconResolvable` 历史拼写**：索引 ID 字面量为 `"paradox.definition.index.localisaionIconResolvable"`（缺字母 `t`），直接更名会改变持久化索引 ID 并导致旧索引失效与全量重建，需在后续版本单独评估是否迁移。
-<!-- TODO [review] 3.1.2 为与其他 `implementationsSearcher` 对其，应当是需要包含源元素自身的；同文件中后续本地封装变量也应该被包含在内，因此，应该要改为调用 `selector(project, file)` -->
-- **`ParadoxScriptedVariableImplementationsSearcher` 的包含语义**：当前实现依次调用 `searchLocal`（仅匹配光标前置局部定义）与 `searchGlobal`，后续需确认是否应当包含或排除源元素自身，以及局部定义搜索范围是否符合预期。
-<!-- TODO [review] 3.1.2 也许可以考虑改为统一使用 atomic -->
-- **`ParadoxSearchSelector` 默认回退值的并发锁边界**：`selectOne()` 在 `defaultValueLock` 保护下更新 `defaultValue` 与 `defaultValuePriority`，而 `resetDefaultValue()` 与 `getDefaultValue()` 未加锁；若同一 selector 实例被跨线程并发复用，理论上存在读写竞态。
-<!-- TODO [review] 3.1.2 通常来说这些地方不应该使用到，也不能使用条件化块，因此对于真实游戏和模组文件来说，是没什么影响的；后续版本中可能需要重新评估和设计  -->
-- **`ParadoxScriptDataResolver` 默认 `conditional = false` 的影响**：第 1 类修复后，`ParadoxTechnologyService`、`ParadoxBaseDefinitionDataProvider` 与 `ParadoxRootMetadataUtil` 不再默认展开条件化块，需结合真实模组样本核查语义影响。
+- **`ChronicleIndexKeys.DefinitionForLocalisationIconResolvable` 历史拼写（已修复）**：原索引 ID 字面量 `"paradox.definition.index.localisaionIconResolvable"`（缺字母 `t`）已修正为 `"paradox.definition.index.localisationIconResolvable"`，并同步仅将相关的 `ChronicleIndexVersions.Definition` 自 `104`（`3.0.4`）递增至 `105`（`3.1.2`），由 `ParadoxDefinitionConstrainedIndexTest` 补充字面量断言。
+- **`ParadoxScriptedVariableImplementationsSearcher` 的包含语义（已修复）**：为与其他 `*ImplementationsSearcher` 对齐，实现需包含源元素自身及同文件中的后续局部封装变量；已改为通过 `selectFile(sourceElement)` 传入 `VirtualFile` 调用 `ParadoxScriptedVariableSearch.selector(project, file)`（避免传入 `PsiElement`/`PsiFile` 时触发偏移量过滤），并同步更新 `ParadoxScriptedVariableImplementationsSearcherTest` 覆盖前置、自身、后续及全局同名封装变量。
+- **`ParadoxSearchSelector` 默认回退值的并发锁边界（已修复）**：原实现中 `selectOne()` 在 `defaultValueLock` 保护下更新 `defaultValue` 与 `defaultValuePriority`，而 `resetDefaultValue()` 与 `getDefaultValue()` 未加锁；现已统一改为基于 `AtomicReference<DefaultValue<T>?>` 的无锁原子更新（`updateAndGet` / `get` / `set`），并在 `ParadoxSearchSelectorAndQueryTest` 中补充优先级覆盖、同优先级保留与重置用例。
+- **`ParadoxScriptDataResolver` 默认 `conditional = false` 的影响（已评估，后续版本关注）**：第 1 类修复后，`ParadoxTechnologyService`、`ParadoxBaseDefinitionDataProvider` 与 `ParadoxRootMetadataUtil` 不再默认展开条件化块；经核查，这些场景通常不应也不能使用条件化块，因此对真实游戏与模组文件无实际影响，后续版本如确有需求再重新评估与设计。
 
 ## 后续预留（第 2 类）
 
@@ -115,9 +111,10 @@
 
 - [ ] **第 2 类：`inlayHints/` 主题化测试数据整理与同步**（完成后补充夹具清单、改动提交与验证结果）。
 - [x] **第 3 类：索引夹具整理与 `index`/`search` 补测**（已按 `00ddf7d4dc`–`2d7fd3a89b` 落地并通过审查验收）。
-- [ ] **延伸评估跟进**：逐项核查上方“待评估提示”中的 4 项兼容性与语义问题。
+- [x] **复核结论落实**：已完成上方 3 项代码修复与对应测试更新（`lang.index` 25 类 233 条、`lang.search` 23 类 57 条，共 48 类 290 条用例全部通过），并归档 `ParadoxScriptDataResolver` 评估结论（后续版本按需重评）。
 
 ## 修订记录
 
+- `2026-12-26`：根据审查结果修复 `ChronicleIndexKeys.DefinitionForLocalisationIconResolvable` 拼写并递增 `ChronicleIndexVersions.Definition`、`ParadoxScriptedVariableImplementationsSearcher` 改为 `selector(project, file)`（`VirtualFile`）以包含自身与同文件后续局部封装变量、`ParadoxSearchSelector` 默认回退值改为 `AtomicReference`；保留 `ParadoxQueryImpl.find` 备注与 `ParadoxScriptDataResolver` 评估结论，移除已处理 review 注释。
 - `2026-12-26`：归档第 3 类 `features/index/` 夹具重构、`lang/index/` 与 `lang/search/` 补测、顺带修复的 4 处生产代码缺陷（编号 8–11）、对抗性复核收口（`2d7fd3a89b`）及 3 项新增待评估提示。
 - `2026-12-25`：创建本 ADR，确立 `v3.1.2` 测试数据清理与补测四类分层决策，归档第 1 类 6 轮与对抗性复核落地结果及顺带修复的 7 处生产代码缺陷。
