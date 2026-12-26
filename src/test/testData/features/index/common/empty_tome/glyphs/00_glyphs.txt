@@ -1,0 +1,25 @@
+# 辉光刻印
+nitesco = {
+    aspect = light
+    aspect = fire
+}
+
+# 圣光刻印
+luminatio = {
+    aspect = light
+}
+
+# 暗影刻印
+umbra = {
+    aspect = dark
+}
+
+# 强化刺击刻印
+melio_confodere = {
+    aspect = slash
+}
+
+# 霸主之怨
+dominus_hatred = {
+    aspect = dominus
+}

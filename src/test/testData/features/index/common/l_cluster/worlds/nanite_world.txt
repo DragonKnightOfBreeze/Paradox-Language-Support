@@ -1,0 +1,3 @@
+# 纳米世界
+climate = nanite
+habitability = 0.8

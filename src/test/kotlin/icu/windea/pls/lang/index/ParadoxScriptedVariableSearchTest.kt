@@ -35,7 +35,7 @@ class ParadoxScriptedVariableSearchTest : BasePlatformTestCase(), ChronicleTestS
 
     @Test
     fun test_Local() {
-        configureMarkedFile("features/index/common/test/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
 
         val selector = ParadoxScriptedVariableSearch.selector(project, myFixture.file.virtualFile)
         val results = mutableListOf<String>()
@@ -48,7 +48,7 @@ class ParadoxScriptedVariableSearchTest : BasePlatformTestCase(), ChronicleTestS
 
     @Test
     fun test_Local_SkipAfterCaret() {
-        configureMarkedFile("features/index/common/test/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
 
         val element = myFixture.file.findElementAt(myFixture.caretOffset)!!
         val selector = ParadoxScriptedVariableSearch.selector(project, element)
@@ -63,7 +63,7 @@ class ParadoxScriptedVariableSearchTest : BasePlatformTestCase(), ChronicleTestS
 
     @Test
     fun test_Local_findFirst() {
-        configureMarkedFile("features/index/common/test/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
 
         val element = myFixture.file.findElementAt(myFixture.caretOffset)!!
         val selector = ParadoxScriptedVariableSearch.selector(project, element)
@@ -73,7 +73,7 @@ class ParadoxScriptedVariableSearchTest : BasePlatformTestCase(), ChronicleTestS
 
     @Test
     fun test_Local_findAll() {
-        configureMarkedFile("features/index/common/test/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
 
         val element = myFixture.file.findElementAt(myFixture.caretOffset)!!
         val selector = ParadoxScriptedVariableSearch.selector(project, element)
@@ -87,7 +87,7 @@ class ParadoxScriptedVariableSearchTest : BasePlatformTestCase(), ChronicleTestS
 
     @Test
     fun test_Global() {
-        configureMarkedFile("features/index/common/scripted_variables/global_vars.test.txt")
+        configureMarkedFile("features/index/common/scripted_variables/time_constants.test.txt")
 
         val selector = ParadoxScriptedVariableSearch.selector(project, myFixture.file)
         val results = mutableListOf<String>()

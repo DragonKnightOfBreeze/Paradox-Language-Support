@@ -40,18 +40,18 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
     @Test
     fun test_Basic_TopLevelValues() {
         // Arrange
-        markFileInfo(gameType, "common/spell_schools/00_spell_schools.txt")
-        myFixture.configureByFile("features/index/common/spell_schools/00_spell_schools.txt")
+        markFileInfo(gameType, "common/grimoires/categories/00_grimoire_categories.txt")
+        myFixture.configureByFile("features/index/common/grimoires/categories/00_grimoire_categories.txt")
 
         // Act
         val scope = GlobalSearchScope.projectScope(project)
-        val key = ChronicleIndexUtil.createTypeKey("spell_school")
+        val key = ChronicleIndexUtil.createTypeKey("grimoire_category")
         val values = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.ComplexEnumValue, key, scope).flatten()
 
         // Assert
-        val expectedNames = setOf("evocation", "illusion", "necromancy")
+        val expectedNames = setOf("elemental_art", "spirit_art", "narrative", "guide", "encyclopedia")
         Assert.assertEquals(expectedNames, values.map { it.name }.toSet())
-        Assert.assertTrue(values.all { it.enumName == "spell_school" })
+        Assert.assertTrue(values.all { it.enumName == "grimoire_category" })
         Assert.assertTrue(values.all { it.definitionElementOffset == -1 })
         Assert.assertTrue(values.all { it.gameType == gameType })
     }
@@ -59,18 +59,18 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
     @Test
     fun test_Nested_ByScalarMatch() {
         // Arrange
-        markFileInfo(gameType, "common/arcane_tomes/03_complex_enum.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/03_complex_enum.txt")
+        markFileInfo(gameType, "common/solved_mysteries/01_nested_tags.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/01_nested_tags.txt")
 
         // Act
         val scope = GlobalSearchScope.projectScope(project)
-        val key = ChronicleIndexUtil.createTypeKey("tome_tag")
+        val key = ChronicleIndexUtil.createTypeKey("mystery_tag")
         val values = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.ComplexEnumValue, key, scope).flatten()
 
         // Assert
-        val expectedNames = setOf("fire", "ice")
+        val expectedNames = setOf("physics", "engineering", "society", "computing")
         Assert.assertEquals(expectedNames, values.map { it.name }.toSet())
-        Assert.assertTrue(values.all { it.enumName == "tome_tag" })
+        Assert.assertTrue(values.all { it.enumName == "mystery_tag" })
         Assert.assertTrue(values.all { it.definitionElementOffset == -1 })
     }
 
@@ -81,34 +81,34 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
     @Test
     fun test_CaseInsensitiveFlags() {
         // Arrange
-        markFileInfo(gameType, "common/whispered_words/00_words.txt")
-        myFixture.configureByFile("features/index/common/whispered_words/00_words.txt")
+        markFileInfo(gameType, "common/empty_tome/echoes/00_echoes.txt")
+        myFixture.configureByFile("features/index/common/empty_tome/echoes/00_echoes.txt")
 
         // Act
         val scope = GlobalSearchScope.projectScope(project)
-        val key = ChronicleIndexUtil.createTypeKey("whispered_word")
+        val key = ChronicleIndexUtil.createTypeKey("ecclesia_echo")
         val values = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.ComplexEnumValue, key, scope).flatten()
 
         // Assert
-        Assert.assertEquals(listOf("Hush", "hush", "Murmur"), values.map { it.name })
-        Assert.assertTrue(values.all { it.enumName == "whispered_word" })
+        Assert.assertEquals(listOf("Ecclesia", "ecclesia", "Dominus"), values.map { it.name })
+        Assert.assertTrue(values.all { it.enumName == "ecclesia_echo" })
         Assert.assertTrue(values.all { it.caseInsensitive })
     }
 
     @Test
     fun test_PerDefinitionAndSkipParameterized() {
         // Arrange
-        markFileInfo(gameType, "common/arcane_tomes/04_per_definition.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/04_per_definition.txt")
+        markFileInfo(gameType, "common/solved_mysteries/02_per_entry.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/02_per_entry.txt")
 
         // Act
         val scope = GlobalSearchScope.projectScope(project)
-        val key = ChronicleIndexUtil.createTypeKey("ritual_phrase")
+        val key = ChronicleIndexUtil.createTypeKey("mystery_keyword")
         val values = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.ComplexEnumValue, key, scope).flatten()
 
         // Assert
         Assert.assertEquals(listOf("alpha", "alpha"), values.map { it.name })
-        Assert.assertTrue(values.all { it.enumName == "ritual_phrase" })
+        Assert.assertTrue(values.all { it.enumName == "mystery_keyword" })
         Assert.assertTrue(values.all { it.definitionElementOffset != -1 })
         Assert.assertEquals(2, values.map { it.definitionElementOffset }.toSet().size)
     }
@@ -119,8 +119,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_StartFromRootNo_ValueInBlockOnly() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("list_enum")
@@ -133,8 +133,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_EnumNameAsPropertyKey() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("key_enum")
@@ -151,8 +151,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_DeepEnum_MultiLevelBlockAndFilterProperty() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("deep_enum")
@@ -165,8 +165,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_EnumNameAsPropertyValue() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("prop_value_enum")
@@ -179,8 +179,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_SiblingEnum_MultiPropertyConstraints() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("sibling_enum")
@@ -193,8 +193,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_KeyBlockEnum_PropertyKeyWithBlockConstraint() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("key_block_enum")
@@ -207,8 +207,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_MixEnum_MixedKeyValueBlock() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("mix_enum")
@@ -222,8 +222,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_TypeComboEnum_TypedConstraints() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("type_combo_enum")
@@ -236,8 +236,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_MultiEnum_MultipleEnumNameConfigs() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("multi_enum")
@@ -251,8 +251,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_ValueMixEnum_ValueEnumNameAndTypedConstraints() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("value_mix_enum")
@@ -269,8 +269,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_CaseInsensitiveEnum_ComplexStructure() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("case_insensitive_enum")
@@ -283,8 +283,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_MultiLevelEnum_MultipleLevels() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("multi_level_enum")
@@ -298,8 +298,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_CrossLevelMixEnum_CrossLevelConstraints() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("cross_level_mix_enum")
@@ -313,8 +313,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_CaseInsensitiveMultiEnum_ComplexAndTyped() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("case_insensitive_multi_enum")
@@ -328,8 +328,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_MultiLevelMultiEnum_MultipleLevels() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("multi_level_multi_enum")
@@ -343,8 +343,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_CrossPvbEnum_CrossLevelPropertyValueBlock() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("cross_pvb_enum")
@@ -358,8 +358,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_CaseInsensitiveDeepEnum_MultipleLevels() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("case_insensitive_deep_enum")
@@ -373,8 +373,8 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_RepeatTypedEnum_RepeatedEnumNameAndTypedConstraints() {
-        markFileInfo(gameType, "common/arcane_tomes/00_base.txt")
-        myFixture.configureByFile("features/index/common/arcane_tomes/00_base.txt")
+        markFileInfo(gameType, "common/solved_mysteries/00_entries.txt")
+        myFixture.configureByFile("features/index/common/solved_mysteries/00_entries.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val key = ChronicleIndexUtil.createTypeKey("repeat_typed_enum")
@@ -405,13 +405,12 @@ class ParadoxComplexEnumValueIndexTest : BasePlatformTestCase(), ChronicleTestSc
         assertNotEmpty(magicNames)
 
         val expected = setOf(
-            "ew1",
-            "ew2",
-            "ee5",
-            "sc3",
-            "sc5",
-            "sr2",
-            "sr5",
+            "ew1", "ew2", "ew3", "ew4", "ew5", "ew6",
+            "ee1", "ee2", "ee5", "ee6",
+            "ce1", "ce2", "ce3", "ce4", "ce5", "ce6",
+            "sr2", "sr5", "sr6",
+            "sc3", "sc5", "sc6",
+            "fg1", "fg6",
         )
         Assert.assertEquals(expected.sorted(), magicNames.sorted())
     }

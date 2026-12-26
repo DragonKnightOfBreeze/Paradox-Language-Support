@@ -1,0 +1,31 @@
+types = {
+    type[glyph_seal] = {
+        path = "common/empty_tome/glyphs"
+        path_extension = .txt
+    }
+
+    # name_field = ""：匿名定义
+    type[anonymous_page] = {
+        path = "common/empty_tome/anonymous_pages"
+        path_extension = .txt
+        name_field = ""
+    }
+
+    # 扩展名不匹配规则（仅匹配 .dat）
+    type[wrong_extension_seal] = {
+        path = "common/empty_tome/forbidden_seals"
+        path_extension = .dat
+    }
+}
+
+enums = {
+    ## case_insensitive
+    complex_enum[ecclesia_echo] = {
+        path = "common/empty_tome/echoes"
+        path_extension = .txt
+        start_from_root = yes
+        name = {
+            enum_name
+        }
+    }
+}

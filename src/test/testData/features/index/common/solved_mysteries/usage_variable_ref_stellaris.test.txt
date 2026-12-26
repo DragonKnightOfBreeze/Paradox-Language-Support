@@ -1,0 +1,3 @@
+# inline_script usage - scripted variable reference (should be skipped by indices)
+@sv = "solved_mystery_entry"
+inline_script = @sv

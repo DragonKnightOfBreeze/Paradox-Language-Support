@@ -1,0 +1,17 @@
+# L星门引擎
+l_gate_drive = {
+    speed = 10
+    fuel = 50
+}
+
+# 超空间引擎
+hyperdrive = {
+    speed = 20
+    fuel = 80
+}
+
+# 亚光速推进器
+sublight_thruster = {
+    speed = 5
+    fuel = 20
+}

@@ -1,0 +1,21 @@
+ground_forces = {
+    # 无人机群
+    drone_swarm = {
+        strength = 10
+        upkeep = 1
+    }
+
+    # 精锐构装体
+    elite_construct = {
+        strength = 50
+        upkeep = 5
+    }
+}
+
+naval_forces = {
+    # 出口炮台
+    egress_battery = {
+        strength = 30
+        upkeep = 3
+    }
+}

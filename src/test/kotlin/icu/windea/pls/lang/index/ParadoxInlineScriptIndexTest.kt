@@ -40,10 +40,10 @@ class ParadoxInlineScriptIndexTest : BasePlatformTestCase(), ChronicleTestScope 
 
     @Test
     fun test_UsageIndex_DirectForm() {
-        configureMarkedFile("features/index/common/test/usage_direct_stellaris.test.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/usage_direct_stellaris.test.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
-        val elements = StubIndex.getElements(ChronicleIndexKeys.InlineScriptUsage, "test_inline", project, scope, ParadoxScriptProperty::class.java)
+        val elements = StubIndex.getElements(ChronicleIndexKeys.InlineScriptUsage, "solved_mystery_entry", project, scope, ParadoxScriptProperty::class.java)
         Assert.assertEquals(1, elements.size)
         val p = elements.single()
         Assert.assertEquals("inline_script", p.name)
@@ -51,10 +51,10 @@ class ParadoxInlineScriptIndexTest : BasePlatformTestCase(), ChronicleTestScope 
 
     @Test
     fun test_UsageIndex_BlockForm() {
-        configureMarkedFile("features/index/common/test/usage_block_stellaris.test.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/usage_block_stellaris.test.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
-        val elements = StubIndex.getElements(ChronicleIndexKeys.InlineScriptUsage, "test_inline", project, scope, ParadoxScriptProperty::class.java)
+        val elements = StubIndex.getElements(ChronicleIndexKeys.InlineScriptUsage, "solved_mystery_entry", project, scope, ParadoxScriptProperty::class.java)
         Assert.assertEquals(1, elements.size)
         val p = elements.single()
         Assert.assertEquals("inline_script", p.name)
@@ -66,10 +66,10 @@ class ParadoxInlineScriptIndexTest : BasePlatformTestCase(), ChronicleTestScope 
 
     @Test
     fun test_ArgumentIndex_BlockForm_All() {
-        configureMarkedFile("features/index/common/test/usage_block_stellaris.test.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/usage_block_stellaris.test.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
-        val elements = StubIndex.getElements(ChronicleIndexKeys.InlineScriptArgument, "test_inline", project, scope, ParadoxScriptProperty::class.java)
+        val elements = StubIndex.getElements(ChronicleIndexKeys.InlineScriptArgument, "solved_mystery_entry", project, scope, ParadoxScriptProperty::class.java)
         val names = elements.map { it.name }.sorted()
         Assert.assertEquals(listOf("EVENT_ID", "SOME_FLAG"), names)
     }
@@ -80,23 +80,23 @@ class ParadoxInlineScriptIndexTest : BasePlatformTestCase(), ChronicleTestScope 
 
     @Test
     fun testEdge_UsageIndex_Parameterized_ShouldSkip() {
-        configureMarkedFile("features/index/common/test/usage_parameterized_stellaris.test.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/usage_parameterized_stellaris.test.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
-        val elements = StubIndex.getElements(ChronicleIndexKeys.InlineScriptUsage, "test_\$PARAM$", project, scope, ParadoxScriptProperty::class.java)
+        val elements = StubIndex.getElements(ChronicleIndexKeys.InlineScriptUsage, "solved_mystery_\$PARAM$", project, scope, ParadoxScriptProperty::class.java)
         Assert.assertEquals(0, elements.size)
-        val arguments = StubIndex.getElements(ChronicleIndexKeys.InlineScriptArgument, "test_\$PARAM$", project, scope, ParadoxScriptProperty::class.java)
+        val arguments = StubIndex.getElements(ChronicleIndexKeys.InlineScriptArgument, "solved_mystery_\$PARAM$", project, scope, ParadoxScriptProperty::class.java)
         Assert.assertEquals(0, arguments.size)
     }
 
     @Test
     fun testEdge_UsageIndex_VariableRef_ShouldSkip() {
-        configureMarkedFile("features/index/common/test/usage_variable_ref_stellaris.test.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/usage_variable_ref_stellaris.test.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
-        val elements = StubIndex.getElements(ChronicleIndexKeys.InlineScriptUsage, "test_inline", project, scope, ParadoxScriptProperty::class.java)
+        val elements = StubIndex.getElements(ChronicleIndexKeys.InlineScriptUsage, "solved_mystery_entry", project, scope, ParadoxScriptProperty::class.java)
         Assert.assertEquals(0, elements.size)
-        val arguments = StubIndex.getElements(ChronicleIndexKeys.InlineScriptArgument, "test_inline", project, scope, ParadoxScriptProperty::class.java)
+        val arguments = StubIndex.getElements(ChronicleIndexKeys.InlineScriptArgument, "solved_mystery_entry", project, scope, ParadoxScriptProperty::class.java)
         Assert.assertEquals(0, arguments.size)
     }
 

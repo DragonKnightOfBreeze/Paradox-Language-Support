@@ -1,0 +1,6 @@
+# 极简时间史
+@var = 0
+@var = 1
+<caret>
+@var = 2
+@other_var = 2

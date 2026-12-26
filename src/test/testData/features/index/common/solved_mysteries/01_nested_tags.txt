@@ -1,0 +1,27 @@
+# 时间穿越
+time_travel = {
+    tags = {
+        physics
+    }
+}
+
+# 星际旅行
+interstellar_flight = {
+    tags = {
+        engineering
+    }
+}
+
+# 理想社会
+ideal_society = {
+    tags = {
+        society
+    }
+}
+
+# AI 意识
+ai_consciousness = {
+    tags = {
+        computing
+    }
+}

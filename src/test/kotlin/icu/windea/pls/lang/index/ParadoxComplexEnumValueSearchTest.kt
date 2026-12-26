@@ -44,28 +44,28 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_ByEnumName() {
         // Arrange
-        configureMarkedFile("features/index/common/spell_schools/00_spell_schools.txt")
+        configureMarkedFile("features/index/common/grimoires/categories/00_grimoire_categories.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val results = ParadoxComplexEnumValueSearch.search(null, "spell_school", selector).findAll()
+        val results = ParadoxComplexEnumValueSearch.search(null, "grimoire_category", selector).findAll()
 
         // Assert
-        Assert.assertEquals(setOf("evocation", "illusion", "necromancy"), results.map { it.name }.toSet())
+        Assert.assertEquals(setOf("elemental_art", "spirit_art", "narrative", "guide", "encyclopedia"), results.map { it.name }.toSet())
     }
 
     @Test
     fun test_ByName_CaseInsensitive() {
         // Arrange
-        configureMarkedFile("features/index/common/whispered_words/00_words.txt")
+        configureMarkedFile("features/index/common/empty_tome/echoes/00_echoes.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val results = ParadoxComplexEnumValueSearch.search("hush", "whispered_word", selector).findAll()
+        val results = ParadoxComplexEnumValueSearch.search("ecclesia", "ecclesia_echo", selector).findAll()
 
         // Assert
         Assert.assertEquals(2, results.size)
-        Assert.assertEquals(setOf("Hush", "hush"), results.map { it.name }.toSet())
+        Assert.assertEquals(setOf("Ecclesia", "ecclesia"), results.map { it.name }.toSet())
     }
 
     // endregion
@@ -75,22 +75,22 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_NestedMatch() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/03_complex_enum.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/01_nested_tags.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val result = ParadoxComplexEnumValueSearch.search("fire", "tome_tag", selector).findFirst()
+        val result = ParadoxComplexEnumValueSearch.search("physics", "mystery_tag", selector).findFirst()
 
         // Assert
         Assert.assertNotNull(result)
-        Assert.assertEquals("fire", result!!.name)
-        Assert.assertEquals("tome_tag", result.enumName)
+        Assert.assertEquals("physics", result!!.name)
+        Assert.assertEquals("mystery_tag", result.enumName)
     }
 
     @Test
     fun test_PerDefinition_WithDefinitionScope() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/04_per_definition.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/02_per_entry.txt")
 
         val text = myFixture.file.text
         val alphaIndex = text.indexOf("alpha")
@@ -101,23 +101,23 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
         val selector = ParadoxComplexEnumValueSearch.selector(project, contextElement)
             .withSearchScope(GlobalSearchScope.projectScope(project))
             .withSearchScopeType("definition")
-        val results = ParadoxComplexEnumValueSearch.search("alpha", "ritual_phrase", selector).findAll()
+        val results = ParadoxComplexEnumValueSearch.search("alpha", "mystery_keyword", selector).findAll()
 
         // Assert
         Assert.assertEquals(1, results.size)
         Assert.assertEquals("alpha", results.single().name)
-        Assert.assertEquals("ritual_phrase", results.single().enumName)
+        Assert.assertEquals("mystery_keyword", results.single().enumName)
         Assert.assertTrue(results.single().definitionElementOffset != -1)
     }
 
     @Test
     fun test_PerDefinition_AllDefinitions() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/04_per_definition.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/02_per_entry.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val results = ParadoxComplexEnumValueSearch.search("alpha", "ritual_phrase", selector).findAll()
+        val results = ParadoxComplexEnumValueSearch.search("alpha", "mystery_keyword", selector).findAll()
 
         // Assert
         Assert.assertEquals(2, results.size)
@@ -132,7 +132,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_StartFromRootNo_ValueInBlockOnly() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -147,7 +147,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_EnumNameAsPropertyKey() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -166,7 +166,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_DeepEnum_MultiLevelBlockAndFilterProperty() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -181,7 +181,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_EnumNameAsPropertyValue() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -196,7 +196,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_SiblingEnum_MultiPropertyConstraints() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -211,7 +211,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_KeyBlockEnum_PropertyKeyWithBlockConstraint() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -226,7 +226,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_MixEnum_MixedKeyValueBlock() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -241,7 +241,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_TypeComboEnum_TypedConstraints() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -256,7 +256,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_MultiEnum_MultipleEnumNameConfigs() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -271,7 +271,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_ValueMixEnum_ValueEnumNameAndTypedConstraints() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -290,7 +290,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_CaseInsensitiveEnum_ComplexStructure() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -305,7 +305,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_MultiLevelEnum_MultipleLevels() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -320,7 +320,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_CrossLevelMixEnum_CrossLevelConstraints() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -335,7 +335,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_CaseInsensitiveMultiEnum_ComplexAndTyped() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -350,7 +350,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_MultiLevelMultiEnum_MultipleLevels() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -365,7 +365,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_CrossPvbEnum_CrossLevelPropertyValueBlock() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -380,7 +380,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_CaseInsensitiveDeepEnum_MultipleLevels() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -395,7 +395,7 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun test_RepeatTypedEnum_RepeatedEnumNameAndTypedConstraints() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/00_base.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/00_entries.txt")
 
         // Act
         val selector = ParadoxComplexEnumValueSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -440,13 +440,12 @@ class ParadoxComplexEnumValueSearchTest : BasePlatformTestCase(), ChronicleTestS
         assertNotEmpty(magicNames)
 
         val expected = setOf(
-            "ew1",
-            "ew2",
-            "ee5",
-            "sc3",
-            "sc5",
-            "sr2",
-            "sr5",
+            "ew1", "ew2", "ew3", "ew4", "ew5", "ew6",
+            "ee1", "ee2", "ee5", "ee6",
+            "ce1", "ce2", "ce3", "ce4", "ce5", "ce6",
+            "sr2", "sr5", "sr6",
+            "sc3", "sc5", "sc6",
+            "fg1", "fg6",
         )
         Assert.assertEquals(expected, magicNames)
     }

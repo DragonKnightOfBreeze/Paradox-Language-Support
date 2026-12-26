@@ -1,8 +1,8 @@
-namespace = test
+namespace = l_cluster
 
 # 基础事件 - 有 triggered 子类型
 country_event = {
-    id = test.parent_event
+    id = l_cluster.parent_event
     is_triggered_only = yes
 
     title = "Parent Event"
@@ -11,8 +11,8 @@ country_event = {
 
 # 继承事件 - 应从父事件继承 triggered 子类型
 country_event = {
-    id = test.child_event
-    base = test.parent_event
+    id = l_cluster.child_event
+    base = l_cluster.parent_event
 
     title = "Child Event"
     desc = "This is the child event"
@@ -20,7 +20,7 @@ country_event = {
 
 # 另一个基础事件 - 没有 triggered 子类型
 planet_event = {
-    id = test.simple_event
+    id = l_cluster.simple_event
 
     title = "Simple Event"
     desc = "This is a simple event"
@@ -28,8 +28,8 @@ planet_event = {
 
 # 继承简单事件 - 不应有 triggered 子类型
 planet_event = {
-    id = test.child_simple_event
-    base = test.simple_event
+    id = l_cluster.child_simple_event
+    base = l_cluster.simple_event
 
     title = "Child Simple Event"
 }

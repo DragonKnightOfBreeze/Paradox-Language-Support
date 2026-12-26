@@ -1,0 +1,8 @@
+# 纳米信号
+anomaly_1 = nanite_signal
+
+# 废弃星门
+anomaly_2 = abandoned_gateway
+
+# 空旷平原
+anomaly_3 = empty_plain

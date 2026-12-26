@@ -1,0 +1,13 @@
+stations = {
+    # 终端出口
+    terminal_egress = {
+        capacity = 100
+        modules = 6
+    }
+
+    # 纳米工厂枢纽
+    factory_hub = {
+        capacity = 50
+        modules = 2
+    }
+}

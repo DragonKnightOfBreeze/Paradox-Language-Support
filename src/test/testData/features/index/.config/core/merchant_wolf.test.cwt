@@ -1,0 +1,14 @@
+types = {
+    type[merchant_good] = {
+        path = "common/merchant_wolf"
+        path_extension = .txt
+    }
+}
+
+merchant_good = {
+    unit = scalar
+    ## cardinality = 0..1
+    base_price = float
+    ## cardinality = 0..inf
+    tag = value[merchant_tag]
+}

@@ -3,26 +3,115 @@ types = {
     type[grimoire] = {
         path = "common/grimoires"
         path_extension = .txt
+        path_strict = yes
         name_field = name
+
+        subtype[elemental_art] = {
+            is_elemental_art = yes
+        }
+        subtype[spirit_art] = {
+            is_spirit_art = yes
+        }
     }
     ## type_key_filter = grimoire_magic
     type[grimoire_magic] = {
         path = "common/grimoires/magics"
         path_extension = .txt
         name_field = name
+
+        subtype[elemental_art] = {
+            is_elemental_art = yes
+        }
+        subtype[spirit_art] = {
+            is_spirit_art = yes
+        }
+    }
+    ## type_key_filter = grimoire_weapon
+    type[grimoire_weapon] = {
+        path = "common/grimoires/weapons"
+        path_extension = .txt
+        name_field = name
+
+        subtype[levitating] = {
+            is_levitating = yes
+        }
+        subtype[sword] = {
+            kind = sword
+        }
+        subtype[greatsword] = {
+            kind = greatsword
+        }
+    }
+}
+
+enums = {
+    enum[magic_system] = {
+        natural_science
+        social_science
+    }
+    enum[magic_ability] = {
+        knowledge
+        perception
+    }
+    enum[weapon_kind] = {
+        sword
+        greatsword
+    }
+    complex_enum[grimoire_category] = {
+        path = "common/grimoires/categories"
+        path_extension = .txt
+        start_from_root = yes
+        name = {
+            enum_name
+        }
     }
 }
 
 grimoire = {
     name = scalar
+    ## cardinality = 0..1
+    is_elemental_art = bool
+    ## cardinality = 0..1
+    is_spirit_art = bool
+    ## cardinality = 0..inf
+    system = enum[magic_system]
+    ## cardinality = 0..inf
+    ability = enum[magic_ability]
     ## cardinality = 0..inf
     tag = value[grimoire_tag]
+    ## cardinality = 0..inf
+    magic = <grimoire_magic>
+    ## cardinality = 0..1
+    desc = scalar
 }
 
 grimoire_magic = {
     name = scalar
+    ## cardinality = 0..1
+    is_elemental_art = bool
+    ## cardinality = 0..1
+    is_spirit_art = bool
+    ## cardinality = 0..inf
+    system = enum[magic_system]
+    ## cardinality = 0..inf
+    ability = enum[magic_ability]
     ## cardinality = 0..inf
     tag = value[grimoire_magic_tag]
+    ## cardinality = 0..1
+    summon = <grimoire_weapon>
+    ## cardinality = 0..1
+    desc = scalar
+}
+
+grimoire_weapon = {
+    name = scalar
+    kind = enum[weapon_kind]
+    ## cardinality = 0..1
+    is_levitating = bool
+    ## cardinality = 0..inf
+    tag = value[grimoire_weapon_tag]
+    ## cardinality = 0..1
+    desc = scalar
 }
 
 rows = {

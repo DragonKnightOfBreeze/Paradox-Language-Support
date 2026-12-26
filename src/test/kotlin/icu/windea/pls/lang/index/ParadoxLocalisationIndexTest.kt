@@ -37,7 +37,7 @@ class ParadoxLocalisationIndexTest : BasePlatformTestCase(), ChronicleTestScope 
 
     @Test
     fun testNormalLocalisation_Basic() {
-        configureMarkedFile("features/index/localisation/ui/ui_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
 
         val scope = GlobalSearchScope.projectScope(project)
         val elements = StubIndex.getElements(
@@ -57,18 +57,18 @@ class ParadoxLocalisationIndexTest : BasePlatformTestCase(), ChronicleTestScope 
 
     @Test
     fun testSyncedLocalisation_Basic() {
-        configureMarkedFile("features/index/localisation_synced/ui/ui_l_english.test.yml")
+        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_ledger_l_english.test.yml")
 
         val scope = GlobalSearchScope.projectScope(project)
         val elements = StubIndex.getElements(
             ChronicleIndexKeys.SyncedLocalisationName,
-            "SYNC_TITLE",
+            "SYNC_LEDGER_TITLE",
             project,
             scope,
             ParadoxLocalisationProperty::class.java
         )
         Assert.assertEquals(1, elements.size)
-        Assert.assertEquals("SYNC_TITLE", elements.single().name)
+        Assert.assertEquals("SYNC_LEDGER_TITLE", elements.single().name)
     }
 
     // endregion

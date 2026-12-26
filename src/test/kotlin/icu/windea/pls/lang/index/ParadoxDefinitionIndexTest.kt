@@ -41,7 +41,7 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_BasicProperty() {
         // Arrange
-        configureMarkedFile("features/index/common/starships/00_starships.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/00_vessels.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -50,30 +50,30 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
         // Assert: __all__ 包含 3 个定义
         val allInfos = fileData[ChronicleIndexUtil.createAllKey()].orEmpty()
         Assert.assertEquals(3, allInfos.size)
-        Assert.assertTrue(allInfos.all { it.type == "starship" })
+        Assert.assertTrue(allInfos.all { it.type == "l_cluster_vessel" })
         Assert.assertTrue(allInfos.all { it.source == ParadoxDefinitionSource.Property })
         Assert.assertTrue(allInfos.all { it.gameType == gameType })
 
         // Assert: type key
-        val typeInfos = fileData[ChronicleIndexUtil.createTypeKey("starship")].orEmpty()
+        val typeInfos = fileData[ChronicleIndexUtil.createTypeKey("l_cluster_vessel")].orEmpty()
         Assert.assertEquals(3, typeInfos.size)
 
         // Assert: name keys
-        val expectedNames = setOf("explorer", "battlecruiser", "interceptor")
+        val expectedNames = setOf("nanite_scout", "gray_mothership", "cluster_interceptor")
         Assert.assertEquals(expectedNames, allInfos.map { it.name }.toSet())
         allInfos.forEach { info ->
             // typeKey 与 name 一致（基础场景）
             Assert.assertEquals(info.name, info.typeKey)
             // name key 存在
             Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey(info.name)])
-            Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameTypeKey(info.name, "starship")])
+            Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameTypeKey(info.name, "l_cluster_vessel")])
         }
     }
 
     @Test
     fun test_BasicProperty_ElementOffset() {
         // Arrange
-        configureMarkedFile("features/index/common/starships/00_starships.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/00_vessels.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -92,43 +92,43 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun test_TypePerFile() {
-        // Arrange & Act: ocean_world
-        configureMarkedFile("features/index/common/planet_classes/ocean_world.txt")
-        val oceanFile = myFixture.file
+        // Arrange & Act: nanite_world
+        configureMarkedFile("features/index/common/l_cluster/worlds/nanite_world.txt")
+        val naniteFile = myFixture.file
 
-        val oceanData = FileBasedIndex.getInstance().getFileData(ChronicleIndexKeys.Definition, oceanFile.virtualFile, project)
+        val naniteData = FileBasedIndex.getInstance().getFileData(ChronicleIndexKeys.Definition, naniteFile.virtualFile, project)
 
         // Assert: 文件级定义
-        val oceanAll = oceanData[ChronicleIndexUtil.createAllKey()].orEmpty()
-        Assert.assertEquals(1, oceanAll.size)
-        val oceanInfo = oceanAll.single()
-        Assert.assertEquals("ocean_world", oceanInfo.name)
-        Assert.assertEquals("planet_class", oceanInfo.type)
-        Assert.assertEquals("ocean_world", oceanInfo.typeKey)
-        Assert.assertEquals(ParadoxDefinitionSource.File, oceanInfo.source)
-        Assert.assertEquals(gameType, oceanInfo.gameType)
+        val naniteAll = naniteData[ChronicleIndexUtil.createAllKey()].orEmpty()
+        Assert.assertEquals(1, naniteAll.size)
+        val naniteInfo = naniteAll.single()
+        Assert.assertEquals("nanite_world", naniteInfo.name)
+        Assert.assertEquals("l_cluster_world", naniteInfo.type)
+        Assert.assertEquals("nanite_world", naniteInfo.typeKey)
+        Assert.assertEquals(ParadoxDefinitionSource.File, naniteInfo.source)
+        Assert.assertEquals(gameType, naniteInfo.gameType)
 
         // Assert: name key 和 type key
-        Assert.assertNotNull(oceanData[ChronicleIndexUtil.createNameKey("ocean_world")])
-        Assert.assertNotNull(oceanData[ChronicleIndexUtil.createTypeKey("planet_class")])
-        Assert.assertNotNull(oceanData[ChronicleIndexUtil.createNameTypeKey("ocean_world", "planet_class")])
+        Assert.assertNotNull(naniteData[ChronicleIndexUtil.createNameKey("nanite_world")])
+        Assert.assertNotNull(naniteData[ChronicleIndexUtil.createTypeKey("l_cluster_world")])
+        Assert.assertNotNull(naniteData[ChronicleIndexUtil.createNameTypeKey("nanite_world", "l_cluster_world")])
     }
 
     @Test
     fun test_TypePerFile_MultipleFiles() {
         // Arrange
-        configureMarkedFile("features/index/common/planet_classes/ocean_world.txt")
-        configureMarkedFile("features/index/common/planet_classes/desert_world.txt")
+        configureMarkedFile("features/index/common/l_cluster/worlds/nanite_world.txt")
+        configureMarkedFile("features/index/common/l_cluster/worlds/barren_plain.txt")
 
         // Act
         val scope = GlobalSearchScope.projectScope(project)
-        val typeKey = ChronicleIndexUtil.createTypeKey("planet_class")
-        val allPlanetInfos = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.Definition, typeKey, scope).flatten()
+        val typeKey = ChronicleIndexUtil.createTypeKey("l_cluster_world")
+        val allWorldInfos = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.Definition, typeKey, scope).flatten()
 
         // Assert
-        Assert.assertEquals(2, allPlanetInfos.size)
-        Assert.assertEquals(setOf("ocean_world", "desert_world"), allPlanetInfos.map { it.name }.toSet())
-        Assert.assertTrue(allPlanetInfos.all { it.source == ParadoxDefinitionSource.File })
+        Assert.assertEquals(2, allWorldInfos.size)
+        Assert.assertEquals(setOf("nanite_world", "barren_plain"), allWorldInfos.map { it.name }.toSet())
+        Assert.assertTrue(allWorldInfos.all { it.source == ParadoxDefinitionSource.File })
     }
 
     // endregion
@@ -138,7 +138,7 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_NameField() {
         // Arrange
-        configureMarkedFile("features/index/common/alien_species/00_species.txt")
+        configureMarkedFile("features/index/common/l_cluster/species/00_species.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -147,22 +147,22 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
         // Assert: 2 个定义，name 来自 species_name 字段
         val allInfos = fileData[ChronicleIndexUtil.createAllKey()].orEmpty()
         Assert.assertEquals(2, allInfos.size)
-        Assert.assertTrue(allInfos.all { it.type == "alien_species" })
+        Assert.assertTrue(allInfos.all { it.type == "l_cluster_species" })
 
-        val expectedNames = setOf("zephyr_folk", "crystal_entity")
+        val expectedNames = setOf("dessanu_consanguinity", "nanite_entity")
         Assert.assertEquals(expectedNames, allInfos.map { it.name }.toSet())
 
         // typeKey 仍然是属性键，但 name 是 species_name 的值
-        val zephyrInfo = allInfos.single { it.name == "zephyr_folk" }
-        Assert.assertEquals("zephyrian", zephyrInfo.typeKey)
-        val crystalInfo = allInfos.single { it.name == "crystal_entity" }
-        Assert.assertEquals("crystalborn", crystalInfo.typeKey)
+        val dessanuInfo = allInfos.single { it.name == "dessanu_consanguinity" }
+        Assert.assertEquals("dessanu", dessanuInfo.typeKey)
+        val grayInfo = allInfos.single { it.name == "nanite_entity" }
+        Assert.assertEquals("gray_entity", grayInfo.typeKey)
 
         // name key 应基于 species_name 的值
-        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("zephyr_folk")])
-        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("crystal_entity")])
+        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("dessanu_consanguinity")])
+        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("nanite_entity")])
         // 属性键不应作为 name key
-        Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("zephyrian")])
+        Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("dessanu")])
     }
 
     // endregion
@@ -172,7 +172,7 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_AnonymousNameField() {
         // Arrange
-        configureMarkedFile("features/index/common/star_systems/00_systems.txt")
+        configureMarkedFile("features/index/common/empty_tome/anonymous_pages/00_anonymous_pages.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -181,15 +181,15 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
         // Assert: 匿名定义仍出现在 __all__ 和 type key 下
         val allInfos = fileData[ChronicleIndexUtil.createAllKey()].orEmpty()
         Assert.assertEquals(2, allInfos.size)
-        Assert.assertTrue(allInfos.all { it.type == "star_system" })
+        Assert.assertTrue(allInfos.all { it.type == "anonymous_page" })
         Assert.assertTrue(allInfos.all { it.name.isEmpty() })
 
-        val typeInfos = fileData[ChronicleIndexUtil.createTypeKey("star_system")].orEmpty()
+        val typeInfos = fileData[ChronicleIndexUtil.createTypeKey("anonymous_page")].orEmpty()
         Assert.assertEquals(2, typeInfos.size)
 
         // 匿名定义不生成 name key
-        Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("sol")])
-        Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("alpha_centauri")])
+        Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("wygol_village")])
+        Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("dracula_castle")])
     }
 
     // endregion
@@ -199,7 +199,7 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_SkipRootKey() {
         // Arrange
-        configureMarkedFile("features/index/common/space_stations/00_stations.txt")
+        configureMarkedFile("features/index/common/l_cluster/stations/00_stations.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -208,16 +208,16 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
         // Assert: 跳过 "stations" 键，索引其下的子属性
         val allInfos = fileData[ChronicleIndexUtil.createAllKey()].orEmpty()
         Assert.assertEquals(2, allInfos.size)
-        Assert.assertTrue(allInfos.all { it.type == "space_station" })
+        Assert.assertTrue(allInfos.all { it.type == "l_cluster_station" })
 
-        val expectedNames = setOf("orbital_hub", "defense_platform")
+        val expectedNames = setOf("terminal_egress", "factory_hub")
         Assert.assertEquals(expectedNames, allInfos.map { it.name }.toSet())
 
         // "stations" 本身不应被索引为定义
         Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("stations")])
         // 子属性应被索引
-        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("orbital_hub")])
-        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("defense_platform")])
+        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("terminal_egress")])
+        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("factory_hub")])
     }
 
     // endregion
@@ -227,37 +227,37 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_TypeKeyFilter_Inclusion() {
         // Arrange
-        configureMarkedFile("features/index/common/drives/00_drives.txt")
+        configureMarkedFile("features/index/common/l_cluster/drives/00_drives.txt")
         val psiFile = myFixture.file
 
         // Act
         val fileData = FileBasedIndex.getInstance().getFileData(ChronicleIndexKeys.Definition, psiFile.virtualFile, project)
 
-        // Assert: warp_drive 和 hyperdrive 匹配 ftl_drive（包含过滤）
+        // Assert: l_gate_drive 和 hyperdrive 匹配 ftl_drive（包含过滤）
         val ftlInfos = fileData[ChronicleIndexUtil.createTypeKey("ftl_drive")].orEmpty()
         Assert.assertEquals(2, ftlInfos.size)
-        Assert.assertEquals(setOf("warp_drive", "hyperdrive"), ftlInfos.map { it.name }.toSet())
+        Assert.assertEquals(setOf("l_gate_drive", "hyperdrive"), ftlInfos.map { it.name }.toSet())
     }
 
     @Test
     fun test_TypeKeyFilter_Exclusion() {
         // Arrange
-        configureMarkedFile("features/index/common/drives/00_drives.txt")
+        configureMarkedFile("features/index/common/l_cluster/drives/00_drives.txt")
         val psiFile = myFixture.file
 
         // Act
         val fileData = FileBasedIndex.getInstance().getFileData(ChronicleIndexKeys.Definition, psiFile.virtualFile, project)
 
-        // Assert: ion_thruster 匹配 sublight_drive（排除过滤）
+        // Assert: sublight_thruster 匹配 sublight_drive（排除过滤）
         val sublightInfos = fileData[ChronicleIndexUtil.createTypeKey("sublight_drive")].orEmpty()
         Assert.assertEquals(1, sublightInfos.size)
-        Assert.assertEquals("ion_thruster", sublightInfos.single().name)
+        Assert.assertEquals("sublight_thruster", sublightInfos.single().name)
     }
 
     @Test
     fun test_TypeKeyFilter_AllDefinitionsPresent() {
         // Arrange
-        configureMarkedFile("features/index/common/drives/00_drives.txt")
+        configureMarkedFile("features/index/common/l_cluster/drives/00_drives.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -276,37 +276,37 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_StartsWith() {
         // Arrange
-        configureMarkedFile("features/index/common/districts/00_districts.txt")
+        configureMarkedFile("features/index/common/l_cluster/districts/00_districts.txt")
         val psiFile = myFixture.file
 
         // Act
         val fileData = FileBasedIndex.getInstance().getFileData(ChronicleIndexKeys.Definition, psiFile.virtualFile, project)
 
-        // Assert: 3 个 district 定义
+        // Assert: 3 个 l_cluster_district 定义
         val allInfos = fileData[ChronicleIndexUtil.createAllKey()].orEmpty()
         Assert.assertEquals(3, allInfos.size)
-        Assert.assertTrue(allInfos.all { it.type == "district" })
+        Assert.assertTrue(allInfos.all { it.type == "l_cluster_district" })
 
         // name 应去除 "d_" 前缀
-        val expectedNames = setOf("city", "mining", "generator")
+        val expectedNames = setOf("nanite_foundry", "research_ring", "habitation")
         Assert.assertEquals(expectedNames, allInfos.map { it.name }.toSet())
 
         // typeKey 保留完整前缀
-        val expectedTypeKeys = setOf("d_city", "d_mining", "d_generator")
+        val expectedTypeKeys = setOf("d_nanite_foundry", "d_research_ring", "d_habitation")
         Assert.assertEquals(expectedTypeKeys, allInfos.map { it.typeKey }.toSet())
 
         // name key 基于去除前缀后的名称
-        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("city")])
-        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameTypeKey("city", "district")])
+        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("nanite_foundry")])
+        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameTypeKey("nanite_foundry", "l_cluster_district")])
         // 完整 typeKey 不应作为 name key
-        Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("d_city")])
+        Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("d_nanite_foundry")])
     }
 
     @Test
     fun test_StartsWith_PrefixMismatch() {
         // Arrange: districts 路径但包含不以 "d_" 开头的属性键
         // 由于 starts_with 要求 typeKey 匹配该前缀，不匹配前缀的属性不应被索引
-        configureMarkedFile("features/index/common/districts/00_districts.txt")
+        configureMarkedFile("features/index/common/l_cluster/districts/00_districts.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -324,7 +324,7 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_TypeKeyRegex() {
         // Arrange
-        configureMarkedFile("features/index/common/fleets/00_fleets.txt")
+        configureMarkedFile("features/index/common/l_cluster/fleets/00_fleets.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -334,10 +334,10 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
         val allInfos = fileData[ChronicleIndexUtil.createAllKey()].orEmpty()
         Assert.assertEquals(2, allInfos.size)
         Assert.assertTrue(allInfos.all { it.type == "fleet_template" })
-        Assert.assertEquals(setOf("fleet_assault", "fleet_patrol"), allInfos.map { it.name }.toSet())
+        Assert.assertEquals(setOf("fleet_tempest", "fleet_patrol"), allInfos.map { it.name }.toSet())
 
-        // solo_corvette 不匹配正则，不应被索引
-        Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("solo_corvette")])
+        // solo_scout 不匹配正则，不应被索引
+        Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("solo_scout")])
     }
 
     // endregion
@@ -347,7 +347,7 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_SkipRootKey_Alternatives() {
         // Arrange
-        configureMarkedFile("features/index/common/garrisons/00_garrisons.txt")
+        configureMarkedFile("features/index/common/l_cluster/garrisons/00_garrisons.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -356,9 +356,9 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
         // Assert: 跳过 ground_forces 和 naval_forces 两个根键，索引其下所有子定义
         val allInfos = fileData[ChronicleIndexUtil.createAllKey()].orEmpty()
         Assert.assertEquals(3, allInfos.size)
-        Assert.assertTrue(allInfos.all { it.type == "garrison" })
+        Assert.assertTrue(allInfos.all { it.type == "l_cluster_garrison" })
 
-        val expectedNames = setOf("militia", "elite_guard", "coastal_battery")
+        val expectedNames = setOf("drone_swarm", "elite_construct", "egress_battery")
         Assert.assertEquals(expectedNames, allInfos.map { it.name }.toSet())
 
         // 根键本身不应被索引
@@ -373,7 +373,7 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_NameFieldDash() {
         // Arrange
-        configureMarkedFile("features/index/common/anomalies/00_anomalies.txt")
+        configureMarkedFile("features/index/common/l_cluster/anomalies/00_anomalies.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -382,9 +382,9 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
         // Assert: 名称取自属性值（而非属性键）
         val allInfos = fileData[ChronicleIndexUtil.createAllKey()].orEmpty()
         Assert.assertEquals(3, allInfos.size)
-        Assert.assertTrue(allInfos.all { it.type == "anomaly" })
+        Assert.assertTrue(allInfos.all { it.type == "l_cluster_anomaly" })
 
-        val expectedNames = setOf("alien_signal", "debris_field", "ancient_ruin")
+        val expectedNames = setOf("nanite_signal", "abandoned_gateway", "empty_plain")
         Assert.assertEquals(expectedNames, allInfos.map { it.name }.toSet())
 
         // typeKey 仍是属性键
@@ -392,8 +392,8 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
         Assert.assertEquals(expectedTypeKeys, allInfos.map { it.typeKey }.toSet())
 
         // name key 基于属性值
-        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("alien_signal")])
-        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameTypeKey("debris_field", "anomaly")])
+        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("nanite_signal")])
+        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameTypeKey("abandoned_gateway", "l_cluster_anomaly")])
         // 属性键不应作为 name key
         Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("anomaly_1")])
     }
@@ -405,8 +405,8 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_CrossFileAggregation_ByType() {
         // Arrange: 多个文件的同类型定义
-        configureMarkedFile("features/index/common/planet_classes/ocean_world.txt")
-        configureMarkedFile("features/index/common/planet_classes/desert_world.txt")
+        configureMarkedFile("features/index/common/l_cluster/worlds/nanite_world.txt")
+        configureMarkedFile("features/index/common/l_cluster/worlds/barren_plain.txt")
 
         // Act
         val scope = GlobalSearchScope.projectScope(project)
@@ -414,43 +414,43 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
         val allInfos = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.Definition, allKey, scope).flatten()
 
         // Assert: 跨文件聚合
-        val planetInfos = allInfos.filter { it.type == "planet_class" }
-        Assert.assertEquals(2, planetInfos.size)
-        Assert.assertEquals(setOf("ocean_world", "desert_world"), planetInfos.map { it.name }.toSet())
+        val worldInfos = allInfos.filter { it.type == "l_cluster_world" }
+        Assert.assertEquals(2, worldInfos.size)
+        Assert.assertEquals(setOf("nanite_world", "barren_plain"), worldInfos.map { it.name }.toSet())
     }
 
     @Test
     fun test_CrossFileAggregation_ByName() {
         // Arrange: 跨文件按 name key 聚合
-        configureMarkedFile("features/index/common/starships/00_starships.txt")
-        configureMarkedFile("features/index/common/drives/00_drives.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/00_vessels.txt")
+        configureMarkedFile("features/index/common/l_cluster/drives/00_drives.txt")
 
         // Act
         val scope = GlobalSearchScope.projectScope(project)
-        val nameKey = ChronicleIndexUtil.createNameKey("explorer")
+        val nameKey = ChronicleIndexUtil.createNameKey("nanite_scout")
         val infos = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.Definition, nameKey, scope).flatten()
 
-        // Assert: 仅有 starship 类型的 explorer
+        // Assert: 仅有 l_cluster_vessel 类型的 nanite_scout
         Assert.assertEquals(1, infos.size)
-        Assert.assertEquals("explorer", infos.single().name)
-        Assert.assertEquals("starship", infos.single().type)
+        Assert.assertEquals("nanite_scout", infos.single().name)
+        Assert.assertEquals("l_cluster_vessel", infos.single().type)
     }
 
     @Test
     fun test_CrossFileAggregation_MultipleTypes() {
         // Arrange: 加载不同类型的多个文件
-        configureMarkedFile("features/index/common/starships/00_starships.txt")
-        configureMarkedFile("features/index/common/districts/00_districts.txt")
-        configureMarkedFile("features/index/common/anomalies/00_anomalies.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/00_vessels.txt")
+        configureMarkedFile("features/index/common/l_cluster/districts/00_districts.txt")
+        configureMarkedFile("features/index/common/l_cluster/anomalies/00_anomalies.txt")
 
         // Act
         val scope = GlobalSearchScope.projectScope(project)
         val allKey = ChronicleIndexUtil.createAllKey()
         val allInfos = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.Definition, allKey, scope).flatten()
 
-        // Assert: 3 starship + 3 district + 3 anomaly = 9
+        // Assert: 3 l_cluster_vessel + 3 l_cluster_district + 3 l_cluster_anomaly = 9
         Assert.assertEquals(9, allInfos.size)
-        Assert.assertEquals(setOf("starship", "district", "anomaly"), allInfos.map { it.type }.toSet())
+        Assert.assertEquals(setOf("l_cluster_vessel", "l_cluster_district", "l_cluster_anomaly"), allInfos.map { it.type }.toSet())
     }
 
     // endregion
@@ -460,7 +460,7 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_EmptyFile() {
         // Arrange: 文件仅含注释，无任何属性
-        configureMarkedFile("features/index/common/starships/02_empty.txt")
+        configureMarkedFile("features/index/common/empty_tome/glyphs/03_blank_page.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -473,7 +473,7 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_NoMatchedType() {
         // Arrange: 路径无匹配的类型规则
-        configureMarkedFile("features/index/common/no_rule/01_inject.txt")
+        configureMarkedFile("features/index/common/empty_tome/unindexed_pages/01_inject.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -486,7 +486,7 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_TypePerFile_ElementOffset() {
         // Arrange: 文件级定义的 elementOffset 应为 0
-        configureMarkedFile("features/index/common/planet_classes/ocean_world.txt")
+        configureMarkedFile("features/index/common/l_cluster/worlds/nanite_world.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -501,23 +501,23 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_NameTypeKey_CrossTypeIsolation() {
         // Arrange: 加载不同类型的文件，验证 nameTypeKey 的类型隔离性
-        configureMarkedFile("features/index/common/starships/00_starships.txt")
-        configureMarkedFile("features/index/common/drives/00_drives.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/00_vessels.txt")
+        configureMarkedFile("features/index/common/l_cluster/drives/00_drives.txt")
 
         // Act
         val scope = GlobalSearchScope.projectScope(project)
 
         // Assert: nameTypeKey 正确隔离不同类型
-        val explorerStarship = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.Definition, ChronicleIndexUtil.createNameTypeKey("explorer", "starship"), scope).flatten()
-        Assert.assertEquals(1, explorerStarship.size)
+        val scoutVessel = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.Definition, ChronicleIndexUtil.createNameTypeKey("nanite_scout", "l_cluster_vessel"), scope).flatten()
+        Assert.assertEquals(1, scoutVessel.size)
 
-        // explorer 不属于 ftl_drive 类型
-        val explorerFtl = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.Definition, ChronicleIndexUtil.createNameTypeKey("explorer", "ftl_drive"), scope).flatten()
-        Assert.assertTrue(explorerFtl.isEmpty())
+        // nanite_scout 不属于 ftl_drive 类型
+        val scoutFtl = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.Definition, ChronicleIndexUtil.createNameTypeKey("nanite_scout", "ftl_drive"), scope).flatten()
+        Assert.assertTrue(scoutFtl.isEmpty())
 
-        // warp_drive 属于 ftl_drive 但不属于 starship
-        val warpStarship = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.Definition, ChronicleIndexUtil.createNameTypeKey("warp_drive", "starship"), scope).flatten()
-        Assert.assertTrue(warpStarship.isEmpty())
+        // l_gate_drive 属于 ftl_drive 但不属于 l_cluster_vessel
+        val gateVessel = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.Definition, ChronicleIndexUtil.createNameTypeKey("l_gate_drive", "l_cluster_vessel"), scope).flatten()
+        Assert.assertTrue(gateVessel.isEmpty())
     }
 
     // endregion
@@ -527,7 +527,7 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_DefinitionInjection_ReplaceOrCreate() {
         // Arrange: REPLACE_OR_CREATE 模式的定义注入应被索引为定义
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -539,33 +539,33 @@ class ParadoxDefinitionIndexTest : BasePlatformTestCase(), ChronicleTestScope {
         Assert.assertEquals(1, injectionInfos.size)
 
         val injectionInfo = injectionInfos.single()
-        Assert.assertEquals("tome_of_new", injectionInfo.name)
-        Assert.assertEquals("arcane_tome", injectionInfo.type)
-        Assert.assertEquals("tome_of_new", injectionInfo.typeKey)
+        Assert.assertEquals("dessanu_courier", injectionInfo.name)
+        Assert.assertEquals("l_cluster_vessel", injectionInfo.type)
+        Assert.assertEquals("dessanu_courier", injectionInfo.typeKey)
         Assert.assertEquals(ParadoxDefinitionSource.Injection, injectionInfo.source)
         Assert.assertEquals(gameType, injectionInfo.gameType)
 
         // Assert: name key 和 type key 存在
-        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("tome_of_new")])
-        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameTypeKey("tome_of_new", "arcane_tome")])
+        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameKey("dessanu_courier")])
+        Assert.assertNotNull(fileData[ChronicleIndexUtil.createNameTypeKey("dessanu_courier", "l_cluster_vessel")])
     }
 
     @Test
     fun test_DefinitionInjection_NonDefinitionModes_NotIndexed() {
         // Arrange: INJECT/REPLACE/TRY_INJECT 等非 create_mode 不应被索引为定义
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
         val psiFile = myFixture.file
 
         // Act
         val fileData = FileBasedIndex.getInstance().getFileData(ChronicleIndexKeys.Definition, psiFile.virtualFile, project)
 
-        // Assert: INJECT:tome_of_flames 不应被索引
-        val tomeOfFlamesInfos = fileData[ChronicleIndexUtil.createNameKey("tome_of_flames")].orEmpty()
-        Assert.assertTrue("INJECT mode should not be indexed as definition", tomeOfFlamesInfos.isEmpty())
+        // Assert: INJECT:nanite_scout 不应被索引
+        val scoutInfos = fileData[ChronicleIndexUtil.createNameKey("nanite_scout")].orEmpty()
+        Assert.assertTrue("INJECT mode should not be indexed as definition", scoutInfos.isEmpty())
 
-        // Assert: REPLACE:tome_of_ice 不应被索引
-        val tomeOfIceInfos = fileData[ChronicleIndexUtil.createNameKey("tome_of_ice")].orEmpty()
-        Assert.assertTrue("REPLACE mode should not be indexed as definition", tomeOfIceInfos.isEmpty())
+        // Assert: REPLACE:gray_mothership 不应被索引
+        val mothershipInfos = fileData[ChronicleIndexUtil.createNameKey("gray_mothership")].orEmpty()
+        Assert.assertTrue("REPLACE mode should not be indexed as definition", mothershipInfos.isEmpty())
 
         // Assert: TRY_INJECT:shared_name 不应被索引
         val sharedNameInfos = fileData[ChronicleIndexUtil.createNameKey("shared_name")].orEmpty()

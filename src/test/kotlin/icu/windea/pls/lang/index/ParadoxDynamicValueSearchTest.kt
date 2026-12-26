@@ -70,8 +70,16 @@ class ParadoxDynamicValueSearchTest : BasePlatformTestCase(), ChronicleTestScope
             "elemental_art",
             "spirit_art",
             "advanced",
+            "high_tier",
             "thematic",
             "narrative",
+            "guide",
+            "chronicle",
+            "sci_fi",
+            "glyph",
+            "trade",
+            "science",
+            "encyclopedia",
         )
         Assert.assertEquals(expected, names)
     }
@@ -105,14 +113,20 @@ class ParadoxDynamicValueSearchTest : BasePlatformTestCase(), ChronicleTestScope
         val expected = setOf(
             "elemental_art",
             "spirit_art",
+            "attribute_wind",
             "attribute_slash",
             "attribute_thrust",
             "attribute_strike",
             "attribute_fire",
+            "attribute_ice",
             "attribute_light",
             "type_attack",
+            "type_control",
             "type_heal",
             "type_protection",
+            "type_support",
+            "type_utility",
+            "type_summon",
         )
         Assert.assertEquals(expected, names)
     }
@@ -145,11 +159,24 @@ class ParadoxDynamicValueSearchTest : BasePlatformTestCase(), ChronicleTestScope
 
         val expected = setOf(
             "common",
-            "level_a",
-            "attack",
+            "rare",
+            "utility",
             "protection",
+            "recovery",
+            "level_e",
+            "level_d",
+            "level_a",
+            "origin",
+            "stasis",
+            "motion",
+            "practice",
+            "truth",
+            "summon",
+            "attack",
+            "support",
             "in_battle",
             "of_serenity",
+            "traversal",
         )
         Assert.assertEquals(expected, names)
     }

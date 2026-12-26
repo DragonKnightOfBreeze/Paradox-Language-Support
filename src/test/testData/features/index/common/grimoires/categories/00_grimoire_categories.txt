@@ -1,0 +1,10 @@
+# 法术
+elemental_art
+# 灵术
+spirit_art
+# 叙事
+narrative
+# 指南
+guide
+# 百科
+encyclopedia

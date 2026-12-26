@@ -44,22 +44,22 @@ class ParadoxDefinitionInjectionSearchTest : BasePlatformTestCase(), ChronicleTe
         // Arrange: 加载所有注入文件
         configureMarkedFile("features/index/common/ai_strategies/00_default.txt")
         configureMarkedFile("features/index/common/ai_strategies/01_inject.txt")
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
-        configureMarkedFile("features/index/common/academy_spells/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
+        configureMarkedFile("features/index/common/empty_tome/glyphs/01_inject.txt")
 
         // Act
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
         val results = ParadoxDefinitionInjectionSearch.search(null, null, null, selector).findAll()
 
-        // Assert: ai_strategy(1) + arcane_tome(4) + academy_spell(2) = 7
+        // Assert: ai_strategy(1) + l_cluster_vessel(4) + glyph_seal(2) = 7
         Assert.assertEquals(7, results.size)
         Assert.assertTrue(results.any { it.target == "ai_strategy_default" && it.type == "ai_strategy" && it.mode == "INJECT" })
-        Assert.assertTrue(results.any { it.target == "tome_of_flames" && it.type == "arcane_tome" && it.mode == "INJECT" })
-        Assert.assertTrue(results.any { it.target == "tome_of_ice" && it.type == "arcane_tome" && it.mode == "REPLACE" })
-        Assert.assertTrue(results.any { it.target == "tome_of_new" && it.type == "arcane_tome" && it.mode == "REPLACE_OR_CREATE" })
-        Assert.assertTrue(results.any { it.target == "shared_name" && it.type == "arcane_tome" && it.mode == "TRY_INJECT" })
-        Assert.assertTrue(results.any { it.target == "shared_name" && it.type == "academy_spell" && it.mode == "INJECT" })
-        Assert.assertTrue(results.any { it.target == "spell_of_mists" && it.type == "academy_spell" && it.mode == "INJECT" })
+        Assert.assertTrue(results.any { it.target == "nanite_scout" && it.type == "l_cluster_vessel" && it.mode == "INJECT" })
+        Assert.assertTrue(results.any { it.target == "gray_mothership" && it.type == "l_cluster_vessel" && it.mode == "REPLACE" })
+        Assert.assertTrue(results.any { it.target == "dessanu_courier" && it.type == "l_cluster_vessel" && it.mode == "REPLACE_OR_CREATE" })
+        Assert.assertTrue(results.any { it.target == "shared_name" && it.type == "l_cluster_vessel" && it.mode == "TRY_INJECT" })
+        Assert.assertTrue(results.any { it.target == "shared_name" && it.type == "glyph_seal" && it.mode == "INJECT" })
+        Assert.assertTrue(results.any { it.target == "confiscate" && it.type == "glyph_seal" && it.mode == "INJECT" })
     }
 
     // endregion
@@ -69,25 +69,25 @@ class ParadoxDefinitionInjectionSearchTest : BasePlatformTestCase(), ChronicleTe
     @Test
     fun test_ByTarget() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
 
         // Act
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val result = ParadoxDefinitionInjectionSearch.search(null, "tome_of_flames", null, selector).findFirst()
+        val result = ParadoxDefinitionInjectionSearch.search(null, "nanite_scout", null, selector).findFirst()
 
         // Assert
         Assert.assertNotNull(result)
         result!!
-        Assert.assertEquals("tome_of_flames", result.target)
-        Assert.assertEquals("arcane_tome", result.type)
+        Assert.assertEquals("nanite_scout", result.target)
+        Assert.assertEquals("l_cluster_vessel", result.type)
         Assert.assertEquals("INJECT", result.mode)
     }
 
     @Test
     fun test_ByTarget_AcrossTypes() {
         // Arrange: 同一 target 出现在不同类型中
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
-        configureMarkedFile("features/index/common/academy_spells/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
+        configureMarkedFile("features/index/common/empty_tome/glyphs/01_inject.txt")
 
         // Act
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -95,13 +95,13 @@ class ParadoxDefinitionInjectionSearchTest : BasePlatformTestCase(), ChronicleTe
 
         // Assert: 两种类型均包含
         Assert.assertEquals(2, results.size)
-        Assert.assertEquals(setOf("arcane_tome", "academy_spell"), results.map { it.type }.toSet())
+        Assert.assertEquals(setOf("l_cluster_vessel", "glyph_seal"), results.map { it.type }.toSet())
     }
 
     @Test
     fun test_ByTarget_NotFound() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
 
         // Act: 搜索不存在的 target
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
@@ -118,17 +118,17 @@ class ParadoxDefinitionInjectionSearchTest : BasePlatformTestCase(), ChronicleTe
     @Test
     fun test_ByType() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
 
         // Act
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val results = ParadoxDefinitionInjectionSearch.search(null, null, "arcane_tome", selector).findAll()
+        val results = ParadoxDefinitionInjectionSearch.search(null, null, "l_cluster_vessel", selector).findAll()
 
         // Assert
         Assert.assertEquals(4, results.size)
-        Assert.assertTrue(results.all { it.type == "arcane_tome" })
+        Assert.assertTrue(results.all { it.type == "l_cluster_vessel" })
         Assert.assertEquals(
-            setOf("tome_of_flames", "tome_of_ice", "tome_of_new", "shared_name"),
+            setOf("nanite_scout", "gray_mothership", "dessanu_courier", "shared_name"),
             results.map { it.target }.toSet()
         )
     }
@@ -140,28 +140,28 @@ class ParadoxDefinitionInjectionSearchTest : BasePlatformTestCase(), ChronicleTe
     @Test
     fun test_ByTargetAndType() {
         // Arrange
-        configureMarkedFile("features/index/common/academy_spells/01_inject.txt")
+        configureMarkedFile("features/index/common/empty_tome/glyphs/01_inject.txt")
 
         // Act
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val result = ParadoxDefinitionInjectionSearch.search(null, "shared_name", "academy_spell", selector).findFirst()
+        val result = ParadoxDefinitionInjectionSearch.search(null, "shared_name", "glyph_seal", selector).findFirst()
 
         // Assert
         Assert.assertNotNull(result)
         result!!
         Assert.assertEquals("shared_name", result.target)
-        Assert.assertEquals("academy_spell", result.type)
+        Assert.assertEquals("glyph_seal", result.type)
         Assert.assertEquals("INJECT", result.mode)
     }
 
     @Test
     fun test_ByTargetAndType_Mismatch() {
         // Arrange: target 存在但类型不匹配
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
 
         // Act
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val result = ParadoxDefinitionInjectionSearch.search(null, "tome_of_flames", "academy_spell", selector).findFirst()
+        val result = ParadoxDefinitionInjectionSearch.search(null, "nanite_scout", "glyph_seal", selector).findFirst()
 
         // Assert
         Assert.assertNull(result)
@@ -174,11 +174,11 @@ class ParadoxDefinitionInjectionSearchTest : BasePlatformTestCase(), ChronicleTe
     @Test
     fun test_ByMode_CaseInsensitive() {
         // Arrange: mode 参数大小写不敏感
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
 
         // Act
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val result = ParadoxDefinitionInjectionSearch.search("replace", "tome_of_ice", "arcane_tome", selector).findFirst()
+        val result = ParadoxDefinitionInjectionSearch.search("replace", "gray_mothership", "l_cluster_vessel", selector).findFirst()
 
         // Assert
         Assert.assertNotNull(result)
@@ -188,15 +188,15 @@ class ParadoxDefinitionInjectionSearchTest : BasePlatformTestCase(), ChronicleTe
     @Test
     fun test_ByMode_FilterResults() {
         // Arrange: 同一类型中不同 mode 的结果应被过滤
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
 
         // Act: 仅搜索 INJECT 模式
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val results = ParadoxDefinitionInjectionSearch.search("INJECT", null, "arcane_tome", selector).findAll()
+        val results = ParadoxDefinitionInjectionSearch.search("INJECT", null, "l_cluster_vessel", selector).findAll()
 
-        // Assert: 仅返回 INJECT 模式的结果（tome_of_flames），排除 REPLACE 和 TRY_INJECT
+        // Assert: 仅返回 INJECT 模式的结果（nanite_scout），排除 REPLACE 和 TRY_INJECT
         Assert.assertEquals(1, results.size)
-        Assert.assertEquals("tome_of_flames", results.single().target)
+        Assert.assertEquals("nanite_scout", results.single().target)
         Assert.assertEquals("INJECT", results.single().mode)
     }
 
@@ -207,29 +207,29 @@ class ParadoxDefinitionInjectionSearchTest : BasePlatformTestCase(), ChronicleTe
     @Test
     fun test_SearchElement() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
 
         // Act
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val elements = ParadoxDefinitionInjectionSearch.searchElement(null, "tome_of_flames", "arcane_tome", selector).findAll()
+        val elements = ParadoxDefinitionInjectionSearch.searchElement(null, "nanite_scout", "l_cluster_vessel", selector).findAll()
 
         // Assert: PSI 属性名包含 mode 前缀
         Assert.assertEquals(1, elements.size)
-        Assert.assertEquals("INJECT:tome_of_flames", elements.single().name)
+        Assert.assertEquals("INJECT:nanite_scout", elements.single().name)
     }
 
     @Test
     fun test_SearchElement_Replace() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
 
         // Act: 搜索 REPLACE 模式的元素
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
-        val elements = ParadoxDefinitionInjectionSearch.searchElement("REPLACE", "tome_of_ice", "arcane_tome", selector).findAll()
+        val elements = ParadoxDefinitionInjectionSearch.searchElement("REPLACE", "gray_mothership", "l_cluster_vessel", selector).findAll()
 
         // Assert
         Assert.assertEquals(1, elements.size)
-        Assert.assertEquals("REPLACE:tome_of_ice", elements.single().name)
+        Assert.assertEquals("REPLACE:gray_mothership", elements.single().name)
     }
 
     // endregion
@@ -239,37 +239,37 @@ class ParadoxDefinitionInjectionSearchTest : BasePlatformTestCase(), ChronicleTe
     @Test
     fun test_WithFileScope() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
-        val arcaneFile = myFixture.file.virtualFile
-        configureMarkedFile("features/index/common/academy_spells/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
+        val vesselsFile = myFixture.file.virtualFile
+        configureMarkedFile("features/index/common/empty_tome/glyphs/01_inject.txt")
 
-        // Act: 仅搜索 arcane_tomes 文件
-        val searchScope = GlobalSearchScope.fileScope(project, arcaneFile)
+        // Act: 仅搜索 vessels 文件
+        val searchScope = GlobalSearchScope.fileScope(project, vesselsFile)
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(searchScope)
         val results = ParadoxDefinitionInjectionSearch.search(null, "shared_name", null, selector).findAll()
 
-        // Assert: 仅包含 arcane_tome 类型的结果
+        // Assert: 仅包含 l_cluster_vessel 类型的结果
         Assert.assertEquals(1, results.size)
-        Assert.assertEquals("arcane_tome", results.single().type)
+        Assert.assertEquals("l_cluster_vessel", results.single().type)
     }
 
     @Test
     fun test_WithFileScope_MultiFile() {
         // Arrange
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
-        val arcaneFile = myFixture.file.virtualFile
-        configureMarkedFile("features/index/common/academy_spells/01_inject.txt")
-        val spellsFile = myFixture.file.virtualFile
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
+        val vesselsFile = myFixture.file.virtualFile
+        configureMarkedFile("features/index/common/empty_tome/glyphs/01_inject.txt")
+        val glyphsFile = myFixture.file.virtualFile
         configureMarkedFile("features/index/common/ai_strategies/01_inject.txt")
 
-        // Act: 仅搜索 arcane_tomes + academy_spells 两个文件
-        val searchScope = GlobalSearchScope.filesScope(project, listOf(arcaneFile, spellsFile))
+        // Act: 仅搜索 vessels + glyphs 两个文件
+        val searchScope = GlobalSearchScope.filesScope(project, listOf(vesselsFile, glyphsFile))
         val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file).withSearchScope(searchScope)
         val results = ParadoxDefinitionInjectionSearch.search(null, null, null, selector).findAll()
 
-        // Assert: arcane_tome(4) + academy_spell(2) = 5（排除 ai_strategy）
+        // Assert: l_cluster_vessel(4) + glyph_seal(2) = 6（排除 ai_strategy）
         Assert.assertEquals(6, results.size)
-        Assert.assertEquals(setOf("arcane_tome", "academy_spell"), results.map { it.type }.toSet())
+        Assert.assertEquals(setOf("l_cluster_vessel", "glyph_seal"), results.map { it.type }.toSet())
     }
 
     // endregion

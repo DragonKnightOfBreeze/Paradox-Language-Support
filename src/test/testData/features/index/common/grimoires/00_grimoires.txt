@@ -1,33 +1,151 @@
 # 微风之书
 grimoire = {
     name = book_of_breeze
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
     tag = elemental_art
     tag = advanced
     tag = thematic
+    magic = wind_blade
+    magic = wind_slash
+    magic = tornado
+    magic = light_breeze
+    magic = guarding_wind
+    magic = healing_wind
 }
 
 # 爆裂之书
 grimoire = {
     name = book_of_explosion
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
     tag = elemental_art
     tag = advanced
     tag = thematic
+    magic = flame
+    magic = fireball
+    magic = flame_pillar
+    magic = wildfire_tempest
+    magic = explosion
+    magic = salamander
+}
+
+# 变化的大地
+grimoire = {
+    name = the_changing_earth
+    is_elemental_art = yes
+    is_spirit_art = yes
+    system = natural_science
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = elemental_art
+    tag = spirit_art
+    tag = high_tier
+    tag = narrative
+    magic = ancient_dragon_flame
+    magic = stasis_winter
+    magic = wildfire_prairie
+    magic = matter_reformation
+    magic = edge_of_reality
+    magic = summon_sylphs_blessing
 }
 
 # 波纹之书
 grimoire = {
     name = book_of_ripples
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
     tag = spirit_art
     tag = advanced
     tag = thematic
     tag = narrative
+    magic = light_mote
+    magic = shining_spear
+    magic = rain_of_light
+    magic = mind_flame
+    magic = healing
+    magic = purify
+    magic = blessing
 }
 
 # 帷幕之书
 grimoire = {
     name = book_of_the_curtain
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
     tag = spirit_art
     tag = advanced
     tag = thematic
     tag = narrative
+    magic = moonlight
+    magic = night_grasp
+    magic = starfall
+    magic = veil_of_night
+    magic = healing
+    magic = purify
+    magic = warding
+}
+
+# 幻想指南书
+grimoire = {
+    name = fantasy_guide_book
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = high_tier
+    tag = guide
+    magic = teleport
+    magic = feather_fall
+    magic = winged_flight
+    magic = synesthesia
+    magic = mind_reading
+    magic = summon_lunar_blade
+}
+
+# 龙骑士的颂歌
+grimoire = {
+    name = ode_of_the_dragon_knight
+    tag = chronicle
+}
+
+# L星团往事
+grimoire = {
+    name = tales_of_the_l_cluster
+    tag = sci_fi
+    tag = narrative
+}
+
+# 黄昏的圣痕 / 空白之书
+grimoire = {
+    name = an_empty_tome
+    tag = glyph
+    tag = narrative
+}
+
+# 行商遇上贤狼
+grimoire = {
+    name = merchant_and_wise_wolf
+    tag = trade
+    tag = narrative
+}
+
+# 世界已解之谜
+grimoire = {
+    name = solved_mysteries_of_the_world
+    tag = science
+    tag = encyclopedia
+}
+
+# 极简时间史
+grimoire = {
+    name = briefest_history_of_time
 }

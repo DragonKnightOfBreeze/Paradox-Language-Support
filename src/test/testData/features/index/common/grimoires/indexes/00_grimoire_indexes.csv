@@ -1,33 +1,73 @@
 id;book;magic;tag
 
-# 百科全书
+# 微风之书
 
 # 风刃
-ew1;wind_blade;book_of_breeze;common
+ew1;book_of_breeze;wind_blade;common
 # 风切
-ew2;wind_slash;book_of_breeze;common
+ew2;book_of_breeze;wind_slash;common
 # 龙卷
-# ew3;tornado;book_of_breeze;rare
+ew3;book_of_breeze;tornado;rare
+# 轻盈之风
+ew4;book_of_breeze;light_breeze;utility
+# 守护之风
+ew5;book_of_breeze;guarding_wind;protection
+# 疗愈之风
+ew6;book_of_breeze;healing_wind;recovery
+# 缺页条目
+# ew7;book_of_breeze;storm_eye;draft
 
 # 爆裂之书
 
 # 火炎
-# ee1;flame;book_of_explosion;level_e
+ee1;book_of_explosion;flame;level_e
 # 火球
-# ee2;fireball;book_of_explosion;level_d
+ee2;book_of_explosion;fireball;level_d
 # 爆裂魔法
-ee5;explosion;book_of_explosion;level_a
+ee5;book_of_explosion;explosion;level_a
+# 火蛇魔法
+ee6;book_of_explosion;salamander;level_a
+
+# 变化的大地
+
+# 上古龙炎
+ce1;the_changing_earth;ancient_dragon_flame;origin
+# 静滞凛冬
+ce2;the_changing_earth;stasis_winter;stasis
+# 烈火燎原
+ce3;the_changing_earth;wildfire_prairie;motion
+# 物质改造
+ce4;the_changing_earth;matter_reformation;practice
+# 现实锋刃
+ce5;the_changing_earth;edge_of_reality;truth
+# 召唤「风之祝福」
+ce6;the_changing_earth;summon_sylphs_blessing;summon
 
 # 波纹之书
 
 # 光枪
-sr2;shining_spear;book_of_ripples;attack
+sr2;book_of_ripples;shining_spear;attack
 # 治愈术
-sr5;healing;book_of_ripples;protection
+sr5;book_of_ripples;healing;protection
+# 净化术
+sr6;book_of_ripples;purify;support
 
 # 帷幕之书
 
 # 星降
-sc3;starfall;book_of_the_curtain;in_battle
+sc3;book_of_the_curtain;starfall;in_battle
 # 治愈术
-sc5;healing;book_of_the_curtain;of_serenity
+sc5;book_of_the_curtain;healing;of_serenity
+# 净化术
+sc6;book_of_the_curtain;purify;of_serenity
+
+# 幻想指南书
+
+# 传送术
+fg1;fantasy_guide_book;teleport;traversal
+# 召唤「月之剑」
+fg6;fantasy_guide_book;summon_lunar_blade;summon
+
+# 空白之书（缺页与错引示例）
+# et0;an_empty_tome;missing_page;blank
+# et1;missing_book;wind_blade;invalid

@@ -35,7 +35,7 @@ class ParadoxLocalisationSearchTest : BasePlatformTestCase(), ChronicleTestScope
 
     @Test
     fun testNormalLocalisation_byName() {
-        configureMarkedFile("features/index/localisation/ui/ui_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
 
         val selector = ParadoxLocalisationSearch.selector(project, myFixture.file)
         val results = mutableListOf<String>()
@@ -48,7 +48,7 @@ class ParadoxLocalisationSearchTest : BasePlatformTestCase(), ChronicleTestScope
 
     @Test
     fun testNormalLocalisation_notFound() {
-        configureMarkedFile("features/index/localisation/ui/ui_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
 
         val selector = ParadoxLocalisationSearch.selector(project, myFixture.file)
         val results = mutableListOf<String>()
@@ -65,20 +65,20 @@ class ParadoxLocalisationSearchTest : BasePlatformTestCase(), ChronicleTestScope
 
     @Test
     fun testSyncedLocalisation_byName() {
-        configureMarkedFile("features/index/localisation_synced/ui/ui_l_english.test.yml")
+        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_ledger_l_english.test.yml")
 
         val selector = ParadoxLocalisationSearch.selector(project, myFixture.file)
         val results = mutableListOf<String>()
-        ParadoxLocalisationSearch.searchSynced("SYNC_TITLE", selector).process { p ->
+        ParadoxLocalisationSearch.searchSynced("SYNC_LEDGER_TITLE", selector).process { p ->
             results += p.name
             true
         }
-        Assert.assertEquals(listOf("SYNC_TITLE"), results)
+        Assert.assertEquals(listOf("SYNC_LEDGER_TITLE"), results)
     }
 
     @Test
     fun testSyncedLocalisation_notFound() {
-        configureMarkedFile("features/index/localisation_synced/ui/ui_l_english.test.yml")
+        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_ledger_l_english.test.yml")
 
         val selector = ParadoxLocalisationSearch.selector(project, myFixture.file)
         val results = mutableListOf<String>()

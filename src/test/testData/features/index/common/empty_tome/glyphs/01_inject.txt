@@ -1,0 +1,8 @@
+INJECT:shared_name = {
+    power = 100
+}
+
+# 夺印
+INJECT:confiscate = {
+    power = 10
+}

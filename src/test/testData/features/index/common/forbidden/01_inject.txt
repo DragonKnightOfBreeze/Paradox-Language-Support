@@ -1,3 +1,0 @@
-INJECT:forbidden_name = {
-    foo = bar
-}

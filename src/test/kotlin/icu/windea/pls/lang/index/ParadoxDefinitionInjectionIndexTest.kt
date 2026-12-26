@@ -64,21 +64,21 @@ class ParadoxDefinitionInjectionIndexTest : BasePlatformTestCase(), ChronicleTes
 
     @Test
     fun test_MultipleModes() {
-        // Arrange: 同一文件中 INJECT / REPLACE / TRY_INJECT 三种模式
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        // Arrange: 同一文件中 INJECT / REPLACE / TRY_INJECT / REPLACE_OR_CREATE 模式
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
         val psiFile = myFixture.file
 
         val properties = PsiTreeUtil.findChildrenOfType(psiFile, ParadoxScriptProperty::class.java)
-        val injectFlames = properties.single { it.name == "INJECT:tome_of_flames" }
-        val replaceIce = properties.single { it.name == "REPLACE:tome_of_ice" }
-        val new = properties.single { it.name == "REPLACE_OR_CREATE:tome_of_new" }
+        val injectScout = properties.single { it.name == "INJECT:nanite_scout" }
+        val replaceMothership = properties.single { it.name == "REPLACE:gray_mothership" }
+        val newCourier = properties.single { it.name == "REPLACE_OR_CREATE:dessanu_courier" }
         val tryInjectShared = properties.single { it.name == "TRY_INJECT:shared_name" }
 
         val expectedInfos = listOf(
-            ParadoxDefinitionInjectionIndexInfo("INJECT", "tome_of_flames", "arcane_tome", injectFlames.startOffset, gameType),
-            ParadoxDefinitionInjectionIndexInfo("REPLACE", "tome_of_ice", "arcane_tome", replaceIce.startOffset, gameType),
-            ParadoxDefinitionInjectionIndexInfo("REPLACE_OR_CREATE", "tome_of_new", "arcane_tome", new.startOffset, gameType),
-            ParadoxDefinitionInjectionIndexInfo("TRY_INJECT", "shared_name", "arcane_tome", tryInjectShared.startOffset, gameType),
+            ParadoxDefinitionInjectionIndexInfo("INJECT", "nanite_scout", "l_cluster_vessel", injectScout.startOffset, gameType),
+            ParadoxDefinitionInjectionIndexInfo("REPLACE", "gray_mothership", "l_cluster_vessel", replaceMothership.startOffset, gameType),
+            ParadoxDefinitionInjectionIndexInfo("REPLACE_OR_CREATE", "dessanu_courier", "l_cluster_vessel", newCourier.startOffset, gameType),
+            ParadoxDefinitionInjectionIndexInfo("TRY_INJECT", "shared_name", "l_cluster_vessel", tryInjectShared.startOffset, gameType),
         )
 
         // Act
@@ -89,24 +89,24 @@ class ParadoxDefinitionInjectionIndexTest : BasePlatformTestCase(), ChronicleTes
         Assert.assertEquals(4, allInfos.size)
         Assert.assertEquals(expectedInfos.toSet(), allInfos.toSet())
 
-        val typeInfos = fileData[ChronicleIndexUtil.createTypeKey("arcane_tome")].orEmpty()
+        val typeInfos = fileData[ChronicleIndexUtil.createTypeKey("l_cluster_vessel")].orEmpty()
         Assert.assertEquals(4, typeInfos.size)
 
-        Assert.assertEquals(listOf(expectedInfos[0]), fileData[ChronicleIndexUtil.createNameKey("tome_of_flames")])
-        Assert.assertEquals(listOf(expectedInfos[0]), fileData[ChronicleIndexUtil.createNameTypeKey("tome_of_flames", "arcane_tome")])
+        Assert.assertEquals(listOf(expectedInfos[0]), fileData[ChronicleIndexUtil.createNameKey("nanite_scout")])
+        Assert.assertEquals(listOf(expectedInfos[0]), fileData[ChronicleIndexUtil.createNameTypeKey("nanite_scout", "l_cluster_vessel")])
     }
 
     @Test
     fun test_MultipleModes_IgnoredCases() {
         // Arrange: 验证非法写法被正确忽略
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
         val psiFile = myFixture.file
 
         // Act
         val fileData = FileBasedIndex.getInstance().getFileData(ChronicleIndexKeys.DefinitionInjection, psiFile.virtualFile, project)
 
         // Assert: 标量值（非块）应被忽略
-        Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("tome_scalar")])
+        Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("vessel_scalar")])
         // 未知模式应被忽略
         Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("should_be_ignored")])
         // 参数化表达式应被忽略
@@ -122,15 +122,15 @@ class ParadoxDefinitionInjectionIndexTest : BasePlatformTestCase(), ChronicleTes
     @Test
     fun test_DifferentTypes_ByFilePath() {
         // Arrange: 不同路径对应不同类型
-        configureMarkedFile("features/index/common/academy_spells/01_inject.txt")
+        configureMarkedFile("features/index/common/empty_tome/glyphs/01_inject.txt")
         val psiFile = myFixture.file
 
         val properties = PsiTreeUtil.findChildrenOfType(psiFile, ParadoxScriptProperty::class.java)
         val injectShared = properties.single { it.name == "INJECT:shared_name" }
-        val injectMists = properties.single { it.name == "INJECT:spell_of_mists" }
+        val injectConfiscate = properties.single { it.name == "INJECT:confiscate" }
         val expectedInfos = listOf(
-            ParadoxDefinitionInjectionIndexInfo("INJECT", "shared_name", "academy_spell", injectShared.startOffset, gameType),
-            ParadoxDefinitionInjectionIndexInfo("INJECT", "spell_of_mists", "academy_spell", injectMists.startOffset, gameType),
+            ParadoxDefinitionInjectionIndexInfo("INJECT", "shared_name", "glyph_seal", injectShared.startOffset, gameType),
+            ParadoxDefinitionInjectionIndexInfo("INJECT", "confiscate", "glyph_seal", injectConfiscate.startOffset, gameType),
         )
 
         // Act
@@ -138,8 +138,8 @@ class ParadoxDefinitionInjectionIndexTest : BasePlatformTestCase(), ChronicleTes
 
         // Assert
         Assert.assertEquals(expectedInfos, fileData[ChronicleIndexUtil.createAllKey()])
-        Assert.assertEquals(expectedInfos, fileData[ChronicleIndexUtil.createTypeKey("academy_spell")])
-        Assert.assertEquals(listOf(expectedInfos[0]), fileData[ChronicleIndexUtil.createNameTypeKey("shared_name", "academy_spell")])
+        Assert.assertEquals(expectedInfos, fileData[ChronicleIndexUtil.createTypeKey("glyph_seal")])
+        Assert.assertEquals(listOf(expectedInfos[0]), fileData[ChronicleIndexUtil.createNameTypeKey("shared_name", "glyph_seal")])
     }
 
     // endregion
@@ -149,32 +149,32 @@ class ParadoxDefinitionInjectionIndexTest : BasePlatformTestCase(), ChronicleTes
     @Test
     fun test_CrossFileAggregation_ByTarget() {
         // Arrange: 同一 target 出现在不同类型的文件中
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
-        configureMarkedFile("features/index/common/academy_spells/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
+        configureMarkedFile("features/index/common/empty_tome/glyphs/01_inject.txt")
 
         // Act
         val scope = GlobalSearchScope.projectScope(project)
         val sharedInfos = FileBasedIndex.getInstance()
             .getValues(ChronicleIndexKeys.DefinitionInjection, ChronicleIndexUtil.createNameKey("shared_name"), scope).flatten()
 
-        // Assert: "shared_name" 出现在 arcane_tome（TRY_INJECT）和 academy_spell（INJECT）两种类型中
+        // Assert: "shared_name" 出现在 l_cluster_vessel（TRY_INJECT）和 glyph_seal（INJECT）两种类型中
         Assert.assertEquals(2, sharedInfos.size)
-        Assert.assertEquals(setOf("arcane_tome", "academy_spell"), sharedInfos.map { it.type }.toSet())
+        Assert.assertEquals(setOf("l_cluster_vessel", "glyph_seal"), sharedInfos.map { it.type }.toSet())
     }
 
     @Test
     fun test_CrossFileAggregation_ByType() {
         // Arrange: 跨文件按类型聚合
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
-        configureMarkedFile("features/index/common/academy_spells/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
+        configureMarkedFile("features/index/common/empty_tome/glyphs/01_inject.txt")
 
         // Act
         val scope = GlobalSearchScope.projectScope(project)
         val allInfos = FileBasedIndex.getInstance().getValues(ChronicleIndexKeys.DefinitionInjection, ChronicleIndexUtil.createAllKey(), scope).flatten()
 
-        // Assert: arcane_tome(4) + academy_spell(2) = 6
+        // Assert: l_cluster_vessel(4) + glyph_seal(2) = 6
         Assert.assertEquals(6, allInfos.size)
-        Assert.assertEquals(setOf("arcane_tome", "academy_spell"), allInfos.map { it.type }.toSet())
+        Assert.assertEquals(setOf("l_cluster_vessel", "glyph_seal"), allInfos.map { it.type }.toSet())
     }
 
     // endregion
@@ -184,7 +184,7 @@ class ParadoxDefinitionInjectionIndexTest : BasePlatformTestCase(), ChronicleTes
     @Test
     fun test_NoMatchedTypeConfig() {
         // Arrange: 路径无匹配的类型规则
-        configureMarkedFile("features/index/common/no_rule/01_inject.txt")
+        configureMarkedFile("features/index/common/empty_tome/unindexed_pages/01_inject.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -197,7 +197,7 @@ class ParadoxDefinitionInjectionIndexTest : BasePlatformTestCase(), ChronicleTes
     @Test
     fun test_WrongExtension() {
         // Arrange: 扩展名不匹配（规则要求 .dat，实际为 .txt）
-        configureMarkedFile("features/index/common/forbidden/01_inject.txt")
+        configureMarkedFile("features/index/common/empty_tome/forbidden_seals/01_inject.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -210,7 +210,7 @@ class ParadoxDefinitionInjectionIndexTest : BasePlatformTestCase(), ChronicleTes
     @Test
     fun test_EmptyTarget_Ignored() {
         // Arrange: target 为空的注入表达式（如 "INJECT: = {}"）
-        configureMarkedFile("features/index/common/arcane_tomes/02_edge.txt")
+        configureMarkedFile("features/index/common/empty_tome/glyphs/02_blank_inject.txt")
         val psiFile = myFixture.file
 
         // Act
@@ -223,7 +223,7 @@ class ParadoxDefinitionInjectionIndexTest : BasePlatformTestCase(), ChronicleTes
     @Test
     fun test_ElementOffset() {
         // Arrange: 验证 elementOffset 互不相同且有序
-        configureMarkedFile("features/index/common/arcane_tomes/01_inject.txt")
+        configureMarkedFile("features/index/common/l_cluster/vessels/01_inject.txt")
         val psiFile = myFixture.file
 
         // Act

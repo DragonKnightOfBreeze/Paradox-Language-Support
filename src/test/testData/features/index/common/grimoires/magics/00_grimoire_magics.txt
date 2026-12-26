@@ -1,7 +1,13 @@
+# 微风之书
+
 # 风刃
 grimoire_magic = {
     name = wind_blade
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
     tag = elemental_art
+    tag = attribute_wind
     tag = attribute_slash
     tag = type_attack
 }
@@ -9,14 +15,111 @@ grimoire_magic = {
 # 风切
 grimoire_magic = {
     name = wind_slash
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
     tag = elemental_art
+    tag = attribute_wind
     tag = attribute_slash
+    tag = type_attack
+}
+
+# 龙卷
+grimoire_magic = {
+    name = tornado
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
+    tag = elemental_art
+    tag = attribute_wind
+    tag = type_attack
+}
+
+# 轻盈之风
+grimoire_magic = {
+    name = light_breeze
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
+    tag = elemental_art
+    tag = attribute_wind
+    tag = type_support
+}
+
+# 守护之风
+grimoire_magic = {
+    name = guarding_wind
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
+    tag = elemental_art
+    tag = attribute_wind
+    tag = type_protection
+}
+
+# 疗愈之风
+grimoire_magic = {
+    name = healing_wind
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
+    tag = elemental_art
+    tag = attribute_wind
+    tag = type_heal
+}
+
+# 爆裂之书
+
+# 火炎
+grimoire_magic = {
+    name = flame
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
+    tag = elemental_art
+    tag = attribute_fire
+    tag = type_attack
+}
+
+# 火球
+grimoire_magic = {
+    name = fireball
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
+    tag = elemental_art
+    tag = attribute_fire
+    tag = type_attack
+}
+
+# 炎柱
+grimoire_magic = {
+    name = flame_pillar
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
+    tag = elemental_art
+    tag = attribute_fire
+    tag = type_attack
+}
+
+# 野火狂岚
+grimoire_magic = {
+    name = wildfire_tempest
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
+    tag = elemental_art
+    tag = attribute_fire
     tag = type_attack
 }
 
 # 爆裂魔法
 grimoire_magic = {
     name = explosion
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
     tag = elemental_art
     tag = attribute_fire
     tag = attribute_strike
@@ -26,33 +129,303 @@ grimoire_magic = {
 # 火蛇魔法
 grimoire_magic = {
     name = salamander
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
     tag = elemental_art
     tag = attribute_fire
+    tag = type_attack
+}
+
+# 变化的大地
+
+# 上古龙炎
+grimoire_magic = {
+    name = ancient_dragon_flame
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
+    tag = elemental_art
+    tag = attribute_fire
+    tag = type_attack
+}
+
+# 静滞凛冬
+grimoire_magic = {
+    name = stasis_winter
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
+    tag = elemental_art
+    tag = attribute_ice
+    tag = type_control
+}
+
+# 烈火燎原
+grimoire_magic = {
+    name = wildfire_prairie
+    is_elemental_art = yes
+    system = natural_science
+    ability = knowledge
+    tag = elemental_art
+    tag = attribute_fire
+    tag = type_attack
+}
+
+# 物质改造
+grimoire_magic = {
+    name = matter_reformation
+    is_elemental_art = yes
+    is_spirit_art = yes
+    system = natural_science
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = elemental_art
+    tag = spirit_art
+    tag = type_utility
+}
+
+# 现实锋刃
+grimoire_magic = {
+    name = edge_of_reality
+    is_elemental_art = yes
+    is_spirit_art = yes
+    system = natural_science
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = elemental_art
+    tag = spirit_art
+    tag = attribute_slash
+    tag = type_attack
+}
+
+# 召唤「风之祝福」
+grimoire_magic = {
+    name = summon_sylphs_blessing
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = type_summon
+    summon = sylphs_blessing
+}
+
+# 波纹之书
+
+# 光粒
+grimoire_magic = {
+    name = light_mote
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = attribute_light
     tag = type_attack
 }
 
 # 光枪
 grimoire_magic = {
     name = shining_spear
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
     tag = spirit_art
     tag = attribute_light
     tag = attribute_thrust
     tag = type_attack
 }
 
+# 光雨
+grimoire_magic = {
+    name = rain_of_light
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = attribute_light
+    tag = type_attack
+}
+
+# 心灵之火
+grimoire_magic = {
+    name = mind_flame
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = attribute_light
+    tag = type_support
+}
+
+# 治愈术
+grimoire_magic = {
+    name = healing
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = type_heal
+    tag = type_protection
+}
+
+# 净化术
+grimoire_magic = {
+    name = purify
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = attribute_light
+    tag = type_support
+}
+
+# 祝福术
+grimoire_magic = {
+    name = blessing
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = attribute_light
+    tag = type_support
+}
+
+# 帷幕之书
+
+# 月光
+grimoire_magic = {
+    name = moonlight
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = attribute_light
+    tag = type_support
+}
+
+# 夜摄
+grimoire_magic = {
+    name = night_grasp
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = attribute_light
+    tag = type_control
+}
+
 # 星降
 grimoire_magic = {
     name = starfall
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
     tag = spirit_art
     tag = attribute_light
     tag = attribute_strike
     tag = type_attack
 }
 
-# 治愈术
+# 黑夜面纱
 grimoire_magic = {
-    name = healing
+    name = veil_of_night
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
     tag = spirit_art
-    tag = type_heal
     tag = type_protection
+}
+
+# 防护术
+grimoire_magic = {
+    name = warding
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = type_protection
+}
+
+# 幻想指南书
+
+# 传送术
+grimoire_magic = {
+    name = teleport
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = type_utility
+}
+
+# 羽落术
+grimoire_magic = {
+    name = feather_fall
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = type_utility
+}
+
+# 飞翼术
+grimoire_magic = {
+    name = winged_flight
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = type_utility
+}
+
+# 通感术
+grimoire_magic = {
+    name = synesthesia
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = type_utility
+}
+
+# 读心术
+grimoire_magic = {
+    name = mind_reading
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = type_utility
+}
+
+# 召唤「月之剑」
+grimoire_magic = {
+    name = summon_lunar_blade
+    is_spirit_art = yes
+    system = social_science
+    ability = knowledge
+    ability = perception
+    tag = spirit_art
+    tag = type_summon
+    summon = lunar_blade
 }

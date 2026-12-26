@@ -1,0 +1,17 @@
+# 纳米铸造区
+d_nanite_foundry = {
+    build_time = 480
+    max_per_planet = 15
+}
+
+# 研究环区
+d_research_ring = {
+    build_time = 360
+    max_per_planet = 20
+}
+
+# 居住区
+d_habitation = {
+    build_time = 360
+    max_per_planet = 20
+}
