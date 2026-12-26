@@ -110,7 +110,7 @@ RikkaHub 没有“DeepSeek 枚举项”；DeepSeek 是一个 `ProviderSetting.Op
 
 ### 2.5 与当前插件重复 `Options`/`Properties` 的对比
 
-Paradox Chronicle 当前三个提供商各自复制一套 `Options`、`Properties`、`AtomicProperties` 与 `forUnitTest`/`fromProperties`/`fromSettings`（见 `report-ai-module-3.1.0.md` 第 3.2 节）。RikkaHub 用“一个密封基类 + 子类型特有字段 + 统一 `copyProvider`”避免了这种重复：
+Paradox Chronicle 当前三个提供商各自复制一套 `Options`、`Properties`、`AtomicProperties` 与 `forUnitTest`/`fromProperties`/`fromSettings`（见 `report-ai-module-v3.1.0.md` 第 3.2 节）。RikkaHub 用“一个密封基类 + 子类型特有字段 + 统一 `copyProvider`”避免了这种重复：
 
 - 公共字段在基类，子类型只声明差异字段。
 - 设置、模型、请求头都通过不可变 `copy` 更新，不维护三套 `Properties`。

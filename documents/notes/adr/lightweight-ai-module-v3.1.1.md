@@ -6,7 +6,7 @@
 > - 状态：已完成（Phase 1~12 已落地并随 `v3.1.1` 发布收尾；后续演进项留待后续版本按需跟进）
 > - 标签：`ai` / `lightweight` / `transport` / `providers` / `settings` / `architecture`
 > - 关联提案：[lightweight-ai-module.md](../proposals/lightweight-ai-module.md)、[plugin-settings-refactor-and-redesign.md](../proposals/plugin-settings-refactor-and-redesign.md)、[options-vs-settings.md](../proposals/options-vs-settings.md)
-> - 参考调研：[report-ai-module-3.1.0.md](../reports/report-ai-module-3.1.0.md)、[report-ai-reference-rikkahub-3.1.0.md](../reports/report-ai-reference-rikkahub-3.1.0.md)、[report-ai-reference-proxyai-3.1.0.md](../reports/report-ai-reference-proxyai-3.1.0.md)、[report-ai-reference-opencode-3.1.0.md](../reports/report-ai-reference-opencode-3.1.0.md)
+> - 参考调研：[report-ai-module-v3.1.0.md](../reports/report-ai-module-v3.1.0.md)、[report-ai-reference-rikkahub-v3.1.0.md](../reports/report-ai-reference-rikkahub-v3.1.0.md)、[report-ai-reference-proxyai-v3.1.0.md](../reports/report-ai-reference-proxyai-v3.1.0.md)、[report-ai-reference-opencode-v3.1.0.md](../reports/report-ai-reference-opencode-v3.1.0.md)
 
 ## 背景与设计目标
 
@@ -470,7 +470,7 @@ icu.windea.pls.ai/
 
 ## 仍需持续关注与评估的后续事项
 
-（说明：原评估项 `#1`（IDEA `263` 下 `SerializablePersistentStateComponent` XML 持久化兼容性）与 `#10` 中的平台持久化验证部分已由 Phase 4 的 `AiSettingsPersistenceTest` 实测关闭；`#4` 中的 `JsonService` 非美化配置缺陷已于 `2026-12-17` 依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 修复关闭，且 `#2`/`#5`/`#6` 已正式裁定维持现行策略归档；其余事项留待后续迭代按需跟进。）
+（说明：原评估项 `#1`（IDEA `263` 下 `SerializablePersistentStateComponent` XML 持久化兼容性）与 `#10` 中的平台持久化验证部分已由 Phase 4 的 `AiSettingsPersistenceTest` 实测关闭；`#4` 中的 `JsonService` 非美化配置缺陷已于 `2026-12-17` 依据 [report-deferred-evaluations-v3.1.1.md](../reports/report-deferred-evaluations-v3.1.1.md) 修复关闭，且 `#2`/`#5`/`#6` 已正式裁定维持现行策略归档；其余事项留待后续迭代按需跟进。）
 
 1. **Provider 列表 UI 交互演进**：首轮以 `JBList` + `DialogWrapper` 保证稳定性与无障碍操作；后续可评估是否演进为类插件列表风格的自定义卡片列表。
 2. **Prompt Caching 实际命中率与局部语法校验（已裁定常规运行期观察）**：已在 `session.json` 实测验证 `cached_tokens` 命中且 `LocalisationRichTextValidatorTest` 已独立覆盖 6 类定界符校验；后续仅在真实使用与审计日志中常规观察命中收益及复杂嵌套富文本误报/漏报率，无需额外改动代码。
@@ -509,5 +509,5 @@ icu.windea.pls.ai/
 - `2026-12-04`：补充 Phase 11（后续修订 4）设计决策、权衡边界与任务清单（明确保持 `ParadoxLocalisation.Text.flex` 与生产 `Injected` 核心底座不强改并记入后续事项），进入 Phase 11 实施。
 - `2026-12-04`：完成 Phase 11（后续修订 4）全部重构、夹具清理、文档注释补全、离线与真实端点全量验证及 `buildPlugin` 检验，并同步更新 `roadmap/v3.1.1.md` 与本 ADR，Phase 11 阶段性告一段落（待继续验收与后续修订）。
 - `2026-12-04`：补充 Phase 12（`9132a20954` ~ `0a70aa480a`）包结构单数化、实现目录隔离、`*Registry` 收敛与 `AiSettings`/`AiSettingsService` 分离记录，更新现状包结构与关键组件清单，本阶段暂且告一段落（未来仍会在 `v3.1.1` 中继续推进后续评估与改进）。
-- `2026-12-17`：依据 [report-review-items-3.1.1.md](../reports/report-review-items-3.1.1.md) 第 6 节定案，在第 6 节及 `SseEvent.kt` 补充 WHATWG SSE 规范细则与两处工程取舍（`dispatch()` 重置 `currentRetry`、`flush()` 冲刷 EOF 尾帧），并确认 `LocalisationAiMatrixTest` 在线分层抽样与去除默认 `dataset` 参数边界。
-- `2026-12-17`：依据 [report-deferred-evaluations-3.1.1.md](../reports/report-deferred-evaluations-3.1.1.md) 第 4 节定案落地 AI ADR `#4` 修复并归档确认 `#2`/`#5`/`#6` 裁定——在 `JsonService.resolveFormat` 中仅于 `options.prettyPrint` 为 `true` 时赋值 `prettyPrintIndent`（消除 `kotlinx-serialization-json 1.11.0` 下 `JsonOptions(prettyPrint = false)` 必抛 `IllegalArgumentException` 的隐患，附 `NOTE 3.1.1` 注释并在 `JsonServiceTest` 补充紧凑序列化往返回归测试），并同步更新后续事项 `#2`/`#4`/`#5`/`#6` 的归档状态。
+- `2026-12-17`：依据 [report-review-items-v3.1.1.md](../reports/report-review-items-v3.1.1.md) 第 6 节定案，在第 6 节及 `SseEvent.kt` 补充 WHATWG SSE 规范细则与两处工程取舍（`dispatch()` 重置 `currentRetry`、`flush()` 冲刷 EOF 尾帧），并确认 `LocalisationAiMatrixTest` 在线分层抽样与去除默认 `dataset` 参数边界。
+- `2026-12-17`：依据 [report-deferred-evaluations-v3.1.1.md](../reports/report-deferred-evaluations-v3.1.1.md) 第 4 节定案落地 AI ADR `#4` 修复并归档确认 `#2`/`#5`/`#6` 裁定——在 `JsonService.resolveFormat` 中仅于 `options.prettyPrint` 为 `true` 时赋值 `prettyPrintIndent`（消除 `kotlinx-serialization-json 1.11.0` 下 `JsonOptions(prettyPrint = false)` 必抛 `IllegalArgumentException` 的隐患，附 `NOTE 3.1.1` 注释并在 `JsonServiceTest` 补充紧凑序列化往返回归测试），并同步更新后续事项 `#2`/`#4`/`#5`/`#6` 的归档状态。

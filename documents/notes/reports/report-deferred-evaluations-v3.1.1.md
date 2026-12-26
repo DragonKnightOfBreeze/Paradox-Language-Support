@@ -4,14 +4,14 @@
 > - **日期**：`2026-12-17`
 > - **状态**：已归档（`test-improvement-and-coverage-v3.1.1` ADR 收尾执行衍生报告，已附维护者定案）
 > - **目标定位**：`v3.1.1` 收尾核查
-> - **侦查范围**：[AGENTS.md](../../../AGENTS.md)、[test-improvement-and-coverage-v3.1.1.md](../../../documents/notes/adr/test-improvement-and-coverage-v3.1.1.md)（重点第 6 节、第 7 节及修订记录）、[lightweight-ai-module-v3.1.1.md](../../../documents/notes/adr/lightweight-ai-module-v3.1.1.md)、8 份 `report-test-coverage-*-3.1.1.md`、以及 [report-review-items-3.1.1.md](../../../documents/notes/reports/report-review-items-3.1.1.md)
+> - **侦查范围**：[AGENTS.md](../../../AGENTS.md)、[test-improvement-and-coverage-v3.1.1.md](../../../documents/notes/adr/test-improvement-and-coverage-v3.1.1.md)（重点第 6 节、第 7 节及修订记录）、[lightweight-ai-module-v3.1.1.md](../../../documents/notes/adr/lightweight-ai-module-v3.1.1.md)、8 份 `report-test-coverage-*-3.1.1.md`、以及 [report-review-items-v3.1.1.md](../../../documents/notes/reports/report-review-items-v3.1.1.md)
 > - **侦查方式**：只读语义追踪（`intellij-index` MCP 符号/引用/全文检索与源码直读），未修改仓库内任何文件或工作树
 
 ---
 
 ## 1. 总览与处置分级摘要
 
-经过将 ADR 第 6–7 节、[lightweight-ai-module-v3.1.1.md](../../../documents/notes/adr/lightweight-ai-module-v3.1.1.md) 尾节、8 份测试覆盖度报告及 [report-review-items-3.1.1.md](../../../documents/notes/reports/report-review-items-3.1.1.md) 逐项与当前代码库交叉核对后，Phase 5–12 与首轮 `TODO [review]` 定案已消解了绝大部分高优先级缺陷与离线盲区。真正仍挂起或需要做出收尾决策的事项按处置建议等级汇总如下：
+经过将 ADR 第 6–7 节、[lightweight-ai-module-v3.1.1.md](../../../documents/notes/adr/lightweight-ai-module-v3.1.1.md) 尾节、8 份测试覆盖度报告及 [report-review-items-v3.1.1.md](../../../documents/notes/reports/report-review-items-v3.1.1.md) 逐项与当前代码库交叉核对后，Phase 5–12 与首轮 `TODO [review]` 定案已消解了绝大部分高优先级缺陷与离线盲区。真正仍挂起或需要做出收尾决策的事项按处置建议等级汇总如下：
 
 | 等级 | 定位 | 核心条目清单 |
 | --- | --- | --- |

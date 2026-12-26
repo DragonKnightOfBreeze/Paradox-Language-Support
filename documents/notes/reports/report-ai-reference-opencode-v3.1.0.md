@@ -8,7 +8,7 @@
 
 ## 摘要
 
-- `anomalyco/opencode` 的 AI 能力并不集中在单一 `packages/opencode/src` 下；提供商与协议位于 `packages/ai`，可序列化契约位于 `packages/schema`，会话编排、模型解析、压缩与提示词组装位于 `packages/core`。这与 `report-ai-module-3.1.0.md` 中预设的“`packages/opencode/src/...` 单体路径”不同，调研以实际布局为准。
+- `anomalyco/opencode` 的 AI 能力并不集中在单一 `packages/opencode/src` 下；提供商与协议位于 `packages/ai`，可序列化契约位于 `packages/schema`，会话编排、模型解析、压缩与提示词组装位于 `packages/core`。这与 `report-ai-module-v3.1.0.md` 中预设的“`packages/opencode/src/...` 单体路径”不同，调研以实际布局为准。
 - 提供商、协议与预设是三层解耦：`Provider` 描述“谁”（`id`、`package`、可用性），`Route` 描述“用哪种协议 + 哪个端点 + 哪种鉴权/分帧”，`protocol` 负责请求体降级与响应帧解析。`anomalyco/opencode` 复用一个 OpenAI Chat 协议给任意 OpenAI 兼容端点，提供商入口只做参数接线。
 - 模型元数据来自 `models.dev` 目录，含 `env`、`baseURL`、`sdk.aisdk/opencodeai`、`compatibility（reasoning_field、max_tokens_field、media_input）` 等键，经 `packages/core/src/models-dev.ts` 归一化为 `Provider.Info` 与 `Model.Info`；环境变量名随目录条目下发，再注册为集成鉴权方法。
 - 请求组装以“先归一化为 `LLMRequest`，再逐协议降级”的方式完成；流式事件统一为请求无关的 `LLMEvent` 标签联合（text/reasoning/tool/usage/finish），并以 `ResponseFold` 支持“失败前已到达的部分输出”。
@@ -61,7 +61,7 @@
 | 压缩 | `SessionCompaction`（`packages/core/src/session/compaction.ts`） | 会话级上下文压缩 |
 | 请求组装 | `SessionModelRequest`（`packages/core/src/session/model-request.ts`） | 输出限额与请求准备 |
 
-对比 `report-ai-module-3.1.0.md` 中指出的 `services/`、`manipulation/`、`providers/` 三类 `Service` 语义混用，这种命名能让读者直接判断“这是解析器、策略、传输，还是平台服务”。**可借鉴点**是：插件内即使不引入依赖注入框架，也可用 `ProviderResolver`、`ChatRoute`、`ChatTransport`、`ChatErrorClassifier` 之类的职责名替代空泛的 `*Service`。
+对比 `report-ai-module-v3.1.0.md` 中指出的 `services/`、`manipulation/`、`providers/` 三类 `Service` 语义混用，这种命名能让读者直接判断“这是解析器、策略、传输，还是平台服务”。**可借鉴点**是：插件内即使不引入依赖注入框架，也可用 `ProviderResolver`、`ChatRoute`、`ChatTransport`、`ChatErrorClassifier` 之类的职责名替代空泛的 `*Service`。
 
 ## 2. 提供商、模型、协议与预设解耦
 
@@ -83,7 +83,7 @@
 - `packages/ai/src/providers/settings.ts:12-29` 的 `toConfig` 把扁平的 `Settings` 拆成 `apiKey`、`baseURL`、`headers`、`http.body` 与其余 `providerOptions`，从而让“连接参数”和“协议扩展参数”分离。
 - `packages/ai/src/providers/settings.ts:37-54` 的 `bearerRouteDefaults` 统一处理 `baseURL` 回退与 `Authorization: Bearer`，避免每个提供商各写一套。
 
-对 Paradox Chronicle 的启发是：应把“协议类型（OpenAI Chat、Anthropic Messages、Ollama NDJSON）”与“预设/厂商（DeepSeek、OpenAI、Ollama、自定义）”拆成两个维度，而不是继续用 `OPEN_AI`、`ANTHROPIC`、`LOCAL` 把二者绑定。当前 `report-ai-module-3.1.0.md:183-185` 已指出固定枚举的局限，这里给出了可参考的拆分方式。
+对 Paradox Chronicle 的启发是：应把“协议类型（OpenAI Chat、Anthropic Messages、Ollama NDJSON）”与“预设/厂商（DeepSeek、OpenAI、Ollama、自定义）”拆成两个维度，而不是继续用 `OPEN_AI`、`ANTHROPIC`、`LOCAL` 把二者绑定。当前 `report-ai-module-v3.1.0.md:183-185` 已指出固定枚举的局限，这里给出了可参考的拆分方式。
 
 ### 2.3 模型目录与兼容元数据
 
@@ -179,7 +179,7 @@
 - 面向具体模型的提示放在 `packages/core/src/plugin/system-prompt/*.txt`（`anthropic.txt`、`gpt.txt`、`gpt-6.2.txt`、`meta.txt`、`trinity.txt` 等）。
 - 工具说明也是 `.txt` 资源，例如 `packages/core/src/tool/patch.txt`、`patch-grammar.txt`、`todowrite.txt`。
 
-这与 Paradox Chronicle 当前“455 行模板引擎 + 8 个 Markdown”形成鲜明对比。`report-ai-module-3.1.0.md:265-288` 已列出模板引擎的利弊；`anomalyco/opencode` 的选择是：静态文本保留外部可编辑性，条件逻辑用代码表达，不引入通用指令语言。
+这与 Paradox Chronicle 当前“455 行模板引擎 + 8 个 Markdown”形成鲜明对比。`report-ai-module-v3.1.0.md:265-288` 已列出模板引擎的利弊；`anomalyco/opencode` 的选择是：静态文本保留外部可编辑性，条件逻辑用代码表达，不引入通用指令语言。
 
 ### 4.2 结构化指令源与增量渲染
 
@@ -197,7 +197,7 @@
 
 ### 4.3 对 455 行模板引擎的取舍
 
-结合 `report-ai-module-3.1.0.md:271-291`，`anomalyco/opencode` 的做法支持“缩小引擎、保留资源”的中间路线：
+结合 `report-ai-module-v3.1.0.md:271-291`，`anomalyco/opencode` 的做法支持“缩小引擎、保留资源”的中间路线：
 
 - 保留 Markdown/文本资源，继续支持中英文两套文件。
 - 删除未使用的 `@elseif`/`@else` 与嵌套分支，仅保留 `@include`、`@if` 与占位符，或直接改为代码片段拼接。
@@ -214,7 +214,7 @@
 - 把完整输出写入带保留期的文件，并在预览末尾加 `[showing lines 1-x of N; full output saved to ...]` 标记；
 - 用 `byteBoundary()`（`:228-241`）确保不切断代理对、组合字符或 emoji，必要时回退到字形簇起点。
 
-这正是“条目数 vs 字符/字节双阈值”的成熟实现。Paradox Chronicle 当前只按条目数分块（`report-ai-module-3.1.0.md:297-306`），可借鉴“行/字节双阈值 + 落盘保留 + 字形安全切断”，但应改为按“本地化条目 + 字符/token 双阈值”，因为本地化文本通常没有稳定的行结构。
+这正是“条目数 vs 字符/字节双阈值”的成熟实现。Paradox Chronicle 当前只按条目数分块（`report-ai-module-v3.1.0.md:297-306`），可借鉴“行/字节双阈值 + 落盘保留 + 字形安全切断”，但应改为按“本地化条目 + 字符/token 双阈值”，因为本地化文本通常没有稳定的行结构。
 
 ### 5.2 估算与压缩
 
@@ -265,7 +265,7 @@
 
 此外，`packages/ai/src/route/client.ts:599-610` 暴露了仅测试用的 `compileRequest` 投影，让测试可以断言“请求编译结果”而不真正发送。仓库约定还明确“尽量不用 mock、测试真实实现、测试不能从仓库根运行”（根 `AGENTS.md` 的 Testing 段）。
 
-对 Paradox Chronicle 的双层测试基线（`report-ai-module-3.1.0.md:416-423`）而言，这套做法可以直接借鉴：
+对 Paradox Chronicle 的双层测试基线（`report-ai-module-v3.1.0.md:416-423`）而言，这套做法可以直接借鉴：
 
 - 离线层用本地 HTTP/SSE fake 或录制夹具，覆盖请求体、流式事件顺序、错误体、超时与取消。
 - 纯函数层覆盖 `LocalisationAiResult.fromLine`、换行聚合、错误映射、设置优先级。

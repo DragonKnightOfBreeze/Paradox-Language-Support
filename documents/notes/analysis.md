@@ -31,7 +31,7 @@
 
 - [性能分析](analysis/performance-profiling.md) - 构建索引与完成项目分析时的耗时剖析与优化轮次
 - [内存分析](analysis/memory-profiling.md) - 构建索引与完成项目分析时的堆内存占用与优化轮次
-- [3.0.5 基准测试分析](analysis/benchmarks-3.0.5.md)
+- [3.0.5 基准测试分析](analysis/benchmarks-v3.0.5.md)
 
 ### 现场排查快照
 

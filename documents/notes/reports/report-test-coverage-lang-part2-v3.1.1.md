@@ -4,7 +4,7 @@
 > - 日期：`2026-12-12`
 > - 状态：`调研快照`
 > - 范围：`src/main/kotlin/icu/windea/pls/lang/` 下除第 3 部分核心链路（`analysis/`、`codeInsight/completion/`、`data/`、`index/`、`injection/`、`match/`、`overrides/`、`psi/`、`references/`、`resolve/`、`scope/`、`search/`、`select/`、`type/`）之外的全部用户交互、编辑、修复、视图、检查与工具子系统，对应 `src/test/kotlin/icu/windea/pls/lang/`、`src/test/testData/` 与 `src/test/kotlin/icu/windea/pls/test/issues/` 中的直接与间接回归覆盖
-> - 规范与基线：[test-improvement-and-coverage-v3.1.1.md](../adr/test-improvement-and-coverage-v3.1.1.md)、[testing.md](../guidelines/testing.md)、[report-test-coverage-languages-3.1.1.md](report-test-coverage-languages-3.1.1.md)
+> - 规范与基线：[test-improvement-and-coverage-v3.1.1.md](../adr/test-improvement-and-coverage-v3.1.1.md)、[testing.md](../guidelines/testing.md)、[report-test-coverage-languages-v3.1.1.md](report-test-coverage-languages-v3.1.1.md)
 
 ---
 

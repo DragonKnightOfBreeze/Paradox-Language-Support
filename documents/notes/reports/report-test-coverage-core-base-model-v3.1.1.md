@@ -6,7 +6,7 @@
 > - 范围：
 >   - 生产代码：`src/main/kotlin/icu/windea/pls/Chronicle*.kt`、`core/`、`base/`、`model/`（不含 `ep/` 与构建期源码生成目录）
 >   - 测试代码：`ChronicleIconsTest.kt`、`core/`、`base/`、`misc/`（辅助核查），以及跨包测试中的间接调用与覆盖
-> - 基线对照：与 [`report-test-coverage-core-3.0.1.md`](report-test-coverage-core-3.0.1.md) 开展 `core/` 增量核对，并参照 [`report-test-coverage-inject-3.1.1.md`](report-test-coverage-inject-3.1.1.md) 体例执行测试结构规范审计
+> - 基线对照：与 [`report-test-coverage-core-v3.0.1.md`](report-test-coverage-core-v3.0.1.md) 开展 `core/` 增量核对，并参照 [`report-test-coverage-inject-v3.1.1.md`](report-test-coverage-inject-v3.1.1.md) 体例执行测试结构规范审计
 
 ---
 
@@ -47,7 +47,7 @@
 
 ## 2. `core/` 增量复核（`v3.0.1` -> `v3.1.1`）
 
-对照 [`report-test-coverage-core-3.0.1.md`](report-test-coverage-core-3.0.1.md)，`core/` 包的体量与测试基础设施在 `v3.0.1` 至 `v3.1.1` 之间发生了显著演进：生产文件由 **105** 个（20 个子包 + 14 个根扩展）增长至 **208** 个（25 个子包 + 13 个根扩展）；测试文件由 **42** 个跃升至 **114** 个（109 个测试类 + 5 个辅助文件，1,129 个 `@Test`）；测试类整体覆盖率由约 40%（按文件数口径）提升至超过 73%（按可测非胶水文件口径已超过 85%）。
+对照 [`report-test-coverage-core-v3.0.1.md`](report-test-coverage-core-v3.0.1.md)，`core/` 包的体量与测试基础设施在 `v3.0.1` 至 `v3.1.1` 之间发生了显著演进：生产文件由 **105** 个（20 个子包 + 14 个根扩展）增长至 **208** 个（25 个子包 + 13 个根扩展）；测试文件由 **42** 个跃升至 **114** 个（109 个测试类 + 5 个辅助文件，1,129 个 `@Test`）；测试类整体覆盖率由约 40%（按文件数口径）提升至超过 73%（按可测非胶水文件口径已超过 85%）。
 
 ### 2.1 `v3.0.1` 缺口的补测完成情况
 
@@ -311,4 +311,4 @@
 
 1. **代码清点范围**：基于当前工作区全部目标目录树清点——`src/main/kotlin/icu/windea/pls/` 根级 `Chronicle*.kt`（5 文件）、`core/`（208 文件，25 子包 + 13 根扩展）、`base/`（38 文件）、`model/`（106 文件），与对应 `src/test/kotlin/icu/windea/pls/`（`ChronicleIconsTest.kt` 1 文件、`core/` 114 文件、`base/` 3 文件、`misc/` 6 文件）；`ep/` 明确排除。
 2. **语义检索与统计手段**：全程采用只读分析，不修改任何源码、测试或夹具文件，未运行 Gradle 测试或提交命令。通过 IDE 语义索引检索（`ide_search_text` / `ide_file_structure` / `ide_find_file`）结合逐文件代码审阅，核实 `src/test/**` 对目标包的直接与跨包间接引用，以及 1,141 个 `@Test` 方法、`@see` 标注（101 处/76 个 `core` 类 + 5 处/3 个 `base` 类 + 1 处根类）、`// region` 分组（230 处/38 个 `core` 类）、`BasePlatformTestCase` 与 `Assume` 用法分布。
-3. **增量对比基准**：以 [`report-test-coverage-core-3.0.1.md`](report-test-coverage-core-3.0.1.md) 记录的 `v3.0.1` 快照（105 个生产文件、42 个测试文件）为对照组逐项复核新增、重构、已闭环与未闭环缺口。
+3. **增量对比基准**：以 [`report-test-coverage-core-v3.0.1.md`](report-test-coverage-core-v3.0.1.md) 记录的 `v3.0.1` 快照（105 个生产文件、42 个测试文件）为对照组逐项复核新增、重构、已闭环与未闭环缺口。

@@ -5,7 +5,7 @@
 > - 日期：2026-11-29
 > - 状态：已实施
 > - 标签：`github-workflows` / `labels` / `triage` / `issue-audit` / `convergence`
-> - 关联文档：[github-workflow-v3.1.0.md](github-workflow-v3.1.0.md) / [github-workflows.md](../proposals/github-workflows.md) / [report-issue-label-audit-3.1.0.md](../reports/report-issue-label-audit-3.1.0.md)
+> - 关联文档：[github-workflow-v3.1.0.md](github-workflow-v3.1.0.md) / [github-workflows.md](../proposals/github-workflows.md) / [report-issue-label-audit-v3.1.0.md](../reports/report-issue-label-audit-v3.1.0.md)
 
 ## 背景与审计过程
 
@@ -18,7 +18,7 @@
 1. **初版审计**：基于标题、正文与评论的文本语义，逐条对照标签语义口径，初步给出 **79 条拟更新**，覆盖游戏维度补缺、模块标签落地、原因维度纠偏与领域维度补强。
 2. **维护者复核收紧**：维护者逐项复核后，重点收紧了 `game:<id>` 的强相关性边界，剔除“仅以某游戏作为偶发复现载体”的机械回填，并明确了若干特例裁决。最终收敛为 **62 条待更新（12 Open / 50 Closed）** 与 **186 条保持不变**。
 
-收敛后的建议更新率约 25.0%，其中绝大多数为纯新增标签，仅 `#438` 涉及移除误标的 `unreproducible`，符合“保持克制、宁缺毋滥”的治理原则。完整逐条明细、初版与终版差异及执行批次见 [report-issue-label-audit-3.1.0.md](../reports/report-issue-label-audit-3.1.0.md)。
+收敛后的建议更新率约 25.0%，其中绝大多数为纯新增标签，仅 `#438` 涉及移除误标的 `unreproducible`，符合“保持克制、宁缺毋滥”的治理原则。完整逐条明细、初版与终版差异及执行批次见 [report-issue-label-audit-v3.1.0.md](../reports/report-issue-label-audit-v3.1.0.md)。
 
 ## 核心归因准则与边界决策
 

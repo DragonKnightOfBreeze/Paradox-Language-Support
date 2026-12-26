@@ -5,7 +5,7 @@
 > - 日期：2026-11-30
 > - 状态：已实施（已晋升 ADR：[lightweight-ai-module-v3.1.1.md](../adr/lightweight-ai-module-v3.1.1.md)；本阶段暂且告一段落，未来仍会在 `v3.1.1` 中持续评估与改进）
 > - 标签：`ai` / `lightweight` / `providers` / `architecture`
-> - 参考调研：[report-ai-module-3.1.0.md](../reports/report-ai-module-3.1.0.md)、[report-ai-reference-opencode-3.1.0.md](../reports/report-ai-reference-opencode-3.1.0.md)、[report-ai-reference-rikkahub-3.1.0.md](../reports/report-ai-reference-rikkahub-3.1.0.md)、[report-ai-reference-proxyai-3.1.0.md](../reports/report-ai-reference-proxyai-3.1.0.md)
+> - 参考调研：[report-ai-module-v3.1.0.md](../reports/report-ai-module-v3.1.0.md)、[report-ai-reference-opencode-v3.1.0.md](../reports/report-ai-reference-opencode-v3.1.0.md)、[report-ai-reference-rikkahub-v3.1.0.md](../reports/report-ai-reference-rikkahub-v3.1.0.md)、[report-ai-reference-proxyai-v3.1.0.md](../reports/report-ai-reference-proxyai-v3.1.0.md)
 
 ## 概述
 
@@ -15,7 +15,7 @@
 
 ## 现存核心痛点摘要
 
-根据 [report-ai-module-3.1.0.md](../reports/report-ai-module-3.1.0.md) 盘点：
+根据 [report-ai-module-v3.1.0.md](../reports/report-ai-module-v3.1.0.md) 盘点：
 1. **依赖包袱过重**：`icu.windea.pls.ai` 仅约 3300 行 Kotlin 代码，却因 `LangChain4J` 1.22.0 引入 8 个 lc4j JAR 与第二套 JSON 栈（Jackson 2.22），合计约 4.27 MB 运行期 JAR 开销，且在业务与流式模型中多处直接泄漏 lc4j 类型。
 2. **命名与职责歧义**：`services/`、`manipulation/`、`providers/` 混杂了平台 `@Service`、普通单例 `*Service`、空接口 `AiService` 与模型缓存逻辑，与 `guidelines.md` 的 `Service`/`Manager`/`Util` 规范冲突。
 3. **提供商模型僵化**：`OPEN_AI`/`ANTHROPIC`/`LOCAL` 枚举将协议与厂商绑死，三套提供商复制了重复的 `Options`/`Properties`/`AtomicProperties`，且中文环境通过系统语言硬编码默认指向 DeepSeek 与过时模型名。
