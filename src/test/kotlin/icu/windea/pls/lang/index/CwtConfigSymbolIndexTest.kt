@@ -40,7 +40,7 @@ class CwtConfigSymbolIndexTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun test_Declarations() {
-        myFixture.configureByFile("features/index/.config/core/config_symbols.test.cwt")
+        myFixture.configureByFile("features/index/.config/core/config_symbols.cwt")
 
         val scope = GlobalSearchScope.projectScope(project)
         assertSymbol(scope, CwtConfigTypes.Type.id, "test_type", ReadWriteAccess.Write, ParadoxGameType.Core)
@@ -64,7 +64,7 @@ class CwtConfigSymbolIndexTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun test_ReferenceExpressions() {
-        myFixture.configureByFile("features/index/.config/core/config_symbols.test.cwt")
+        myFixture.configureByFile("features/index/.config/core/config_symbols.cwt")
 
         val scope = GlobalSearchScope.projectScope(project)
         assertSymbol(scope, CwtConfigTypes.Enum.id, "ref_enum", ReadWriteAccess.Read, ParadoxGameType.Core)
@@ -103,7 +103,7 @@ class CwtConfigSymbolIndexTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun test_ReadWriteAccess() {
-        myFixture.configureByFile("features/index/.config/core/config_symbols.test.cwt")
+        myFixture.configureByFile("features/index/.config/core/config_symbols.cwt")
 
         val scope = GlobalSearchScope.projectScope(project)
         assertSymbol(scope, CwtConfigTypes.Type.id, "test_type", ReadWriteAccess.Write, ParadoxGameType.Core)

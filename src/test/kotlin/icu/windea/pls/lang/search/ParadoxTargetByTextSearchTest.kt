@@ -53,7 +53,7 @@ class ParadoxTargetByTextSearchTest : BasePlatformTestCase(), ChronicleTestScope
     @Test
     fun testSearch_allTypesAndTypeFiltering() {
         configureMarkedFile("features/index/common/grimoires/00_grimoires.txt")
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val scope = GlobalSearchScope.projectScope(project)
@@ -85,7 +85,7 @@ class ParadoxTargetByTextSearchTest : BasePlatformTestCase(), ChronicleTestScope
 
     @Test
     fun testSearch_inputBoundariesAndDuplicateLocalisation() {
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val scope = GlobalSearchScope.projectScope(project)
@@ -103,7 +103,7 @@ class ParadoxTargetByTextSearchTest : BasePlatformTestCase(), ChronicleTestScope
 
     @Test
     fun testSearch_disabledBySettingsAndEmptyScope_returnsEmpty() {
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val scope = GlobalSearchScope.projectScope(project)

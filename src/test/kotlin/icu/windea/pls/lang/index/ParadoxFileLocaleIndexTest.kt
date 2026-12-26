@@ -34,7 +34,7 @@ class ParadoxFileLocaleIndexTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun test_English() {
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
 
         val data = FileBasedIndex.getInstance().getFileData(ChronicleIndexKeys.FileLocale, myFixture.file.virtualFile, project)
         val key = data.keys.singleOrNull()
@@ -43,7 +43,7 @@ class ParadoxFileLocaleIndexTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun test_SimpChinese() {
-        configureMarkedFile("features/index/localisation/simp_chinese/merchant_ledger_l_simp_chinese.test.yml")
+        configureMarkedFile("features/index/localisation/simp_chinese/merchant_ledger_l_simp_chinese.yml")
 
         val data = FileBasedIndex.getInstance().getFileData(ChronicleIndexKeys.FileLocale, myFixture.file.virtualFile, project)
         val key = data.keys.singleOrNull()

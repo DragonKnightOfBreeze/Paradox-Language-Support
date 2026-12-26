@@ -45,7 +45,7 @@ class ParadoxDefineNamespaceSearchTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_ByNamespaceOnly() {
-        configureDefineFile("features/index/common/defines/defines_complex_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_complex_stellaris.txt")
 
         val selector = ParadoxDefineNamespaceSearch.selector(project, myFixture.file)
         val results = ParadoxDefineNamespaceSearch.search("NGameplay", selector).findAll()
@@ -58,7 +58,7 @@ class ParadoxDefineNamespaceSearchTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_AllNamespaces() {
-        configureDefineFile("features/index/common/defines/defines_complex_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_complex_stellaris.txt")
 
         val selector = ParadoxDefineNamespaceSearch.selector(project, myFixture.file)
         val results = ParadoxDefineNamespaceSearch.search(null, selector).findAll()
@@ -75,7 +75,7 @@ class ParadoxDefineNamespaceSearchTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun testEdge_AllNamespaces() {
-        configureDefineFile("features/index/common/defines/defines_edge_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_edge_stellaris.txt")
 
         val selector = ParadoxDefineNamespaceSearch.selector(project, myFixture.file)
         val elements = ParadoxDefineNamespaceSearch.search(null, selector).findAll()
@@ -87,7 +87,7 @@ class ParadoxDefineNamespaceSearchTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun testEdge_NotDirectValueNamespace() {
-        configureDefineFile("features/index/common/defines/defines_edge_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_edge_stellaris.txt")
 
         val selector = ParadoxDefineNamespaceSearch.selector(project, myFixture.file)
         val elements = ParadoxDefineNamespaceSearch.search("N_NOT_BLOCK", selector).findAll()

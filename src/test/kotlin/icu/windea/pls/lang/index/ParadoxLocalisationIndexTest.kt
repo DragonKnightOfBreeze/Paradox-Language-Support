@@ -37,7 +37,7 @@ class ParadoxLocalisationIndexTest : BasePlatformTestCase(), ChronicleTestScope 
 
     @Test
     fun testNormalLocalisation_Basic() {
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
 
         val scope = GlobalSearchScope.projectScope(project)
         val elements = StubIndex.getElements(
@@ -57,7 +57,7 @@ class ParadoxLocalisationIndexTest : BasePlatformTestCase(), ChronicleTestScope 
 
     @Test
     fun testSyncedLocalisation_Basic() {
-        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_ledger_l_english.test.yml")
+        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_ledger_l_english.yml")
 
         val scope = GlobalSearchScope.projectScope(project)
         val elements = StubIndex.getElements(

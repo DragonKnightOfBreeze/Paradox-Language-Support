@@ -37,7 +37,7 @@ class CwtConfigSymbolUsagesSearcherTest : BasePlatformTestCase(), ChronicleTestS
 
     @Test
     fun testProcessQuery_registersSymbolWordRequestInCwtScope() {
-        val file = myFixture.configureByFile("features/index/.config/core/config_symbols.test.cwt")
+        val file = myFixture.configureByFile("features/index/.config/core/config_symbols.cwt")
         val target = PsiTreeUtil.findChildrenOfType(file, CwtProperty::class.java)
             .first { it.name == "type[test_type]" }
         val params = ReferencesSearch.SearchParameters(target, GlobalSearchScope.projectScope(project), false)

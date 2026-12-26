@@ -43,7 +43,7 @@ class ParadoxLocalisationConstrainedIndexTest : BasePlatformTestCase(), Chronicl
 
     @Test
     fun testModifierIndex_LowercasedKeysAndNonModifierExcluded() {
-        configureMarkedFile("features/index/localisation/english/merchant_modifiers_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/english/merchant_modifiers_l_english.yml")
         val scope = GlobalSearchScope.projectScope(project)
 
         val lowerElements = StubIndex.getElements(
@@ -89,7 +89,7 @@ class ParadoxLocalisationConstrainedIndexTest : BasePlatformTestCase(), Chronicl
 
     @Test
     fun testModifierIndex_SyncedLocalisationExcluded() {
-        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_modifiers_synced_l_english.test.yml")
+        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_modifiers_synced_l_english.yml")
         val scope = GlobalSearchScope.projectScope(project)
 
         val elements = StubIndex.getElements(
@@ -104,7 +104,7 @@ class ParadoxLocalisationConstrainedIndexTest : BasePlatformTestCase(), Chronicl
 
     @Test
     fun testModifierIndex_SearchWithConstraintIgnoreCase() {
-        val file = configureMarkedFile("features/index/localisation/english/merchant_modifiers_l_english.test.yml")
+        val file = configureMarkedFile("features/index/localisation/english/merchant_modifiers_l_english.yml")
         val selector = ParadoxLocalisationSearch.selector(project, file)
             .withSearchScope(GlobalSearchScope.projectScope(project))
             .withConstraint(ParadoxLocalisationIndexConstraint.Modifier)
@@ -127,7 +127,7 @@ class ParadoxLocalisationConstrainedIndexTest : BasePlatformTestCase(), Chronicl
 
     @Test
     fun testEventIndex_RegexMatchingAndExclusions() {
-        configureMarkedFile("features/index/localisation/english/l_cluster_events_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/english/l_cluster_events_l_english.yml")
         val scope = GlobalSearchScope.projectScope(project)
 
         val indexedKeys = setOf("l_cluster.1.name", "l_cluster.10.desc", "l_cluster.sub.2")
@@ -158,7 +158,7 @@ class ParadoxLocalisationConstrainedIndexTest : BasePlatformTestCase(), Chronicl
 
     @Test
     fun testEventIndex_SyncedLocalisationExcluded() {
-        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_modifiers_synced_l_english.test.yml")
+        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_modifiers_synced_l_english.yml")
         val scope = GlobalSearchScope.projectScope(project)
 
         val elements = StubIndex.getElements(
@@ -173,7 +173,7 @@ class ParadoxLocalisationConstrainedIndexTest : BasePlatformTestCase(), Chronicl
 
     @Test
     fun testEventIndex_SearchWithConstraintInferredFallback() {
-        val file = configureMarkedFile("features/index/localisation/english/l_cluster_events_l_english.test.yml")
+        val file = configureMarkedFile("features/index/localisation/english/l_cluster_events_l_english.yml")
         val selector = ParadoxLocalisationSearch.selector(project, file)
             .withSearchScope(GlobalSearchScope.projectScope(project))
             .withConstraint(ParadoxLocalisationIndexConstraint.Event)

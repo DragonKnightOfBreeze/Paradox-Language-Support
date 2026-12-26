@@ -46,7 +46,7 @@ class ParadoxDefineVariableSearchTest : BasePlatformTestCase(), ChronicleTestSco
 
     @Test
     fun test_ByNamespaceAndVariable() {
-        configureDefineFile("features/index/common/defines/defines_basic_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_basic_stellaris.txt")
 
         // act
         val selector = ParadoxDefineVariableSearch.selector(project, myFixture.file)
@@ -71,7 +71,7 @@ class ParadoxDefineVariableSearchTest : BasePlatformTestCase(), ChronicleTestSco
 
     @Test
     fun test_ByNamespace_AllVariables() {
-        configureDefineFile("features/index/common/defines/defines_complex_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_complex_stellaris.txt")
 
         val selector = ParadoxDefineVariableSearch.selector(project, myFixture.file)
         val results = ParadoxDefineVariableSearch.search("NGameplay", null, selector).findAll()
@@ -88,7 +88,7 @@ class ParadoxDefineVariableSearchTest : BasePlatformTestCase(), ChronicleTestSco
 
     @Test
     fun test_ByVariableAcrossNamespaces() {
-        configureDefineFile("features/index/common/defines/defines_complex_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_complex_stellaris.txt")
 
         val selector = ParadoxDefineVariableSearch.selector(project, myFixture.file)
         val results = ParadoxDefineVariableSearch.search(null, "MARINE", selector).findAll()
@@ -105,7 +105,7 @@ class ParadoxDefineVariableSearchTest : BasePlatformTestCase(), ChronicleTestSco
 
     @Test
     fun testEdge_ByNamespace_AllVariables() {
-        configureDefineFile("features/index/common/defines/defines_edge_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_edge_stellaris.txt")
 
         val selector = ParadoxDefineVariableSearch.selector(project, myFixture.file)
         val elements = ParadoxDefineVariableSearch.search("NGameplay", null, selector).findAll()
@@ -117,7 +117,7 @@ class ParadoxDefineVariableSearchTest : BasePlatformTestCase(), ChronicleTestSco
 
     @Test
     fun testEdge_ByNamespaceAndVariable_ParameterizedVariable() {
-        configureDefineFile("features/index/common/defines/defines_edge_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_edge_stellaris.txt")
 
         val selector = ParadoxDefineVariableSearch.selector(project, myFixture.file)
         val elements = ParadoxDefineVariableSearch.search("NGameplay", "A_\$PARAM\$_B", selector).findAll()
@@ -126,7 +126,7 @@ class ParadoxDefineVariableSearchTest : BasePlatformTestCase(), ChronicleTestSco
 
     @Test
     fun testEdge_ByNamespaceAndVariable_NestedVariable() {
-        configureDefineFile("features/index/common/defines/defines_edge_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_edge_stellaris.txt")
 
         val selector = ParadoxDefineVariableSearch.selector(project, myFixture.file)
         val elements = ParadoxDefineVariableSearch.search("NGameplay", "INSIDE", selector).findAll()

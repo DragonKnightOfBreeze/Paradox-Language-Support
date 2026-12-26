@@ -128,8 +128,8 @@ class ParadoxSearchSelectorAndQueryTest : BasePlatformTestCase(), ChronicleTestS
 
     @Test
     fun testLocale_filtersStrictly() {
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_simp_chinese.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_simp_chinese.yml")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val configGroup = ChronicleFacade.getConfigGroup(project, gameType)
@@ -148,13 +148,13 @@ class ParadoxSearchSelectorAndQueryTest : BasePlatformTestCase(), ChronicleTestS
             ParadoxLocalisationSearch.selector(project, myFixture.file).withSearchScope(scope).locale(enLocale),
         ).findAll()
         Assert.assertEquals(1, enOnly.size)
-        Assert.assertEquals("grimoires_l_english.test.yml", enOnly.single().containingFile.name)
+        Assert.assertEquals("grimoires_l_english.yml", enOnly.single().containingFile.name)
     }
 
     @Test
     fun testPreferLocale_sortsPreferredFirstAndFallsBackWhenMissing() {
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_simp_chinese.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_simp_chinese.yml")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val configGroup = ChronicleFacade.getConfigGroup(project, gameType)
@@ -166,7 +166,7 @@ class ParadoxSearchSelectorAndQueryTest : BasePlatformTestCase(), ChronicleTestS
             ParadoxLocalisationSearch.selector(project, myFixture.file).withSearchScope(scope).preferLocale(zhLocale),
         ).findAll()
         Assert.assertEquals(2, both.size)
-        Assert.assertEquals("grimoires_l_simp_chinese.test.yml", both.first().containingFile.name)
+        Assert.assertEquals("grimoires_l_simp_chinese.yml", both.first().containingFile.name)
 
         // 简中文件中刻意省略 briefest_history_of_time_desc，应回退到英文条目
         val fallback = ParadoxLocalisationSearch.searchNormal(
@@ -174,7 +174,7 @@ class ParadoxSearchSelectorAndQueryTest : BasePlatformTestCase(), ChronicleTestS
             ParadoxLocalisationSearch.selector(project, myFixture.file).withSearchScope(scope).preferLocale(zhLocale),
         ).find()
         Assert.assertNotNull(fallback)
-        Assert.assertEquals("grimoires_l_english.test.yml", fallback!!.containingFile.name)
+        Assert.assertEquals("grimoires_l_english.yml", fallback!!.containingFile.name)
     }
 
     // endregion
@@ -184,7 +184,7 @@ class ParadoxSearchSelectorAndQueryTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun testWithConstraint_definitionAndLocalisationConstraints() {
         configureMarkedFile("features/index/common/merchant_wolf/text_colors/00_text_colors.txt")
-        configureMarkedFile("features/index/localisation/english/merchant_modifiers_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/english/merchant_modifiers_l_english.yml")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val scope = GlobalSearchScope.projectScope(project)
@@ -372,8 +372,8 @@ class ParadoxSearchSelectorAndQueryTest : BasePlatformTestCase(), ChronicleTestS
 
     @Test
     fun testProcessVariants_normalAndSyncedLocalisations() {
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
-        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_ledger_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
+        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_ledger_l_english.yml")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val scope = GlobalSearchScope.projectScope(project)

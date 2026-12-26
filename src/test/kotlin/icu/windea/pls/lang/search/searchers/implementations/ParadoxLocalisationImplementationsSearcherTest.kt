@@ -40,11 +40,11 @@ class ParadoxLocalisationImplementationsSearcherTest : BasePlatformTestCase(), C
 
     @Test
     fun testExecute_findsLocalisationsAcrossLocales() {
-        markFileInfo(gameType, "localisation/simp_chinese/merchant_ledger_l_simp_chinese.test.yml")
-        myFixture.configureByFile("features/index/localisation/simp_chinese/merchant_ledger_l_simp_chinese.test.yml")
-        markFileInfo(gameType, "localisation/english/merchant_ledger_l_english.test.yml")
+        markFileInfo(gameType, "localisation/simp_chinese/merchant_ledger_l_simp_chinese.yml")
+        myFixture.configureByFile("features/index/localisation/simp_chinese/merchant_ledger_l_simp_chinese.yml")
+        markFileInfo(gameType, "localisation/english/merchant_ledger_l_english.yml")
         myFixture.configureByText(
-            "merchant_ledger_l_english.test.yml",
+            "merchant_ledger_l_english.yml",
             "l_english:\n <caret>merchant_wheat:0 \"Wheat\"\n",
         )
         IndexingTestUtil.waitUntilIndexesAreReady(project)
@@ -59,7 +59,7 @@ class ParadoxLocalisationImplementationsSearcherTest : BasePlatformTestCase(), C
 
         Assert.assertEquals(2, results.size)
         Assert.assertEquals(
-            setOf("merchant_ledger_l_english.test.yml", "merchant_ledger_l_simp_chinese.test.yml"),
+            setOf("merchant_ledger_l_english.yml", "merchant_ledger_l_simp_chinese.yml"),
             results.map { it.containingFile.name }.toSet(),
         )
     }

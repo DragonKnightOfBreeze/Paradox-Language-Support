@@ -36,7 +36,7 @@ class ParadoxScriptedVariableIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_Local() {
-        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val elements = StubIndex.getElements(
@@ -47,7 +47,7 @@ class ParadoxScriptedVariableIndexTest : BasePlatformTestCase(), ChronicleTestSc
             ParadoxScriptScriptedVariable::class.java
         )
         Assert.assertTrue(elements.isNotEmpty())
-        Assert.assertTrue(elements.any { it.containingFile.virtualFile.name == "local_vars.test.txt" })
+        Assert.assertTrue(elements.any { it.containingFile.virtualFile.name == "local_vars.txt" })
     }
 
     // endregion
@@ -56,7 +56,7 @@ class ParadoxScriptedVariableIndexTest : BasePlatformTestCase(), ChronicleTestSc
 
     @Test
     fun test_Global() {
-        configureMarkedFile("features/index/common/scripted_variables/time_constants.test.txt")
+        configureMarkedFile("features/index/common/scripted_variables/time_constants.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
         val elements = StubIndex.getElements(
@@ -66,7 +66,7 @@ class ParadoxScriptedVariableIndexTest : BasePlatformTestCase(), ChronicleTestSc
             scope,
             ParadoxScriptScriptedVariable::class.java
         )
-        Assert.assertTrue(elements.any { it.containingFile.virtualFile.name == "time_constants.test.txt" })
+        Assert.assertTrue(elements.any { it.containingFile.virtualFile.name == "time_constants.txt" })
     }
 
     // endregion

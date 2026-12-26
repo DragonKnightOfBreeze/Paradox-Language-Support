@@ -38,8 +38,8 @@ class ParadoxLocalisationUsagesSearcherTest : BasePlatformTestCase(), ChronicleT
 
     @Test
     fun testProcessQuery_normalLocalisation_isCaseSensitive() {
-        markFileInfo(gameType, "localisation/grimoires/grimoires_l_english.test.yml")
-        myFixture.configureByText("grimoires_l_english.test.yml", "l_english:\n <caret>book_of_breeze:0 \"Book of Breeze\"\n")
+        markFileInfo(gameType, "localisation/grimoires/grimoires_l_english.yml")
+        myFixture.configureByText("grimoires_l_english.yml", "l_english:\n <caret>book_of_breeze:0 \"Book of Breeze\"\n")
         val target = myFixture.findElementAtCaret()!!.parentOfType<ParadoxLocalisationProperty>()!!
         val params = ReferencesSearch.SearchParameters(target, GlobalSearchScope.projectScope(project), false)
 
@@ -55,8 +55,8 @@ class ParadoxLocalisationUsagesSearcherTest : BasePlatformTestCase(), ChronicleT
 
     @Test
     fun testProcessQuery_modifierLocalisation_isCaseInsensitive() {
-        markFileInfo(gameType, "localisation/english/merchant_modifiers_l_english.test.yml")
-        myFixture.configureByText("merchant_modifiers_l_english.test.yml", "l_english:\n <caret>MOD_AMBER_TRADE_ADD:0 \"Amber Trade Value\"\n")
+        markFileInfo(gameType, "localisation/english/merchant_modifiers_l_english.yml")
+        myFixture.configureByText("merchant_modifiers_l_english.yml", "l_english:\n <caret>MOD_AMBER_TRADE_ADD:0 \"Amber Trade Value\"\n")
         val target = myFixture.findElementAtCaret()!!.parentOfType<ParadoxLocalisationProperty>()!!
         val params = ReferencesSearch.SearchParameters(target, GlobalSearchScope.projectScope(project), false)
 

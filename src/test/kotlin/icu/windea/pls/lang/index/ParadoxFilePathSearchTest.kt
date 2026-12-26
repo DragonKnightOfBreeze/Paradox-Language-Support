@@ -41,9 +41,9 @@ class ParadoxFilePathSearchTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun test_ExactPath() {
-        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.txt")
 
-        val filePath = "common/briefest_history/local_vars.test.txt"
+        val filePath = "common/briefest_history/local_vars.txt"
         val selector = ParadoxFilePathSearch.selector(project, myFixture.file)
         val processor = ProcessorFactory.collect<String>()
         ParadoxFilePathSearch.search(filePath, selector = selector).process { processor.process(it.name) }
@@ -54,7 +54,7 @@ class ParadoxFilePathSearchTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun test_NotFound_ReturnsEmpty() {
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
 
         val filePath = "common/does/not/exist.txt"
         val selector = ParadoxFilePathSearch.selector(project, myFixture.file)
@@ -71,23 +71,23 @@ class ParadoxFilePathSearchTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun testIgnoreCase() {
-        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.txt")
 
-        val filePath = "common/briefest_history/local_VARS.test.txt"
+        val filePath = "common/briefest_history/local_VARS.txt"
         val selector = ParadoxFilePathSearch.selector(project, myFixture.file)
         val processor = ProcessorFactory.collect<String>()
         ParadoxFilePathSearch.search(filePath, selector = selector, ignoreCase = true).process { processor.process(it.name) }
 
         val result = processor.collection
         Assert.assertEquals(1, result.size)
-        Assert.assertEquals("local_vars.test.txt", result.first())
+        Assert.assertEquals("local_vars.txt", result.first())
     }
 
     @Test
     fun testIgnoreCase_Negated() {
-        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.txt")
 
-        val filePath = "common/briefest_history/local_VARS.test.txt"
+        val filePath = "common/briefest_history/local_VARS.txt"
         val selector = ParadoxFilePathSearch.selector(project, myFixture.file)
         val processor = ProcessorFactory.collect<String>()
         ParadoxFilePathSearch.search(filePath, selector = selector, ignoreCase = false).process { processor.process(it.name) }
@@ -98,23 +98,23 @@ class ParadoxFilePathSearchTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun testIgnoreExtension() {
-        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.txt")
 
-        val filePath = "common/briefest_history/local_vars.test"
+        val filePath = "common/briefest_history/local_vars"
         val selector = ParadoxFilePathSearch.selector(project, myFixture.file)
         val processor = ProcessorFactory.collect<String>()
         ParadoxFilePathSearch.search(filePath, selector = selector, ignoreExtension = true).process { processor.process(it.name) }
 
         val result = processor.collection
         Assert.assertEquals(1, result.size)
-        Assert.assertEquals("local_vars.test.txt", result.first())
+        Assert.assertEquals("local_vars.txt", result.first())
     }
 
     @Test
     fun testIgnoreExtension_Negated() {
-        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.txt")
 
-        val filePath = "common/briefest_history/local_vars.test"
+        val filePath = "common/briefest_history/local_vars"
         val selector = ParadoxFilePathSearch.selector(project, myFixture.file)
         val processor = ProcessorFactory.collect<String>()
         ParadoxFilePathSearch.search(filePath, selector = selector, ignoreExtension = false).process { processor.process(it.name) }
@@ -125,23 +125,23 @@ class ParadoxFilePathSearchTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun testIgnoreCaseAndExtension() {
-        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.txt")
 
-        val filePath = "common/briefest_history/local_VARS.test"
+        val filePath = "common/briefest_history/local_VARS"
         val selector = ParadoxFilePathSearch.selector(project, myFixture.file)
         val processor = ProcessorFactory.collect<String>()
         ParadoxFilePathSearch.search(filePath, selector = selector, ignoreCase = true, ignoreExtension = true).process { processor.process(it.name) }
 
         val result = processor.collection
         Assert.assertEquals(1, result.size)
-        Assert.assertEquals("local_vars.test.txt", result.first())
+        Assert.assertEquals("local_vars.txt", result.first())
     }
 
     @Test
     fun testIgnoreCaseAndExtension_Negated() {
-        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.txt")
 
-        val filePath = "common/briefest_history/local_VARS.test"
+        val filePath = "common/briefest_history/local_VARS"
         val selector = ParadoxFilePathSearch.selector(project, myFixture.file)
         val processor = ProcessorFactory.collect<String>()
         ParadoxFilePathSearch.search(filePath, selector = selector, ignoreCase = false, ignoreExtension = false).process { processor.process(it.name) }
@@ -157,9 +157,9 @@ class ParadoxFilePathSearchTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun testIgnoreLocale_ShouldMatchEnglishWhenSearchingChinese() {
         // Arrange: ensure only english file exists in test
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
 
-        val filePath = "localisation/grimoires/grimoires_l_french.test.yml"
+        val filePath = "localisation/grimoires/grimoires_l_french.yml"
         val selector = ParadoxFilePathSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
         val processor = ProcessorFactory.collect<String>()
         ParadoxFilePathSearch.search(filePath, selector = selector, ignoreLocale = true).process { processor.process(it.name) }
@@ -168,25 +168,25 @@ class ParadoxFilePathSearchTest : BasePlatformTestCase(), ChronicleTestScope {
         val result = processor.collection
         Assert.assertTrue(
             "Expected to find english file via ignoreLocale, or empty if locales not loaded",
-            result.isEmpty() || result.contains("grimoires_l_english.test.yml")
+            result.isEmpty() || result.contains("grimoires_l_english.yml")
         )
     }
 
     @Test
     fun testIgnoreLocale_BothLocales_ReturnsBoth() {
         // Arrange: english and chinese files both exist
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
         // configure chinese file as well and inject file info
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_simp_chinese.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_simp_chinese.yml")
 
-        val filePath = "localisation/grimoires/grimoires_l_english.test.yml"
+        val filePath = "localisation/grimoires/grimoires_l_english.yml"
         val selector = ParadoxFilePathSearch.selector(project, myFixture.file).withSearchScope(GlobalSearchScope.projectScope(project))
         val processor = ProcessorFactory.collect<String>()
         ParadoxFilePathSearch.search(filePath, selector = selector, ignoreLocale = true).process { processor.process(it.name) }
 
         val result = processor.collection
-        Assert.assertTrue(result.contains("grimoires_l_english.test.yml"))
-        Assert.assertTrue(result.contains("grimoires_l_simp_chinese.test.yml"))
+        Assert.assertTrue(result.contains("grimoires_l_english.yml"))
+        Assert.assertTrue(result.contains("grimoires_l_simp_chinese.yml"))
     }
 
     // endregion

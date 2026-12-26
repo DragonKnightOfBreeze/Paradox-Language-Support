@@ -42,7 +42,7 @@ class ParadoxDefineIndexTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun test_Basic() {
-        configureDefineFile("features/index/common/defines/defines_basic_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_basic_stellaris.txt")
 
         // act
         val scope = GlobalSearchScope.projectScope(project)
@@ -67,7 +67,7 @@ class ParadoxDefineIndexTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun test_Complex() {
-        configureDefineFile("features/index/common/defines/defines_complex_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_complex_stellaris.txt")
 
         // act
         val scope = GlobalSearchScope.projectScope(project)
@@ -105,7 +105,7 @@ class ParadoxDefineIndexTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun test_Edge() {
-        configureDefineFile("features/index/common/defines/defines_edge_stellaris.test.txt")
+        configureDefineFile("features/index/common/defines/defines_edge_stellaris.txt")
 
         val scope = GlobalSearchScope.projectScope(project)
 

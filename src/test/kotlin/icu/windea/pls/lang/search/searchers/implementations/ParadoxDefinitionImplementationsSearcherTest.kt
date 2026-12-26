@@ -70,8 +70,8 @@ class ParadoxDefinitionImplementationsSearcherTest : BasePlatformTestCase(), Chr
 
     @Test
     fun testExecute_nonDefinitionElement_returnsNothing() {
-        markFileInfo(gameType, "common/briefest_history/local_vars.test.txt")
-        myFixture.configureByText("local_vars.test.txt", "<caret>@time_unit = 1")
+        markFileInfo(gameType, "common/briefest_history/local_vars.txt")
+        myFixture.configureByText("local_vars.txt", "<caret>@time_unit = 1")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val target = myFixture.findElementAtCaret()!!

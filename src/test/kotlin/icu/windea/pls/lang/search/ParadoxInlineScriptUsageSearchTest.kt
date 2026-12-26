@@ -39,10 +39,10 @@ class ParadoxInlineScriptUsageSearchTest : BasePlatformTestCase(), ChronicleTest
 
     @Test
     fun testSearch_allAndByExpression() {
-        configureMarkedFile("features/index/common/solved_mysteries/usage_direct_stellaris.test.txt")
-        configureMarkedFile("features/index/common/solved_mysteries/usage_block_stellaris.test.txt")
-        configureMarkedFile("features/index/common/solved_mysteries/usage_parameterized_stellaris.test.txt")
-        configureMarkedFile("features/index/common/solved_mysteries/usage_variable_ref_stellaris.test.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/usage_direct_stellaris.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/usage_block_stellaris.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/usage_parameterized_stellaris.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/usage_variable_ref_stellaris.txt")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val selector = ParadoxInlineScriptUsageSearch.selector(project, myFixture.file)
@@ -55,15 +55,15 @@ class ParadoxInlineScriptUsageSearchTest : BasePlatformTestCase(), ChronicleTest
         val matched = ParadoxInlineScriptUsageSearch.search("solved_mystery_entry", selector).findAll()
         Assert.assertEquals(2, matched.size)
         Assert.assertEquals(
-            setOf("usage_direct_stellaris.test.txt", "usage_block_stellaris.test.txt"),
+            setOf("usage_direct_stellaris.txt", "usage_block_stellaris.txt"),
             matched.map { it.containingFile.name }.toSet(),
         )
     }
 
     @Test
     fun testSearch_emptyParameterizedAndNotFound_returnsEmpty() {
-        configureMarkedFile("features/index/common/solved_mysteries/usage_direct_stellaris.test.txt")
-        configureMarkedFile("features/index/common/solved_mysteries/usage_parameterized_stellaris.test.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/usage_direct_stellaris.txt")
+        configureMarkedFile("features/index/common/solved_mysteries/usage_parameterized_stellaris.txt")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val selector = ParadoxInlineScriptUsageSearch.selector(project, myFixture.file)

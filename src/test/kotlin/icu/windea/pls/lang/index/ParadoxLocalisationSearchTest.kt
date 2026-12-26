@@ -35,7 +35,7 @@ class ParadoxLocalisationSearchTest : BasePlatformTestCase(), ChronicleTestScope
 
     @Test
     fun testNormalLocalisation_byName() {
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
 
         val selector = ParadoxLocalisationSearch.selector(project, myFixture.file)
         val results = mutableListOf<String>()
@@ -48,7 +48,7 @@ class ParadoxLocalisationSearchTest : BasePlatformTestCase(), ChronicleTestScope
 
     @Test
     fun testNormalLocalisation_notFound() {
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
 
         val selector = ParadoxLocalisationSearch.selector(project, myFixture.file)
         val results = mutableListOf<String>()
@@ -65,7 +65,7 @@ class ParadoxLocalisationSearchTest : BasePlatformTestCase(), ChronicleTestScope
 
     @Test
     fun testSyncedLocalisation_byName() {
-        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_ledger_l_english.test.yml")
+        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_ledger_l_english.yml")
 
         val selector = ParadoxLocalisationSearch.selector(project, myFixture.file)
         val results = mutableListOf<String>()
@@ -78,7 +78,7 @@ class ParadoxLocalisationSearchTest : BasePlatformTestCase(), ChronicleTestScope
 
     @Test
     fun testSyncedLocalisation_notFound() {
-        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_ledger_l_english.test.yml")
+        configureMarkedFile("features/index/localisation_synced/merchant_ledger/merchant_ledger_l_english.yml")
 
         val selector = ParadoxLocalisationSearch.selector(project, myFixture.file)
         val results = mutableListOf<String>()

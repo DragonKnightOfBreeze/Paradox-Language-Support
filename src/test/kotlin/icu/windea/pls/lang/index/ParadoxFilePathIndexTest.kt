@@ -34,9 +34,9 @@ class ParadoxFilePathIndexTest : BasePlatformTestCase(), ChronicleTestScope {
 
     @Test
     fun test_Basic() {
-        configureMarkedFile("features/index/common/briefest_history/local_vars.test.txt")
+        configureMarkedFile("features/index/common/briefest_history/local_vars.txt")
 
-        val path = "common/briefest_history/local_vars.test.txt"
+        val path = "common/briefest_history/local_vars.txt"
         val allKeys = FileBasedIndex.getInstance().getAllKeys(ChronicleIndexKeys.FilePath, project)
         Assert.assertTrue(path in allKeys)
     }
@@ -44,9 +44,9 @@ class ParadoxFilePathIndexTest : BasePlatformTestCase(), ChronicleTestScope {
     @Test
     fun test_Localisation() {
         // 本地化文件应当被索引
-        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.test.yml")
+        configureMarkedFile("features/index/localisation/grimoires/grimoires_l_english.yml")
 
-        val path = "localisation/grimoires/grimoires_l_english.test.yml"
+        val path = "localisation/grimoires/grimoires_l_english.yml"
         val allKeys = FileBasedIndex.getInstance().getAllKeys(ChronicleIndexKeys.FilePath, project)
         Assert.assertTrue(path in allKeys)
     }
