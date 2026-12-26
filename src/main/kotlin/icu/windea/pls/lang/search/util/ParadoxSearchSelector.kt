@@ -13,6 +13,7 @@ import icu.windea.pls.lang.selectGameType
 import icu.windea.pls.lang.selectRootFile
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.model.ParadoxRootInfo
+import java.util.concurrent.atomic.AtomicReference
 import java.util.function.Function
 
 /**
@@ -65,17 +66,16 @@ abstract class ParadoxSearchSelector<T>(val project: Project, val context: Any?)
         return resultScope
     }
 
-    private var defaultValue: T? = null
-    private var defaultValuePriority = 0
-    private val defaultValueLock = Any()
+    private class DefaultValue<T>(val value: T, val priority: Int)
+
+    private val defaultValueRef = AtomicReference<DefaultValue<T>?>()
 
     fun getDefaultValue(): T? {
-        return defaultValue
+        return defaultValueRef.get()?.value
     }
 
     fun resetDefaultValue() {
-        defaultValue = null
-        defaultValuePriority = 0
+        defaultValueRef.set(null)
     }
 
     fun matchesGameType(result: T): Boolean {
@@ -99,12 +99,11 @@ abstract class ParadoxSearchSelector<T>(val project: Project, val context: Any?)
             finalSelectDefaultResult = finalSelectDefaultResult && (selectResult || selector.select(target))
         }
         if (finalSelectDefaultResult) {
-            if (defaultValuePriority == 0 || defaultValuePriority < finalDefaultValuePriority) {
-                synchronized(defaultValueLock) {
-                    if (defaultValuePriority == 0 || defaultValuePriority < finalDefaultValuePriority) {
-                        defaultValue = target
-                        defaultValuePriority = finalDefaultValuePriority
-                    }
+            defaultValueRef.updateAndGet { current ->
+                if (current == null || current.priority < finalDefaultValuePriority) {
+                    DefaultValue(target, finalDefaultValuePriority)
+                } else {
+                    current
                 }
             }
         }
