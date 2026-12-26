@@ -224,7 +224,7 @@ class ParadoxOnActionInEventMergedIndexSupport : ParadoxMergedIndexSupportBase<P
         if (containerConfig == null) return null
         val scopesConfig = selectConfigScope { containerConfig.queryBy("scopes").asProperty().one() }
         if (scopesConfig == null) return -1
-        val containerElement = selectScope { element.queryParentBy("*/id").asProperty() }
+        val containerElement = selectScope { element.queryParentBy("*/on_action").asProperty() }
         if (containerElement == null) return -1
         val scopesElement = selectScope { containerElement.queryBy("scopes").asProperty().one() }
         if (scopesElement == null) return -1
