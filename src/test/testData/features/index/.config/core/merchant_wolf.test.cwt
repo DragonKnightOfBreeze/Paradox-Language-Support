@@ -3,6 +3,41 @@ types = {
         path = "common/merchant_wolf"
         path_extension = .txt
     }
+
+    type[economic_category] = {
+        path = "common/merchant_wolf/economic_categories"
+        path_extension = .txt
+    }
+
+    type[text_color] = {
+        path = "common/merchant_wolf/text_colors"
+        path_extension = .txt
+    }
+
+    type[text_icon] = {
+        path = "common/merchant_wolf/text_icons"
+        path_extension = .txt
+    }
+
+    type[text_format] = {
+        path = "common/merchant_wolf/text_formats"
+        path_extension = .txt
+    }
+
+    type[sprite] = {
+        path = "common/merchant_wolf/sprites"
+        path_extension = .txt
+    }
+
+    type[job] = {
+        path = "common/merchant_wolf/jobs"
+        path_extension = .txt
+    }
+
+    type[resource] = {
+        path = "common/merchant_wolf/resources"
+        path_extension = .txt
+    }
 }
 
 merchant_good = {

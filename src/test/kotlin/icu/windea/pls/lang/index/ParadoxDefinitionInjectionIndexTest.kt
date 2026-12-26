@@ -115,6 +115,67 @@ class ParadoxDefinitionInjectionIndexTest : BasePlatformTestCase(), ChronicleTes
         Assert.assertNull(fileData[ChronicleIndexUtil.createNameKey("nested_should_be_ignored")])
     }
 
+    @Test
+    fun test_AllSixModes() {
+        // Arrange: 同一文件中全部 6 种定义注入模式
+        configureMarkedFile("features/index/common/l_cluster/vessels/02_all_modes_inject.txt")
+        val psiFile = myFixture.file
+
+        val properties = PsiTreeUtil.findChildrenOfType(psiFile, ParadoxScriptProperty::class.java)
+        val expectedInfos = listOf(
+            "INJECT:nanite_scout" to ("INJECT" to "nanite_scout"),
+            "REPLACE:gray_mothership" to ("REPLACE" to "gray_mothership"),
+            "TRY_INJECT:shared_name" to ("TRY_INJECT" to "shared_name"),
+            "TRY_REPLACE:cluster_cruiser" to ("TRY_REPLACE" to "cluster_cruiser"),
+            "INJECT_OR_CREATE:dessanu_escort" to ("INJECT_OR_CREATE" to "dessanu_escort"),
+            "REPLACE_OR_CREATE:dessanu_courier" to ("REPLACE_OR_CREATE" to "dessanu_courier"),
+        ).map { (propName, modeTarget) ->
+            val prop = properties.single { it.name == propName }
+            ParadoxDefinitionInjectionIndexInfo(modeTarget.first, modeTarget.second, "l_cluster_vessel", prop.startOffset, gameType)
+        }
+
+        // Act
+        val fileData = FileBasedIndex.getInstance().getFileData(ChronicleIndexKeys.DefinitionInjection, psiFile.virtualFile, project)
+
+        // Assert: 全部 6 种模式均被索引，声明顺序保持一致
+        val allInfos = fileData[ChronicleIndexUtil.createAllKey()].orEmpty()
+        Assert.assertEquals(expectedInfos, allInfos)
+        Assert.assertEquals(expectedInfos, fileData[ChronicleIndexUtil.createTypeKey("l_cluster_vessel")])
+        Assert.assertEquals(
+            setOf("INJECT", "REPLACE", "TRY_INJECT", "TRY_REPLACE", "INJECT_OR_CREATE", "REPLACE_OR_CREATE"),
+            allInfos.map { it.mode }.toSet(),
+        )
+        expectedInfos.forEach { info ->
+            Assert.assertEquals(listOf(info), fileData[ChronicleIndexUtil.createNameKey(info.target)])
+            Assert.assertEquals(listOf(info), fileData[ChronicleIndexUtil.createNameTypeKey(info.target, "l_cluster_vessel")])
+        }
+    }
+
+    @Test
+    fun test_AllSixModes_FaultToleranceBoundaries() {
+        // Arrange: 验证空模式、空目标、无冒号、标量值、未知模式、参数化模式/目标及嵌套属性均被忽略
+        configureMarkedFile("features/index/common/l_cluster/vessels/02_all_modes_inject.txt")
+        val psiFile = myFixture.file
+
+        // Act
+        val fileData = FileBasedIndex.getInstance().getFileData(ChronicleIndexKeys.DefinitionInjection, psiFile.virtualFile, project)
+
+        // Assert
+        val ignoredTargets = listOf(
+            "empty_mode_ignored",
+            "",
+            "INJECT_NO_COLON",
+            "scalar_ignored",
+            "unknown_ignored",
+            "param_mode_ignored",
+            "param_\$TARGET\$_ignored",
+            "nested_ignored",
+        )
+        ignoredTargets.forEach { target ->
+            Assert.assertNull("Expected target `$target` to be ignored", fileData[ChronicleIndexUtil.createNameKey(target)])
+        }
+    }
+
     // endregion
 
     // region Different Types

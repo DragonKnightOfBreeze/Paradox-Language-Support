@@ -1,0 +1,4 @@
+# 商队估价师
+merchant_appraiser = {
+    category = specialist
+}

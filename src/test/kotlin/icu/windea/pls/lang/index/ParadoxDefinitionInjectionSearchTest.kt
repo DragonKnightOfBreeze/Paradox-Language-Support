@@ -200,6 +200,37 @@ class ParadoxDefinitionInjectionSearchTest : BasePlatformTestCase(), ChronicleTe
         Assert.assertEquals("INJECT", results.single().mode)
     }
 
+    @Test
+    fun test_ByMode_AllSixModes() {
+        // Arrange: 覆盖全部 6 种模式及大小写不敏感查询
+        configureMarkedFile("features/index/common/l_cluster/vessels/02_all_modes_inject.txt")
+        val selector = ParadoxDefinitionInjectionSearch.selector(project, myFixture.file)
+            .withSearchScope(GlobalSearchScope.projectScope(project))
+
+        val expectedByMode = mapOf(
+            "INJECT" to "nanite_scout",
+            "REPLACE" to "gray_mothership",
+            "TRY_INJECT" to "shared_name",
+            "TRY_REPLACE" to "cluster_cruiser",
+            "INJECT_OR_CREATE" to "dessanu_escort",
+            "REPLACE_OR_CREATE" to "dessanu_courier",
+        )
+
+        expectedByMode.forEach { (mode, target) ->
+            val results = ParadoxDefinitionInjectionSearch.search(mode.lowercase(), null, "l_cluster_vessel", selector).findAll()
+            Assert.assertEquals("Mode `$mode` should match exactly one entry", 1, results.size)
+            Assert.assertEquals(mode, results.single().mode)
+            Assert.assertEquals(target, results.single().target)
+
+            val elements = ParadoxDefinitionInjectionSearch.searchElement(mode, target, "l_cluster_vessel", selector).findAll()
+            Assert.assertEquals(1, elements.size)
+            Assert.assertEquals("$mode:$target", elements.single().name)
+        }
+
+        // 未知模式不应匹配任何条目
+        Assert.assertTrue(ParadoxDefinitionInjectionSearch.search("UNKNOWN_MODE", null, "l_cluster_vessel", selector).findAll().isEmpty())
+    }
+
     // endregion
 
     // region Search Element

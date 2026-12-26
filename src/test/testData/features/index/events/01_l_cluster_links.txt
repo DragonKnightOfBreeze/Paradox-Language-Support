@@ -1,0 +1,48 @@
+namespace = l_cluster
+
+# 触发另一事件（含 scopes 与无 scopes）及 on_action
+country_event = {
+    id = l_cluster.1
+    hide_window = yes
+    is_triggered_only = yes
+
+    immediate = {
+        country_event = {
+            id = l_cluster.2
+            scopes = {
+                from = root
+            }
+        }
+        country_event = {
+            id = l_cluster.3
+        }
+        fire_on_action = {
+            on_action = on_l_cluster_pulse
+            scopes = {
+                from = root
+            }
+        }
+        fire_on_action = {
+            on_action = on_l_cluster_secondary
+        }
+        l_cluster_apply_nanites = {
+            TARGET_TOOLTIP = l_cluster.1.desc
+            REQUIRED_FLAG = l_gate_ready
+            OPTIONAL_AMOUNT = 50
+        }
+    }
+}
+
+# 辅助事件
+country_event = {
+    id = l_cluster.2
+    hide_window = yes
+    is_triggered_only = yes
+}
+
+# 简单事件
+country_event = {
+    id = l_cluster.3
+    hide_window = yes
+    is_triggered_only = yes
+}

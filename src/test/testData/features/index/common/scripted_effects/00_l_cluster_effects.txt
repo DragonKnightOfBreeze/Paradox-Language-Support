@@ -1,0 +1,13 @@
+# 纳米侦察效果（含参数读取）
+l_cluster_apply_nanites = {
+    custom_tooltip = $TARGET_TOOLTIP$
+    if = {
+        limit = {
+            has_country_flag = $REQUIRED_FLAG$
+        }
+        set_country_flag = l_cluster_nanites_applied
+    }
+    [[OPTIONAL_AMOUNT]
+        add_resource = { energy = $OPTIONAL_AMOUNT$ }
+    ]
+}

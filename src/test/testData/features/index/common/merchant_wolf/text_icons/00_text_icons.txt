@@ -1,0 +1,9 @@
+# 麦穗图标
+wheat_icon = {
+    icon = "wheat"
+}
+
+# 银币图标
+Trenni_Icon = {
+    icon = "trenni"
+}

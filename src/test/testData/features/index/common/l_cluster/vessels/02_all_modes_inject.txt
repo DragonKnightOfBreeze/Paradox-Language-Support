@@ -1,0 +1,63 @@
+# 纳米侦察舰（INJECT）
+INJECT:nanite_scout = {
+    extra_armor = 12
+}
+
+# 灰风母舰（REPLACE）
+REPLACE:gray_mothership = {
+    hull = 800
+}
+
+# 共享名称舰船（TRY_INJECT）
+TRY_INJECT:shared_name = {
+    echo = yes
+}
+
+# 遗落星域巡洋舰（TRY_REPLACE）
+TRY_REPLACE:cluster_cruiser = {
+    hull = 500
+}
+
+# 德萨努护卫舰（INJECT_OR_CREATE）
+INJECT_OR_CREATE:dessanu_escort = {
+    hull = 200
+}
+
+# 德萨努信使舰（REPLACE_OR_CREATE）
+REPLACE_OR_CREATE:dessanu_courier = {
+    hull = 120
+    speed = 10
+}
+
+# 容错边界用例
+:empty_mode_ignored = {
+    foo = bar
+}
+
+INJECT: = {
+    foo = bar
+}
+
+INJECT_NO_COLON = {
+    foo = bar
+}
+
+INJECT:scalar_ignored = 1
+
+UNKNOWN_MODE:unknown_ignored = {
+    foo = bar
+}
+
+$MODE$:param_mode_ignored = {
+    foo = bar
+}
+
+INJECT:param_$TARGET$_ignored = {
+    foo = bar
+}
+
+wrapper = {
+    TRY_REPLACE:nested_ignored = {
+        foo = bar
+    }
+}

@@ -1,0 +1,6 @@
+# 跨文件动态值聚合样本
+ledger_cross_file_sample = {
+    read_value = wheat_stock
+    write_value = marten_stock
+    write_shared = caravan_route
+}

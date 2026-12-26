@@ -1,0 +1,9 @@
+# 贸易行会
+merchant_trade_guild = {
+    parent = planet_jobs
+}
+
+# 约伊兹丰收
+yoitsu_harvest = {
+    parent = planet_jobs
+}
