@@ -9,7 +9,7 @@ object ChronicleIndexVersions {
     const val IncludedDirectory = 104 // 3.0.4
     const val ConfigSymbol = 104 // 3.0.4
     const val ComplexEnumValue = 104 // 3.0.4
-    const val Definition = 104 // 3.0.4
+    const val Definition = 105 // 3.1.2
     const val DefinitionInjection = 104 // 3.0.4
     const val Merged = 104 // 3.0.4
 }

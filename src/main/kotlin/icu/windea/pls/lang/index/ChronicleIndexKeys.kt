@@ -29,7 +29,7 @@ object ChronicleIndexKeys {
     val DefinitionForTextColor = ID.create<String, List<ParadoxDefinitionIndexInfo>>("paradox.definition.index.textColor")
     val DefinitionForTextIcon = ID.create<String, List<ParadoxDefinitionIndexInfo>>("paradox.definition.index.textIcon")
     val DefinitionForTextFormat = ID.create<String, List<ParadoxDefinitionIndexInfo>>("paradox.definition.index.textFormat")
-    val DefinitionForLocalisationIconResolvable = ID.create<String, List<ParadoxDefinitionIndexInfo>>("paradox.definition.index.localisaionIconResolvable")
+    val DefinitionForLocalisationIconResolvable = ID.create<String, List<ParadoxDefinitionIndexInfo>>("paradox.definition.index.localisationIconResolvable")
 
     // stub indexes
 
