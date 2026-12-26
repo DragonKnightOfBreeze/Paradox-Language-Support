@@ -6,6 +6,10 @@ types = {
         path_strict = yes
         name_field = name
 
+        localisation = {
+            name = "$"
+        }
+
         subtype[elemental_art] = {
             is_elemental_art = yes
         }

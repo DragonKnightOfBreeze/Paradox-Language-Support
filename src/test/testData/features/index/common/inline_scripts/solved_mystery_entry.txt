@@ -1,0 +1,7 @@
+# 世界已解之谜内联脚本条目
+country_event = {
+    id = $EVENT_ID$
+}
+[[SOME_FLAG]
+    set_country_flag = solved_mystery_checked
+]
