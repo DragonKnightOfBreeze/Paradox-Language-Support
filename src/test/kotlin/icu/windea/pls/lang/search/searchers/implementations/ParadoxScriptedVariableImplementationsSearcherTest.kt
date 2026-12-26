@@ -43,7 +43,7 @@ class ParadoxScriptedVariableImplementationsSearcherTest : BasePlatformTestCase(
         markFileInfo(gameType, "common/scripted_variables/00_time.txt")
         myFixture.configureByText("00_time.txt", "@time_unit = 1\n")
         markFileInfo(gameType, "common/briefest_history/local_vars.txt")
-        myFixture.configureByText("local_vars.txt", "@time_unit = 0\n<caret>@time_unit = 2\n")
+        myFixture.configureByText("local_vars.txt", "@time_unit = 0\n<caret>@time_unit = 2\n@time_unit = 3\n")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         val target = myFixture.findElementAtCaret()!!.parentOfType<ParadoxScriptScriptedVariable>()!!
@@ -54,13 +54,13 @@ class ParadoxScriptedVariableImplementationsSearcherTest : BasePlatformTestCase(
             true
         }
 
-        Assert.assertEquals(2, results.size)
+        Assert.assertEquals(4, results.size)
         Assert.assertEquals(
             setOf("00_time.txt", "local_vars.txt"),
             results.map { it.containingFile.name }.toSet(),
         )
         Assert.assertEquals(
-            setOf("@time_unit = 0", "@time_unit = 1"),
+            setOf("@time_unit = 0", "@time_unit = 1", "@time_unit = 2", "@time_unit = 3"),
             results.map { it.text }.toSet(),
         )
     }

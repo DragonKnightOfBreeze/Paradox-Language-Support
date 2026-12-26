@@ -200,6 +200,11 @@ class ParadoxDefinitionConstrainedIndexTest : BasePlatformTestCase(), ChronicleT
 
     @Test
     fun testLocalisationIconResolvableIndex_StellarisTypes() {
+        Assert.assertEquals(
+            "paradox.definition.index.localisationIconResolvable",
+            ChronicleIndexKeys.DefinitionForLocalisationIconResolvable.name,
+        )
+
         val spritesFile = configureMarkedFile(ParadoxGameType.Stellaris, "features/index/common/merchant_wolf/sprites/00_sprites.txt")
         val jobsFile = configureMarkedFile(ParadoxGameType.Stellaris, "features/index/common/merchant_wolf/jobs/00_jobs.txt")
         val resourcesFile = configureMarkedFile(ParadoxGameType.Stellaris, "features/index/common/merchant_wolf/resources/00_resources.txt")

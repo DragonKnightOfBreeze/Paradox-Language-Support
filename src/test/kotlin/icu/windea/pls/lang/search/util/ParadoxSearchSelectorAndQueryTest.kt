@@ -252,6 +252,32 @@ class ParadoxSearchSelectorAndQueryTest : BasePlatformTestCase(), ChronicleTestS
         Assert.assertTrue(empty.isEmpty())
     }
 
+    @Test
+    fun testDefaultValue_atomicPrioritySelectionAndReset() {
+        val selector = object : ParadoxSearchSelector<String>(project, null) {}
+        selector.selectors += object : ParadoxSelector<String> {
+            override fun selectOne(target: String) = target.contains("a")
+            override fun select(target: String) = true
+        }
+        selector.selectors += object : ParadoxSelector<String> {
+            override fun selectOne(target: String) = target.contains("b")
+            override fun select(target: String) = true
+        }
+
+        Assert.assertNull(selector.getDefaultValue())
+
+        Assert.assertFalse(selector.selectOne("none_first"))
+        Assert.assertFalse(selector.selectOne("none_second"))
+        Assert.assertEquals("none_first", selector.getDefaultValue())
+
+        Assert.assertFalse(selector.selectOne("only_a_first"))
+        Assert.assertFalse(selector.selectOne("only_b_second"))
+        Assert.assertEquals("only_a_first", selector.getDefaultValue())
+
+        selector.resetDefaultValue()
+        Assert.assertNull(selector.getDefaultValue())
+    }
+
     // endregion
 
     // region withFileExtensions()
