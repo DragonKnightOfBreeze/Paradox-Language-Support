@@ -10,17 +10,19 @@ Given the large codebase (over 120k lines of Kotlin production code) and high co
 
 As you embark on this journey, keep serious, cautious, and curious.
 
-## Project quick orientation
+## Project orientation
 
 ### What the plugin supports
 
 Following custom languages are supported by the plugin:
+
 - Paradox Script (`PARADOX_SCRIPT`, mainly `*.txt`) - used for providing game data and writing game logic.
 - Paradox Localisation (`PARADOX_LOCALISATION`, `*.yml`) - used for providing i18n text.
 - Paradox CSV (`PARADOX_CSV`, `*.csv`) - used for describing table data.
 - CWT (`CWT`, `*.cwt`) - used for writing CWT config files that drive semantics (completion, inspections, navigation, docs, etc.).
 
 In addition to language features, the plugin also includes:
+
 - Image support (e.g., DDS, TGA) with optional tool-based rendering and conversion.
 - Tool integrations (e.g., texconv, ImageMagick, Tiger lint, Translation plugin).
 - AI integration focused on localisation translation and polishing workflows.
@@ -47,18 +49,38 @@ In addition to language features, the plugin also includes:
 - `src/jmh/kotlin/`: JMH micro benchmarks.
 - `src/main/resources/META-INF/plugin.xml`: plugin entry (registrations are split into `META-INF/chronicle-*.xml`).
 
+## Documentation and routing
+
+### Lifecycle and scope
+
+- Maintainer documents under `documents/` are primarily in Simplified Chinese with English lowercase `kebab-case` paths, while end-user reference manuals live under `docs/` (EN/ZH).
+- Documents under `documents/` follow lifecycle and authority rather than authorship:
+  - Living specifications (`documents/design/`, and living trackers under `documents/notes/` such as `guidelines*`, `roadmap*`, `proposals*`, `ideas.md`, `cheatsheet.md`).
+  - Immutable archives (`documents/notes/` under `adr/`, `issues/`, `solutions/`, `analysis/`, `evaluations/`, `reports/`), which are sealed point-in-time snapshots and should not be rewritten merely for routine code renames.
+- Do not load `documents/` or `docs/` wholesale into context. Read only the specific documents triggered by your current task.
+
+### Required reading by task
+
+- Before writing or modifying code: read relevant sections of `documents/notes/guidelines.md` (architecture, module boundaries, `Service`/`Manager`/`Util` layering, naming, imports, caching, indexing, and grammar formatting).
+- Before writing or modifying docs, comments, KDoc, commit messages, i18n text, or changelogs: read `documents/notes/guidelines/writing.md` (tone, `Native Core, English Facade`, `Markdown It`, layout minimalism, commit format, inline comments, KDoc, and bilingual changelogs).
+- Before writing or debugging non-trivial tests or test data: read `documents/notes/guidelines/testing.md`.
+- Before writing or running JMH benchmarks: read `documents/notes/guidelines/benchmarking.md`.
+- When touching domain terminology, inspection or intention messages, icons, colors, or user-facing docs: read `documents/design/terminology-overview.md` and `documents/design/terminology.md` (e.g., refer to CWT configs as `config`/`规则` instead of `rule`), and consult `documents/design/icon-design.md` or `documents/design/color-scheme.md` when applicable.
+- When working on CWT configs, language syntax, or language semantics: consult `docs/en/config.md`, `docs/en/ref-syntax.md`, `docs/en/ref-config-format.md`, `cwt/`, and fixtures under `src/test/testData/`.
+- When investigating architecture, historical decisions, open design questions, or known bugs and workarounds: read `documents/README.md` to locate the relevant spec in `documents/design/` or note under `documents/notes/`.
+
 ## Setup and build commands
 
 This project uses Gradle and the IntelliJ Platform Gradle Plugin (JDK 25 + Gradle wrapper).
 
 ### Common commands
 
-- Build the plugin ZIP: `./gradlew buildPlugin --no-daemon --console=plain`
-- Run targeted tests: `./gradlew test --tests "<fully.qualified.TestClass>" --no-daemon --console=plain`
-- Run tests by keyword: `./gradlew test --tests "*SomeKeyword*" --no-daemon --console=plain`
-- Enable optional assume-gated tests via `-Dchronicle.test.include.<group>=true` (see `documents/notes/guidelines/testing.md`)
-- Run JMH micro benchmarks: `./gradlew benchmark --no-daemon --console=plain` (optional: `--benchmarks=<pattern>`)
-- Generate JMH benchmark reports: `./gradlew benchmarkReport --no-daemon --console=plain`
+- Build the plugin ZIP: `./gradlew buildPlugin --no-daemon --console=plain`.
+- Run targeted tests: `./gradlew test --tests "<fully.qualified.TestClass>" --no-daemon --console=plain`.
+- Run tests by keyword: `./gradlew test --tests "*SomeKeyword*" --no-daemon --console=plain`.
+- Enable optional assume-gated tests via `-Dchronicle.test.include.<group>=true` (see `documents/notes/guidelines/testing.md`).
+- Run JMH micro benchmarks: `./gradlew benchmark --no-daemon --console=plain` (optional: `--benchmarks=<pattern>`).
+- Generate JMH benchmark reports: `./gradlew benchmarkReport --no-daemon --console=plain`.
 
 Avoid running the full `./gradlew test` suite casually during iterative development, as it takes tens of minutes.
 
@@ -82,24 +104,6 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 - Local config repos live under `cwt/<repoDir>`, with helper scripts in `cwt/scripts/`.
 - The plugin bundles configs under `config/<gameTypeId>`. When absent (e.g., in CI), Gradle downloads archives into `build/generated/cwt/<repoDir>`.
 
-## Documentation and routing
-
-### Lifecycle and scope
-
-- Maintainer documents under `documents/` are primarily in Simplified Chinese with English lowercase `kebab-case` paths, while end-user reference manuals live under `docs/` (EN/ZH).
-- Documents under `documents/` follow lifecycle and authority rather than authorship:
-  - Living specifications (`documents/design/`, and living trackers under `documents/notes/` such as `guidelines*`, `roadmap*`, `proposals*`, `ideas.md`, `cheatsheet.md`).
-  - Immutable archives (`documents/notes/` under `adr/`, `issues/`, `solutions/`, `analysis/`, `evaluations/`, `reports/`), which are sealed point-in-time snapshots and should not be rewritten merely for routine code renames.
-- Do not load `documents/` or `docs/` wholesale into context. Read only the specific documents triggered by your current task.
-
-### Required reading by task
-
-- Before writing or modifying code, comments, commit messages, or docs: read relevant sections of `documents/notes/guidelines.md` (architecture, module boundaries, `Service`/`Manager`/`Util` layering, naming, imports, caching, indexing, and grammar formatting) and `documents/notes/guidelines/writing.md` (tone, `Native Core, English Facade`, `Markdown It`, commits, inline comments, KDoc, and bilingual changelogs).
-- Before writing or debugging non-trivial tests or JMH benchmarks: read `documents/notes/guidelines/testing.md` or `documents/notes/guidelines/benchmarking.md`.
-- When touching domain terminology, inspection or intention messages, icons, colors, or user-facing docs: read `documents/design/terminology-overview.md` and `documents/design/terminology.md` (e.g., refer to CWT configs as `config`/`规则` instead of `rule`), and consult `documents/design/icon-design.md` or `documents/design/color-scheme.md` when applicable.
-- When working on CWT configs, language syntax, or language semantics: consult `docs/en/config.md`, `docs/en/ref-syntax.md`, `docs/en/ref-config-format.md`, `cwt/`, and fixtures under `src/test/testData/`.
-- When investigating architecture, historical decisions, open design questions, or known bugs and workarounds: read `documents/README.md` to locate the relevant spec in `documents/design/` or note under `documents/notes/` (`ideas.md`, `roadmap.md`, `proposals.md`, `adr.md`, `issues.md`, `solutions.md`, `analysis.md`, `evaluations.md`, `reports.md`).
-
 ## Architecture and conventions
 
 ### Common code patterns
@@ -116,49 +120,6 @@ Avoid running the full `./gradlew test` suite casually during iterative developm
 
 - Many registrations live under `src/main/resources/META-INF/chronicle-*.xml` included by `plugin.xml`.
 - Optional dependencies (enabled only when present): e.g., JSON, Markdown, Diagrams (Ultimate), Translation plugin.
-
-### Testing quick pointers
-
-- Tests use JUnit4 and the IntelliJ Platform test framework (e.g., `BasePlatformTestCase`, `ParsingTestCase`).
-- Mix in `ChronicleTestScope` via interface composition only when file/root injection or config group initialization is needed (pure CWT syntax tests generally do not need it).
-- Follow a one-to-one or many-to-one mapping between `@Test` methods and test points, except for symmetric round-trips and controlled matrix tests (use `MatrixFailureCollector` / `collectMatrixFailures` in `icu.windea.pls.test`).
-- Add `@see <TestTarget>` in test KDoc only when targeting one or a few named classes or objects, rather than top-level Kotlin extension files.
-- Test data lives under `src/test/testData/`. Local test configs inside `.config/` must sit in subdirectories (e.g., `core/`, `stellaris/`), instead of directly under `.config/`.
-
-### Writing quick pointers
-
-- Tone & scope:
-  - Keep prose pragmatic, objective, and restrained, stating only technical facts grounded in the repository and confirmed features.
-- `Native Core, English Facade` principle:
-  - Match the audience in conversation.
-  - Write maintainer notes (e.g., `documents/notes/`), JVM KDoc, and most inline comments in Simplified Chinese by default.
-  - Write non-JVM scripts, agent commits, and public facades in English by default.
-  - Maintain core public facades (e.g., `CHANGELOG.md` and `CHANGELOG_zh.md`) and reference documentation (`docs/en/` and `docs/zh/`) for both language version in parallel.
-- `Markdown It` principle:
-  - Use Markdown syntax (inline code backticks for symbols, files, paths, snippets; italics, bold, links, lists, etc. on demand) across commits, docs, KDoc and even normal comments.
-  - In `.properties` runtime/inspection messages, use inline code backticks only, except directly after a colon (e.g., `: {0}`).
-- Markdown layout:
-  - Never wrap paragraphs mid-sentence just to limit line length. Break lines only after a colon, semicolon, or period when needed.
-  - Keep ending punctuation consistent across every item in a multi-line list.
-- Commits:
-  - Use Conventional Commits (`type(scope): description`) with optional concise body and trailers.
-  - Put a blank line between subject, body, paragraphs, and trailers, and keep list items and consecutive trailers (`Ref:`, `Fixes:`) compact without blank lines between them.
-  - Split mixed changes or use the primary `type`, and reserve `Minor updates` strictly for trivial housekeeping.
-  - Use `Fixes: #N` / `Closes: #N` for closing issues. Cross-repository references should be written in full as `owner/repo#N`.
-  - Use `Ref:` for high-density notes (e.g., `adr/`, `solutions/`, `issues/`, `analysis/`) or external URLs (e.g., upstream docs). Notes that belong to dashboards or facades (e.g., `roadmap/`) are usually excluded.
-  - Do not use redundant trailers (e.g., `Co-authored-by:`).
-- Inline comments & KDoc:
-  - Indent continuation lines of multi-line comments and `TODO/NOTE/FIXME` blocks by +1 space after `//` (`//  ...`) so IDEA treats them as one TODO entry.
-  - Preserve existing `// NOTE <version>` comments and split independent reasons.
-  - Write KDoc in Simplified Chinese along the complexity spectrum (single-line `[Symbol]`/`@see` up to detailed implementation notes and `@Deprecated` notices).
-
-Here is a simple example:
-
-```text
-docs(guidelines): split `writing.md` and align `AGENTS.md`
-
-Ref: documents/notes/adr/writing-guidelines-and-bilingual-changelog-v3.1.2.md
-```
 
 ## Agent instructions
 
