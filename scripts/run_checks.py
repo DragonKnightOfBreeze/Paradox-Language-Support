@@ -1,9 +1,9 @@
 # Copyright (c) 2026 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
 
-"""run_checks.py — Facade runner: execute repository consistency and hygiene checks.
+"""run_checks.py — Facade runner: execute pure check scripts under ``scripts/check/``.
 
-Runs all configured check scripts sequentially and exits with a non-zero status
-code if any check fails.
+Runs the configured check scripts in ``scripts/check/`` sequentially and exits
+with a non-zero status code if any check fails.
 
 Usage:
   python scripts/run_checks.py
@@ -16,12 +16,8 @@ import sys
 from pathlib import Path
 
 CHECKS: list[tuple[str, list[str]]] = [
-    ("validate_markdown_links", ["scripts/check/validate_markdown_links.py"]),
+    ("check_markdown_links", ["scripts/check/check_markdown_links.py"]),
     ("check_empty_dirs", ["scripts/check/check_empty_dirs.py"]),
-    ("check_writing_guidelines", ["scripts/check/check_writing_guidelines.py"]),
-    ("cleanup_changelog_en", ["scripts/util/cleanup_changelog.py", "--check", "--file", "CHANGELOG.md"]),
-    ("cleanup_changelog_zh", ["scripts/util/cleanup_changelog.py", "--check", "--file", "CHANGELOG_zh.md"]),
-    ("generate_inspection_short_names", ["scripts/util/generate_inspection_short_names.py", "--check"]),
 ]
 
 

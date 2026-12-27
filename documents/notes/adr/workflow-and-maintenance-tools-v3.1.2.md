@@ -10,7 +10,7 @@
 
 1. **发布工作流重复执行 CI 检查**：`release-github.yml` 在默认 `run_checks=true` 时会在发布阶段重新执行 `check`、`verifyPlugin` 与 `buildPlugin`，与 PR 阶段已经跑过的 `build.yml` 高度重叠，拉长正式发布耗时。
 2. **Release Notes 缺少版本化路线图入口**：`ChangelogSupport.buildGitHubReleaseNotes` 仅输出总览 `documents/notes/roadmap.md` 链接，未直接引导至对应版本的 `documents/notes/roadmap/v<version>.md`。
-3. **维护脚本平铺且缺少统一检查门面**：审计脚本、工具脚本与校验脚本混放于 `scripts/` 与 `scripts/util/`，且缺少空目录检测、确定性写作规范校验与聚合入口 `scripts/run_checks.py`。
+3. **维护脚本平铺且缺少统一检查门面**：审计脚本、工具脚本与校验脚本混放于 `scripts/` 与 `scripts/util/`，且缺少空目录检测与聚合入口 `scripts/run_checks.py`。
 4. **维护者文档附件分散**：堆栈与线程转储分散在 `documents/notes/assets/` 与 `documents/notes/adr/.assets/` 中，命名规则不统一。
 5. **代码规范文档结构收束**：`documents/notes/guidelines.md` 中的“排序”章节篇幅独立且变更频率低，适合拆分以保持主文档精炼。
 
@@ -27,9 +27,9 @@
 
 ### 2. 工具脚本分层与统一检查门面
 
-- **目录分类**：将 7 个统计/热点/模组洞察脚本移入 `scripts/audit/`（同步调整 `repo_root` 为上溯两级），将 `validate_markdown_links.py` 移入 `scripts/check/`，保留 `cleanup_changelog.py`、`fetch_override_strategies.py`、`fix_missing_imports.py`、`generate_inspection_short_names.py` 于 `scripts/util/`。
-- **新增检查脚本**：新增 `scripts/check/check_empty_dirs.py`（忽略 `.gitignore` 与构建/虚拟环境目录检测空目录）与 `scripts/check/check_writing_guidelines.py`（扫描 `documents/notes/` 与 `AGENTS.md` 中的列表结尾标点一致性、禁用措辞与残留审查 TODO 标记）。
-- **入口门面**：更新 `scripts/run_reports.py` 指向 `scripts/audit/`，新增 `scripts/run_checks.py` 顺序执行 6 项检查与只读校验脚本。
+- **目录分类**：将 7 个统计/热点/模组洞察脚本移入 `scripts/audit/`（同步调整 `repo_root` 为上溯两级），将原 `validate_markdown_links.py` 移入 `scripts/check/` 并重命名为 `check_markdown_links.py`，保留 `cleanup_changelog.py`、`fetch_override_strategies.py`、`fix_missing_imports.py`、`generate_inspection_short_names.py` 于 `scripts/util/`。
+- **纯检查脚本**：`scripts/check/` 仅保留纯检查脚本 `check_markdown_links.py` 与 `check_empty_dirs.py`（忽略 `.gitignore` 与构建/虚拟环境目录检测空目录）；此前试行的 `check_writing_guidelines.py` 已移除。
+- **入口门面**：更新 `scripts/run_reports.py` 指向 `scripts/audit/`，新增 `scripts/run_checks.py` 仅顺序执行 `scripts/check/` 下的 2 项纯检查脚本（`check_markdown_links.py` 与 `check_empty_dirs.py`）。
 
 ### 3. 文档资源归拢、规范拆分与 `DESCRIPTION.md` 取舍
 

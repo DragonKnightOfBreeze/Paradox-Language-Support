@@ -1,6 +1,6 @@
 # Copyright (c) 2026 DragonKnightOfBreeze Windea <dk_breeze@qq.com>
 
-"""validate_markdown_links.py — Check internal Markdown links for broken targets.
+"""check_markdown_links.py — Check internal Markdown links for broken targets.
 
 This script scans Markdown files under the configured directories (``documents``
 and ``docs`` by default) plus a fixed set of top-level Markdown files (``AGENTS.md``,
@@ -12,9 +12,9 @@ and links containing a ``$`` placeholder are ignored. Fenced code blocks and inl
 code spans are stripped before scanning.
 
 Usage:
-  python scripts/check/validate_markdown_links.py
-  python scripts/check/validate_markdown_links.py --dir documents
-  python scripts/check/validate_markdown_links.py --file README.md --file AGENTS.md
+  python scripts/check/check_markdown_links.py
+  python scripts/check/check_markdown_links.py --dir documents
+  python scripts/check/check_markdown_links.py --file README.md --file AGENTS.md
 """
 
 from __future__ import annotations
