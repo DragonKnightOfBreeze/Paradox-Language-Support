@@ -551,6 +551,30 @@ com.intellij.diagnostic.Freeze
   - 一些通用的 model/enum/constant，也一并提取到对应位置（同包下/直接作为类成员或内部类）。
   - 需要允许更加灵活的配置，并提供一个合理的默认配置。例如提供默认参数 `settings: DownloadSettings`（速度检测/超时检测/等等）。
 
+#### 2026-10-29 - step 7 - revision
+
+- [x] `ImageMetadataService` - 提供 `getMetadata(...): ImageMetadata` 和 `getMetadataOrNull(...): ImageMetadata?`，并提取 `ImageMetadataReader`
+  - `ImageMetadataReader` 负责 DDS/TGA 索引/读取器及通用 `ImageIO` 读取；索引或专用读取器不可用时回退到通用读取。
+- [x] 不能假定：总是存在外部解压工具的可执行文件路径（如 7z），本地环境总是存在系统代理（如 clash） - 需要结合使用 Assume
+  - `ArchiveServiceTest` 的 7z 测试显式禁用外部工具回退。
+  - `DownloadServiceTest` 检测到系统代理时通过 `Assume` 跳过本地下载测试。
+  - `LintToolProviderExternalTest` 通过 `ChronicleAssume.includeExternalTools()` 控制外部工具测试。
+- [x] `ImageRenderServiceTest` - 拆分出 `ParadoxImageServiceTest` 和 `ParadoxImageManagerTest`（并补充更多）
+  - `ParadoxImageServiceTest` 覆盖 PNG/DDS/TGA、帧数信息和非图片文件。
+  - `ParadoxImageManagerTest` 覆盖 `isImageFile`、`canResolve`、缓存命中、`Sync`/`Async` 渲染策略及失败策略。
+- [x] `LintToolProviderExternalTest` - 仅验证 toolProvider，不验证 inspection
+  - 覆盖 ck3-tiger、imperator-tiger、vic3-tiger 的启用状态、可用性、可执行文件和 conf 路径校验。
+- [x] 为 `IoService` `ImageIoService` `PathService` 补充测试
+  - `IoServiceTest` 覆盖路径/流复制、相同路径跳过和取消检查。
+  - `ImageIoServiceTest` 覆盖格式判断、读写、缩放、切分、同格式复制和格式转换。
+  - `PathServiceTest` 覆盖目录/父目录创建、类路径文件创建、可执行文件查找。
+- [x] 为 `FileExtensions.kt` `PathExtensions.kt` 补充测试
+  - 覆盖 `toFile`/`toFileOrNull`、`toPath`/`toPathOrNull`、`parsePath` 和 `clean`。
+- [x] 除了 ck3-tiger 之外，也为 vic3-tiger 和 imperator-tiger 补充相关测试
+  - `ExternalToolDownloadTestService` 新增 `vic3Tiger`、`irTiger` 描述符。
+  - `ExternalToolDownloadTest` 新增对应下载与冒烟测试。
+  - `LintToolProviderExternalTest` 覆盖对应 toolProvider。
+
 #### 2026-10-30 - step 7 - manual revision
 
 - [x] 重命名：`cancelable` -> `cancellable`
@@ -577,30 +601,6 @@ com.intellij.diagnostic.Freeze
   - [x] 确保在服务类中的操作方法中记录日志（success/failed + warn/debug）
 - [x] 从 `ImageService` 分理出 `ImageContext` 以及 `ImageLifecycleListener`
 - [x] 在 `ImageService` 中提取方法 `isImageFileType` `isBasicImageFileType` `isExtendedImageFileType`
-
-#### 2026-10-29 - step 7 - revision
-
-- [x] `ImageMetadataService` - 提供 `getMetadata(...): ImageMetadata` 和 `getMetadataOrNull(...): ImageMetadata?`，并提取 `ImageMetadataReader`
-  - `ImageMetadataReader` 负责 DDS/TGA 索引/读取器及通用 `ImageIO` 读取；索引或专用读取器不可用时回退到通用读取。
-- [x] 不能假定：总是存在外部解压工具的可执行文件路径（如 7z），本地环境总是存在系统代理（如 clash） - 需要结合使用 Assume
-  - `ArchiveServiceTest` 的 7z 测试显式禁用外部工具回退。
-  - `DownloadServiceTest` 检测到系统代理时通过 `Assume` 跳过本地下载测试。
-  - `LintToolProviderExternalTest` 通过 `ChronicleAssume.includeExternalTools()` 控制外部工具测试。
-- [x] `ImageRenderServiceTest` - 拆分出 `ParadoxImageServiceTest` 和 `ParadoxImageManagerTest`（并补充更多）
-  - `ParadoxImageServiceTest` 覆盖 PNG/DDS/TGA、帧数信息和非图片文件。
-  - `ParadoxImageManagerTest` 覆盖 `isImageFile`、`canResolve`、缓存命中、`Sync`/`Async` 渲染策略及失败策略。
-- [x] `LintToolProviderExternalTest` - 仅验证 toolProvider，不验证 inspection
-  - 覆盖 ck3-tiger、imperator-tiger、vic3-tiger 的启用状态、可用性、可执行文件和 conf 路径校验。
-- [x] 为 `IoService` `ImageIoService` `PathService` 补充测试
-  - `IoServiceTest` 覆盖路径/流复制、相同路径跳过和取消检查。
-  - `ImageIoServiceTest` 覆盖格式判断、读写、缩放、切分、同格式复制和格式转换。
-  - `PathServiceTest` 覆盖目录/父目录创建、类路径文件创建、可执行文件查找。
-- [x] 为 `FileExtensions.kt` `PathExtensions.kt` 补充测试
-  - 覆盖 `toFile`/`toFileOrNull`、`toPath`/`toPathOrNull`、`parsePath` 和 `clean`。
-- [x] 除了 ck3-tiger 之外，也为 vic3-tiger 和 imperator-tiger 补充相关测试
-  - `ExternalToolDownloadTestService` 新增 `vic3Tiger`、`irTiger` 描述符。
-  - `ExternalToolDownloadTest` 新增对应下载与冒烟测试。
-  - `LintToolProviderExternalTest` 覆盖对应 toolProvider。
 
 #### 2026-11-01 - step 8 - contexts & image materialization
 
