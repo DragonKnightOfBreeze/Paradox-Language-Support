@@ -17,7 +17,7 @@
 
 ## 决策与实施
 
-### 1. 维护者文档生命周期重整与三方边界去重
+### 维护者文档生命周期重整与三方边界去重
 
 - **废除 `notes/` vs `ai-notes/` 二元制**：统一收拢至 `documents/notes/`，以“现行活规范（`design/`、`guidelines*`、`roadmap*`、`proposals*`、`ideas.md`）vs 不可变历史卷宗（`adr/`、`issues/`、`solutions/`、`analysis/`、`evaluations/`、`reports/`）”作为唯一组织坐标；
 - **三方引导文档定界**：
@@ -25,20 +25,20 @@
   - `documents/notes/guidelines.md` 保留核心架构与编码约定，拆出 `guidelines/testing.md` 与 `guidelines/benchmarking.md`；
   - `CONTRIBUTING.md` 专注外部人类贡献者视角（准入边界与 `Inbound = Outbound (GPL-3.0)`）。
 
-### 2. `.agents/` 目录标准化
+### `.agents/` 目录标准化
 
 - 单独提交移除过时的 `agents/_archived/`，并将根目录 `agents/` 重命名为行业工具通用的隐藏目录 `.agents/`；
 - 删除镜像冗余的 `context/`（内容已吸收回 `guidelines.md` / `AGENTS.md`）与空白 `tools/`、`skills/.gitkeep`；
 - 修缮 `.agents/commands/`（`test.md`、`cleanup-tests.md`），统一强制要求通过代理内置 Shell 携带 `--no-daemon --console=plain` 执行 Gradle 任务并结合测试报告产物确认结果，避免后台守护进程持有标准流导致挂起。
 
-### 3. 落地首批 3 项高密度项目级 Skill（`.agents/skills/`）
+### 落地首批 3 项高密度项目级 Skill（`.agents/skills/`）
 
 坚持“少而精、强工程绑定、零私有环境信息”原则，落地以下三份纯英文公开 Skill：
 1. **`release`**：覆盖版本号校验（`-dev` 处理）、`CHANGELOG.md` 与 `roadmap/` 对齐、`./gradlew generateReleaseNotes` 本地预览、避免在本地重复跑耗时的全量 `check`/`verifyPlugin`（交由 CI 承担），以及 `.github/workflows/release-github.yml` 安全发版 SOP；
 2. **`grammar-kit-codegen`**：覆盖优先调用针对单语言的命名 Gradle 生成任务（如 `generateParadoxLocalisationLexer` / `generateParadoxLocalisationParser`）、禁止直接调用未绑定的 `generateLexer`/`generateParser`、`purgeOldFiles = false` 下的 `src/main/gen/` 孤儿文件清理以及 `*ParsingTest` 快照验证；
 3. **`issue-triage`**：固化 `v3.0.7` 与 `v3.1.0` 实战经验——任务起手全量重读 GitHub Issue 页面（含标签、正文附图与评论）、公开交互英文单源基准与语言镜像原则、三维归因标签精确边界（`regression` vs `game-compatibility` vs `ide-compatibility`）、`Issue<N>Test` 回归测试规范与 `documents/notes/issues/` 按需归档标准。
 
-### 4. 有意延后与公私边界
+### 有意延后与公私边界
 
 - 本仓库规范与 `.agents/` 仅承载公共工程规则与协作契约，不包含任何个人设备地址、私有代理网络或本地客户端调度细节；
 - 其余 Skill 候补（如 `test-and-diagnostics-loop`、`cwt-config-maintenance`）、规则自动维护及外循环侦察能力均留驻 [ai-agent-workflows.md](../proposals/ai-agent-workflows.md) 作为长期演进方向，不在本版本过度设计。

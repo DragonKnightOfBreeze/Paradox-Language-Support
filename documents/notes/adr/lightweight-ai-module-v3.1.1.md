@@ -22,11 +22,9 @@
 - **保持克制的 MVP 边界**：聚焦游戏本地化翻译与润色，不引入通用 Agent 工具循环、RAG 向量检索、MCP 客户端或复杂多模态流水线。
 - **可测、可演进的分层**：构建离线 `HttpServer` + `.jsonl` 轨迹回放测试矩阵与真实端点冒烟基线，确保协议、传输、上下文、提示词与设置持久化彼此正交解耦。
 
----
-
 ## 关键决策与架构取舍
 
-### 1. 模块包分层与 `util/` 中间编排层
+### 模块包分层与 `util/` 中间编排层
 
 ```text
 actions/ & intentions/          ← IDE 入口层（动作、意向；开启总开关与功能开关后始终可见）
@@ -43,35 +41,35 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 
 - **采用 `util/` 对齐 `lang.util`**：废除空接口 `AiService`、带状态基类 `ManipulateLocalisationAiService` 以及语义混杂的 `services/` 与 `manipulation/`。高层领域编排器（如 `ParadoxLocalisationAiManager`）收归 `icu.windea.pls.ai.util`，与全仓 `lang.util` 存放 `*Manager` 的习惯保持一致；后续随功能增加，可在 `util/` 下按需新增面向特定组件的子包。
 
-### 2. 路线 A 设置归属与命名契约
+### 路线 A 设置归属与命名契约
 
 - **垂直模块自包含**：依据 [plugin-settings-refactor-and-redesign.md](../proposals/plugin-settings-refactor-and-redesign.md) 确立的路线 A，`AiSettings`、`AiSettingsConfigurable`、异步凭据辅助类与嵌套不可变状态模型统一归入 `icu.windea.pls.ai.settings`，并在 `chronicle-ai.xml` 中注册 `<applicationConfigurable id="chronicle.ai" ...>`。
 - **`Ai*` vs `Chronicle*Bundle` 命名契约**：`ai.settings` 包内设置相关类统一使用 `Ai*` 前缀（如 `AiSettings`、`AiSettingsConfigurable`、`AiProviderSettings`、`AiModelSettings`），仅保留位于模块根包下的资源束类 `ChronicleAiBundle` 沿用插件级 `Chronicle*` 前缀。
 - **跨设置页路由解耦**：`base.settings.ChronicleIntegrationSettingsConfigurable` 跳转至 AI 设置页时，改为调用 `OptionsService.select("chronicle.ai")`，解除 `base` 模块对 `ai` 模块 UI 类的反向依赖。
 
-### 3. 三层 `Protocol -> Provider -> Model` 契约
+### 三层 `Protocol -> Provider -> Model` 契约
 
 - **固定 4 种协议（`AiProtocol`）**：`OPENAI`（Chat Completions）、`ANTHROPIC`（Messages）、`GOOGLE`（Gemini `generateContent` / `streamGenerateContent`）、`OLLAMA`（本地原生 `/api/chat` 与 `/api/tags`）。无状态 `AiProvider` 按协议分派请求构建、鉴权头组装、模型列表拉取与响应解析，所有配置均作为不可变入参传入，避免实现侧持有可变缓存状态。
 - **预设集中于单文件（`AiProviderPresets.kt`）**：内置预设集中声明在单一文件，涵盖国外主力官方（OpenAI、Anthropic、Google）、国内主力官方（DeepSeek、Kimi、GLM 等）、主流聚合中转（OpenRouter、AIHubMix）以及本地 Ollama，携带 `defaultBaseUrl`、候选环境变量名列表（如 `OPENAI_API_KEY`、`DEEPSEEK_KEY` / `DEEPSEEK_API_KEY`）与可选 `consoleUrl` / `billingUrl` 元数据；用户可基于 4 种协议自由衍生自定义渠道。
 - **不硬编码默认模型 + 启发式快速模型选择（`AiModelSelector`）**：彻底废除按 IDE 界面语言猜写特定厂商与过时模型名的做法。支持从远端 `/models` 或 `/api/tags` 异步拉取并筛选模型，保留手动填写兜底；同时内置轻量启发式选择器 `AiModelSelector`，按 `flash` / `mini` / `nano` / `haiku` / `lite` 轻量标记优先、版本号最新的规则辅助快速推荐与测试自动选型。
 
-### 4. 扁平 `@Serializable` 配置与状态模型
+### 扁平 `@Serializable` 配置与状态模型
 
 - **扁平 `data class` + `AiProtocol` 枚举**：状态持久化采用 `SerializablePersistentStateComponent` + 扁平 `@Serializable data class` 与 `AiProtocol` 枚举，不引入 `sealed class` 多态序列化，避免类型鉴别器字段与默认字段演进在 IntelliJ XML 序列化层引发脆弱性。
 - **干净切换策略**：全新 `@State` 采取干净切换策略，不编写针对旧 `PlsAiSettings` 的 XML 迁移器；API Key 统一按稳定端点 ID 通过异步 `PasswordSafe` 读写，并显式支持环境变量覆盖。
 
-### 5. 独立 `context/` 与缓存友好的 `prompts/`
+### 独立 `context/` 与缓存友好的 `prompts/`
 
 - **独立上下文注入（`icu.windea.pls.ai.context`）**：由 `AiContextManager` 在 `readAction` / `smartReadAction` 内调度可独立开关的 `AiContextContributor`（游戏类型/Mod 元信息、命名空间线索、邻近条目窗口、其他语言参考文本、按需扫描的富文本语法提示、以及替代旧版记忆窗口的“上一批次末对锚点”），执行去重、排序与总字符预算控制，**严禁跨网络 IO 持读锁**。
 - **废除模板引擎并服务 Prompt Caching**：删除自研模板引擎及重复 `_zh.md` 资源，仅保留规范英文静态片段，通过轻量 `loadText` 与受控 `{{var}}` 替换及 Kotlin 侧结构化拼装完成。将静态角色定位、输出规范与禁令置于 System Prompt 最前部以命中各厂商前缀缓存，变化频度渐增的上下文、语法说明与待处理条目置于后部并用 XML 标签隔离。
 
-### 6. JDK `HttpClient` 传输层、流解码与重试边界
+### JDK `HttpClient` 传输层、流解码与重试边界
 
 - **纯协程非阻塞传输（`icu.windea.pls.ai.transport`）**：基于 JDK `HttpClient.sendAsync` 结合 `ProxyService.resolve(uri)` 与 `kotlinx.coroutines.future.await()` 发起请求；流式请求使用 `callbackFlow`，协程取消或异常退出时立即 `future.cancel(true)` 并关闭响应体输入流，防止读取线程与连接泄漏。
 - **三段式流解码与 WHATWG SSE 规范边界**：传输读取（按行分帧输出 `SseEvent` 或 Ollama NDJSON 原始 JSON 行）→ 协议级有状态 `AiStreamDecoder`（4 种协议各自实现）→ 统一 `AiStreamChunk` 密封事件（收敛为 `TextDelta`、`ThinkingDelta`、`Usage`、`Finish`、`Error`）。其中 `SseParser` 遵循 WHATWG HTML Living Standard（Server-Sent Events）以下细则：首行可选剥离 UTF-8 BOM（`\uFEFF`）、`trimEnd('\r')` 兼容 `CRLF`、`:` 开头行作注释忽略、冒号后至多剥离 1 个前导空格、无冒号行视作值为空的字段名、多行 `data:` 按 `\n` 拼接、`id:` 含 `\u0000` 时按规范忽略（否则跨帧持久保留）、`retry:` 仅接受非负十进制整数（非法或负值保留先前有效值）。同时有两处明确的工程取舍：`dispatch()` 每次派发事件后主动重置 `currentRetry = null`，使 `SseEvent.retry` 仅反映当前事件帧是否显式下发重连间隔；`flush()` 在流 EOF 时主动冲刷尚未以空行结束的尾部事件（区别于 WHATWG 标准对无尾空行尾帧的丢弃策略），用以兼容部分省略末尾空行的 LLM 聚合网关。
 - **错误体递归提取与默认 3 次退避重试**：定义 `AiHttpException` 与 `AiError` 密封分类，利用 `JsonService` 从非 2xx JSON 错误体递归提取 `error` / `detail` / `message` / `description`；流式与单次调用默认启用 3 次可重试退避（仅针对网络错误、超时、408/429 与 5xx 等 `isRetryable` 故障），并严格放行 `CancellationException`（禁止使用普通 `runCatching` 吞掉取消信号）。
 
-### 7. Phase 5 架构收敛：垂直 `ai.localisation` 分包与组件去单例
+### Phase 5 架构收敛：垂直 `ai.localisation` 分包与组件去单例
 
 - **垂直领域分包（方案 A）并撤掉 `ai.util` 与 `ai.model.results`**：
   - 将 `AiResult` 上提打平至 `icu.windea.pls.ai.model`，将 `LocalisationAiResult` 迁入 `icu.windea.pls.ai.localisation.model`，移除空的 `ai.model.results` 与 `ai.util`。
@@ -83,13 +81,13 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 组件与策略实现（6 个本地化 `AiContextContributor`、4 个 `AiProvider`、各 `AiAuditSink`、`LocalisationRichTextValidator`、`AiModelSelector`、`AiTokenEstimator`）统一改为可构造注入的 `class`，并在各自 `companion object` 提供 `DEFAULT`（`AiProvider` 支持注入 `AiHttpTransport`）。
 - **既有通用多类型单文件处理边界**：本轮优先保障新建 `ai.audit` 与重组后的 `ai.localisation` 保持主类型单文件清晰组织；既有通用文件（如 `AiSettings.kt`、`AiErrors.kt`）的多类型拆分留待后续迭代按需推进。
 
-### 8. `ai.audit` 审计基础设施与 Debug 日志细化
+### `ai.audit` 审计基础设施与 Debug 日志细化
 
 - **扩展存储根目录**：在 `ChronicleDataPathService` 与 `ChronicleDataPathServiceImpl` 新增 `aiAuditPath`（`~/.windea/chronicle/ai-audit`）。
 - **独立审计包（`icu.windea.pls.ai.audit`）**：包含不可变 `AiAuditOptions`、`AiAuditSink`（`FileAiAuditSink`、`ConsoleAiAuditSink`、`CompositeAiAuditSink`）、`AiAuditSession` 与 `AiAuditManager`。默认按 `{taskName}@{uuid}` 划分会话目录，输出 `session.json`、`session.log` 与 `chunks/<001>/`（`metadata.json`、`context.json`、`system-prompt.md`、`user-prompt.md`、`thinking.txt`、`output.txt`）；强制对 URL/headers/error 脱敏，写盘失败仅记录 `warn` 不阻断主流程。
 - **设置项与日志边界**：`AiSettings` 新增默认关闭的 `enableAudit: Boolean = false`（仅暴露开关，不暴露会话目录格式定制）；全程不引入 `trace` 级别，`info` 补全 `provider`/`model`/汇总 `AiUsage`/告警计数，`debug` 补全传输细节、激活上下文贡献者、模型拉取/选型及长度/token/脱敏预览（全量 Prompt 与原始输出交由按需审计落盘）。
 
-### 9. Phase 6：引用解析上下文注入与多游戏测试数据集
+### Phase 6：引用解析上下文注入与多游戏测试数据集
 
 - **参数与封装变量解析贡献者（`LocalisationParameterResolutionContextContributor`）**：在读锁作用域内扫描当前批次的 `ParadoxLocalisationParameter`（兼容 `$PARAM|G$` 等格式修饰符）与封装变量引用（`$@sv$`，`resolveScriptedVariable()`）。对普通参数按键名解析目标本地化条目，支持有界递归级联展开（配合访问键/名称防环栈与默认深度上限 `maxResolutionDepth = 2`），未解析参数静默跳过不阻断执行。
 - **概念引用双路径解析贡献者（`LocalisationConceptResolutionContextContributor`）**：
@@ -98,7 +96,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - **精简进阶配置与语言优先级策略**：在 `AiContextSettings` / `LocalisationAiContextOptions` 新增 5 项默认开启的精简配置：`includeParameterResolutions = true`、`includeConceptResolutions = true`、`maxResolutionDepth = 2`、`maxResolvedReferences = 8`、`preferPreferredLocaleForReferences = true`；语言回退策略支持在“优先 `ParadoxLocaleManager.getPreferredLocaleConfig()`”与“优先当前上下文语言再回退”之间切换（底层显式枚举候选语言并跳过全无匹配时回退至任意可用语言）。
 - **多游戏测试数据集与非实现边界**：扩展 `stellaris_localisation/`（补充 `event`、`game_concept`、`building`、`job`、`ascension_perk` 与 `.config/stellaris/` 规则）并新建 `hoi4_localisation/`、`vic3_localisation/`（使用美式拼写 `localization/` 与 `localisation_links.cwt`），暂不实施基于 `ParadoxLocalisationService.resolveRelatedDefinitions` 的反向关联策略。
 
-### 10. Phase 7：跨语言泄露防护、Locale 格式对齐、审计 `input.txt`、润色矩阵与中转站选型
+### Phase 7：跨语言泄露防护、Locale 格式对齐、审计 `input.txt`、润色矩阵与中转站选型
 
 - **跨语言参考泄露防护与自引用复核**：
   - `LocalisationOtherLocaleContextContributor` 同时排除 `sourceLocaleId` 与 `request.targetLocale?.name`（`localeId == sourceLocaleId || localeId == targetLocaleId`），确保翻译场景绝不将目标语言同键译文泄入 `<context>`；排除 source 与 target 后，尊重 `preferPreferredLocaleForReferences` 对剩余候选语言排序，并补充第三语言对照翻译正向测试。
@@ -112,7 +110,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 在 `LocalisationAiOfflineMatrixTest` 与 `LocalisationAiMatrixTest` 中将 `LocalisationAiOperation.POLISH` 纳入多游戏/多提供商矩阵（核验 `localisation-polishing@<uuid>` 审计目录与 `input.txt`/`output.txt`）。
   - `AiProviderPreset` 与 `AiProviderOptions` / `AiProviderSettings` 新增并透传 `isAggregator: Boolean = false`（`openrouter`、`aihubmix` 设为 `true`）。`AiModelSelector` 将 `"luna"` 纳入 `fastKeywords`，并支持 `isAggregator` 排序：`isChatCapable` → `isNonReasoning` → 厂商家族优先级（`deepseek` → `gpt` → `claude` → `gemini` → 其他）→ `isFast` → 版本号降序 → `isStable` → 日期降序 → `id` 字典序。
 
-### 11. Phase 8（后续修订 1）：配置持久化修复、交互反馈优化、分块上限上调与模型思考/能力元数据
+### Phase 8（后续修订 1）：配置持久化修复、交互反馈优化、分块上限上调与模型思考/能力元数据
 
 - **根因诊断与修复：`AiSettings` 设置持久化丢失**：
   - **问题根因**：`AiSettingsConfigurable.apply()` 原先直接调用 `AiSettings.getInstance().loadState(newState)`；对于 `SerializablePersistentStateComponent`，`loadState` 用于平台反序列化注入状态而不递增 `stateModificationCount`，导致 IntelliJ 配置存储认为状态未脏而不落盘 `paradox-language-support.xml`。
@@ -130,7 +128,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 在 `AiModelDescriptor`、`AiModelSettings` 与 `AiModelOptions` 统一补全 `supportsThinking`、`supportedThinkingLevels`、`thinkingLevel`、`contextLength`、`inputModalities`、`outputModalities`；新增共享工厂 `AiModelSettings.fromDescriptor(...)` 修复 `AiSettingsConfigurable` 与 `AiSettingsDialogs` 添加/拉取模型时丢弃能力元数据的缺陷，并在提供商模型列表与 `AiModelDialog` 展示并允许编辑 `thinkingLevel`。
   - 升级 4 协议 `AiProvider.parseListModelsResponse` 与 `OllamaProvider.listModels`（增量探测 `/api/show` 获取 `capabilities` 与 `context_length`，异常或非 JSON 回退列表元数据且始终放行 `CancellationException`），叠加保守的模型家族能力推断，并在 `buildChatRequest` 中对默认 `thinkingLevel == AiThinkingLevel.AUTO` 下发各厂商/版本允许的安全最低思考参数（避免对仅支持最低 `low` 的 `Gemini 3.7+/4.x` 误传 `minimal` 或对不支持 `reasoning_effort` 的中转站/DeepSeek 端点误传参数导致 HTTP 400）。
 
-### 12. Phase 9（后续修订 2）：进度显示精简对齐、DeepSeek 思考控制修复与设置持久化根治
+### Phase 9（后续修订 2）：进度显示精简对齐、DeepSeek 思考控制修复与设置持久化根治
 
 - **近 7 笔人工修订复核与进度状态优化**：
   - 清理 6 个本地化 Intention 中 `val processed =  processedRef.incrementAndGet()` 的多余空格，并补充针对 `LocalisationAiSummary.hasWarnings()`、`CwtLocaleConfig.presentableText` 与进度格式化逻辑的单元测试；统一 `settings.ai.general.comment.*` 文案前缀层次。
@@ -142,7 +140,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - **排查发现**：对比沙箱 `config_runIde/options/paradox-language-support.xml` 与 `idea.log` 发现，在两次连续 `runIde` 会话中，同文件的 `PlsSettings`/`PlsConfigSettings`/`PlsProfilesSettings` 均正常落盘，而开启并成功使用 DeepSeek 后正常退出的会话仍完全未向 `paradox-language-support.xml`（或 `app-internal-state.db`）写入 `<component name="ChronicleAiSettings">`。反编译 IDEA `263` `StateStorageBaseKt.serializeState`、`KotlinxSerializationBinding` 与 `ComponentInfoKt` 显示，`SerializablePersistentStateComponent` 在真实 IDE 插件运行期会经平台 `KotlinxSerializationBinding`（平台侧 `Json` + `SerializersKt.serializer(Type)` 与插件随附 `kotlinx-serialization` JAR 跨类加载器边界）及 `SettingsController.doSetItem` 路由；而测试环境 `BasePlatformTestCase` 无插件类加载器隔离且无 `SettingsSync` 控制器，因而单靠 `serialize(service.state)` 或内存测试未能暴露。
   - **Phase 9 临时止血方案**：暂将 `AiSettings` 从 `SerializablePersistentStateComponent<State>` 退回为 `PersistentStateComponentWithModificationTracker<Element>` + 内部 `JsonService`（`<state><![CDATA[...]]></state>`），并用真实 `AiSettingsConfigurable` + `saveSettings` 写盘测试锁定。
 
-### 13. Phase 10（后续修订 3）：类加载器冲突根治、`DraftModel` 移除、`AiModelCapabilities` 拆解与进度统一
+### Phase 10（后续修订 3）：类加载器冲突根治、`DraftModel` 移除、`AiModelCapabilities` 拆解与进度统一
 
 - **依赖类加载器冲突根治与恢复 `SerializablePersistentStateComponent<AiSettings.State>`**：
   - **最终根因确认**：通过平台源码进一步确认先前 `runIde` 丢盘的直接原因：`build.gradle.kts` 中以 `implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")` 声明依赖，导致 `1.13.0` 的 JAR 被打入插件分发包 `lib/`；由于 `PluginClassLoader` 对 `kotlinx.*` 采用 self-first 加载策略，而 IDEA `263` 平台内置 `kotlinx-serialization 1.11.0`，平台侧 `createRootBinding` 使用平台类加载器加载的 `@Serializable` 注解检查插件 `AiSettings.State` 时无法匹配插件自携带版本，判定返回 `false` 后静默降级为 `BeanBinding`（因不可变 `State` 无 setter 而在落盘时被忽略；扁平类加载器的 Gradle 单测未隔离出两份注解类而未暴露）。
@@ -156,7 +154,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - 将共享进度格式化方法（`formatProgressText`、`formatProgressDetails`、`formatEntryProgressDetails`）及共享状态通知构造逻辑沉淀至 `ParadoxLocalisationManipulationService`，并将批处理/逐条进度骨架与 `Revert`/`Reapply` 通知收归 `ManipulateLocalisationActionBase` 与 `ManipulateLocalisationIntentionBase`。
   - 全部 3 个非 AI Action 与 3 个 AI Action 统一初始化 `fraction(0.0)`、文件开始即更新 `details`、单文件模式按条目刷新，以及多文件仅按文件计数；全部异步非 AI Intention 从单行 `itemStep` 升级为与 AI Intention 对齐的 `text` + `details(key (idx/total))` + `fraction`；理顺 `ChronicleBundle`（共享 `manipulation.localisation.*` 步骤/命令与非 AI Action）、`ChronicleIntentionBundle`（非 AI Intention）与 `ChronicleAiBundle`（AI 功能及 AI Action/Intention 状态文案）职责边界，消除 AI Intention 混用 `ChronicleIntentionBundle` 状态文案的问题并补充测试。
 
-### 14. Phase 11（后续修订 4）：数据夹具去模组根、JSON 通用下沉、语义化设置状态与官方参考文档
+### Phase 11（后续修订 4）：数据夹具去模组根、JSON 通用下沉、语义化设置状态与官方参考文档
 
 - **本地化测试夹具修复与保持 `ParadoxLocalisation.Text.flex` 克制不动**：
   - 修复 `src/test/testData/ai/hoi4_localisation/` 下中/英文第 8 行 `£command_power$emp_imperial_decree_term$` 缺失结束标记 `£` 的笔误，使其符合当前通用词法规则并消除诊断告警。
@@ -174,7 +172,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
   - **写状态接口权衡**：`SerializablePersistentStateComponent.updateState` 为 `protected`；与仅含少量平铺字段的 `ParadoxDeclarativeHintsSettings` 不同，`AiSettings`（原 `AiSettings.State`）为带多处领域投影的嵌套不可变 `@Serializable` 结构（由设置面板整体应用保存，及在快速弹窗切换默认渠道/模型），开放泛化 `update(transform)` 等于对外透传 `updateState` 且不利于约束变更边界。本轮将其收敛为明确语义方法 `save(newState)` 与 `updateDefaultSelection(providerId, modelId)`。
   - 在 `AiSettingsPersistenceTest` 中移除 `@ApiStatus.Internal` 的 `com.intellij.configurationStore.deserializeAndLoadState`（以及检查其他内部 serialization API），改用 `com.intellij.configurationStore.deserialize` 结合 `loadState` / `serialize` / `saveSettings` 验证 XML 往返，保持持久化测试无内部 API 依赖告警。
 
-### 15. Phase 12（后续架构收敛与组件隔离，`9132a20954` ~ `0a70aa480a`）
+### Phase 12（后续架构收敛与组件隔离，`9132a20954` ~ `0a70aa480a`）
 
 维护者在 Phase 11 之后继续完成了包结构单数化、组件实现隔离、注册表与支撑工具拆解，以及设置服务与设置数据模型的彻底分离：
 
@@ -189,7 +187,7 @@ settings/ (路线 A 垂直自包含)    ← SerializablePersistentStateComponent
 - **`AiSettings` 与 `AiSettingsService` 彻底分离**：
   - 将 IDE 持久化服务类拆分为独立的 `AiSettingsService`（`SerializablePersistentStateComponent<AiSettings>`，`@Service` / `@State(name = "ChronicleAiSettings")`），保留纯 `@Serializable` 不可变状态模型命名为 `AiSettings`（DTO），彻底消解服务组件与持久化状态结构同名嵌套的耦合；同步微调 `LocalisationAiUiSupport.createPopup` 默认尺寸常量（`600×300`）。
 
-### 16. 当前现状包结构与关键组件总览
+### 当前现状包结构与关键组件总览
 
 ```text
 icu.windea.pls.ai/
@@ -221,8 +219,6 @@ icu.windea.pls.ai/
     ├── prompt/                         ← LocalisationAiPromptManager, LocalisationAiPromptModels
     └── validation/                     ← LocalisationRichTextValidator
 ```
-
----
 
 ## 执行蓝图与分阶段任务列表
 
@@ -320,8 +316,6 @@ icu.windea.pls.ai/
 - [x] 将协议适配器、内置预设、模型方言、流解码器与本地化上下文贡献者实现分别隔离至 `provider/providers/`、`provider/presets/`、`provider/dialects/`、`transport/decoders/` 与 `localisation/context/contributors/`，并落地 `AiProviderRegistry`、`AiProviderPresetRegistry` 与 `LocalisationAiContextContributorRegistry`。
 - [x] 将 `ai.providers`、`ai.prompts`、`ai.localisation.prompts` 收敛为单数包名 `ai.provider`、`ai.prompt`、`ai.localisation.prompt`。
 - [x] 将 `AiSettingsService`（持久化服务）与 `AiSettings`（纯 `@Serializable` 状态模型）彻底分离，并调整 `LocalisationAiUiSupport.createPopup` 默认尺寸常量后通过全部单测与 `runIde` 调试。
-
----
 
 ## 关键代码位置
 
@@ -466,8 +460,6 @@ icu.windea.pls.ai/
   - 维护者完成 `9132a20954` ~ `0a70aa480a` 共 6 笔架构收敛与代码清理提交，独立拆出 `AiSettingsService`、`AiProviderRegistry`、`AiProviderPresetRegistry`、`LocalisationAiContextContributorRegistry`、`AiProviderSupport`、`AiModelDialectSupport`、`AiPromptManager` 等组件与支撑文件，并将具体实现隔离至 `provider/{providers,presets,dialects}`、`transport/decoders` 与 `localisation/context/contributors`；已完成维护者本地测试与 `runIde` 调试验证。
   - 文档同步后离线回归套件（`./gradlew test --tests "icu.windea.pls.core.data.*" --tests "icu.windea.pls.ai.*" --tests "icu.windea.pls.lang.actions.*" --tests "icu.windea.pls.lang.intentions.*" --tests "icu.windea.pls.lang.manipulation.*" --no-daemon --console=plain`）通过：共 `284` 个测试，其中 `262` 个实跑全部通过、`22` 个受 `ChronicleAssume.includeAi()` 门控的 `LocalisationAiMatrixTest` 按预期跳过、`0` 个失败、`0` 个错误，编译零内部 API 告警。
 
----
-
 ## 仍需持续关注与评估的后续事项
 
 （说明：原评估项 `#1`（IDEA `263` 下 `SerializablePersistentStateComponent` XML 持久化兼容性）与 `#10` 中的平台持久化验证部分已由 Phase 4 的 `AiSettingsPersistenceTest` 实测关闭；`#4` 中的 `JsonService` 非美化配置缺陷已于 `2026-12-17` 依据 [report-deferred-evaluations-v3.1.1.md](../reports/report-deferred-evaluations-v3.1.1.md) 修复关闭，且 `#2`/`#5`/`#6` 已正式裁定维持现行策略归档；其余事项留待后续迭代按需跟进。）
@@ -483,8 +475,6 @@ icu.windea.pls.ai/
 9. **多模态输入/输出格式支持（未来演进）**：当前已预留 `AiModality` 与 `inputModalities`/`outputModalities` 元数据字段且默认仅使用 `TEXT`，非文本多模态请求载荷与流事件留待后续扩展。
 10. **本地化文本图标 `£...£` 结束标记的跨游戏词法兼容性**：`ParadoxLocalisation.Text.flex` 当前全局要求图标以 `£` 结尾且 `construct_icons.test.yml` 依赖该负向检查；后续可在评估各游戏实际引擎行为后结合 `ParadoxSyntaxConstraint` 或语法放宽策略统一演进（参见 [localisation-syntax-advanced-rich-text.md](../proposals/localisation-syntax-advanced-rich-text.md) 与 [ideas.md](../ideas.md)）。
 11. **`ParadoxRootInfo.Injected` 在生产核心分析链路中的系统性兼容**：测试夹具已统一收敛为 `ParadoxRootInfo.Injected`，生产代码中 `resolveFileInfo`、`SearchScope`、`isEquivalent` 等底层分析机制对 `Injected` 的全面兼容留待独立专题梳理与验证。
-
----
 
 ## 修订记录
 

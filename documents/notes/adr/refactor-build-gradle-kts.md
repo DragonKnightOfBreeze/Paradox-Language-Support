@@ -51,7 +51,7 @@
 
 ## 决策
 
-### 1. 使用 `buildSrc` + Kotlin convention plugins
+### 使用 `buildSrc` + Kotlin convention plugins
 
 选择 `buildSrc` 而不是以下方案：
 
@@ -65,7 +65,7 @@
 - 与现有 Kotlin/Gradle 技术栈一致；
 - 后续如需迁移到 included build，代码结构可以基本保留。
 
-### 2. 使用 Kotlin `Plugin<Project>`，而不是预编译脚本插件
+### 使用 Kotlin `Plugin<Project>`，而不是预编译脚本插件
 
 基准测试和 CWT 配置都包含自定义 task 类、扩展对象和较多注册逻辑，使用 Kotlin `Plugin<Project>` 更直接：
 
@@ -81,7 +81,7 @@
 
 Markdown 只包含纯函数，不需要插件，保留为工具对象。
 
-### 3. Markdown / CHANGELOG 使用工具对象
+### Markdown / CHANGELOG 使用工具对象
 
 提取为：
 
@@ -97,7 +97,7 @@ changeNotes = providers.gradleProperty("pluginVersion").map { ... }
 
 Markdown 解析库依赖从根 `buildscript` 移到 `buildSrc/build.gradle.kts`。
 
-### 4. Benchmark 封装为 convention plugin
+### Benchmark 封装为 convention plugin
 
 `chronicle.benchmark` 负责：
 
@@ -114,7 +114,7 @@ Markdown 解析库依赖从根 `buildscript` 移到 `buildSrc/build.gradle.kts`�
 - `jmh(...)` 的额外依赖（Guava、fastutil）；
 - 可选的 `chronicleBenchmark { ... }` 覆盖项。
 
-### 5. CWT Config 封装为 convention plugin
+### CWT Config 封装为 convention plugin
 
 `chronicle.cwt-config` 负责：
 
@@ -126,7 +126,7 @@ Markdown 解析库依赖从根 `buildscript` 移到 `buildSrc/build.gradle.kts`�
 
 根脚本只保留说明性配置和与项目归档相关的其他内容（README、LICENSE、排除项等）。
 
-### 6. JSON 使用 `kotlinx.serialization`
+### JSON 使用 `kotlinx.serialization`
 
 `buildSrc` 中使用 `kotlinx.serialization` 的 `Json.parseToJsonElement` 解析 JMH 结果和 `run.json`，不再使用 Groovy `JsonSlurper`。
 

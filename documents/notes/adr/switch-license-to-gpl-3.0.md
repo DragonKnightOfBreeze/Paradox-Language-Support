@@ -15,12 +15,12 @@
 
 ## 决策与权衡
 
-### 1. 采用标准 GNU GPL-3.0（GPL-3.0-or-later）
+### 采用标准 GNU GPL-3.0（GPL-3.0-or-later）
 
 - **版本选择（GPL-3.0 vs GPL-2.0）**：选择 GPL-3.0 而非 GPL-2.0。GPL-3.0 原生与 Apache 2.0 兼容（本项目直接依赖的众多库如 Caffeine、TwelveMonkeys、Javassist、JetBrains 平台均为 Apache-2.0/BSD/MIT），且具备更完备的现代专利保护与反 Tivo 化条款；
 - **历史切割与不溯及既往**：本许可证变更自 `v3.1.0`（开发分支 `dev/3.1.0-dev`）起生效。既有已发布版本（`<= v3.0.7`）继续遵循其原有的 MIT 许可证分发，不进行历史追索。
 
-### 2. 标准 `LICENSE` 与 `NOTICE` 署名分治架构
+### 标准 `LICENSE` 与 `NOTICE` 署名分治架构
 
 为兼顾平台工具识别与作者合法署名保护，拒绝在标准许可证文本中随意篡改塞入私有行：
 - **`LICENSE` 保持纯正官方原文**：放置未经修改的标准 GNU General Public License v3.0 原文（674 行），确保 GitHub、SPDX、JetBrains Marketplace 等合规扫描器能够 100% 准确识别；
@@ -32,13 +32,13 @@
     - **7(e)**：禁止未经书面许可使用项目名称（Paradox Chronicle 等）或作者网名（DragonKnightOfBreeze、Windea）用于商业宣传或背书；
   - **第三方版权与许可登记**：登记 JetBrains Apache-2.0 源码（`DocumentsSynchronizer.kt`）与 UI 图标、Microsoft DirectXTex（`texconv.exe`）、iTitus/dds、TwelveMonkeys、Javassist（明确采用 Apache-2.0 分发路径）等资产归属。
 
-### 3. 外部游戏规则仓（`cwt/`）独立性与聚合分发
+### 外部游戏规则仓（`cwt/`）独立性与聚合分发
 
 - 各具体游戏的 CWT 规则仓库（`cwt/cwtools-*-config`）属于独立上游社区仓库，继续维持其各自原有的开源许可（通常为 MIT）；
 - 插件打包（`jar`）时将规则与各子仓原有的 `LICENSE` 与 `README.md` 一并内嵌入 `config/<gameId>/`，属于合理的聚合分发（Aggregate Distribution），不强求规则仓库随插件主仓改签 GPL-3.0；
 - 插件内置通用核心规则（`cwt/core/`）作为主仓原生组成部分，遵循主仓 GPL-3.0。
 
-### 4. 外部贡献契约（Inbound = Outbound）
+### 外部贡献契约（Inbound = Outbound）
 
 在 `CONTRIBUTING.md` 中增设专门条款：任何向主仓提交的 PR（涵盖代码、文档、脚本及核心规则），贡献者均默认以 GNU GPL-3.0 授权合入。
 
