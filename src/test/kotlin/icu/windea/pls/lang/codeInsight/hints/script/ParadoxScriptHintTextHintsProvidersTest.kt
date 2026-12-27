@@ -102,6 +102,21 @@ class ParadoxScriptHintTextHintsProvidersTest : BasePlatformTestCase(), Chronicl
     }
 
     @Test
+    fun definitionHintText_prefersExtendedHintOverPrimaryLocalisation() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/00_items_l_english.yml")
+        myFixture.configureByText("00_items_l_english.yml", "l_english:\n item_ext: \"Item Extended Primary\"")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_items/00_items.txt")
+        myFixture.configureByText("00_items.txt", "item_ext = {}")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val hints = collectHints(ParadoxDefinitionHintTextHintsProvider())
+        assertEquals(1, hints.size)
+        assertTrue(hints.single().presentation.toString().contains("Extended Hint Label"))
+    }
+
+    @Test
     fun definitionReferenceHintText_collectsTargetLocalisation() {
         markFileInfo(ParadoxGameType.Stellaris, "common/hint_targets/00_targets.txt")
         myFixture.configureByText("00_targets.txt", "target_one = { is_s1 = yes }")

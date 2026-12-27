@@ -4,6 +4,7 @@ import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.TestDataPath
 import com.intellij.testFramework.utils.inlays.declarative.DeclarativeInlayHintsProviderTestCase
 import icu.windea.pls.core.loadText
+import icu.windea.pls.lang.codeInsight.hints.ParadoxDeclarativeHintsSettings
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
 import icu.windea.pls.test.collectMatrixFailures
@@ -64,6 +65,48 @@ class ParadoxDefineReferenceResultHintsProviderTest : DeclarativeInlayHintsProvi
             description = define:NEntrance|MISSING_KEY
             """.trimIndent(),
         )
+    }
+
+    @Test
+    fun arrayDefineTruncationAndEmptyOptions() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
+        myFixture.configureByText(
+            "00_defines.txt",
+            """
+            NEntrance = {
+                EMPTY = {}
+                ITEMS = { "A" "B" "C" }
+            }
+            """.trimIndent(),
+        )
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val settings = ParadoxDeclarativeHintsSettings.getInstance(project)
+        val prevShow = settings.showArrayValueForDefines
+        val prevTruncate = settings.truncateArrayValueForDefines
+        try {
+            markFileInfo(ParadoxGameType.Stellaris, "common/entrance.txt")
+            settings.showArrayValueForDefines = true
+            settings.truncateArrayValueForDefines = -1
+            doTest("description = define:NEntrance|ITEMS/*<# => { A B C } #>*/")
+            doTest("description = define:NEntrance|EMPTY/*<# => {} #>*/")
+
+            settings.truncateArrayValueForDefines = 2
+            doTest("description = define:NEntrance|ITEMS/*<# => { A B ... } #>*/")
+
+            settings.truncateArrayValueForDefines = 0
+            doTest("description = define:NEntrance|ITEMS/*<# => { ... } #>*/")
+            doTest("description = define:NEntrance|EMPTY/*<# => {} #>*/")
+
+            settings.truncateArrayValueForDefines = 3
+            doTest("description = define:NEntrance|ITEMS/*<# => { A B C } #>*/")
+
+            settings.showArrayValueForDefines = false
+            doTest("// NO_HINTS\ndescription = define:NEntrance|ITEMS")
+        } finally {
+            settings.showArrayValueForDefines = prevShow
+            settings.truncateArrayValueForDefines = prevTruncate
+        }
     }
 
     @Test

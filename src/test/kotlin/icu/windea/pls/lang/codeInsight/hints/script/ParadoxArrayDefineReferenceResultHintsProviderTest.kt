@@ -69,7 +69,13 @@ class ParadoxArrayDefineReferenceResultHintsProviderTest : DeclarativeInlayHints
             doTest("tip = array_define:NEntrance|WELCOMES|0/*<# => { A B C } #>*/")
 
             settings.truncateArrayValueForDefines = 2
-            doTest("tip = array_define:NEntrance|WELCOMES|0/*<# => { A B } #>*/")
+            doTest("tip = array_define:NEntrance|WELCOMES|0/*<# => { A B ... } #>*/")
+
+            settings.truncateArrayValueForDefines = 0
+            doTest("tip = array_define:NEntrance|WELCOMES|0/*<# => { ... } #>*/")
+
+            settings.truncateArrayValueForDefines = 3
+            doTest("tip = array_define:NEntrance|WELCOMES|0/*<# => { A B C } #>*/")
 
             settings.showArrayValueForDefines = false
             doTest("// NO_HINTS\ntip = array_define:NEntrance|WELCOMES|0")

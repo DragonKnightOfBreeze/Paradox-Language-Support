@@ -157,6 +157,9 @@ class ParadoxScriptRichHintsProvidersTest : BasePlatformTestCase(), ChronicleTes
             "00_items.txt",
             """
             item_a = {
+                same_scope_block = {
+                    fleet_flag = yes
+                }
                 to_fleet = {
                     fleet_flag = yes
                 }
@@ -168,15 +171,22 @@ class ParadoxScriptRichHintsProvidersTest : BasePlatformTestCase(), ChronicleTes
         val provider = ParadoxScopeContextInfoHintsProvider()
         val settingsAll = provider.createSettings().apply { showScopeContextOnlyIfIsChanged = false }
         val allHints = collectHints(provider, settingsAll)
-        assertEquals(2, allHints.size)
+        assertEquals(3, allHints.size)
         val firstPresentation = allHints[0].presentation.toString()
-        val secondPresentation = allHints[1].presentation.toString()
+        val unchangedPresentation = allHints[1].presentation.toString()
+        val fleetPresentation = allHints[2].presentation.toString()
         assertTrue(firstPresentation, firstPresentation.contains("this") && firstPresentation.contains("country"))
-        assertTrue(secondPresentation, secondPresentation.contains("this") && secondPresentation.contains("fleet"))
+        assertTrue(unchangedPresentation, unchangedPresentation.contains("this") && unchangedPresentation.contains("country"))
+        assertTrue(fleetPresentation, fleetPresentation.contains("this") && fleetPresentation.contains("fleet"))
 
         val settingsChangedOnly = provider.createSettings().apply { showScopeContextOnlyIfIsChanged = true }
         val changedHints = collectHints(provider, settingsChangedOnly)
         assertEquals(2, changedHints.size)
+        assertEquals(listOf(allHints[0].offset, allHints[2].offset), changedHints.map { it.offset })
+        val changedFirst = changedHints[0].presentation.toString()
+        val changedSecond = changedHints[1].presentation.toString()
+        assertTrue(changedFirst, changedFirst.contains("this") && changedFirst.contains("country"))
+        assertTrue(changedSecond, changedSecond.contains("this") && changedSecond.contains("fleet"))
     }
 
     // endregion

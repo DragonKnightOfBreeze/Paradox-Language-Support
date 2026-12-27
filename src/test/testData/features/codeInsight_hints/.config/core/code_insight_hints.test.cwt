@@ -109,6 +109,10 @@ hint_item = {
 ## scopes = { fleet }
 alias[effect:fleet_flag] = bool
 
+alias[effect:same_scope_block] = {
+    alias_name[effect] = alias_match_left[effect]
+}
+
 hint_target = {
     ## cardinality = 0..1
     is_s1 = bool
@@ -127,4 +131,10 @@ rows = {
             dyn_ref = value[hint_dyn]
         }
     }
+}
+
+definitions = {
+    ## type = hint_item
+    ## hint = "Extended Hint Label"
+    item_ext
 }
