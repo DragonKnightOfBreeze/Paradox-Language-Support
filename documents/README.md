@@ -1,6 +1,6 @@
 # Maintainer Documentation
 
-[By the dragon knight a coffee ☕](https://afdian.com/a/dk_breeze)
+[Buy the dragon knight a coffee ☕](https://afdian.com/a/dk_breeze)
 
 [English](README.md) | [中文](README_zh.md)
 

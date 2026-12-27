@@ -220,7 +220,7 @@ See [`LICENSE`](LICENSE) for the full license text, and [`NOTICE`](NOTICE) for c
 
 ### Developed by
 
-**Windea** - The dragon knight who with the title of breeze.
+**Windea** - The dragon knight with the title of breeze.
 
 ### Powered by
 

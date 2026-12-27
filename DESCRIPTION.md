@@ -48,7 +48,7 @@ Paradox Chronicle（曾用名：Paradox Language Support）是为 Paradox Intera
 
 ---
 
-[By the dragon knight a coffee ☕](https://afdian.com/a/dk_breeze)
+[Buy the dragon knight a coffee ☕](https://afdian.com/a/dk_breeze)
 
 [GitHub](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support) |
 [Plugin Home](https://plugins.jetbrains.com/plugin/16825) |
