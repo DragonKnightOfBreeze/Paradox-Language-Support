@@ -34,9 +34,9 @@
 
 需要说明的是，参考仓库的可用 Git 历史为浅克隆，无法从提交历史中还原完整的框架迁移路径；以下涉及“迁移”的判断都限定为当前代码与构建脚本中可直接观察到的结果，不把推测写成事实。
 
-## 1. IntelliJ IDEA 设置页面设计与凭据安全
+## IntelliJ IDEA 设置页面设计与凭据安全
 
-### 1.1 Configurable 的拆分方式
+### Configurable 的拆分方式
 
 `ProxyAI` 没有把所有提供商塞进一个巨大的设置页面，而是把“导航”和“具体提供商表单”拆开：
 
@@ -46,7 +46,7 @@
 
 这种拆分降低了单页复杂度，也让“提供商页面”可以按需延迟创建；代价是页面数量增多，父级页面本身不承担任何配置职责。对于 Paradox Chronicle 这类只有 OpenAI 兼容、Anthropic 兼容与 Ollama 三类协议的插件，可以借鉴“父页面导航 + 协议页面”这一层，但不必复制 9 个提供商页面。
 
-### 1.2 PersistentStateComponent 的使用
+### PersistentStateComponent 的使用
 
 非密钥字段使用平台持久化组件：
 
@@ -60,7 +60,7 @@
 
 另外，`ProxyAISettingsService` 展示了另一种持久化路径：项目级 `.proxyai/settings.json`，用 `kotlinx.serialization` 读写 `ProxyAISettings`，内容包括 ignore 规则、权限、子代理与 hooks（`src/main/kotlin/ee/carlrobert/codegpt/settings/ProxyAISettingsService.kt:32-47`、`:160-197`）。这是一种“项目内可共享配置文件”的取舍，但与平台设置页面和 `PersistentStateComponent` 是两套体系；Paradox Chronicle 若没有“项目级可提交配置”的需求，不建议引入第二套持久化。
 
-### 1.3 多提供商预设与自定义端点
+### 多提供商预设与自定义端点
 
 `ProxyAI` 用两层概念表达“提供商”和“端点预设”：
 
@@ -72,7 +72,7 @@
 
 从建模角度看，`ServiceType` 仍然混合了“厂商”和“协议/服务形态”，例如 `CUSTOM_OPENAI` 是一种兼容协议入口，而 `OPENAI`、`ANTHROPIC` 是具体厂商。对 Paradox Chronicle 更有参考价值的不是这个枚举本身，而是“预设模板 + 可命名端点实例”的思路：预设只提供默认 URL、默认 Headers、默认 Body 与默认模型，用户可以在此基础上保存多个命名端点。
 
-### 1.4 密钥存储与 PasswordSafe
+### 密钥存储与 PasswordSafe
 
 `CredentialsStore` 是 `ProxyAI` 的密钥入口：
 
@@ -84,13 +84,13 @@
 
 这套做法的优点是 API Key 不进入 XML、导出文件不泄露密钥、缓存避免重复读钥匙串；不足是 `CredentialsStore` 自身带有 `TODO Refactoring`，部分表单仍用 `runBlocking` 读取凭据，且没有把“凭据读取”抽象成可注入端口。对 Paradox Chronicle 而言，继续使用现有的 `PasswordSafe` 属性委托即可，但应避免在 EDT 上同步读取，并为测试提供一个内存实现或平台测试替身。
 
-### 1.5 环境变量
+### 环境变量
 
 `ProxyAI` 没有把环境变量作为 API Key 的通用来源：在 `src/main` 中检索 `System.getenv` 只命中命令执行环境、截图目录与 Windows 系统目录，没有命中 AI 密钥；也没有类似 `fromEnv` 或“环境变量名”的设置项。测试中通过 `System.setProperty("<service>.baseUrl", ...)` 覆盖端点，而不是通过环境变量注入密钥（`src/test/kotlin/testsupport/mixin/ExternalServiceTestMixin.kt:100-228`）。
 
 这与 Paradox Chronicle 当前 `OptionProvider` 支持“设置值、默认值、环境变量、默认环境变量”四层来源的设计不同。两者没有绝对优劣：`ProxyAI` 更偏向“显式设置 + 钥匙串”，Paradox Chronicle 更偏向“CI/本地开发可通过环境变量快速切换”。Spike 1 应保留环境变量能力，但要明确优先级、空值语义与“密钥不得回写 XML”的约束。
 
-### 1.6 模型列表拉取
+### 模型列表拉取
 
 `ProxyAI` 的模型列表策略是“静态目录为主，动态拉取为辅”：
 
@@ -102,7 +102,7 @@
 
 对 Paradox Chronicle 的启示是：模型列表应是“可刷新的可选增强”，而不是设置页打开时的强制网络请求；对 OpenAI 兼容端点可以显式提供“刷新模型”按钮，对 Ollama 使用 `/api/tags`，对当前未实现动态拉取的提供商则维持静态候选。
 
-### 1.7 异步非阻塞的“测试连接”
+### 异步非阻塞的“测试连接”
 
 在 AI 提供商设置中，`ProxyAI` 的显式“测试连接”只出现在自定义 OpenAI 页面（MCP 设置另有自己的连接测试，不属于本节范围）：
 
@@ -113,7 +113,7 @@
 
 这套设计的核心不是“某个按钮”，而是三个约束：测试使用未保存的临时表单值、网络请求不阻塞 EDT、请求可以被用户取消。Paradox Chronicle 当前的 `checkStatus` 在非单元测试模式下使用 `runWithModalProgressBlocking`，与上述约束相反；Spike 1 可以借鉴 `CancellableRequest` 与协程作用域的做法，把连接测试改为后台任务 + 可取消 + 结果回填。
 
-### 1.8 观察与可借鉴点
+### 观察与可借鉴点
 
 - 可借鉴：父页面导航、每提供商独立 `Configurable`、`PersistentStateComponent` 与 `PasswordSafe` 分层、异步测试连接、导出时剥离密钥。
 - 可借鉴：按 ID 保存自定义端点及其密钥，避免用“显示名称”作为密钥键；这对多组端点或重命名场景更稳健。
@@ -121,9 +121,9 @@
 - 不适用：9 个提供商页面、662 行的自定义服务表单、任意 Headers/Body 编辑器、导入/导出与原始 JSON 编辑，对 Paradox Chronicle 的本地化 AI 工作流属于过度设计。
 - 不适用：代理密码写入普通设置 XML；Paradox Chronicle 应统一走 `PasswordSafe`，或至少不要把代理密码与 API Key 分成两种安全等级。
 
-## 2. IDEA 平台网络适配、客户端分层与自研 vs 框架演进
+## IDEA 平台网络适配、客户端分层与自研 vs 框架演进
 
-### 2.1 HttpClientProvider 的实际行为
+### HttpClientProvider 的实际行为
 
 `ProxyAI` 的网络入口是 `HttpClientProvider`：
 
@@ -136,7 +136,7 @@
 
 关键事实是：`ProxyAI` **没有**接入 IDEA 的 `HttpConfigurable` 代理设置。它在整个仓库中没有 `HttpConfigurable` 引用，只有 `CertificateManager` 的 SSL 复用；代理配置由插件自己的 Advanced Settings 维护。用户如果只在 IDE 设置里配置了代理，而没在 ProxyAI 的 Advanced Settings 里重复配置，请求未必会走预期代理。这是评估“平台网络适配”时最容易误判的一点。
 
-### 2.2 客户端分层与命名
+### 客户端分层与命名
 
 `ProxyAI` 的 AI 客户端分层大致如下：
 
@@ -152,7 +152,7 @@
 
 这套分层比 Paradox Chronicle 当前的 `providers/`、`services/`、`manipulation/` 更细，但也存在命名泛化：`CompletionService`、`CodeCompletionService`、`FilteredPromptsService` 等并非平台 `@Service`，`CompletionRequestService` 又是 `object`。Paradox Chronicle 不应照搬这种“到处 Service”的命名，而应继续遵循 `documents/notes/guidelines.md` 的 `Service`/`Manager`/`Util` 约定。
 
-### 2.3 超时、协程与取消
+### 超时、协程与取消
 
 - AI 请求的取消模型是协程 `Job`：`AsyncRequestContext` 持有 `SupervisorJob() + Dispatchers.IO` 作用域、`AtomicBoolean` 取消标记与 `AtomicReference<Job>`；`CancellableRequest.cancel()` 会设置标记、调用 `onCancel` 并 `job.cancel(CancellationException(...))`（`src/main/kotlin/ee/carlrobert/codegpt/completions/AsyncRequestContext.kt:11-30`）。
 - `CancellableRequest` 是一个 `fun interface`，只暴露 `cancel()`（`src/main/kotlin/ee/carlrobert/codegpt/completions/ChatTypes.kt:20-22`）。
@@ -163,7 +163,7 @@
 
 这对 Paradox Chronicle 的启示是：把“取消”建模成协程 `Job` 或 `CancellableRequest`，不要让业务层依赖 `ProgressIndicator`；设置页面的“测试连接”与模型刷新应走 `ReadAction.nonBlocking`/协程，而不是在 EDT 上同步等待。
 
-### 2.4 框架演进：Koog 与 Ktor 的可验证事实
+### 框架演进：Koog 与 Ktor 的可验证事实
 
 当前快照中可直接验证的框架事实如下：
 
@@ -177,7 +177,7 @@
 
 由于参考仓库是浅克隆，无法验证此前是否存在名为 `llm-client` 的自研模块，也无法还原完整的迁移提交序列。因此本报告不把“从自研 `llm-client` 迁移到 Koog”写成确定事实，只把它视为一种可能的历史背景；当前可确认的是：`ProxyAI` 把通用请求、流式帧与提供商适配主要交给 Koog，并自己叠加了一层重试执行器，同时保留少量厂商适配类与自定义请求序列化。
 
-### 2.5 框架适配的“踩坑”信号
+### 框架适配的“踩坑”信号
 
 从代码可以观察到几类适配成本：
 
@@ -189,7 +189,7 @@
 
 这些信号说明：引入一个通用 Agent/LLM 框架并不等于“零适配”。如果 Paradox Chronicle 的目标只是 OpenAI 兼容、Anthropic Messages 与 Ollama 三类文本/流式请求，自研一个小的 Kotlin-First 传输层在依赖面与可控性上可能更合适。
 
-### 2.6 观察与不适用边界
+### 观察与不适用边界
 
 - 可借鉴：把“端点配置”“模型目录”“每功能模型选择”“传输客户端”“请求组装”“UI 编排”分开；不要让业务层直接构造厂商类型。
 - 可借鉴：用 `CancellableRequest` 或协程 `Job` 统一取消语义；用 `ReadAction.nonBlocking` 处理需要读 PSI 的设置操作。
@@ -198,9 +198,9 @@
 - 不适用：Koog Agent、工具调用、MCP、ACP、子代理、hooks、skills、reasoning/thinking 参数注入；这些是“全功能编程助手”的能力，不是本地化翻译/润色 Spike 1 的目标。
 - 不适用：为了支持任意 OpenAI 兼容端点而复制 `CustomOpenAILLMClient` 的 Body/Headers 占位符体系；Paradox Chronicle 只需要少量已知协议与可选 baseUrl，不需要通用请求模板引擎。
 
-## 3. 提示词管理与编辑器/PSI 上下文注入
+## 提示词管理与编辑器/PSI 上下文注入
 
-### 3.1 资源文件 + 简单占位符，而不是模板引擎
+### 资源文件 + 简单占位符，而不是模板引擎
 
 `ProxyAI` 的提示词主要存放在 `src/main/resources/prompts/**` 下，以 `.txt` 资源形式存在，例如 `prompts/core/auto-apply.txt`、`prompts/core/inline-edit.txt`、`prompts/persona/default-persona.txt`、`prompts/chat/*.txt`、`prompts/agent/*.txt`。加载方式是 `FileUtil.getResourceContent(...)`，没有自研模板解析器。
 
@@ -212,7 +212,7 @@
 
 这与 Paradox Chronicle 当前 455 行 `PromptTemplateImpl` + 8 个 Markdown 模板的体系形成对比。`ProxyAI` 的占位符是弱契约（拼写错误只会在运行时留下原样），但它的维护成本极低，且用户可以覆盖默认提示词；Paradox Chronicle 的模板引擎在仅使用 `@include` 与 `@if` 的情况下，确实存在“引擎复杂度高于使用面”的问题。
 
-### 3.2 按 ChatMode 过滤提示词
+### 按 ChatMode 过滤提示词
 
 `FilteredPromptsService` 展示了另一种提示词管理手法：不维护多套完全独立的模板，而是在同一份提示词上做模式替换。
 
@@ -222,7 +222,7 @@
 
 对 Paradox Chronicle 的启示是：如果翻译与润色共享大量提示词，可以考虑“基础模板 + 模式变量/模式片段”的方式，而不是维护多份几乎相同的模板；但不必照搬 `ProxyAI` 的正则替换，因为本地化场景的模式差异更适合用小段资源模板表达。
 
-### 3.3 上下文对象的组织方式
+### 上下文对象的组织方式
 
 `ProxyAI` 用多个 `CompletionParameters` 子类型承载不同功能的输入：
 
@@ -233,7 +233,7 @@
 
 这是一种“参数对象 + 组装函数”的方式，优点是类型明确、测试可断言；缺点是参数对象会随着功能增长而膨胀，且上下文来源与开关散落在多个设置中。Paradox Chronicle 可以借鉴其“文件上下文与 PSI 上下文分开”的思路，但应把上下文贡献者做成更小的接口，而不是继续扩大单个 request 对象。
 
-### 3.4 PSI 上下文的低成本抽取
+### PSI 上下文的低成本抽取
 
 `ProxyAI` 的 PSI 结构提取集中在 `psistructure/`：
 
@@ -244,7 +244,7 @@
 
 对 Paradox Chronicle 而言，不需要移植 Kotlin/Java 类结构分析器；更有价值的是两个原则：一是 PSI 读取必须在 `ReadAction`/`ReadAction.nonBlocking` 中完成，二是上下文项应携带 token 估算，以便截断策略按预算取舍。Paradox 的本地化 PSI 已经能提供键名、富文本结构、相邻条目与引用目标，这些信息的信噪比通常高于整文件或类结构。
 
-### 3.5 编辑器选区与邻近上下文
+### 编辑器选区与邻近上下文
 
 - 内联补全的 `InfillRequest.Builder(editor)` 直接从 `editor.document` 取光标前文本与光标后文本，分别截断到 `MAX_PROMPT_TOKENS = 256`，并保存 `fileDetails`（文件全文与路径）（`src/main/kotlin/ee/carlrobert/codegpt/codecompletions/InfillRequest.kt:13`、`:53-66`）。
 - `InfillRequest.Builder.build()` 在存在 `gitDiff` 时把 diff 放进注释块并拼到 prefix 前，然后再次按 256 token 截断（`src/main/kotlin/ee/carlrobert/codegpt/codecompletions/InfillRequest.kt:96-115`）。
@@ -253,7 +253,7 @@
 
 这套做法对 Paradox Chronicle 的直接启示是：对于“选区翻译/润色”，应优先传入选区文本、文件路径、语言/游戏类型与相邻少量行，而不是整文件；对于“内联补全”，应只传光标前后窗口并显式设置 stop token，避免模型输出越界。
 
-### 3.6 设置开关与上下文预算
+### 设置开关与上下文预算
 
 `ConfigurationSettingsState` 暴露了多个与上下文相关的开关：
 
@@ -262,7 +262,7 @@
 
 这些开关把“是否注入上下文”“分析深度”“是否收集依赖结构”交给用户控制，避免默认情况下做过重的 PSI 分析。Paradox Chronicle 当前的 `withContext` 只有一个布尔开关，且默认关闭；Spike 1 可以把它拆成更细的开关（游戏类型、文件路径、相邻条目、富文本结构、其他语言文本），但不要引入“依赖结构分析深度”这类与本地化无关的配置。
 
-### 3.7 观察与不适用边界
+### 观察与不适用边界
 
 - 可借鉴：资源文件 + 简单占位符 + 用户可编辑覆盖；把默认提示词放在资源中，把用户覆盖放在平台设置中。
 - 可借鉴：把上下文来源做成可开关的贡献者，并在贡献时估算 token；不要让请求对象无限膨胀。
@@ -271,9 +271,9 @@
 - 不适用：Kotlin/Java 类结构分析、tree-sitter、依赖结构图、MCP/Web/Git tag 上下文；Paradox 的本地化上下文更靠近 PSI 文本与键引用。
 - 不适用：为所有提示词提供完整的可视化管理器；Spike 1 只需保证默认模板可维护、变量可校验，用户自定义提示词可以延后。
 
-## 4. 截断策略、Token 预算与未来扩展留白
+## 截断策略、Token 预算与未来扩展留白
 
-### 4.1 Token 计数与截断实现
+### Token 计数与截断实现
 
 `ProxyAI` 的 Token 计数集中在 `EncodingManager`：
 
@@ -285,7 +285,7 @@
 
 这套实现的关键点是“统一 token 计数器 + 可配置截断方向 + 头尾保留策略”。Paradox Chronicle 当前没有 token 估算，只有按条目数分块；可以先实现一个简单的 `TokenCounter` 接口（可选 jtokkit 或字符近似），再在请求组装层应用预算。
 
-### 4.2 局部预算的实际使用
+### 局部预算的实际使用
 
 `ProxyAI` 的预算主要是局部预算，而不是全局会话预算：
 
@@ -297,7 +297,7 @@
 
 在 `CompletionRequestFactory` 中没有看到统一的“会话级裁剪器”：它按消息逐条追加，依赖模型上下文长度与上游错误来处理超限；这适合“编程助手”场景下的短对话，但不适合 Paradox Chronicle 中可能出现的长本地化列表。Spike 1 需要补上的是“按 token 预算选择/截断条目”的能力，而不仅是按条目数分块。
 
-### 4.3 未来扩展的最小留白
+### 未来扩展的最小留白
 
 如果 Paradox Chronicle 未来扩展更多 AI 动作或内联补全，核心客户端契约至少应保留以下留白，但不必现在全部实现：
 
@@ -315,16 +315,16 @@
 
 对于未来的内联补全，建议复用同一个 `AiClient`，由平台 `InlineCompletionProvider` 负责触发、展示与插入，核心契约只暴露 `Flow<AiEvent>` 与取消句柄；`ProxyAI` 的 `DebouncedCodeCompletionProvider` 用 `channelFlow` + `awaitClose` 把平台取消信号转换为客户端取消，这是一个可直接借鉴的边界处理方式（`src/main/kotlin/ee/carlrobert/codegpt/codecompletions/DebouncedCodeCompletionProvider.kt:48-83`）。对于更多 AI 动作，建议用轻量的 `AiAction`/`AiRequest` 类型区分翻译、润色、解释等场景，而不是复制 `ProxyAI` 的 `FeatureType` 矩阵与按功能模型选择 UI。
 
-### 4.4 观察与风险
+### 观察与风险
 
 - `EncodingManager.countTokens` 在异常时返回 0，这会让预算判断偏向“未超限”；对于必须严格限制上下文的场景，应区分“计数失败”和“计数为零”。
 - `truncateTokensWithGap` 先 `countTokens` 再分别截头尾，若文本本身很小但 token 计数失败，可能不会截断；需要在上层增加字符级兜底。
 - `ChatStreamingCompletionRunner` 的流式失败回退会捕获所有异常并尝试非流式请求，存在取消语义风险（`src/main/kotlin/ee/carlrobert/codegpt/completions/ChatStreamingCompletionRunner.kt:48-66`）。
 - 没有统一的“单条超长文本拆分”策略；Paradox Chronicle 若继续按条目数分块，仍会遇到单条本地化文本撑爆上下文的问题。
 
-## 5. 测试策略
+## 测试策略
 
-### 5.1 测试基座与组织方式
+### 测试基座与组织方式
 
 `ProxyAI` 的测试以 IntelliJ 平台测试框架为基础：
 
@@ -332,7 +332,7 @@
 - 测试类按功能分布：`completions/` 覆盖请求执行，`codecompletions/` 覆盖内联补全，`agent/` 覆盖 Agent 与提供商，`settings/` 覆盖模型、提示词与自定义服务（`src/test/kotlin/ee/carlrobert/codegpt/**`）。
 - 测试主要沿用平台 `BasePlatformTestCase`/`TestCase` 风格的方法，部分 Kotlin 测试使用反引号命名；构建同时配置了 JUnit4 与 JUnit5 测试框架，断言主要使用 AssertJ（`org.assertj.core.api.Assertions.assertThat`）。
 
-### 5.2 本地假 HTTP 服务
+### 本地假 HTTP 服务
 
 `ExternalServiceTestMixin` 提供了一个完整的假服务框架：
 
@@ -343,14 +343,14 @@
 
 这套框架的最大价值是“离线、可断言、覆盖流式”。Paradox Chronicle 在去掉 lc4j 后，可以复用同样的思路：用 `HttpServer` 返回固定 SSE/JSON，断言请求路径、鉴权头、模型字段、消息内容与流式分片。
 
-### 5.3 测试中的配置与凭据注入
+### 测试中的配置与凭据注入
 
 - `ShortcutsTestMixin` 提供 `useOpenAIService`、`useCodeGPTService`、`useOllamaService` 等辅助方法，直接调用 `CredentialsStore.setCredential(...)` 写入固定测试 key，并通过 `ModelSettings.setModel(...)` 指定功能与提供商（`src/test/kotlin/testsupport/mixin/ShortcutsTestMixin.kt:22-211`）。
 - 端点通过 `System.setProperty("<service>.baseUrl", ...)` 覆盖，测试结束时由假服务或测试类清理（`src/test/kotlin/testsupport/mixin/ExternalServiceTestMixin.kt:121`）。
 - 等待流式结果使用 `PlatformTestUtil.waitWithEventsDispatching(...)`，超时 5 秒（`src/test/kotlin/testsupport/mixin/ShortcutsTestMixin.kt:213-219`）。
 - 测试没有依赖 `OPENAI_API_KEY`、`ANTHROPIC_API_KEY` 等真实环境变量，也没有 `assume` 门控；这是与 Paradox Chronicle 当前测试策略最大的差异。
 
-### 5.4 请求与流式断言示例
+### 请求与流式断言示例
 
 - `CompletionServiceKoogIntegrationTest` 覆盖 lookup、commit message、inline edit、auto apply 与自定义 OpenAI 测试连接；每个用例都通过 `expectOpenAI(...)` 或 `expectCustomOpenAI(...)` 断言请求路径、方法、提示词内容，并返回固定的 Responses API JSON 或 SSE 分片（`src/test/kotlin/ee/carlrobert/codegpt/completions/CompletionRequestServiceKoogIntegrationTest.kt:23-142`）。
 - 流式断言使用 `openAiResponsesChunks(text)` 把文本按 3 字符切分，构造 `response.output_text.delta`、`response.output_item.done` 与 `response.completed` 事件（`src/test/kotlin/ee/carlrobert/codegpt/completions/CompletionRequestServiceKoogIntegrationTest.kt:295-362`）。
@@ -358,7 +358,7 @@
 - `ModelSettingsTest` 覆盖按功能设置模型、提供商迁移、模型通知与自定义 OpenAI 的 token 限制（`src/test/kotlin/ee/carlrobert/codegpt/settings/models/ModelSettingsTest.kt:299-407`）。
 - `CodeCompletionPromptFactoryTest` 覆盖 256 token 的 prefix/suffix 预算与 Git diff 截断（`src/test/kotlin/ee/carlrobert/codegpt/codecompletions/CodeCompletionPromptFactoryTest.kt:10-45`）。
 
-### 5.5 测试缺口与风险
+### 测试缺口与风险
 
 - 假服务一次性写入完整 SSE 事件，没有覆盖 TCP 分片、半包、空行边界与 `[DONE]` 缺失等场景；如果 Paradox Chronicle 自研 SSE 解析器，需要额外补这些边界测试。
 - 系统属性是全局状态，测试之间需要清理；`LLMClientFactory` 直接读取 `System.getProperty`，意味着测试必须保证属性生命周期正确。
@@ -366,16 +366,16 @@
 - `src/test/kotlin/ee/carlrobert/codegpt/settings/service/custom/form/CustomServiceListFormTest.kt` 当前为空文件（0 行），说明自定义服务列表表单的测试覆盖并不完整。
 - 没有看到专门测试 `PasswordSafe` 读写、设置 XML 序列化/反序列化或环境变量优先级的用例；这些是 Paradox Chronicle 在保留环境变量与 `PasswordSafe` 时应补的离线测试。
 
-### 5.6 对 Paradox Chronicle 的建议
+### 对 Paradox Chronicle 的建议
 
 - 建立“离线假 HTTP/SSE + 可选真实端点”的双层基线；离线层覆盖请求组装、鉴权头、SSE 解析、错误映射、取消与超时。
 - 保留 `assume` 门控的真实端点测试，但不要让 CI 依赖网络与密钥；真实端点层只作为发布前的手动/夜间验证。
 - 为 `TokenCounter`、`PromptRenderer`、`ContextContributor`、`AiError` 映射等纯函数补单测；特别是截断边界、单条超长文本、缺引号/多余行/代码块包裹等本地化解析边界。
 - 用 `com.sun.net.httpserver.HttpServer` 或内存 fake 替代 lc4j 的传输层，避免为了测试再引入一套网络框架。
 
-## 6. 对 Paradox Chronicle Spike 1 的收敛建议与不适用边界
+## 对 Paradox Chronicle Spike 1 的收敛建议与不适用边界
 
-### 6.1 总体判断
+### 总体判断
 
 `ProxyAI` 是面向“全功能 AI 编程助手”的产品，其设置页面、提供商目录、Agent 框架、MCP/ACP、工具调用、权限系统与多模型目录都远超 Paradox Chronicle 的本地化 AI 工作流。Spike 1 的目标是“轻量化瘦身”，因此应把 `ProxyAI` 当作以下三类参考，而不是架构蓝本：
 
@@ -383,7 +383,7 @@
 - 契约参考：传输/模型/提示词/预算/错误的分层边界。
 - 测试参考：本地假 HTTP/SSE 服务与请求断言。
 
-### 6.2 痛点映射
+### 痛点映射
 
 | Paradox 当前痛点 | ProxyAI 的可观察做法 | Spike 1 收敛方向 |
 | --- | --- | --- |
@@ -395,7 +395,7 @@
 | 按条目数分块 | jtokkit + 局部 token 预算 | `TokenCounter` + `ContextBudget` |
 | 真实端点 + `assume` 测试 | 本地假 HTTP/SSE 服务 | 离线双层测试基线 |
 
-### 6.3 建议采纳的做法
+### 建议采纳的做法
 
 - 设置页面按“协议/提供商”拆成小型 `Configurable`，父页面只做导航；非密钥字段用 `PersistentStateComponent`，API Key 用 `PasswordSafe`，并保留环境变量作为可选来源。
 - 把“协议”与“预设/端点实例”分开：协议决定请求/响应格式，预设只提供默认 baseUrl、默认模型、默认 headers 与显示名称；用户可以在预设基础上保存自定义端点。
@@ -408,7 +408,7 @@
 - 用假 HTTP/SSE 服务建立离线测试基线，断言请求体、鉴权头、错误映射、取消与流式分片；保留真实端点的 `assume` 门控测试作为补充。
 - 统一错误模型：至少包含 HTTP 状态、厂商错误码/类型、是否可重试、用户可读消息与原始响应；不要在业务层依赖异常消息字符串解析。
 
-### 6.4 不建议照搬的做法
+### 不建议照搬的做法
 
 - 不建议引入 Koog Agent、工具调用、MCP/ACP、子代理、hooks、skills、reasoning/thinking 参数注入；这些能力会让 Spike 1 从“轻量本地化 AI”膨胀为“通用编程助手”。
 - 不建议引入 Ktor + Apache5 作为传输层；Paradox Chronicle 已有 `ProxyService` 与 JDK `HttpClient` 的基础设施，直接复用更轻，也更容易控制代理、超时与取消。
@@ -419,7 +419,7 @@
 - 不建议在设置表单或 UI 线程上使用 `runBlocking` 读取凭据或拉取模型；应使用协程 + `ReadAction.nonBlocking`/后台执行器，并保证可取消。
 - 不建议把代理密码写入普通设置 XML；如果 Paradox Chronicle 需要代理认证，应统一走 `PasswordSafe` 或平台凭据存储。
 
-### 6.5 建议的最小收敛路径
+### 建议的最小收敛路径
 
 1. 先收敛设置与凭据：把三个提供商的重复 `Options` 合并为统一的“协议 + 端点 + 模型 + 密钥 + 环境变量”模型，API Key 统一走 `PasswordSafe`，连接测试改为异步可取消。
 2. 再收敛传输契约：定义仓库自有的 `AiClient`/`AiEvent`/`AiError`，移除业务层对 lc4j 的 `ChatResponse`、`TokenStream`、`ChatMemory` 等类型的直接依赖；优先复用 `ProxyService` 与 JDK `HttpClient`。
@@ -427,7 +427,7 @@
 4. 最后补预算与测试：增加 `TokenCounter`/`ContextBudget`，用假 HTTP/SSE 服务覆盖请求、流式、错误与取消；真实端点测试继续用 `assume` 门控。
 5. 命名按 `documents/notes/guidelines.md` 的 `Service`/`Manager`/`Util` 约定收敛，避免复制 `ProxyAI` 中“到处 Service”的命名习惯。
 
-### 6.6 待裁决问题
+### 待裁决问题
 
 - 是否保留 LangChain4J 作为可选实现，还是彻底移除并只保留自研 Kotlin-First 客户端；如果保留，至少要把业务层契约改为仓库自有类型。
 - “协议”与“预设/端点实例”是否拆分；如果拆分，设置页面是“协议页 + 端点列表页”，还是“端点列表页 + 协议下拉”。

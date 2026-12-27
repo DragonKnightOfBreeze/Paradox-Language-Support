@@ -5,11 +5,9 @@
 > - 状态：`调研快照`
 > - 调研范围：`src/main/kotlin/icu/windea/pls/config/` 全量生产代码（144 个 `.kt` 文件）、`src/test/kotlin/icu/windea/pls/config/` 全量测试（24 个 `.kt` 文件，300 个 `@Test` 方法）及跨包相关测试
 
----
+## 报告概述
 
-## 一、报告概述
-
-### 1.1 报告目的
+### 报告目的
 
 本报告对 `icu.windea.pls.config` 模块开展只读测试覆盖度与测试结构规范审计。报告旨在：
 
@@ -18,7 +16,7 @@
 - 逐类审计既有 24 个测试类的结构规范，重点识别“单个 `@Test` 方法覆盖多个独立测试点（一对多）”的具体方法并给出拆分建议，核查 `@see` 目标标注、`// region ... // endregion` 分组、静默跳过风险与基类继承合理性。
 - 给出高、中、低优先级的补测与测试重构行动清单，为后续增量补测提供直接依据。
 
-### 1.2 总体统计
+### 总体统计
 
 | 指标 | 数值 | 说明 |
 |---|---|---|
@@ -30,7 +28,7 @@
 | 有直接专项测试覆盖的含逻辑生产文件 | 18/93（~19.4%） | 占全量生产文件 18/144（~12.5%），聚焦表达式解析、基础树节点解析、路径/类型服务、模板匹配、展开/深拷贝、声明属性评估与选择 DSL |
 | 无专用测试文件的子包 | 4/12 | `annotations/`（3 个载体无需测试）、`model/`（8 个模型容器无需测试）、`option/`（3 文件含核心选项逻辑）、`scopes/`（4 文件含纯逻辑解析助手） |
 
-### 1.3 测试形态分布与覆盖分层界定
+### 测试形态分布与覆盖分层界定
 
 | 测试形态 | 现有文件数 | `@Test` 数 | 代表文件 | 特征与局限 |
 |---|---|---|---|---|
@@ -41,11 +39,9 @@
 
 > **关键覆盖分层界定**：大量下游业务测试（如 `features/index`、`features/resolve`、`features/renderers`、`features/snippet`、`test/features/PresentableItemsTest`、`RelatedItemsTest`、`SnippetMatchTest` 以及 `CwtConfigGeneratorTest` 系列受 `ChronicleAssume` 控制的生成器测试）会在初始化阶段通过 `ChronicleTestManager.initConfigGroups(...)` 间接经过 `CwtConfigGroup`、`CwtConfigGroupService` 与各类 `delegated/` 解析器。然而，业务测试仅使用合规的 CWT 测试夹具走通正常加载路径，**既不会覆盖畸形规则的日志警告与降级回退分支，也未覆盖 VFS/PSI 文件监听刷新、缓存失效、选项合并冲突、模板非标识符拆分等边界逻辑**，不能替代模块级专项测试。同时，遵循 `documents/notes/guidelines.md` 的架构边界：语义级的规则上下文（`ParadoxConfigContext`）与脚本表达式匹配位于 `icu.windea.pls.lang`，`icu.windea.pls.config` 内的“规则上下文”主要体现为规则分组初始化模型、`CwtConfigSchemaManager.getContextConfigs` 以及 `CwtExtendedParameterConfig`/`CwtExtendedInlineScriptConfig`/`CwtConfigInlineService.inlineForContextConfig` 中的上下文规则构造。
 
----
+## 逐文件与逐子包覆盖度分析
 
-## 二、逐文件与逐子包覆盖度分析
-
-### 2.1 根包 `icu.windea.pls.config`（11 个生产文件，1 个测试文件）
+### 根包 `icu.windea.pls.config`（11 个生产文件，1 个测试文件）
 
 | 生产文件 | 类别与逻辑复杂度 | 覆盖状态 | 已有/间接覆盖情况 | 主要缺口与可测试性评估 |
 |---|---|---|---|---|
@@ -62,7 +58,7 @@
 | `_extensions.kt` | 内联扩展属性与函数 | **缺失（仅转发）** | `documentation`、`filePathPatterns`、`filePathPatternsForOverride`、`sortedByPriority`、`filterProperties`、`filterValues` 仅在底层服务或业务链路中间接经过。 | `sortedByPriority`、`filterProperties`、`filterValues` 适合在 `CwtConfigManager` / `CwtConfigResolverService` 单元测试中补充验证。 |
 | 注：根包测试 `CwtConfigInjectionTest.kt` | 跨模块注入机制测试 | **专项存在** | 实际测试 `CwtConfigPostProcessor`、`CwtInjectConfigPostProcessor`、`CwtInjectedConfigProvider`、`CwtConfigService.injectConfigs` 及 `CwtConfigManipulationService.deepCopyConfigs` 的重入守卫与循环 `## inject` 忽略。 | 该测试类验证的是规则后处理与注入链路，建议保持平台测试形态并拆细用例（见第三节）。 |
 
-### 2.2 `annotations/`（3 个生产文件，0 个测试文件）
+### `annotations/`（3 个生产文件，0 个测试文件）
 
 | 生产文件 | 覆盖状态 | 说明 |
 |---|---|---|
@@ -70,7 +66,7 @@
 | `FromName.kt` | **不适用** | 同上，用于声明属性来自规则键/名模式。 |
 | `FromOptionMember.kt` | **不适用** | 同上，用于声明属性来自选项注解成员。 |
 
-### 2.3 `attributes/`（11 个生产文件，1 个测试文件）
+### `attributes/`（11 个生产文件，1 个测试文件）
 
 | 生产文件 | 类别与覆盖状态 | 已有/间接测试情况 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -80,7 +76,7 @@
 | `CwtTypeConfigAttributesEvaluator.kt` | 核心评估器 — **缺失** | 无专用测试。 | `computeMaxRootKeyDepth`（`typePerFile = true` 归零、`skipRootKey` 空集与多级嵌套深度）、`involvedTypeKeys` 与 `possibleTypeKeys`（正向 `type_key_filter = {...}` vs 反向 `type_key_filter != {...}`、以及 `subtypes` 汇总、大小写不敏感与 `EMPTY` 返回）均未测。 | **高价值纯单测 / 轻量平台测试**：只需构造 `CwtTypeConfig` 与 `CwtSubtypeConfig` 即可全分支验证。 |
 | `CwtRowConfigAttributesEvaluator.kt` | 核心评估器 — **缺失** | 无专用测试。 | `declareComplexEnum`（`## declare_complex_enum` 非空/空串）与 `involveDynamicValue` 检测未测；且代码中存在 `result == CwtTypeConfigAttributes.EMPTY` 跨类型比较缺陷，导致空行规则属性无法返回 `CwtRowConfigAttributes.EMPTY` 单例。 | **高价值轻量测试**：可迅速捕获空属性单例比较问题及 `declareComplexEnum` / `involveDynamicValue` 判定。 |
 
-### 2.4 `config/` 根包（20 个生产文件，5 个测试文件）
+### `config/` 根包（20 个生产文件，5 个测试文件）
 
 | 生产文件 | 类别与覆盖状态 | 已有/间接测试情况 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -96,7 +92,7 @@
 | `CwtOptionConfig.kt` | 选项规则与缓存 — **部分（仅间接）** | 在 `CwtFileConfigTest`/`CwtPropertyConfigTest` 仅间接触及简单扁平选项（`## required`、`## severity = info`）。 | 1. **基于 `CacheBuilder` 的强缓存复用（无子选项时同 `(valueType, separatorType, key, value)` 返回同一实例）**未测。<br>2. **嵌套选项块 `CwtOptionConfigImplNested`（如 `## predicate = { a = 1 b != 2 }`）与 `!=` 分隔符、`equals`/`hashCode`** 完全未测。<br>3. 缺失键/值/分隔符的畸形选项跳过分支未测。 | **高价值平台集成测试**：建议新增 `CwtOptionConfigTest`（可一并覆盖 `CwtOptionValueConfig`）。 |
 | `CwtOptionValueConfig.kt` | 选项值规则与缓存 — **部分（仅间接）** | 在 `CwtFileConfigTest`/`CwtValueConfigTest` 仅间接触及 `## tag`。 | 1. **强缓存复用与嵌套选项值块 `CwtOptionValueConfigImplNested`** 未测。<br>2. `equals`/`hashCode`/`toString` 未测。 | 同上，合并到 `CwtOptionConfigTest`。 |
 
-### 2.5 `config/delegated/`（28 个生产文件，0 个专用测试文件）
+### `config/delegated/`（28 个生产文件，0 个专用测试文件）
 
 该子包仅 `CwtTypePresentationConfig.kt` 为纯密封接口，其余 **27 个文件均含 `Cwt*ConfigResolver` 解析逻辑**。当前在 `src/test/kotlin/icu/windea/pls/config/` 中**没有任何专用测试文件**，仅通过 `Issue324Test`、`Issue458Test`、`CwtConfigSearchTest`、`PresentableItemsTest`、`RelatedItemsTest` 等跨包测试对其中的少数规则进行了局部验证或业务加载时顺带经过：
 
@@ -118,7 +114,7 @@
    - `CwtLocationConfig.kt`、`CwtSingleAliasConfig.kt`、`CwtEnumConfig.kt`、`CwtUnionConfig.kt`、`CwtDynamicValueTypeConfig.kt`、`CwtDefineConfig.kt`、`CwtDefineNamespaceConfig.kt`、`CwtDefineVariableConfig.kt`、`CwtLocalisationCommandConfig.kt`、`CwtLocalisationPromotionConfig.kt`、`CwtModifierCategoryConfig.kt`、`CwtScopeGroupConfig.kt`、`CwtSystemScopeConfig.kt`。
    - 这 13 个文件解析逻辑均较为直接（提取键名/子值、空值跳过或列表收集，多数无复杂分支）；可通过少量参数化测试或集成加载测试统一覆盖其“合法解析 + 缺属性/缺值返回 `null`”边界，无需为每个文件单独设立大测试类。
 
-### 2.6 `config/detached/`（4 个生产文件，0 个测试文件）
+### `config/detached/`（4 个生产文件，0 个测试文件）
 
 | 生产文件 | 类别与覆盖状态 | 说明与建议 |
 |---|---|---|
@@ -127,7 +123,7 @@
 | `CwtExpandedUnionConfig.kt` | 纯 DTO — **不适用** | 同上。 |
 | `CwtOverrideConfig.kt` | 解析器 — **缺失** | 解析 `overrides/{path}` 下的路径规范化（`resolvePath()`）与 `ParadoxOverrideStrategy` 映射（大写匹配、非法策略返回 `null`）。**轻量可测（中低优先级）**。 |
 
-### 2.7 `config/extended/`（8 个生产文件，0 个测试文件）
+### `config/extended/`（8 个生产文件，0 个测试文件）
 
 | 生产文件 | 逻辑特征与覆盖状态 | 说明与建议 |
 |---|---|---|
@@ -137,7 +133,7 @@
 | `CwtExtendedGameRuleConfig.kt` | **缺失** | 支持属性与值两种形态，属性形态懒计算 `rootConfig`（`inlineForConfig`），值形态返回 `null`。**建议低优先级补测**。 |
 | `CwtExtendedScriptedVariableConfig.kt`、`CwtExtendedComplexEnumValueConfig.kt`、`CwtExtendedDynamicValueConfig.kt` | **缺失** | 轻量解析器（提取 `name`/`type`/`hint`），可合并进行轻量参数化测试，优先级低。 |
 
-### 2.8 `config/internal/`（3 个生产文件，0 个测试文件）
+### `config/internal/`（3 个生产文件，0 个测试文件）
 
 | 生产文件 | 逻辑特征与覆盖状态 | 说明与建议 |
 |---|---|---|
@@ -145,7 +141,7 @@
 | `CwtFoldingSettingsConfig.kt` | **缺失** | `resolveInFile` 解析多层折叠配置，校验非空子属性与必需 `placeholder` 属性，缺失时打 warn 日志并跳过。**建议低优先级补测**。 |
 | `CwtPostfixTemplateSettingsConfig.kt` | **缺失** | `resolveInFile` 解析后缀模板配置，校验 `key` 与 `expression` 必需性及 `variables` 映射提取。**建议低优先级补测**。 |
 
-### 2.9 `configExpression/`（12 个生产文件，9 个测试文件）
+### `configExpression/`（12 个生产文件，9 个测试文件）
 
 | 生产文件 | 类别与覆盖状态 | 已有测试覆盖内容 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -160,7 +156,7 @@
 | `CwtTemplateExpression.kt` | 核心表达式 — **部分（存在静默跳过风险）** | `CwtTemplateExpressionTest`（13 用例）覆盖空串、纯常量、首尾/中间/相邻动态片段、含空格回退与缓存；`CwtTemplateExpressionResolveFromConfigTest`（3 用例）覆盖 `resolveFromConfig` 的普通模板、非模板和内置修正规则模板。 | 1. **非标识符特殊字符拆分路径（`#129 #232`：`addToSnippets` 中 `!it.isIdentifierChar()` 递归拆分，如 `value[gui_element_name]:localisation` 或含 `.`/`:` 且其余部分仅常量时的回退）未测**。<br>2. **11 个方法存在 `if (!hasEp()) return` 静默跳过隐患**。 | **平台集成测试（需 EP）**：移除静默跳过并补充特殊符号拆分用例。 |
 | `CwtConfigExpressionService.kt` | 表达式分派与字面量收集服务 — **部分（仅间接）** | `resolve`、`resolveTemplate`、`processTextPatterns` 由 `CwtDataExpressionTest` 与 `CwtTemplateExpressionTest` 充分间接覆盖。 | **`collectLiterals(dataExpression, configGroup, result)` 完全无专用测试**：覆盖 `Bool`（`yes`/`no`）、`Constant`、`EnumValue`（简单枚举取值）、`Expandable`（带递归守卫展开收集）四大分支。 | **高价值平台集成测试**：可新增测试或并入 `CwtConfigServiceTest`（验证 `CwtConfigManager.selectLiterals` 端到端）。 |
 
-### 2.10 `configGroup/`（9 个生产文件，1 个测试文件）
+### `configGroup/`（9 个生产文件，1 个测试文件）
 
 | 生产文件 | 类别与覆盖状态 | 已有/间接测试情况 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -173,7 +169,7 @@
 | `CwtConfigFileListener.kt` | `AsyncFileListener` 薄包装 — **缺失** | 无任何测试引用。 | `prepareChange` 当无有效 `.cwt` 变更时返回 `null`，有变更时返回调用 `afterVfsChange()` 的 `ChangeApplier`。 | **轻量平台测试**：与 `CwtConfigFileChangeCollector` 联动验证。 |
 | `CwtConfigGroupPsiTreeChangePreprocessor.kt` | PSI 树变更预处理器 — **缺失** | 无任何测试引用。 | `canAffectPsi` 过滤、非 `CwtFile` 忽略、非内置且已启用 Provider 命中时对当前分组及（当为 `Core` 时）全量特定游戏分组置 `changed = true` 并广播刷新状态。 | **中价值平台集成测试**：在 `BasePlatformTestCase` 中编辑规则文件或直接构造 `PsiTreeChangeEventImpl` 验证标记逻辑。 |
 
-### 2.11 `manipulation/`（5 个生产文件，2 个测试文件）
+### `manipulation/`（5 个生产文件，2 个测试文件）
 
 | 生产文件 | 类别与覆盖状态 | 已有/间接测试情况 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -183,7 +179,7 @@
 | `CwtConfigInlineService.kt` | 规则内联核心服务 — **缺失（仅 Issue430 局部覆盖）** | 仅 `Issue430Test` 验证了 `inlineAlias`（模板键保留 + `SingleAliasRight` 连锁内联）；其余无专用测试。 | 1. **`inlineAlias` 对 `==`（`DoubleEqual`）分隔符保留语义、选项元数据合并与嵌套 `SingleAliasRight` 缺失返回 `null`** 未测。<br>2. **`inlineSingleAlias`（两重载）、`inlineMacro`（内联脚本宏）、`inlineForConfig`（属性 vs 值分派）、`inlineForContextConfig` 完全无专用测试**。<br>3. **`inlineWithConfig` 全部 4 种 `CwtConfigInlineMode`（`KEY_TO_KEY`、`KEY_TO_VALUE`、`VALUE_TO_KEY`、`VALUE_TO_VALUE`）及非法配置返回 `null` 分支完全未测**。 | **高价值平台集成测试**：新增 `CwtConfigInlineServiceTest`，逐一覆盖内联模式、分隔符保留、元数据合并与父规则链重置。 |
 | `CwtConfigScopeAwareManipulationService.kt` | 作用域语义判断辅助 — **缺失** | 无任何测试引用。 | `isTrigger`、`isEffect`、`isTriggerOrEffect`、`withinTriggerClause`、`withinEffectClause`、`withinTriggerOrEffectClause`（沿着 `parents(withSelf = true)` 向上回溯）均未测。 | **轻量测试（中优先级）**：构造带 `aliasConfig` 的 `CwtPropertyConfig` 树即可直接断言。 |
 
-### 2.12 `match/`（5 个生产文件，1 个测试文件）
+### `match/`（5 个生产文件，1 个测试文件）
 
 | 生产文件 | 类别与覆盖状态 | 已有/间接测试情况 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -192,13 +188,13 @@
 | `CwtConfigMatchService.kt` | 规则索引与路径匹配核心 — **缺失（仅跨包局部间接）** | `CwtConfigSearchTest` 间接经过 `processMatchedConfigsById` 的几个类型；`matchesFilePath` 在定义/复杂枚举/行规则匹配中被广泛间接使用。 | 1. **`processMatchedConfigsById` 全量 21 种 `CwtIdMatchableConfig` 分派（特别是 `CwtAliasConfig` 按 `:` 拆分且区分常量标识符忽略大小写 vs 非标识符精确匹配、`CwtExtendedComplexEnumValueConfig`/`CwtExtendedDynamicValueConfig` 按 `:` 拆分、及 `CwtLocalisationCommandConfig` 的疑难分支与 `UnsupportedOperationException`）完全无直接单测**。<br>2. **`matchesFilePath` 全部优先级与短路规则**（`pathPatterns` Ant 匹配优先、`pathFile` 与 `pathExtension` 互斥条件、`paths` + `pathStrict` 组合、`filePath == null` 放行、全空规则返回 `false`）无直接单测。<br>3. `isAliasEntry`、`isSingleAliasEntry`、`getConfigToMatchFilePath`、`processMatchedConfigsByFilePath` 无直接单测。 | **极高价值测试空白**：发现 `CwtConfigMatchService.kt` 第 123 行 `CwtLocalisationCommandConfig ->`（匹配了伴生对象而非 `CwtLocalisationCommandConfig::class.java`，会导致按 ID 匹配本地化命令时抛出 `UnsupportedOperationException`！）；**建议作为最高优先级之一编写专门的 `CwtConfigMatchServiceTest`**。 |
 | `CwtConfigExpressionMatchService.kt` | 数据表达式语义分类匹配 — **缺失** | 无任何直接测试（仅被 `CwtDeclarationConfigAttributesEvaluatorTest` 间接触及前 3 个方法）。 | `matchesDynamicValue`、`matchesParameter`、`matchesLocalisationParameter`、`matchesScopeInferrableDefinitionReference`（含带点号子类型截取 `.substringBefore('.')`）、`matchesOnActionReference`、`matchesEventReference`、`matchesExternalReference`、`matchesShaderEffect`、`matchesMeshLocator` 均无直接单测。 | **高价值纯单测 / 轻量平台测试**：分支清晰，补测成本极低。 |
 
-### 2.13 `model/`（8 个生产文件，0 个测试文件）
+### `model/`（8 个生产文件，0 个测试文件）
 
 | 生产文件 | 覆盖状态 | 说明 |
 |---|---|---|
 | `CwtConfigGroupDataModel.kt`、`CwtTypeModel.kt`、`CwtScopeModel.kt`、`CwtLinkModel.kt`、`CwtUnionModel.kt`、`CwtAliasModel.kt`、`CwtSingleAliasModel.kt`、`CwtMacroModel.kt` | **不适用** | 全部为规则分组内部数据容器接口 + 基于 FastUtil 的 `*Base` 可变集合容器 + `Empty*` 只读空单例（含 `trim()` 内存修剪），无复杂业务逻辑；在所有加载与查询测试中被广泛作为数据载体使用。 |
 
-### 2.14 `option/`（3 个生产文件，0 个测试文件）
+### `option/`（3 个生产文件，0 个测试文件）
 
 | 生产文件 | 类别与覆盖状态 | 已有/间接测试情况 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -206,7 +202,7 @@
 | `CwtOptionMetadataBase.kt` | 元数据存储与复制合并 — **部分（仅间接）** | `CwtFileConfigTest`/`CwtPropertyConfigTest`/`CwtValueConfigTest` 与 `CwtConfigManipulationServiceTest` 间接用到读写与 `copyTo`/`mergeTo`。 | `copyTo`/`mergeTo` 在目标非 `CwtOptionMetadataBase` 时的安全返回、全量 33 个 key 读写及 `supportedScopes` 默认 `ParadoxScopeConstants.anyScopes` 语义未专项验证。 | **纯单元测试（低成本）**：不依赖平台即可测试 `Keys` 存取与 `copyTo`/`mergeTo`。 |
 | `CwtOptionMetadataService.kt` | 选项解析与后处理核心 — **缺失（仅局部间接）** | 仅在 `CwtPropertyConfigTest` 等测试中附带验证了 `required`、`severity`、`tag`、`inject` 4 个字段。 | 1. **其余 20+ `processOptionConfig` 分支未测**（`api_status`、`cardinality`、`cardinality_min/max_define`、`predicate` 联动设置 `usePredicateBasedMatch = true`、`push_scope`、`replace_scope`/`replace_scopes`、`scope`/`scopes`、`type_key_filter`、`type_key_regex`、`file_extensions`、`modifier_categories` 等）。<br>2. **`processOptionValueConfig` 中 `"inherit"` 分支（第 159 行实际赋值 `optionMetadata.primary = true` 而非 `inherit`）未测**。<br>3. **`CwtConfigThreadContext.skipProcessingOptionMetadata` 跳过处理仅保留 `optionConfigs` 分支完全未测**。<br>4. **`processFinal` 自动推导默认基数（`Constant`/`EnumValue` 推断 `1..~1`）与合成初始 `scopeContext`（`replaceScopes.resolveNext(pushScope)` vs `pushScope`）完全未测**。 | **极高价值测试空白**：强烈建议新增 `CwtOptionMetadataServiceTest`，覆盖全量选项键、标志、线程跳过开关以及默认基数/作用域上下文后处理。 |
 
-### 2.15 `scopes/`（4 个生产文件，0 个测试文件）
+### `scopes/`（4 个生产文件，0 个测试文件）
 
 | 生产文件 | 类别与覆盖状态 | 说明与缺口 | 可测试性与推荐形态 |
 |---|---|---|---|
@@ -215,7 +211,7 @@
 | `CwtOptionMetadataResolutionScope.kt` | 选项值解析助手 — **缺失** | 10 个解析方法（`resolveValues`、`resolveValueOrValues`、`resolvePredicate`、`resolveReplaceScopes` 键小写与值 `ParadoxScope.getId`、`resolvePushScope`、`resolveSupportedScopes`、`resolveTypeKeyFilter` 正反操作符与忽略大小写集合、`resolveTypeKeyRegex`、`resolveFileExtensions`）均无直接测试。 | **高价值平台/轻量单元测试**：需 `CwtOptionConfig`/`CwtOptionValueConfig`（静态 `create` 工厂即可，不依赖 PSI！），极适合单测覆盖。 |
 | `CwtConfigResolutionScope.kt` | 内部日志前缀格式化接口 — **不适用** | 带 `project.isDefault` 短路与 `[gameTypeId] [fileName#Lxx]` 日志前缀格式化。 | **薄日志胶水，ROI 极低，不建议单独投入单测**。 |
 
-### 2.16 `select/`（4 个生产文件，1 个测试文件）
+### `select/`（4 个生产文件，1 个测试文件）
 
 | 生产文件 | 类别与覆盖状态 | 已有测试覆盖内容 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -223,7 +219,7 @@
 | `_extensions.kt` | DSL 入口函数 — **完整** | `selectConfigScope` 在 `CwtConfigSelectDslTest` 全部 16 个用例中均被调用。 | 可选：测试传入自定义 `scope` 参数（价值低）。 | 已充分覆盖。 |
 | `CwtConfigSelectScopeImpl.kt` | DSL 核心实现 — **良好（~80%）** | `CwtConfigSelectDslTest`（16 用例）覆盖了 `walkUp`、`walkDown`（含 `PRE_ORDER`/`POST_ORDER`）、`members`/`properties`/`values`、`asProperty`/`asValue`/`asBlock`、`ofKey`/`ofKeys`/`ofValue`/`ofValues`、`queryBy`（单路径、通配符、多路径、`-` 段、Sequence 级联）。 | 1. **全部可空接收者重载**（`CwtMemberConfig<*>?.asProperty()`、`CwtPropertyConfig?.ofKey(...)`、`CwtMemberContainerConfig<*>?.query()`/`queryBy(...)` 传入 `null` 安全返回）。<br>2. **`vararg` 重载**（`ofKeys(vararg)`、`ofValues(vararg)`、`queryBy(vararg)`）。<br>3. `Sequence.query()` 与 `literalValue()` 对非块属性/块属性的独立断言。 | **平台集成测试**：在 `CwtConfigSelectDslTest` 中补全可空重载与 `vararg` 重载即可达到近 100% 覆盖。 |
 
-### 2.17 `util/`（6 个生产文件，3 个测试文件）
+### `util/`（6 个生产文件，3 个测试文件）
 
 | 生产文件 | 类别与覆盖状态 | 已有/间接测试情况 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -234,20 +230,18 @@
 | `CwtConfigExpressionManager.kt` | 表达式计算工具 — **部分（跨包仅测 `extract`）** | `ParadoxTemplateExpressionTest` 测试了 `extract` 两个重载。 | 1. **`getPriority`（静态优先级、动态 `priorityProvider` 与默认 `DEFAULT` 回退）完全未测**。<br>2. **`resolvePlaceholder`（`isPlaceholder == false` 返回 `null`、`$` 替换、`forceUpperCase` 生效）完全未测**。<br>3. `extract` 当 `referenceExpressions.size` 不匹配抛出 `IllegalStateException` 异常分支未测。 | **极高 ROI 纯单元测试**：其中 `resolvePlaceholder`、`extract` 可纯单测，`getPriority` 可配合轻量 `CwtDataTypes` 与空 `CwtConfigGroup` 验证。 |
 | `CwtConfigSchemaManager.kt` | 规则 Schema 上下文解析 — **缺失** | 无任何测试引用（仅在 CWT 代码补全业务路径间接使用）。 | 1. `getContextConfigs`（非 CWT 路径空、内部文件排除、多级 `subPaths` 过滤与末级属性键值区分 `flatten`）。<br>2. `matchesSchemaExpression`（`Constant`、`Enum`、`Template` 通配与 `Type`/`Constraint` 快速放行）。 | **高价值平台集成测试**：构造 `CwtSchemaConfig` 与 CWT 文件片段即可完整测试 Schema 上下文匹配。 |
 
-### 2.18 不建议投入测试的区域汇总
+### 不建议投入测试的区域汇总
 
 为避免把测试维护预算消耗在低价值胶水代码上，以下部分明确**不建议单独投入单测**：
 
 - **纯载体与标记接口（51 个文件）**：`annotations/`（3 文件）、`model/`（8 文件）、`attributes/` 7 个 DTO/接口、根包 7 个常量/注册表（除 `CwtDataTypes.EnumValue` 动态优先级外）、`config/` 10 个基础接口与 3 个 `CwtExpanded*` DTO、`CwtTypePresentationConfig`、`CwtConfigInlineMode`、`CwtTemplateMatchGroup`/`Result`、`CwtOptionMetadata`、`CwtConfigSelectDsl`/`Scope`、`configGroup/_models.kt`、`CwtConfigGroupRefreshStatusListener`、`configExpression/` 3 个接口。
 - **薄日志与 UI 进度/通知胶水**：`CwtConfigResolutionScope.kt`（日志前缀格式化）、`CwtConfigGroupService.kt` 中的 `initConfigGroupsAsync` / `refreshConfigGroupsAsync` / `refreshBuiltInConfigFiles`（`withBackgroundProgress`、`withModalProgress`、通知气泡与 VFS 异步刷新 UI 胶水）。
 
----
-
-## 三、既有测试结构规范审计（重点）
+## 既有测试结构规范审计（重点）
 
 依据仓库测试规范（参见 [testing.md](../guidelines/testing.md)），对 `src/test/kotlin/icu/windea/pls/config/` 下全部 **24 个既有测试类（300 个 `@Test` 方法）** 逐一进行规范审计，重点核查**测试方法与测试点“一对多”问题**、**`@see` 目标标注**、**`// region ... // endregion` 分组注释**，以及**静默跳过与不必要的 `BasePlatformTestCase` 继承等稳定性隐患**。
 
-### 3.1 逐类规范审计总表
+### 逐类规范审计总表
 
 | 测试文件 | 基类与形态 | `@Test` 数 | `@see` 标注状态 | `// region` 分组 | “一对多”方法数 | 其他主要结构/稳定性隐患 |
 |---|---|---|---|---|---|---|
@@ -276,7 +270,7 @@
 | `CwtMemberConfigRecursiveVisitorTest.kt` | `BasePlatformTestCase` | 3 | 齐备（`@see CwtMemberConfigRecursiveVisitor`） | 缺失 | 0/3 | 粒度良好，缺少 `// region`（可选）。 |
 | `CwtMemberConfigExpandedRecursiveVisitorTest.kt` | `BasePlatformTestCase, ChronicleTestScope` | 17 | 齐备（`@see CwtMemberConfigExpandedRecursiveVisitor`） | 缺失 | **2/17**（轻度） | 586 行 17 个方法全无 `// region` 分组；两个 flag 切换测试各自混测 `false`/`true` 正反情形。 |
 
-### 3.2 “一对多”测试方法明细与拆分建议
+### “一对多”测试方法明细与拆分建议
 
 全包共计 **33 个 `@Test` 方法存在“一对多”问题**（分布于 12 个测试类中），具体明细与拆分方案如下：
 
@@ -335,7 +329,7 @@
     - **`CwtMemberConfigExpandedRecursiveVisitorTest.testForSingleAliasFlag_controlsExpanding`**：拆分为 `testForSingleAliasFalse_skipsExpanding()` 与 `testForSingleAliasTrue_expandsSingleAlias()`。
     - **`CwtMemberConfigExpandedRecursiveVisitorTest.testForAliasFlag_controlsExpanding`**：拆分为 `testForAliasFalse_skipsExpanding()` 与 `testForAliasTrue_expandsAlias()`。
 
-### 3.3 `@see`、`// region` 与稳定性隐患审计结论
+### `@see`、`// region` 与稳定性隐患审计结论
 
 - **`@see <TestTarget>` 标注**：24 个测试类全部存在 `@see`，覆盖质量整体较高；仅以下 3 处建议补全精确目标：
   - `CwtConfigInjectionTest`：补充 `@see CwtConfigService`、`@see CwtInjectedConfigProvider`（当前仅指向了两个 post-processor EP）。
@@ -348,11 +342,9 @@
   - **过重基类可优化空间**：`CwtConfigServiceTest` 中 `// region getNameByConfigType` 区域的 17 个 `@Test` 完全不涉及 PSI 或项目上下文，仅测试纯字符串截取方法，却绑定在 `BasePlatformTestCase` 类中。可考虑将其拆分到纯 JUnit4 测试类（或轻量单元测试组），降低平台夹具启动开销。
   - **`@TestDataPath` 写法不一致**：`CwtConfigResolverServiceTest` 与 `CwtConfigFileServiceTest` 注解为 `@TestDataPath("/testData")`，而仓库其余测试统一写作 `@TestDataPath("\$CONTENT_ROOT/testData")`，建议统一规范。
 
----
+## 优先级评估与后续补充建议
 
-## 四、优先级评估与后续补充建议
-
-### 4.1 按实际风险与测试价值分级
+### 按实际风险与测试价值分级
 
 #### 高优先级（核心引擎空白与已定位行为隐患）
 
@@ -405,9 +397,7 @@
     - 拆分第 3.2 节列出的 33 个“一对多”测试方法，确保测试方法与测试点遵循一对一或多对一原则。
     - 为 21 个缺少或仅局部使用 `// region ... // endregion` 的测试类补齐区域分组；补全 `CwtConfigInjectionTest` 与 `CwtConfigSelectDslTest` 的 `@see` 标注；统一 `@TestDataPath("\$CONTENT_ROOT/testData")` 写法；评估将 `CwtConfigServiceTest.getNameByConfigType` 拆离 `BasePlatformTestCase`。
 
----
-
-## 五、报告数据来源与方法说明
+## 报告数据来源与方法说明
 
 - **生产代码盘点**：基于对 `src/main/kotlin/icu/windea/pls/config/` 下全部 144 个 `.kt` 源文件的索引检索与核心文件逐一阅读，结合 `src/main/resources/META-INF/chronicle-config.xml` 注册项（`psi.treeChangePreprocessor`、`vfs.asyncListener` 等）核对扩展与服务边界。
 - **测试代码盘点**：基于对 `src/test/kotlin/icu/windea/pls/config/` 下全部 24 个 `.kt` 测试文件（共 300 个 `@Test` 方法）的逐方法阅读与结构审计，以及通过 IDE 语义索引检索 `src/test/kotlin/` 下对 `icu.windea.pls.config`、`icu.windea.pls.ep.config`、`features/config` 与具体规则服务/管理器的跨包引用与回归测试（`lang/`、`ep/`、`test/features/`、`test/issues/`、`tools/config/generators/`）。

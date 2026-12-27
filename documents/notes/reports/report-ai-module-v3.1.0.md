@@ -29,9 +29,9 @@
 - 测试与契约：`src/test/kotlin/icu/windea/pls/ai/**`、`ChronicleAssume`、`ChronicleTestScope`、`ChronicleCapabilities.Test`、`documents/notes/guidelines/testing.md`。
 - 既有文档与想法：`documents/design/prompt-template-engine.md`、`documents/notes/guidelines.md`、`documents/notes/ideas.md`、`documents/notes/roadmap/v3.1.0.md`、`docs/zh/ai.md`、`docs/en/ai.md`。
 
-## 1. 依赖与包体积现状（LangChain4J 耦合面量化）
+## 依赖与包体积现状（LangChain4J 耦合面量化）
 
-### 1.1 构建声明与打包方式
+### 构建声明与打包方式
 
 AI 依赖在 `build.gradle.kts:155-173` 中以 4 条 `implementation` 声明，版本统一为 `1.22.0`：
 
@@ -42,7 +42,7 @@ AI 依赖在 `build.gradle.kts:155-173` 中以 4 条 `implementation` 声明，�
 
 四条声明都排除了 `org.jspecify:jspecify` 与 `org.slf4j:slf4j-api`，后者由 `compileOnly` 提供（`build.gradle.kts:191`）。构建脚本没有引入 Shadow/relocate/shade 逻辑，也没有把 lc4j 加入任何排除清单；`excludesInJar` 为空，`excludesInZip` 只处理 SQLite（`build.gradle.kts:31-34`），因此 lc4j 及其传递 JAR 会以独立 JAR 形式进入插件分发包。
 
-### 1.2 依赖树与 JAR 体积
+### 依赖树与 JAR 体积
 
 `runtimeClasspath` 解析结果显示，lc4j 4 个显式模块会引入以下运行期模块：
 
@@ -65,7 +65,7 @@ AI 依赖在 `build.gradle.kts:155-173` 中以 4 条 `implementation` 声明，�
 
 值得注意的是，仓库自身处理结构化数据使用的是 `kotlinx-serialization-json` 与 `JsonService`（`src/main/kotlin/icu/windea/pls/core/data/JsonService.kt:24-94`），生产代码中没有 `com.fasterxml.jackson`/`tools.jackson` 的导入。因此 lc4j 引入的 Jackson 2.22 是纯粹为 AI 请求/响应服务的第二套 JSON 栈，而不是仓库既有 JSON 能力的复用。
 
-### 1.3 LangChain4J 引用面盘点
+### LangChain4J 引用面盘点
 
 生产代码中对 lc4j 的引用共 41 条 import，涉及约 26 个不同符号。按耦合方式可分为三类：
 
@@ -85,15 +85,15 @@ AI 依赖在 `build.gradle.kts:155-173` 中以 4 条 `implementation` 声明，�
 
 可以客观地说，`ChatFlowProducer`/`ChatFlowReply`/`ChatFlowCompletionResult` 这组抽象已经把“流式事件”从业务层收敛了一层，但并未做到“业务层不感知 lc4j”：业务服务仍然直接构造 `SystemMessage`、`UserMessage`、`ChatRequest` 与 `ChatMemory`，提供商仍然直接返回 lc4j 的 `ChatModel`/`StreamingChatModel`。
 
-### 1.4 观察与待探讨问题
+### 观察与待探讨问题
 
 - 当前依赖选择以“直接用现成模型实现”为主，代价是 4.27 MB 量级的额外 JAR 与第二套 JSON 栈；如果目标只是 OpenAI 兼容、Anthropic 兼容与 Ollama 三类 HTTP/SSE，自研传输层的依赖面理论上可以更小。
 - 透明替换 lc4j 的主要障碍不在 HTTP 本身，而在于 `ChatModelProvider`、`services`、`manipulation` 三处的直接类型泄漏，以及 `ChatFlowReply` 载荷中的 lc4j 类型。
 - 需要进一步裁决：是否保留 lc4j 作为“可选实现”，还是彻底移除并以 Kotlin-First 客户端替代；若保留，是否至少把提供商契约改为仓库自有类型，以避免 lc4j 版本升级造成跨模块影响。
 
-## 2. AI 模块整体架构与“Service/服务”命名歧义
+## AI 模块整体架构与“Service/服务”命名歧义
 
-### 2.1 目录与角色
+### 目录与角色
 
 - `actions/localisation/`：批量动作，面向文件或目录，继承 `ManipulateLocalisationActionBase`，注册在 `chronicle-ai.xml:39-49`。
 - `intentions/localisation/`：编辑器意向，面向光标位置或选区，继承 `ManipulateLocalisationIntentionBase`，注册在 `chronicle-ai.xml:3-36`。
@@ -105,7 +105,7 @@ AI 依赖在 `build.gradle.kts:155-173` 中以 4 条 `implementation` 声明，�
 
 `ChronicleAiBundle` 位于 `ai` 包根，资源包为 `messages.ChronicleAiBundle`（`ChronicleAiBundle.kt:9-25`）。
 
-### 2.2 完整调用链
+### 完整调用链
 
 以“替换为翻译后的本地化”为例，调用链如下：
 
@@ -119,7 +119,7 @@ AI 依赖在 `build.gradle.kts:155-173` 中以 4 条 `implementation` 声明，�
 
 意向路径与之镜像：单文件、元素范围、无文件级并发，其余步骤相同（例如 `intentions/localisation/AiReplaceLocalisationWithTranslationIntention.kt:44-108`）。
 
-### 2.3 “Service/服务”命名歧义
+### “Service/服务”命名歧义
 
 当前存在至少四层“service”语义：
 
@@ -130,15 +130,15 @@ AI 依赖在 `build.gradle.kts:155-173` 中以 4 条 `implementation` 声明，�
 
 按 `documents/notes/guidelines.md:80-86` 的分层约定，`Service` 偏底层、`Manager` 偏高层、`Util` 偏特定用途；而当前 `ParadoxLocalisationAiManipulationService` 实际上承担了 UI 弹窗、流程编排与结果校验，更接近高层编排器，却仍以 `Service` 命名；`AiManipulationService` 更接近 `Util`。这会造成“看到 `*Service` 无法判断是否是平台服务、是否可注入、是否无状态”的阅读成本。
 
-### 2.4 观察
+### 观察
 
 - `AiService` 只是一个空标记接口（`services/AiService.kt:3`），没有定义任何能力契约，实际作用有限。
 - `manipulation` 包名来自通用 `manipulation` 约定，但其中的 `createPopup` 属于 UI 关注点，与“操作本地化状态”的语义混在一起。
 - 若后续瘦身，建议优先澄清 `providers`（传输与模型）与 `services`（业务编排）的边界，再决定 `manipulation` 中哪些方法上移为 `Manager`、哪些下移为 `Util`。
 
-## 3. 提供商配置、模型选择与设置页面设计
+## 提供商配置、模型选择与设置页面设计
 
-### 3.1 类型与实现
+### 类型与实现
 
 `ChatModelProviderType` 是固定枚举，只有 `OPEN_AI`、`ANTHROPIC`、`LOCAL` 三项（`providers/ChatModelProviderType.kt:10-23`），`resolve` 对未知类型静默回退到 `OPEN_AI`（同文件 `:25-29`）。`ChatModelProvider` 是 sealed interface，要求实现 `getChatModel()`、`getStreamingChatModel()`、`checkStatus()`，并内嵌空 `Options` 与 `StatusResult`（`providers/ChatModelProvider.kt:14-37`）。
 
@@ -146,7 +146,7 @@ AI 依赖在 `build.gradle.kts:155-173` 中以 4 条 `implementation` 声明，�
 
 `ChatModelManager` 是普通 `object`：单元测试模式读取系统属性 `chronicle.ai.providerType`，否则读取设置；`getProvider` 用 `when` 映射到三个单例（`providers/ChatModelManager.kt:9-32`）。
 
-### 3.2 配置模型与状态存储
+### 配置模型与状态存储
 
 `ChronicleAiSettings` 是平台 `@Service` + `SimplePersistentStateComponent`，状态名为 `PlsAiSettings`，存储在 `ChronicleConstants.pluginSettingsFileName` 指定的 XML 中（`base/settings/ChronicleAiSettings.kt:20-23`）。状态字段包括：
 
@@ -158,7 +158,7 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 `Options` 侧支持“设置值、默认值、环境变量、默认环境变量”四种来源，由 `OptionProvider` 按优先级解析（`core/options/OptionProvider.kt:17-51`）。三个提供商都各自复制了一套 `Options`、`Properties`、`AtomicProperties` 与 `forUnitTest`/`fromProperties`/`fromSettings` 逻辑（`providers/OpenAiChatModelProvider.kt:100-175`、`AnthropicChatModelProvider.kt:75-150`、`LocalChatModelProvider.kt:111-174`），重复度较高。
 
-### 3.3 设置页面
+### 设置页面
 
 `ChronicleAiSettingsConfigurable` 注册于 `chronicle-base.xml:27-29`，ID 为 `chronicle.ai`。页面结构为：
 
@@ -168,7 +168,7 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 设置页面同时绑定 `AtomicProperties` 与持久化 `settings`，因此“测试”按钮可以使用尚未保存的值（同文件 `:131-136` 等）。`providerType` 也在本地化操作弹窗中可切换，并立即写回设置（`manipulation/ParadoxLocalisationAiManipulationService.kt:82-83`、`:97-99`）。
 
-### 3.4 连接测试与校验
+### 连接测试与校验
 
 - OpenAI：先请求 `$baseUrl/models` 检查端点与鉴权，再发送 `Say 'hello world'`（`providers/OpenAiChatModelProvider.kt:47-94`）。
 - Anthropic：只发送 `Say 'hello world'`（`providers/AnthropicChatModelProvider.kt:42-69`）。
@@ -178,7 +178,7 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 校验方面，设置页面只对“模型名为空”“API Key 为空”给出 warning，并且注释明确说明“不强制通过验证”（`ChronicleAiSettingsConfigurable.kt:251-266`）；API Endpoint 的校验函数被注释掉（同文件 `:256-259`）。`checkStatus` 的失败也只通过对话框提示，不阻止保存。
 
-### 3.5 局限与演进约束
+### 局限与演进约束
 
 - 固定枚举把“厂商”与“协议”绑在一起；虽然 OpenAI 提供商可以指向任意 OpenAI 兼容端点（中文环境默认 `https://api.deepseek.com`，见 `ai/model/AiConstants.kt:18-34`），但用户界面没有“预设 + 自定义端点”的概念，也没有独立的“协议类型”和“显示名称”。
 - `ChatModelProviderType.resolve` 对未知值静默回退 `OPEN_AI`，会掩盖配置错误。
@@ -187,9 +187,9 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 - 若演进为“灵活端点驱动 + 预设”，需要先确定：协议枚举（OpenAI Chat Completions、Anthropic Messages、Ollama 及其他）与厂商预设是否分离；密钥、端点、模型、环境变量名是否统一为一张可重复的端点配置；默认模型/端点是否继续依赖界面语言。
 - 需要进一步裁决：自定义端点是否允许任意 header、组织 ID、项目 ID、额外请求参数；这些在 lc4j 的 builder 中存在，但当前 `Options` 未暴露。
 
-## 4. HTTP 请求组装、流式响应、错误处理与平台基础设施
+## HTTP 请求组装、流式响应、错误处理与平台基础设施
 
-### 4.1 LangChain4J 接管的范围
+### LangChain4J 接管的范围
 
 通过 `intellij-index` 读取 lc4j 1.22.0 源码，可以确认当前由 lc4j 接管的细节：
 
@@ -201,7 +201,7 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 项目侧只负责“把 lc4j 回调转换成协程 Flow”，不直接构造 HTTP 请求，也不解析 SSE。
 
-### 4.2 项目侧流式封装
+### 项目侧流式封装
 
 `ChatFlowProducer` 把 lc4j 的 `StreamingChatResponseHandler`/`TokenStream` 回调映射为 `ChatFlowReply`，并通过 `ProducerScope.trySend` 发送（`model/ChatFlowProducer.kt:17-87`）。`ChatFlowReply` 定义了 9 种事件：`PartialResponse`、`PartialThinking`、`Retrieved`、`IntermediateResponse`、`BeforeToolExecution`、`ToolExecuted`、`CompleteToolCall`、`CompleteResponse`、`Error`（`model/ChatFlowReply.kt:7-45`）。
 
@@ -209,13 +209,13 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 需要指出，`ChatFlowProducer.applyTo(TokenStream)`、`asChatFlow`、`ChatFlowCompletionException`，以及 `ChatFlowReply` 中的 `Retrieved`、`IntermediateResponse`、`BeforeToolExecution`、`ToolExecuted`、`CompleteToolCall` 在当前本地化链路中没有消费者。这些是通用化预置能力，但对当前 MVP 而言属于未使用面。
 
-### 4.3 错误处理
+### 错误处理
 
 `AiManipulationService.getOptimizedErrorMessage` 对 `LangChain4jException` 的消息做启发式解析：先尝试 `JsonService.read<OpenAiErrorInfo>`，再尝试 `JsonService.read<AnthropicErrorInfo>`，成功则格式化为 `[code] message` 或 `[type] message`，否则回退到原始 `message`（`manipulation/AiManipulationService.kt:16-35`）。
 
 `OpenAiErrorInfo` 期望 `{"error":{"code","type","message","param"}}`（`model/errors/OpenAiErrorInfo.kt:10-21`），`AnthropicErrorInfo` 期望 `{"type":"error","error":{"type","message"}}`（`model/errors/AnthropicErrorInfo.kt:9-18`）。该解析依赖 lc4j `HttpException` 的 `message` 恰好是响应体原文；一旦 lc4j 在消息中加入前缀、截断或非 JSON 内容，解析就会失败并回退为整段消息。对 Ollama 错误、代理错误、超时与 TLS 错误，则没有专门的错误模型。
 
-### 4.4 现有可复用底座
+### 现有可复用底座
 
 - JSON：`JsonService` 基于 `kotlinx-serialization`，已支持 UTF-8 BOM 兼容与统一 `JsonOptions`（`core/data/JsonService.kt:24-94`）。
 - HTTP：`DownloadService` 已使用 JDK `java.net.http.HttpClient`，实现重试、超时、限速、SHA-256、取消时关闭响应体与 watchdog（`core/util/net/DownloadService.kt:40-246`）。
@@ -225,15 +225,15 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 当前 AI 传输没有复用 `ProxyService`，而是依赖 lc4j 的 JDK `HttpClient` 默认 `ProxySelector`。`ChatModelProvider` 的注释声称“IDE 自身的代理设置会被自动应用”（`providers/ChatModelProvider.kt:6-12`），但从实现看，IDE 静态代理是否生效取决于平台是否安装了默认 `ProxySelector`，项目并未像 `DownloadService` 那样显式通过 `ProxyService` 注入代理。这是一个需要在替换传输层时明确处理的差异点。
 
-### 4.5 局限
+### 局限
 
 - 请求/SSE/错误三层都黑盒在 lc4j 内，项目无法在不升级 lc4j 的情况下定制重试、超时、代理、请求头、日志脱敏策略。
 - `ChatFlowProducer` 使用 `org.slf4j` 的 `Markers.SENSITIVE` 记录 token（`model/ChatFlowProducer.kt:15-62`），但日志仍可能包含模型输出；需要确认平台日志配置是否按敏感标记脱敏。
 - lc4j 与仓库使用两套 JSON 栈，错误模型又依赖字符串解析，整体一致性较弱。
 
-## 5. 提示词系统（模板引擎 vs 代码拼接）
+## 提示词系统（模板引擎 vs 代码拼接）
 
-### 5.1 模板与变量使用密度
+### 模板与变量使用密度
 
 `src/main/resources/prompts/` 下共 8 个 Markdown 文件：
 
@@ -248,7 +248,7 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 对应的变量注入位于 `model/requests/ManipulateLocalisationAiRequest.kt:23-41`、`TranslateLocalisationAiRequest.kt:22-28`、`PolishLocalisationAiRequest.kt:20-24`。其中 `index`、`total`、`game_type_id`、`target_locale_id` 被写入变量表，但当前 8 个模板均未消费，属于“注入但未使用”的冗余项。
 
-### 5.2 模板引擎实现
+### 模板引擎实现
 
 `PromptTemplateEngine` 是入口，默认使用 `ClasspathPromptTemplateLoader`，`maxIncludeDepth` 默认为 16（`prompts/PromptTemplateEngine.kt:12-26`）。`PromptTemplateImpl` 约 455 行，负责：
 
@@ -260,7 +260,7 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 指令注册表内置 5 个指令（`prompts/PromptTemplateDirectiveRegistry.kt:8-22`），指令定义见 `prompts/PromptTemplateDirectives.kt:9-50`。`PromptTemplateLoaders.kt` 同时提供类路径与文件系统加载器，并带 1 小时访问过期缓存（`prompts/PromptTemplateLoaders.kt:15-53`）。
 
-### 5.3 两种方案的利弊
+### 两种方案的利弊
 
 继续维护轻量模板引擎的利：
 
@@ -286,13 +286,13 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 - 长文本进入代码后会增加源码噪声，且不利于审阅 diff。
 - 需要迁移或删除现有引擎与测试，短期成本明确。
 
-### 5.4 迁移代价
+### 迁移代价
 
 若采用“保留模板但缩小引擎”的路线，可先移除未使用的 `@elseif`/`@else` 与嵌套分支，保留 `@include`、`@if`、占位符，测试面可显著缩小。若采用“代码组装”的路线，需要重写 `Prompts.kt` 的 4 个入口与 include 内容，删除 `PromptTemplateEngine`/`PromptTemplateImpl`/指令注册表/加载器与对应测试，并处理文件系统加载器是否还有其他用途。当前没有发现 `FilePromptTemplateLoader` 的生产调用，它更像是为未来扩展预留的能力。
 
-## 6. 文本截断与批量分块策略
+## 文本截断与批量分块策略
 
-### 6.1 分块与记忆
+### 分块与记忆
 
 `ManipulateLocalisationAiService.getChunkSize()` 读取 `features.localisationChunkSize` 并保证至少为 1；`getMemorySize()` 读取 `features.localisationMemorySize` 并保证至少为 0；`getMemory()` 用 `memorySize / chunkSize` 作为 `MessageWindowChatMemory.withMaxMessages(...)` 的参数（`services/ManipulateLocalisationAiService.kt:13-24`）。
 
@@ -305,7 +305,7 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 另外，`memorySize / chunkSize` 可能为 0：默认 `memorySize=10000`、`chunkSize=100` 时为 100，没有问题；但设置页面允许 `localisationMemorySize=0`（`ChronicleAiSettingsConfigurable.kt:76-79`），此时 `MessageWindowChatMemory.withMaxMessages(0)` 会在构造时触发 lc4j 的 `ensureGreaterThanZero` 校验（已通过 MCP 读取 lc4j 源码确认），从而抛出 `IllegalArgumentException`。这是一个可复现的边界缺陷。
 
-### 6.2 截断与解析
+### 截断与解析
 
 当前与“截断”直接相关的只有：
 
@@ -320,7 +320,7 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 - 不处理 Markdown 代码块、解释性前缀、模型附加的编号或注释。
 - 若模型输出的行数多于输入条目数，`collectResultFlow` 在自增后仍会按 `request.index` 取 `localisationContexts[...]`，存在越界风险（`manipulation/ParadoxLocalisationAiManipulationService.kt:43-52`）。
 
-### 6.3 富文本边界
+### 富文本边界
 
 模板会告诉模型保留 `§...§!`、`$...$`、`[...]`、`£...£`、概念命令、文本格式与文本图标（`src/main/resources/prompts/includes/localisation-text-syntax.md:1-45`）。但管线侧的保障仅限于“按行解析 + 键名匹配”：
 
@@ -331,16 +331,16 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 这些边界意味着：模型一旦不严格遵守“一行一条、格式固定”的输出契约，当前实现要么静默丢弃、要么抛异常，要么写入不完整的文本。
 
-### 6.4 风险
+### 风险
 
 - 按条目数分块无法防止单条超长文本撑爆上下文；也没有对分块总长度做估算。
 - 记忆只存输入，不能真正帮助模型保持译文风格与术语的一致性，反而会重复输入历史原文。
 - `memorySize=0` 的边界缺陷需要在设置层或 `getMemory()` 中增加下限保护。
 - 解析器应对“缺少引号”“多余行”“代码块包裹”“前后解释”做显式容错，而不是依赖异常。
 
-## 7. 上下文注入方式与可增强方向
+## 上下文注入方式与可增强方向
 
-### 7.1 当前注入的内容
+### 当前注入的内容
 
 `ManipulateLocalisationAiRequest.toPromptVariables` 当前注入：
 
@@ -352,14 +352,14 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 模板实际消费的是 `game_type_title`、`target_locale_text`、`description`、`mod_name`、`file_path` 与三个 `supports_*`；`game_type_id`、`index`、`total`、`target_locale_id` 当前未被模板使用。
 
-### 7.2 “聊胜于无”的具体表现
+### “聊胜于无”的具体表现
 
 - `withContext` 默认关闭（`ChronicleAiSettings.kt:36`），因此默认情况下连游戏类型、模组名、文件路径都不会注入；这与用户文档中“结合上下文（包括游戏类型、模组名称、文件路径等）”的描述存在默认行为差异（`docs/zh/ai.md:34`）。
 - 即使开启，上下文也只是少量标量字符串，没有利用本地化键的命名空间、同文件相邻条目、引用关系、定义/作用域或使用位置。
 - `index`/`total` 这类“当前处理到第几条”的变量没有进入模板；`game_type_id`、`target_locale_id` 也没有进入模板。
 - `description` 被截断为第一行，长要求会被丢弃。
 
-### 7.3 低成本、高信噪比的候选上下文点
+### 低成本、高信噪比的候选上下文点
 
 以下仅做客观盘点，不预设优先级与最终方案：
 
@@ -372,9 +372,9 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 - 游戏类型与模组元数据：当前已有 `game_type_title`、`mod_name`、`file_path`，可继续保留；`game_type_id` 也可作为稳定标识使用。
 - 术语表/既有译法：若仓库后续提供术语数据或本地化记忆，可按项目/语言环境注入少量高相关条目。
 
-## 8. 测试体系与环境变量验证契约
+## 测试体系与环境变量验证契约
 
-### 8.1 测试清单
+### 测试清单
 
 `src/test/kotlin/icu/windea/pls/ai/` 下共 4 个测试类：
 
@@ -387,7 +387,7 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 离线单测的模板资源位于 `src/test/resources/prompts/`，包含 `template_*.md` 与 `include/`、`cycle/`、`deep/` 子目录。
 
-### 8.2 环境变量与系统属性
+### 环境变量与系统属性
 
 提供商在单元测试模式下通过 `Options.forUnitTest()` 读取环境变量（`providers/OpenAiChatModelProvider.kt:113-121`、`AnthropicChatModelProvider.kt:88-96`、`LocalChatModelProvider.kt:123-129`）：
 
@@ -411,7 +411,7 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 - `chronicle.test.include.all`：总开关，可同时启用所有受限测试。
 - 设置中的 `fromEnv` 与自定义环境变量名：允许用户在设置页面覆盖默认环境变量名（`ChronicleAiSettings.kt:73-76`、`OptionProvider.kt:26-33`）。
 
-### 8.3 去掉 lc4j 后的双层测试基线
+### 去掉 lc4j 后的双层测试基线
 
 当前测试的“真实端点 + 离线模板”结构可以保留，但离线层需要从“只测模板引擎”扩展到“测传输与解析”。可行的双层基线如下：
 
@@ -422,16 +422,16 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 当前可用的测试缝包括 `PromptTemplateEngine`（纯函数）、`LocalisationAiResult`（纯函数）、`FlowExtensions`（纯函数）、`AiManipulationService`（依赖 `JsonService`）、`ChatModelProvider`（依赖 lc4j 与网络）。真正需要改造的是最后一层：`ChatModelProvider` 目前直接返回 lc4j 模型，无法在不引入网络的情况下断言请求组装与 SSE 解析。
 
-### 8.4 观察
+### 观察
 
 - 3 个集成测试都依赖真实密钥与网络，默认跳过，因此在 CI 中实际执行的 AI 覆盖只有模板引擎。
 - `ChatModelProviderTest` 只断言“非空”与 `checkStatus().status`，没有断言请求格式、错误映射或流式事件顺序。
 - `TranslateLocalisationAiServiceTest`/`PolishLocalisationAiServiceTest` 依赖 `assertEquals(contexts.size, request.index)`，但没有断言译文质量或特殊语法保留。
 - 现有 `assume` 机制与 `ChronicleCapabilities` 已经提供了清晰的门控约定，替换传输层后可以复用，不需要重造测试开关。
 
-## 9. 相关文档、既有遗留项与待探讨问题清单
+## 相关文档、既有遗留项与待探讨问题清单
 
-### 9.1 相关文档核对
+### 相关文档核对
 
 - `docs/zh/ai.md` 与 `docs/en/ai.md`：面向用户说明 AI 集成、设置页面、翻译/润色功能、执行流程与后台取消；整体与当前功能吻合，但存在以下偏差或陈旧引用：
   - `@see icu.windea.pls.ai.settings.PlsAiSettingsConfigurable` 与 `@see icu.windea.pls.ai.settings.PlsAiSettings` 指向不存在的类；实际类为 `icu.windea.pls.base.settings.ChronicleAiSettingsConfigurable` 与 `ChronicleAiSettings`（`docs/zh/ai.md:11-12`、`docs/en/ai.md:11-12`）。
@@ -445,7 +445,7 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 
 需要说明，`documents/notes/adr/ai-agent-workflow-v3.1.0.md` 与 `documents/notes/proposals/ai-agent-workflows.md` 讨论的是仓库内的 AI 代理协作工作流，不是插件内的 AI 功能模块；两者不应混淆。
 
-### 9.2 既有遗留项
+### 既有遗留项
 
 - 依赖瘦身：`roadmap/v3.1.0.md:104-106` 已列出，但尚处于弹性探索，未形成端点/提供商契约。
 - 模块清理：`ideas.md:702-707` 提到代码风格、框架迁移、测试完善、提示调整、上下文注入。
@@ -454,7 +454,7 @@ API Key 并不以明文写入 XML：`apiKey` 使用 `CredentialAttributes("PLS_A
 - 未使用能力：`asChatFlow`、`ChatFlowCompletionException`、`ChatFlowReply` 中的 tool/RAG 事件、`FilePromptTemplateLoader` 在生产链路中没有调用方。
 - 配置重复：三个提供商的 `Options`/`Properties`/`AtomicProperties` 高度重复，`AiConstants` 中同时存在厂商、模型、端点、环境变量常量。
 
-### 9.3 待裁决问题清单
+### 待裁决问题清单
 
 以下问题适合在后续结合外部参考项目进一步探讨时逐项裁决，本报告不预设结论：
 

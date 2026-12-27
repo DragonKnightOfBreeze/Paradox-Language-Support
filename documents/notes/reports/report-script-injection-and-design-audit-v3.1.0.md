@@ -7,9 +7,9 @@
 > - 调研范围：`icu.windea.pls.lang.injection`、`icu.windea.pls.extensions.markdown`、`icu.windea.pls.model.injection`、`icu.windea.pls.ep.resolve.config`、`icu.windea.pls.ep.resolve.parameter`、`icu.windea.pls.lang.resolve` 与 `icu.windea.pls.inject` 中的注入相关链路，以及 `icon-design.md`、`color-scheme.md`、`spellchecking.md`、`tool-integration-tiger.md`、`mod-import-export.md` 五份既有设计文档对应的当前源码。
 > - 约束：本次为只读调研，未修改代码、`documents/design/` 下文件或 `documents/notes/reports.md`，未执行 `git add` 或 `git commit`。
 
-## 一、脚本片段注入全链路
+## 脚本片段注入全链路
 
-### 1.1 结论摘要
+### 结论摘要
 
 - 当前注入子系统的核心实现已经收敛为 `ParadoxLanguageInjector`、`ParadoxLanguageInjectionService`、`ParadoxLanguageInjectionManager` 三个类；任务描述中的 `ParadoxScriptInjector` / `ParadoxScriptLanguageInjector` 等旧类名已不再存在，其中 `ParadoxScriptLanguageInjector` 与 `ParadoxScriptInjectionManager` 已在 `5bb5865012` 中合并为当前三个类。
 - 当前物理语言注入只发生在两类脚本宿主上：`ParadoxScriptString` 与 `ParadoxScriptNormalParameterArgument`；前者承载参数传入值与本地化富文本，后者承载参数默认值 `$PARAM|DEFAULT$` 中的默认值部分，参见 `src/main/kotlin/icu/windea/pls/lang/injection/ParadoxLanguageInjector.kt:33`。
@@ -18,7 +18,7 @@
 - 在 `263` 基线上，平台仍不接受嵌套语言注入，因此当前实现采用“单层物理注入 + 顶层宿主回溯 + 规则上下文推断”的绕过策略，而不是在已注入的文件里再请求第二层注入；这一策略对普通脚本文件有效，但在 Markdown 代码围栏内会丢失部分参数值与内联脚本专用上下文，详见 1.5。
 - 在 `v3.0.5..HEAD` 范围内，`lang/injection`、`model/injection`、`CwtConfigContextProviders.kt`、`ep/resolve/parameter`、`ParadoxInlineScriptService.kt` 均没有提交记录；注入逻辑最近一次实质性变更仍是 `5bb5865012`（2026-09-18，属于 v3.0.3/v3.0.4 周期）。本周期内的实质变动集中在 `extensions.markdown` 的 263 兼容与测试补充、Tiger 的命令行与请求重构、以及模组导入导出的 UTF-8 BOM 兼容，详见第二部分。
 
-### 1.2 注入场景与宿主
+### 注入场景与宿主
 
 #### 1.2.1 参数传入值注入
 
@@ -67,7 +67,7 @@
 - 另有 `InjectLanguageActionCodeInjector` 对 `InjectLanguageAction.isAvailable` 做前置修正，避免在未启用注入的宿主上误开放动作，参见 `src/main/kotlin/icu/windea/pls/inject/injectors/fix/InjectLanguageActionCodeInjector.kt:15`。
 - 因此，`documents/design/script-injection.md` 中“手动语言注入”作为注入场景的表述已经不符合现状；现行设计应改为“自动注入（参数值、默认值、本地化富文本、Markdown 代码围栏）+ Markdown 内联代码符号引用”，手动注入不应再作为受支持入口。
 
-### 1.3 规则上下文注入与透传
+### 规则上下文注入与透传
 
 #### 1.3.1 上下文提供者与优先级
 
@@ -119,7 +119,7 @@
 - 动态上下文使用上下文对象自己的 `configsDynamicCache` 而不是规则分组缓存；如果结果被标记为动态，`getConfigsForConfigContext` 会在 `finally` 中使规则分组缓存中的对应键失效，参见同文件 `:176` 与 `:206`。
 - `CwtConfigContext` 的 `declaration`、`dynamic` 是上下文基类的实际字段，`parameterValueQuoted`、`inlineScriptExpression`、`definitionInjectionInfo` 等扩展字段则以 `KeyRegistry` 形式挂在上下文对象上，而不是直接放在 PSI 上；这使同一 PSI 成员在不同语义角色下可以拥有不同上下文，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/CwtConfigContext.kt:37` 与 `src/main/kotlin/icu/windea/pls/lang/resolve/_accessors.kt:38`。
 
-### 1.4 Markdown 内联代码、围栏与参数值注入的协作
+### Markdown 内联代码、围栏与参数值注入的协作
 
 - Markdown 内联代码与参数值注入没有直接协作关系：前者是符号引用，后者是语言注入；内联代码解析目标时使用 `ParadoxDefinitionSearch`、`ParadoxLocalisationSearch`、`ParadoxScriptedVariableSearch` 的 `contextSensitive()` 选择器，不依赖注入上下文，参见 `src/main/kotlin/icu/windea/pls/extensions/markdown/MarkdownExtensionManager.kt:88`。
 - 代码围栏与参数值注入的交汇点是围栏内的脚本内容：围栏本身由 Markdown 插件注入为脚本语言，`CwtBaseConfigContextProvider` 等按 `path=` 文件信息提供上下文；但围栏内的 `ParadoxScriptString` 不会再次触发 `ParadoxLanguageInjector`，因为平台不支持嵌套注入，且插件的 `MultiHostInjector` 入口只面向物理脚本宿主。
@@ -128,7 +128,7 @@
 - 263 兼容修复还包含 `MarkdownInlineCodeManager` 接受 GFM `AT_PATH_TOKEN`、`MarkdownLinkReferenceContributor` 显式接入路径引用、`MarkdownInlineCodeReferenceProvider` 与 `MarkdownInlineCodeSymbol` 的快速文档/导航/重命名链路，这些属于 3.1.0 Wrap-up 1 的实质变化，参见 `documents/notes/roadmap/v3.1.0.md:58-62` 与提交 `da83b8858f`、`aeb3e8450d`、`50fc37b519`、`d16b3d8773`。
 - Wrap-up 1 抽取 `MarkdownInlineCodeManager` 之后，`MarkdownExtensionManager` 仍保留 `getIdentifierFromInlineCode`、`resolveInfoFromInlineCode`、`resolveTargetFromInlineCode` 等相同职责的入口，而 `MarkdownInlineCodeInfo.from` 仍调用旧入口；当前是两套 API 并存，设计文档升级时应指定唯一权威入口，避免后续维护分叉。
 
-### 1.5 263 基线下的嵌套注入限制与绕过策略
+### 263 基线下的嵌套注入限制与绕过策略
 
 - 平台限制：当前设计仍以“IDEA 不支持嵌套语言注入”为前提，仓库历史笔记 `documents/notes/_archived/TODO.md` 也明确记录了这一点；263 基线没有改变这一前提，注入子系统在 `v3.0.5..HEAD` 也没有新增嵌套注入支持。
 - 单层物理注入：`ParadoxLanguageInjector` 只对物理脚本宿主注册 place，且一个宿主上参数值注入优先于本地化文本注入；没有“在已注入文件里再注入”的路径，参见 `ParadoxLanguageInjector.kt:46`。
@@ -141,7 +141,7 @@
 - 转义引号限制：`ParadoxLanguageInjectionManager.getParameterValueInjectionInfoFromInjectedFile` 对 `ParadoxScriptString` 只取 `shreds?.singleOrNull()` 并用 `it.rangeInsideHost in rangeInsideHost` 匹配；当参数值中包含转义双引号时，注入信息范围与 shred 范围可能不完全一致，这与 Issue #60 记录的已知问题一致，参见 `ParadoxLanguageInjectionManager.kt:74-80`。
 - 反射与内部 API 风险：`ParadoxLanguageInjectionManager.getShreds` 通过 `DocumentWindow` 的扩展函数间接访问 `DocumentWindowImpl.getShreds`，该实现位于 `src/main/kotlin/icu/windea/pls/lang/_reflectionAccessors.kt:24`；263 平台内部实现变化时，这条路径需要优先回归。
 
-### 1.6 性能、防抖与测试坑
+### 性能、防抖与测试坑
 
 #### 1.6.1 缓存与递归保护
 
@@ -174,7 +174,7 @@
 - `Issue429Test` 覆盖了 `REPLACE_OR_CREATE` 参数化定义的声明、注入、嵌套与注入嵌套四种组合，是参数上下文与定义注入交叉回归的主要测试，参见 `src/test/kotlin/icu/windea/pls/test/issues/Issue429Test.kt:26`。
 - 测试数据中的 `.config/` 必须放在 `core/` 或具体 `{gameTypeId}/` 子目录下；测试类通常使用 `@TestDataPath("$CONTENT_ROOT/testData")` 并在 `doSetUp` 中初始化规则分组。
 
-### 1.7 对 `script-injection.md` 的逐条现行性判断
+### 对 `script-injection.md` 的逐条现行性判断
 
 现有 `documents/design/script-injection.md` 仅 36 行，且开头仍标注“记录历史性的设计与实现思路”；下表按现行源码逐条核对，可作为将其升级为现行设计文档的事实依据。
 
@@ -188,9 +188,9 @@
 | 简单脚本片段手动实现，复杂片段通过语言注入 | 当前统一由 `ParadoxLanguageInjector` 的 `MultiHostInjector` 实现，没有独立“简单片段”分支 | 需要删除旧实现分类。 |
 | IDEA 不支持嵌套语言注入 | 仍然成立，且 263 基线未改变；当前通过顶层宿主回溯与上下文推断绕过 | 保留，但需要补绕过策略与 Markdown 围栏边界。 |
 
-## 二、既有设计文档与当前源码核对
+## 既有设计文档与当前源码核对
 
-### 2.0 `v3.0.5..v3.1.0` 期间代码变动概览
+### `v3.0.5..v3.1.0` 期间代码变动概览
 
 | 领域 | 期间是否有实质代码变动 | 关键提交或事实 |
 |---|---|---|
@@ -203,7 +203,7 @@
 | 模组导入导出 | 是 | `34e578eef9` 支持 UTF-8 BOM 并统一 `JsonService.read/write`，涉及 `ParadoxJsonBasedModImporter/Exporter`。 |
 | 设计文档整理 | 是 | `79ca0ecc1f` 统一调整设计文档的标题与索引链接，未实质更新技术内容。 |
 
-### 2.1 `icon-design.md`
+### `icon-design.md`
 
 **依然准确。**
 
@@ -224,7 +224,7 @@
 - 文档整体仍然可用，但需要修正 1 处文件名、补 1 个装订线图标、补 3 组图标章节，并修复 `ExtendedComplexEnumValue` 的源码路径缺陷；属于小幅修正加少量增补。
 - 文档元数据仍写 `v3.0.4` / `2026-10-05`，但装订线章节实际在 2026-11-25 加入；建议同步更新版本与日期。
 
-### 2.2 `color-scheme.md`
+### `color-scheme.md`
 
 **依然准确。**
 
@@ -246,7 +246,7 @@
 - 文档的 key 与颜色值主体仍然准确，但包路径、`SEMANTIC_NUMBER`、本地化/CSV 派生 key 需要补正；属于小幅修正加中等增补。
 - 本周期没有配色方案源码变动，问题主要来自文档未跟上更早的包整理与 key 扩充。
 
-### 2.3 `spellchecking.md`
+### `spellchecking.md`
 
 **依然准确。**
 
@@ -267,7 +267,7 @@
 
 - 文档原则方向正确，但需要从“概括性历史说明”升级为“按语言的行为矩阵 + EP 名称修正 + 参数行为修正”；属于小幅增补加必要修正。
 
-### 2.4 `tool-integration-tiger.md`
+### `tool-integration-tiger.md`
 
 **依然准确。**
 
@@ -290,7 +290,7 @@
 
 - 这是一份历史性集成草案，已明显落后于当前实现；需要较大幅度修订，尤其是工具矩阵、配置 UI、作用范围、缓存、命令参数与快速修复边界。
 
-### 2.5 `mod-import-export.md`
+### `mod-import-export.md`
 
 **依然准确。**
 
@@ -312,7 +312,7 @@
 
 - 文档主体结构仍然准确，但需要补充自动探测、游戏类型分支、本地模组排除、能力门控、V4+ 检测与 BOM 兼容；属于小幅到中等幅度的增补。
 
-### 2.6 待验证与风险清单
+### 待验证与风险清单
 
 - `CwtInlineScriptFileConfigContextProvider` 对注入文件直接返回 `null`，Markdown 代码围栏内的内联脚本文件上下文是否完全不可用，当前没有专门测试；按代码路径推断是受限的，建议后续用 `MarkdownTestBase` 增加一个 `common/inline_scripts/...` 围栏用例验证。
 - `ParadoxParameterSupport.findContext` 的 `findTopHostElementOrThis` 最终停在 `MarkdownCodeFence` 时，`parentDefinition()` 与 `containingFile as? ParadoxScriptFile` 都可能失败；围栏内参数声明解析需要专门测试才能确认是否完全不可用。
@@ -321,7 +321,7 @@
 - `ParadoxScriptSpellcheckerStrategy.argumentTokenizer` 使用错误词元类型、`ChronicleIcons.Configs.ExtendedComplexEnumValue` 指向不存在资源、`ChronicleIconMappings.json` 存在 11 条失效映射，这三项都是本次只读审计发现的源码/资产缺陷，不应在文档中写成已实现行为。
 - Tiger 的 eu5/hoi4 provider 已注册但 UI 未暴露配置；当前有效支持仍是 ck3/ir/vic3，设计文档应明确该差异，避免把预留 provider 写成已支持工具。
 
-### 2.7 参考来源
+### 参考来源
 
 - 代码：`src/main/kotlin/icu/windea/pls/lang/injection/**`、`src/main/kotlin/icu/windea/pls/extensions/markdown/**`、`src/main/kotlin/icu/windea/pls/model/injection/**`、`src/main/kotlin/icu/windea/pls/ep/resolve/config/CwtConfigContextProviders.kt`、`src/main/kotlin/icu/windea/pls/ep/resolve/parameter/ParadoxParameterSupports.kt`、`src/main/kotlin/icu/windea/pls/lang/resolve/ParadoxInlineScriptService.kt`、`src/main/kotlin/icu/windea/pls/inject/injectors/**`。
 - 设计文档：`documents/design/script-injection.md`、`icon-design.md`、`color-scheme.md`、`spellchecking.md`、`tool-integration-tiger.md`、`mod-import-export.md`。

@@ -31,9 +31,9 @@
 
 需要说明，`packages/ai/AGENTS.md` 明确要求“AI 包与 Session 无关”，鉴权、权限、插件与编排属于 Core；`packages/schema/AGENTS.md` 明确依赖方向为 `schema ← protocol ← server`，并要求保持浏览器安全契约。这些约定本身即是可借鉴的边界划分材料。
 
-## 1. 仓库分层与命名风格
+## 仓库分层与命名风格
 
-### 1.1 包分层
+### 包分层
 
 - `packages/schema`：浏览器安全的线上/存储契约，定义 `Provider`、`Model`、`ModelsDev`、`Config.Provider` 等 `Schema` 值，不含运行时副作用。
 - `packages/ai`：提供商包、协议、路由、传输与流式事件。按 `packages/ai/AGENTS.md`，它“Independent of Session”，`ai.stream`/`ai.generate` 只跑一次模型调用。
@@ -42,7 +42,7 @@
 
 `packages/core/src/provider.ts:1-20` 与 `packages/core/src/model.ts:1-12` 展示了“领域门面 re-export 规范值”的写法：门面可以补充运行时，但必须复用同一个 `Schema` 身份。
 
-### 1.2 命名
+### 命名
 
 `anomalyco/opencode` 把“职责”写进类型名，而不是把所有类都叫 `Service`：
 
@@ -63,9 +63,9 @@
 
 对比 `report-ai-module-v3.1.0.md` 中指出的 `services/`、`manipulation/`、`providers/` 三类 `Service` 语义混用，这种命名能让读者直接判断“这是解析器、策略、传输，还是平台服务”。**可借鉴点**是：插件内即使不引入依赖注入框架，也可用 `ProviderResolver`、`ChatRoute`、`ChatTransport`、`ChatErrorClassifier` 之类的职责名替代空泛的 `*Service`。
 
-## 2. 提供商、模型、协议与预设解耦
+## 提供商、模型、协议与预设解耦
 
-### 2.1 四层模型
+### 四层模型
 
 `anomalyco/opencode` 把一个可用的聊天端点拆成四层：
 
@@ -76,7 +76,7 @@
 
 `packages/core/src/provider.ts:228-239` 用 `nativeSettings` 与 `modelSettings` 明确切分“平台读取的设置”和“模型继承的设置”，避免提供商专属键与模型覆盖层混淆。这比 Paradox Chronicle 当前三个提供商各自复制 `Options`、`Properties`、`AtomicProperties` 的做法更收敛。
 
-### 2.2 提供商与协议复用
+### 提供商与协议复用
 
 - `packages/ai/src/protocols/openai-compatible-chat.ts:14-20` 直接复用 `OpenAIChat.protocol`，只覆盖 `route id` 为 `openai-compatible-chat`，说明“协议”与“厂商”可以分离。
 - `packages/ai/src/providers/openai-compatible.ts:19-82` 是通用 OpenAI 兼容入口：要求 `baseURL`，允许 `provider` 覆盖显示/元数据键，并把同一协议接到 chat、embedding、image、decision 等多个能力入口。
@@ -85,7 +85,7 @@
 
 对 Paradox Chronicle 的启发是：应把“协议类型（OpenAI Chat、Anthropic Messages、Ollama NDJSON）”与“预设/厂商（DeepSeek、OpenAI、Ollama、自定义）”拆成两个维度，而不是继续用 `OPEN_AI`、`ANTHROPIC`、`LOCAL` 把二者绑定。当前 `report-ai-module-v3.1.0.md:183-185` 已指出固定枚举的局限，这里给出了可参考的拆分方式。
 
-### 2.3 模型目录与兼容元数据
+### 模型目录与兼容元数据
 
 `packages/core/src/models-dev.ts` 是模型元数据的归一化中心：
 
@@ -97,7 +97,7 @@
 
 这套机制的根本前提是“远程目录 + 大量厂商”，对 Paradox Chronicle 属于过度设计。**可借鉴点**仅是字段设计：把 `reasoning_field`、`max_tokens_field`、`media_input` 这类“协议方言差异”做成小枚举/布尔，而不是为每个厂商写一套模型类。**不适用边界**是远程目录、多 MB 快照、ETag 与后台刷新。
 
-### 2.4 环境变量契约
+### 环境变量契约
 
 `anomalyco/opencode` 的密钥优先级是“显式设置 → 环境变量（可多候选）→ 无鉴权”：
 
@@ -108,9 +108,9 @@
 
 对 Paradox Chronicle 的可借鉴点是：每个预设应自带“环境变量名列表 + 是否必需 + 是否允许无鉴权”，并让用户可在设置中覆盖变量名；这比当前 `fromEnv` 加单一变量名的做法更完整，但仍可用很小的实现完成。
 
-## 3. 请求组装、流式响应、重试取消与错误映射
+## 请求组装、流式响应、重试取消与错误映射
 
-### 3.1 请求组装
+### 请求组装
 
 `packages/ai/src/llm.ts:319-342` 的 `request()` 是归一化入口：要求 `prompt` 与 `messages` 恰好给一个；把 `system` 归一为 `SystemPart`；把工具归一为 `ToolEntry`；合并生成参数、`providerOptions`、`headers`、`timeout`、`http`、`cache` 等。
 
@@ -127,7 +127,7 @@
 
 对 Paradox Chronicle 的启发是：请求组装应先归一化为插件自有请求对象，再由“协议适配器”决定字段名与方言；`reasoning/thinking` 不应泄漏到业务服务，而应作为统一事件或统一请求字段暴露。
 
-### 3.2 流式事件抽象
+### 流式事件抽象
 
 `packages/ai/src/schema/events.ts:152-405` 定义了请求无关的 `LLMEvent` 标签联合：
 
@@ -141,7 +141,7 @@
 
 这比 Paradox Chronicle 当前 `ChatFlowReply` 的九种事件更进一步：事件是协议中立的，且明确区分“部分输出”和“完成输出”。**可借鉴点**是：即使只做翻译/润色，也应有 `TextDelta`、`ReasoningDelta`、`Finish(reason, usage)`、`Error` 这几类稳定事件，并保留“失败前已到达文本”的能力。
 
-### 3.3 重试与取消
+### 重试与取消
 
 重试策略在 `packages/core/src/model-retry.ts`：
 
@@ -155,7 +155,7 @@
 
 对 Paradox Chronicle 的启发是：Kotlin 协程取消天然对应 `AbortSignal`，但需要区分“取消”与“超时”，并把“提供商建议的重试等待”夹紧；批量本地化还应考虑“单条重试”与“整批重试”的计费差异。
 
-### 3.4 错误分类
+### 错误分类
 
 `packages/ai/src/provider-error.ts:220-293` 的 `classifyProviderFailure()` 把厂商错误归为稳定类型：
 
@@ -168,9 +168,9 @@
 
 **可借鉴点**是：定义插件自有的 `ChatError` 密封类，至少覆盖鉴权、限流、配额、内容策略、请求非法（含上下文溢出）、提供商内部、传输、未知；并让解析器只做“错误体 → 统一错误”，UI 再做文案。**不适用边界**是 `delivery`/`recovery` 这类为 WebSocket 与可恢复流设计的字段。
 
-## 4. 提示词组织与组装方式
+## 提示词组织与组装方式
 
-### 4.1 静态资源 + 少量代码拼接
+### 静态资源 + 少量代码拼接
 
 `anomalyco/opencode` 没有自研模板引擎。它把静态文本放在资源里，再用少量 TypeScript 做条件替换：
 
@@ -181,7 +181,7 @@
 
 这与 Paradox Chronicle 当前“455 行模板引擎 + 8 个 Markdown”形成鲜明对比。`report-ai-module-v3.1.0.md:265-288` 已列出模板引擎的利弊；`anomalyco/opencode` 的选择是：静态文本保留外部可编辑性，条件逻辑用代码表达，不引入通用指令语言。
 
-### 4.2 结构化指令源与增量渲染
+### 结构化指令源与增量渲染
 
 更值得参考的是 `packages/core/src/instructions/index.ts` 的指令源模型：
 
@@ -195,7 +195,7 @@
 
 对 Paradox Chronicle 的启发是：翻译/润色提示词可以保留 `.md` 资源，但把 `@if`/`@include` 收敛为代码里的“片段选择”，并把“游戏类型、目标语言、语法能力、术语表”等上下文做成带 `key` 的片段源；若未来需要多轮分块，增量渲染比每块重建整段提示更利于缓存与一致性。
 
-### 4.3 对 455 行模板引擎的取舍
+### 对 455 行模板引擎的取舍
 
 结合 `report-ai-module-v3.1.0.md:271-291`，`anomalyco/opencode` 的做法支持“缩小引擎、保留资源”的中间路线：
 
@@ -203,9 +203,9 @@
 - 删除未使用的 `@elseif`/`@else` 与嵌套分支，仅保留 `@include`、`@if` 与占位符，或直接改为代码片段拼接。
 - 若需要“变更时只发送差异”，再引入 `key` 与 `initial/changed/removed` 的轻量概念，而不必一次性实现完整模板语言。
 
-## 5. 截断、上下文压缩与输出控制
+## 截断、上下文压缩与输出控制
 
-### 5.1 工具输出的双阈值截断
+### 工具输出的双阈值截断
 
 `packages/core/src/tool-output.ts:13-16` 定义 `MAX_LINES = 2_000`、`MAX_BYTES = 50 * 1024`。`truncate()`（`:83-152`）的行为是：
 
@@ -216,7 +216,7 @@
 
 这正是“条目数 vs 字符/字节双阈值”的成熟实现。Paradox Chronicle 当前只按条目数分块（`report-ai-module-v3.1.0.md:297-306`），可借鉴“行/字节双阈值 + 落盘保留 + 字形安全切断”，但应改为按“本地化条目 + 字符/token 双阈值”，因为本地化文本通常没有稳定的行结构。
 
-### 5.2 估算与压缩
+### 估算与压缩
 
 - `packages/core/src/util/token.ts:3-5` 用 `CHARS_PER_TOKEN = 4` 做粗略估算；`compaction.ts` 对图片与 PDF 分别用 1500 与 2000 token 估算（`compaction.ts:153-154`）。
 - `packages/core/src/session/compaction.ts` 的关键常量包括：预留 `RESERVE_MIN = 16_000`、预留比例 `RESERVE_SHARE = 0.15`、未知窗口 `UNKNOWN_WINDOW = 200_000`、摘要输出下限 `SUMMARY_OUTPUT_FLOOR = 32_000`、收缩阶梯 `SHRINK_STEPS = [0.85, 0.7, 0.5, 0.35]`、转录裁剪 `TRANSCRIPT_CLIP = 2_000`（`:128-173`）。
@@ -234,13 +234,13 @@
 
 **不适用边界**是：后台预计算摘要、原生压缩检查点、跨模型的加密压缩窗口、服务端压缩端点。批量本地化不需要这些。
 
-### 5.3 输出控制
+### 输出控制
 
 `packages/core/src/session/model-request.ts:95-104` 的 `outputLimit()` 把目录的 `limit.output` 夹到“剩余窗口”之内，并有 `WINDOW_HEADROOM` 作为余量。这与 Paradox Chronicle 当前“只设记忆窗口、不设输出上限”的做法相比，能避免“输入已接近窗口、仍要求长输出”导致整体失败。对翻译/润色而言，输出上限可按“条目数 × 平均长度”估算，而不必精确 token。
 
-## 6. 上下文注入、按需解析与测试策略
+## 上下文注入、按需解析与测试策略
 
-### 6.1 上下文按需注入
+### 上下文按需注入
 
 `packages/core/src/session/context.ts:60-85` 把上下文解析分为两阶段：
 
@@ -251,11 +251,11 @@
 
 对 Paradox Chronicle 的启发是：把“请求需要什么上下文”做成显式选择，而不是在每个服务里随手读取设置。例如翻译只需“目标语言、游戏类型、语法能力、术语片段”，润色只需“目标语言、风格要求、语法能力”；UI 弹窗参数不应进入请求对象之外的层。
 
-### 6.2 指令与工具边界
+### 指令与工具边界
 
 `packages/core/src/instructions/builtins.ts` 把日期与环境做成两个独立 `Source`；`packages/core/src/instructions/agent.ts` 用 `Selected` 结构同时保存“选中时、未选中时、变更时”三段文本，以便 agent 切换时只发送必要差异。这种“把变化频率不同的内容拆成不同 key”的做法，可直接映射到 Paradox Chronicle 的“静态语法说明、游戏类型说明、本次任务说明、术语表”四类片段。
 
-### 6.3 测试策略
+### 测试策略
 
 `anomalyco/opencode` 的 AI 测试有三条基线：
 
@@ -273,9 +273,9 @@
 
 **不适用边界**是 `HttpRecorder`、`testEffect`、Effect Layer 组合等 TypeScript 生态工具；Paradox Chronicle 可用 Kotlin 的本地 `HttpServer` 或 `MockWebServer` 实现同等能力。
 
-## 7. 对 Spike 1 的收敛建议与明确排除项
+## 对 Spike 1 的收敛建议与明确排除项
 
-### 7.1 值得借鉴的思路
+### 值得借鉴的思路
 
 | 主题 | 可借鉴点 | 对 Paradox Chronicle 的落点 |
 | --- | --- | --- |
@@ -291,7 +291,7 @@
 | 命名 | 职责化命名，避免泛化 `Service` | `ProviderResolver`、`ChatRoute`、`ChatTransport` 等 |
 | 测试 | 录制回放 + 纯映射断言 + 纯函数单测 | 离线 Mock HTTP/SSE + 纯函数层 + assume 真实端点 |
 
-### 7.2 明确排除项（避免过度设计）
+### 明确排除项（避免过度设计）
 
 - **多包 monorepo 与 Effect/Schema 运行时**：`anomalyco/opencode` 用 `packages/schema`、`packages/ai`、`packages/core` 与 Effect 的 `Context.Service`、`Layer`、`Stream`、`Schedule`、`Semaphore` 编排。Paradox Chronicle 是单个 IntelliJ 插件，使用 Kotlin 协程与平台服务，不应引入这套运行时。
 - **上百个提供商包与动态 npm 加载**：`packages/core/src/provider.ts:31-226` 的动态 `import()` 与 `npm.add` 是为“任意第三方提供商”设计；插件只需少量内建协议与自定义端点。
@@ -302,7 +302,7 @@
 - **工具循环、权限、MCP、codemode**：`packages/core/src/tool/**`、`packages/core/src/permission.ts`、`packages/core/src/mcp/**` 与插件翻译/润色无关，不应因“参考”而引入。
 - **完整 usage 会计**：`Usage` 的“包含式总量 + 互不重叠分解”（`packages/ai/src/schema/events.ts:64-95`）对计费与诊断有用，但插件只需粗粒度 token 预算；可保留字段，不必实现全部协议映射。
 
-### 7.3 建议的最小收敛路径
+### 建议的最小收敛路径
 
 1. **先定契约，再换实现**：定义插件自有的 `ChatProtocol`（OpenAI Chat、Anthropic Messages、Ollama）、`ChatEndpoint`（`baseURL`、`headers`、`body`、`apiKey`、环境变量名）、`ChatStreamEvent`、`ChatError`，让业务服务只依赖这些类型。
 2. **拆分预设与协议**：用“协议 + 预设”替代固定枚举；OpenAI 兼容端点复用同一协议实现，DeepSeek 只是预设。
@@ -311,7 +311,7 @@
 5. **建双层测试**：离线 Mock HTTP/SSE 覆盖请求与流式解析，纯函数覆盖解析与错误映射，真实端点继续 `assume` 门控。
 6. **命名收敛**：按 `guidelines.md` 的 `Service`/`Manager`/`Util` 约定重命名，或采用 `Resolver`/`Transport`/`Classifier` 等职责名，避免“看到 `Service` 无法判断生命周期”。
 
-## 8. 待探讨问题清单
+## 待探讨问题清单
 
 以下问题适合在 Spike 1 后续裁决时逐项确认，本报告不预设最终方案：
 

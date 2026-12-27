@@ -5,9 +5,9 @@
 - 状态：`调研快照`
 - 范围：`src/main/kotlin/icu/windea/pls/{cwt,script,localisation,csv}/`（含 `.bnf`/`.flex` 及 `src/main/gen/` 生成接口边界）、`src/test/kotlin/icu/windea/pls/{cwt,script,localisation,csv}/`、`src/test/testData/{cwt,script,localisation,csv}/` 及关联跨包/问题回归测试
 
-## 1. 报告概述
+## 报告概述
 
-### 1.1 模块范围与架构边界
+### 模块范围与架构边界
 
 本报告覆盖 `cwt`、`script`、`localisation`、`csv` 四个语言基础设施模块，盘点其词法与语法定义、PSI 接口与生成实现边界、Stub 序列化与树、格式化与代码风格、折叠、语法注释器、包围与解包、基础编辑器支持（注释器、引号处理、回车、行移动、选中扩展、大括号匹配、智能回车）、结构视图、面包屑、导航栏、拼写检查与文本工具类的测试覆盖度与测试结构规范。
 
@@ -17,7 +17,7 @@
 - 四门语言包遵循基础语言层与 `icu.windea.pls.lang` 解耦约束，不直接承载高层配置匹配、语义索引、补全与引用解析逻辑；报告仅将 Stub 定义与跨包测试对本模块产生的间接覆盖作为引用事实记录，不越界审计 `lang` 子系统本身。
 - `lang`、`core`、`test/issues` 中的部分集成测试（如 `PsiServiceTest`、`SuppressionServiceTest`、`EditorServiceTest`、`Paradox*FileManipulationServiceTest`、`Paradox*IndexTest`、`QuoteOrUnquoteLiteralIntentionsTest`、`PutMembersIntentionsTest`、`Issue390Test`、`Issue412Test`、`Issue418Test`）间接使用了四门语言的词法解析、PSI 节点、颜色键、Stub 索引与编辑能力，后文分语言盘点中已区分“直接覆盖”与“跨包间接覆盖”。
 
-### 1.2 总体统计与测试形态分布
+### 总体统计与测试形态分布
 
 #### 生产文件与生成边界统计
 
@@ -47,7 +47,7 @@
 - **平台薄包装与高 UI 胶水（约 12%，不建议投入单测）**：`*CodeStylePanel`、`*ColorSettingsPage`、`*BreadcrumbsInfoProvider`、`*NavigationBarModelExtension`、`*StructureViewFactory`、`*SyntaxHighlighterFactory`、`*TemplateContextType`、`CwtSmartEnterProcessor`（空实现占位类）。
 - **纯接口契约、常量与标记载体（约 25%，无需独立单测）**：`*FileType`、`*Language`、`*ElementType`、`*TokenType`、`*TokenSets`、纯接口标记型 PSI 契约（如 `Member`、`Statement`、`Argument`、`Parameter` 等无默认行为接口或仅在生成实现中被组合）。
 
-### 1.3 四门语言覆盖特征与静态审计速览
+### 四门语言覆盖特征与静态审计速览
 
 #### 四门语言关键能力覆盖对比
 
@@ -78,11 +78,9 @@
 8. `src/main/kotlin/icu/windea/pls/localisation/psi/stubs/ParadoxLocalisationLocaleStub.kt` 第 25–27 行：`Impl.toString()` 硬编码输出 `"ParadoxLocalisationPropertyListStub(...)"` 而非 `ParadoxLocalisationLocaleStub`。
 9. `src/main/kotlin/icu/windea/pls/script/psi/impl/ParadoxScriptPsiImplUtil.kt` 第 812–814 行与 `ParadoxScriptTokenSets.kt` 第 33–34 行：`ParadoxScriptConditionalExpression.getPresentableText` 检查 `NOT_EQUAL_SIGN` 而非语法中实际存在的 `NOT_SIGN`，导致取反条件表达 `[[!PARAM] ...]` 丢失 `!`；`ParadoxScriptTokenSets.SEPARATORS` 与 `PROPERTY_SEPARATORS` 中 `SAFE_ASSIGN_SIGN` 均重复出现两次。
 
----
+## 分语言逐文件与逐子包覆盖度分析
 
-## 2. 分语言逐文件与逐子包覆盖度分析
-
-### 2.1 CWT（`cwt`）
+### CWT（`cwt`）
 
 #### 子包与关键文件覆盖矩阵
 
@@ -107,7 +105,7 @@
 
 ---
 
-### 2.2 Paradox Script（`script`）
+### Paradox Script（`script`）
 
 #### 子包与关键文件覆盖矩阵
 
@@ -132,7 +130,7 @@
 
 ---
 
-### 2.3 Paradox Localisation（`localisation`）
+### Paradox Localisation（`localisation`）
 
 #### 子包与关键文件覆盖矩阵
 
@@ -157,7 +155,7 @@
 
 ---
 
-### 2.4 Paradox CSV（`csv`）
+### Paradox CSV（`csv`）
 
 #### 子包与关键文件覆盖矩阵
 
@@ -182,7 +180,7 @@
 
 ---
 
-### 2.5 明确不建议投入单测的载体与 UI 胶水清单
+### 明确不建议投入单测的载体与 UI 胶水清单
 
 | 类别 | 代表文件（四门语言对照） | 跳过理由 |
 |---|---|---|
@@ -192,11 +190,9 @@
 | Swing 设置面板与色板元数据 | `*CodeStylePanel`、`*CodeStyleSettingsProvider`、`*ColorSettingsPage`、`*HighlighterColors`、`*HighlighterColorSets` | 强依赖 Swing/颜色展示预览配置或纯静态属性常量，维护成本远高于测试收益，颜色键有效性已在 `Issue*Test` 中顺带保障。 |
 | 极薄导航栏/面包屑适配 | `*BreadcrumbsInfoProvider`、`*NavigationBarModelExtension` | 10–30 行以内的纯 PSI 展示字符串透传适配器，若其底层 `ElementPresentation` 与 `PsiImplUtil` 获得测试保障，无需额外编写平台 UI 包装测试。 |
 
----
+## 既有测试结构规范审计
 
-## 3. 既有测试结构规范审计
-
-### 3.1 目标包既有测试类总表（37 类）
+### 目标包既有测试类总表（37 类）
 
 | 语言 | 测试类 | 基类与 `ChronicleTestScope` | `@Test` 数 | 形态 | `@see` 审计 | `// region` 分组 | 一对多评估 |
 |---|---|---|---:|---|---|---|---|
@@ -238,7 +234,7 @@
 | `csv` | `ParadoxCsvFoldingBuilderTest` | `BasePlatformTestCase` + `ChronicleTestScope` | 2 | 平台 | 仅标 `*FoldingBuilder` | 无 | 无 |
 | `csv` | `ParadoxCsvQuotePatternTest` | 无（纯单测） | 7 | 纯单测 | `@see ParadoxCsvQuotePattern` | 无 | **有**（7/7 按特征组捆绑多输入） |
 
-### 3.2 “单个 `@Test` 覆盖多个独立测试点（一对多）”明细与拆分建议
+### “单个 `@Test` 覆盖多个独立测试点（一对多）”明细与拆分建议
 
 根据 `documents/notes/guidelines/testing.md` 对“测试方法与测试点一对一或多对一”的要求，目标包中需要拆分的既有测试方法汇总如下：
 
@@ -263,7 +259,7 @@
    - `ParadoxScriptTextBuilderTest.conditionalBlock` 同时覆盖字符串与 Lambda 两套重载，可拆分为 `conditionalBlock_withStringContent` 与 `conditionalBlock_withBuilderAction`。
    - `ParadoxScriptFormatterTest` 中 `testSpaceAroundPropertySeparator_disabled_variousOperators`、`testSpaceAroundPropertySeparator_safeSigns`、`testSpaceAroundPropertySeparator_safeSigns_disable` 将多个分隔符开关或组合在同一断言片段验证，可按 `?= ` / `? =` 运算符拆分为清晰的小粒度场景。
 
-### 3.3 `@see` 标注、注释与稳定性规范问题
+### `@see` 标注、注释与稳定性规范问题
 
 1. **CWT 平台测试普遍缺失 `ChronicleTestScope`**：`CwtParsingTest`、`CwtUnwrappersTest`、`CwtCommenterTest`、`CwtFoldingBuilderTest`、`CwtFormatterTest` 共 5 个运行 IntelliJ 测试夹具的测试类未混入 `ChronicleTestScope`（也无 `@Before`/`@After` 调用 `markIntegrationTest()`/`clearIntegrationTest()`），与 `script`/`localisation`/`csv` 全部平台测试类及 `testing.md` 规范不一致。
 2. **注释掉的死测试方法**：`ParadoxScriptSyntaxAnnotatorTest` 第 94 行与第 123 行存在被注释掉的 `// @Test` 方法 `testMissingQuotes_closing_errors` 与 `testMissingQuotes_closing_fixes`，长期挂起未追踪或移除。
@@ -272,11 +268,9 @@
 5. **`@see` 标注覆盖不全与分组缺失**：全部 37 个类虽均有 `@see`，但 `*ParsingTest` 均只标注了 `*ParserDefinition`（未标注自定义 `*ParserUtil` 或生成的词法/语法关键类），`*FoldingBuilderTest` 均缺 `@see ChronicleSettings`；共 21 个直接测试类（含全部 4 个 `*ParsingTest`、4 个 `*CommenterTest`、4 个 `*FoldingBuilderTest`、2 个 `*SurroundersTest`、4 个 `*QuotePatternTest`、2 个 `*TextBuilderTest`、`ParadoxScriptSpellcheckerStrategyTest`）未使用 `// region ... // endregion` 分组。
 6. **Highlighting 测试约定注释复用需明确说明**：四门语言的 `*SyntaxAnnotatorTest` 均在文件末尾附加 `# comment` 规避 IntelliJ 高亮测试对 EOF 错误的吞没行为，且已内嵌注释说明，属于平台测试已知的稳定变通方式，建议保留。
 
----
+## 优先级评估与后续补充建议
 
-## 4. 优先级评估与后续补充建议
-
-### 4.1 高优先级（缺陷止血与高风险核心盲区）
+### 高优先级（缺陷止血与高风险核心盲区）
 
 | 优先级 | 目标对象 | 缺陷 / 缺口事实 | 建议行动 | 推荐形态 |
 |---|---|---|---|---|
@@ -288,7 +282,7 @@
 | **P1** | `ParadoxLocalisationPsiService` & `ParadoxLocalisationLocaleStub` | 第 48 行 `nextElement` 错检；`LocaleStub.toString()` 类名笔误 | 修复并补 `ParadoxLocalisationPsiService` 边界测试与 Stub 序列化/描述一致性单测 | `BasePlatformTestCase` + 纯单测 |
 | **P1** | `ParadoxScriptConditionalExpression.getPresentableText` & `ParadoxScriptTokenSets` | 误判 `NOT_EQUAL_SIGN` 导致 `[[!PARAM]` 丢失 `!`；`SAFE_ASSIGN_SIGN` 重复 | 修复 `NOT_SIGN` 判别并去重 `TokenSet`；为 PSI 接口 `name`/`value`/`presentableText`/`setName` 补核心断言 | `BasePlatformTestCase` |
 
-### 4.2 中优先级（核心编辑器体验与文法快照盲区补齐）
+### 中优先级（核心编辑器体验与文法快照盲区补齐）
 
 1. **补齐 `ParadoxLocalisationSmartEnterProcessor` 与 `AfterLocalisationKeyFixer` 测试**：作为四门语言中唯一实现非空逻辑的 SmartEnter 处理器，应在 `BasePlatformTestCase` 中覆盖“键冒号后自动补编号与引号、已有引号/数字时的行为”等用例。
 2. **补齐四门语言 `wordSelection`（与 `cwt.editor.worldSelection`）及 `Mover`/`QuoteHandler`/`EnterHandler`/`BraceMatcher` 核心测试用例**：优先聚焦 `Script` 与 `Localisation` 富文本中花括号、方括号、彩色块、`@[ ]` 内联数学及引号跨越等高频编辑操作。
@@ -296,15 +290,13 @@
 4. **补齐 `ParadoxCsvHighlightingAnnotator` 与 `HighlightUsagesHandlerFactory` 测试**：在 `BasePlatformTestCase` 中验证 CSV 列索引轮换语义高亮与同列高亮引用行为。
 5. **补齐四门语言 `StructureView` 与 `SpellcheckerStrategy` 测试**：通过 `myFixture.testStructureView` 验证树层级、排序与过滤；将 `ParadoxScriptSpellcheckerStrategyTest` 由纯反射升级为针对真实 PSI 节点的行为验证，并补齐 CWT/Localisation/CSV 对应策略检查。
 
-### 4.3 低优先级与测试重构规范收口
+### 低优先级与测试重构规范收口
 
 1. **既有测试结构重构**：优先拆分 `CwtPsiServiceTest`、`ParadoxScriptPsiServiceTest`、`ParadoxLocalisationPsiServiceTest`、`*SyntaxAnnotatorTest` 中含多个 `run { ... }` 块的一对多方法；拆离 `*CommenterTest` 中的静态常量校验为纯单元测试并区分注释/取消注释动作。
 2. **补全规范标识**：为缺失 `ChronicleTestScope` 的 5 个 CWT 平台测试类统一混入 `ChronicleTestScope` 并显式启停集成标记；清理或恢复 `ParadoxScriptSyntaxAnnotatorTest` 中被注释掉的两个 `@Test` 方法；逐步为缺少 `// region` 的测试类补充分组并完善 `@see` 目标类。
 3. **可选轻量高亮器回归**：在必要时为四门语言的 `*SyntaxHighlighter` 添加 token-to-key 映射表驱动纯单测，确保语法高亮映射与词法状态同步演进；继续保持 UI 设置面板与纯常量载体的低投入跳过边界。
 
----
-
-## 5. 报告数据来源与方法说明
+## 报告数据来源与方法说明
 
 - **数据采集范围与方法**：本次调研基于当前工作区源码与测试代码的静态盘点与语义结构审查；利用 IntelliJ 语义索引工具（`ide_search_text`、`ide_find_file`）对生产代码跨测试引用、既有测试类注解与分组规范、以及语法测试快照令牌分布进行了全库检索，并逐一阅读了四门语言的文法/词法定义、核心生产源码、全部 37 个直接测试类以及关联跨包/问题回归测试。
 - **统计口径与局限说明**：所有文件计数（`338` 个语言生产/文法文件、`182` 个 `src/main/gen` 生成文件、`37` 个直接测试类、`442` 个活跃 `@Test`、`293` 个 `testData` 文件）均直接来源于代码库静态统计；调研过程未运行 `./gradlew test` 或采集运行时字节码行覆盖率（如 JaCoCo）指标，覆盖评估侧重结构覆盖度、语法快照完整度、PSI 与编辑器能力对齐度以及源码静态缺陷暴露能力。

@@ -7,11 +7,9 @@
 > - **核对提交**：`e944b832e0`、`5acc974408`、`a84cd995e0`（`[chore] Mark review items (part of v3.1.1)`），以及 `8e67ec143f` 等近期 `v3.1.1` 提交
 > - **盘点范围**：全仓共检索到 30 处源码/测试中的 `TODO [review]` 注释（另 `documents/notes/roadmap/v3.1.1.md:88` 为任务说明提及）；纳入本次深度分析 **28 处**（24 处明确标注 `3.1.1`，4 处出自上述三笔提交但未写明 `3.1.1`），未纳入 **2 处**（附于末尾索引表）
 
----
+## 盘点总览与交叉核对结论
 
-## 1. 盘点总览与交叉核对结论
-
-### 1.1 分类统计
+### 分类统计
 
 | 分类 | 定位 | 数量 | 条目清单 |
 | --- | --- | --- | --- |
@@ -20,15 +18,13 @@
 | **C1. 需探讨设计权衡或人工调试（`3.1.1`）** | 涉及跨层契约、钩子下沉、IDE 实测排查或在线测试成本权衡 | **7** | `ImageService.kt:98`、`DefaultImageSupport.kt:34`、`DefaultImageSupport.kt:42`、`ParadoxConfigService.kt:204`、`CwtCompletionFactory.kt:59`、`CwtCompletionTest.kt:221`、`LocalisationAiMatrixTest.kt:206` |
 | **C2. 三笔提交内未写明 `3.1.1` 的远期重构项** | 属于 `e944b832e0` / `5acc974408`，注释标签为 `[api-refactor]` 或 `[complex-expression-refactor]` | **4** | `lang/_extensions.kt:78`、`StellarisTechnologyCardBuilder.kt:169`、`ParadoxComplexExpressionCompletionManager.kt:937`、`ParadoxComplexExpressionCompletionManager.kt:944` |
 
-### 1.2 三笔提交交叉核对补充说明
+### 三笔提交交叉核对补充说明
 
 - 提交 `e944b832e0` 与 `5acc974408` 中包含 4 处**未写明 `3.1.1` 的 `TODO [review]`**（已全部纳入上表 **C2** 组分析），分别是 [lang/_extensions.kt:78](../../../src/main/kotlin/icu/windea/pls/lang/_extensions.kt#L78)、[StellarisTechnologyCardBuilder.kt:169](../../../src/main/kotlin/icu/windea/pls/lang/presentation/StellarisTechnologyCardBuilder.kt#L169) 与 [ParadoxComplexExpressionCompletionManager.kt:937,944](../../../src/main/kotlin/icu/windea/pls/lang/codeInsight/completion/ParadoxComplexExpressionCompletionManager.kt#L937-L947)。
 - 提交 `e944b832e0` 与 `5acc974408` 还顺带新增或润色了 2 处 `NOTE [review]` 事实备忘（非 `TODO`）：[ProcessExecutor.kt:100](../../../src/main/kotlin/icu/windea/pls/core/execution/ProcessExecutor.kt#L100)（说明 `OSProcessHandler` 在超时未超阈值时跳过线程检查）与 [ImageRenderService.kt:367](../../../src/main/kotlin/icu/windea/pls/images/ImageRenderService.kt#L367)（说明暂无需提取通用 `Throwable.isCancellation()`）。
 - 提交 `8e67ec143f` 额外在测试文件 [CwtCompletionTest.kt:221](../../../src/test/kotlin/icu/windea/pls/lang/codeInsight/completion/CwtCompletionTest.kt#L221) 加入了 1 处绑定到 `3.1.1` 的 `TODO [review]`，与 `5acc974408` 中的 [CwtCompletionFactory.kt:59](../../../src/main/kotlin/icu/windea/pls/lang/codeInsight/completion/CwtCompletionFactory.kt#L59) 互为表里，已合并联动分析。
 
----
-
-## 2. A 类：明确建议按某方案修订（10 项）
+## A 类：明确建议按某方案修订（10 项）
 
 ### A1. `CwtConfigSymbolService.kt:75` — 恢复并修复子类型表达式符号收集
 
@@ -123,9 +119,7 @@
   1. 针对第 205 行：立即移除 `runValidDatasetTest` 中 `dataset` 参数的默认值，在各调用处显式传入 `AiTestDatasets.STELLARIS_LOCALISATION`（或对应数据集）。
   2. 针对第 204 行：按 `stellaris_localisation` 的 4 分组混排与引用覆盖思路，扩充 `hoi4_localisation` 与 `vic3_localisation` 的脚本支撑文件（国策、事件、法案、概念、变量等）与本地化条目规模，并同步更新 `LocalisationAiOfflineMatrixTest`（若有期望条目数断言）。
 
----
-
-## 3. B 类：建议保持现状并移除审查注释（7 项）
+## B 类：建议保持现状并移除审查注释（7 项）
 
 ### B1 & B2. `ParadoxEventManipulationService.kt:79,88` — 必须保留 `element.project` 参数
 
@@ -184,11 +178,9 @@
 - **核验与分析**：`4724eae96c` 已修复常规场景下内联模板丢失 `@` 前缀的缺陷；默认变量名来自 `ChronicleInternalSettings.defaultScriptedVariableName`（默认 `"var"`），正常必能获取 `idElement`（即不含 `@` 的 `SCRIPTED_VARIABLE_NAME_TOKEN`）。仅当内部设置被用户改为含 `$` 参数的名称时，`idElement` 才为 `null` 并回退到外层 `variableName` / `newVariableReference`（注意外层节点实际文本是含 `@` 的 `@var$n$` 而非 `var$n$`），此时作为兜底可避免 `NullPointerException` 且不影响正常用户流程。
 - **处置建议**：保持现状并移除审查注释。
 
----
+## C 类：存在设计权衡、契约分歧或远期重构项（11 项）
 
-## 4. C 类：存在设计权衡、契约分歧或远期重构项（11 项）
-
-### 4.1 C1：绑定 `3.1.1` 的设计与调试决策项（7 项）
+### C1：绑定 `3.1.1` 的设计与调试决策项（7 项）
 
 #### C1-1. `ImageService.kt:98`、`DefaultImageSupport.kt:34`、`DefaultImageSupport.kt:42` — 图片格式转换的临时文件与静默删除分层边界
 
@@ -241,7 +233,7 @@
 - **权衡分析**：`LocalisationAiMatrixTest` 面向 **10 家真实在线提供商端点**（受 `ChronicleAssume.includeAi` 门控）。若对每家提供商的多个候选模型 × 2 种操作（`TRANSLATE` / `POLISH`）× 3 个游戏数据集（`Stellaris` / `HOI4` / `Vic3`）做全量展开，单次运行会触发 60+ 次甚至上百次真实 API 调用，带来显著费用、执行耗时及并发限流抖动。
 - **处置建议**：建议主对话明确分工边界——在离线测试 `LocalisationAiOfflineMatrixTest` 中用 `MatrixFailureCollector` 覆盖完整的 `protocol/model × operation × dataset` 笛卡尔积；而在真实端点 `LocalisationAiMatrixTest` 中保持分层抽样（例如主力提供商覆盖全数据集与双操作，其余提供商覆盖代表性冒烟组合），避免在线测试膨胀失控。
 
-### 4.2 C2：三笔提交内未写明 `3.1.1` 的远期重构项（4 项）
+### C2：三笔提交内未写明 `3.1.1` 的远期重构项（4 项）
 
 > [!NOTE]
 > 以下 4 处均出自 `e944b832e0` 或 `5acc974408` 提交，但注释文本未写明 `3.1.1`（而是标注了 `[api-refactor]` 或 `[complex-expression-refactor]`），按任务要求一并纳入核查并注明。
@@ -264,9 +256,7 @@
 - **引用核验**：`matchLinkPrefix` 与 `fromArgument` 目前仅在 `ParadoxComplexExpressionCompletionManager` 内部各自被调用 4 次（对应脚本作用域、脚本值域、本地化作用域、本地化值域 4 条动态链接补全路径）。
 - **处置建议**：目前生产其他模块尚无直接复用点，属于复杂表达式专题重构（`[complex-expression-refactor]`）的候选公共原语。建议 `v3.1.1` 维持私有并保留注释，待后续统一整理复杂表达式解析与补全公共 API 时再提取。
 
----
-
-## 5. 未纳入（非 `3.1.1`）索引表
+## 未纳入（非 `3.1.1`）索引表
 
 以下 `TODO [review]` 注释既未绑定到 `3.1.1`，也不属于 `e944b832e0`、`5acc974408`、`a84cd995e0` 三笔提交，依规仅作索引记录：
 
@@ -275,9 +265,7 @@
 | [ParadoxDefinitionDataService.kt](../../../src/main/kotlin/icu/windea/pls/lang/data/ParadoxDefinitionDataService.kt#L7) | 7 | `// TODO [review] [api-refactor] 重构相关代码` |
 | [ParadoxDefinitionPresentationService.kt](../../../src/main/kotlin/icu/windea/pls/lang/presentation/ParadoxDefinitionPresentationService.kt#L7) | 7 | `// TODO [review] [api-refactor] 重构相关代码` |
 
----
-
-## 6. 维护者定案与后续执行口径（2026-12-17）
+## 维护者定案与后续执行口径（2026-12-17）
 
 经对照本报告展开审查讨论后，确立如下统一处理口径：
 

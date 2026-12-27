@@ -7,9 +7,7 @@
 > - **侦查范围**：[AGENTS.md](../../../AGENTS.md)、[test-improvement-and-coverage-v3.1.1.md](../../../documents/notes/adr/test-improvement-and-coverage-v3.1.1.md)（重点第 6 节、第 7 节及修订记录）、[lightweight-ai-module-v3.1.1.md](../../../documents/notes/adr/lightweight-ai-module-v3.1.1.md)、8 份 `report-test-coverage-*-3.1.1.md`、以及 [report-review-items-v3.1.1.md](../../../documents/notes/reports/report-review-items-v3.1.1.md)
 > - **侦查方式**：只读语义追踪（`intellij-index` MCP 符号/引用/全文检索与源码直读），未修改仓库内任何文件或工作树
 
----
-
-## 1. 总览与处置分级摘要
+## 总览与处置分级摘要
 
 经过将 ADR 第 6–7 节、[lightweight-ai-module-v3.1.1.md](../../../documents/notes/adr/lightweight-ai-module-v3.1.1.md) 尾节、8 份测试覆盖度报告及 [report-review-items-v3.1.1.md](../../../documents/notes/reports/report-review-items-v3.1.1.md) 逐项与当前代码库交叉核对后，Phase 5–12 与首轮 `TODO [review]` 定案已消解了绝大部分高优先级缺陷与离线盲区。真正仍挂起或需要做出收尾决策的事项按处置建议等级汇总如下：
 
@@ -19,11 +17,9 @@
 | **B. 推荐裁定“保持现状并归档说明”** | 现行实现符合平台契约或已有充分防护与门控 | 1. **核心 1b**：5 个复杂表达式节点引用保持不覆写 `isReferenceTo`（`ParadoxScriptPropertyKey` 非 `PsiNamedElement` 且非搜索目标）<br>2. **ADR §6.2 门控边界**：[SpecialPathServiceTest.kt](../../../src/test/kotlin/icu/windea/pls/lang/tools/SpecialPathServiceTest.kt) 与 [SpecialUrlServiceTest.kt](../../../src/test/kotlin/icu/windea/pls/lang/tools/SpecialUrlServiceTest.kt) 的 `*PrintTest` 拆分、注释与 `toleratedStatusCodes` 保持现状<br>3. **低投入 UI / `ep/` 边界**：`lang/ui/`、`lang/diff/`、`lang/projectView/`、`ep/`、及各模块高 UI 胶水继续维持零/低独立单测策略<br>4. **AI ADR #2 / #5 / #6**：Prompt Caching 与局部校验持续监控、`ParadoxGameType.Core` 默认参数及在线矩阵分层抽样、`AiSettings.kt` / `AiErrors.kt` 成组维护<br>5. **Part 1 零星低风险边缘**：`CodeInjectorsTest` 现有结构及 `core/` 非阻塞极小边缘（如零星 `fixes/`、`ChronicleBundle`）保持按需演进 |
 | **C. 推荐留待 `v3.1.2+` 或单独专题处理** | 跨系统映射改造、既定冻结板块、重型重构或缺少前置设计 | 1. **核心 1c**：[ParadoxExpressionService.kt:113](../../../src/main/kotlin/icu/windea/pls/lang/resolve/ParadoxExpressionService.kt#L113) 在 `\"` 转义引号前的非固定局部偏移映射（涉及 55 处调用点与 2 套坐标系，需归入 `[complex-expression-refactor]`）<br>2. **冻结板块收束（红线）**：`index/`、`search/`、`chronicle/`、`inlayHints/`、`evaluators/`、`renderers/`<br>3. **Part 3 非冻结余项**：`data/`、`type/`、`psi/` 余项、`analysis/` 余项、`injection/` 边缘、`overrides/` 余项<br>4. **其他专题与远期演进**：根级 `tools/` 规则生成器重构、`inject/injectors/{fix,opt}/` 专题校验、`A9`（扩充 `vic3`/`hoi4` AI 数据集）、`C2` 远期 `[api-refactor]` / `[complex-expression-refactor]`、AI ADR #1/#3/#7/#8/#9/#10/#11 |
 
----
+## 核心一：ADR §6.3.1 三项未决实现边界深度分析
 
-## 2. 核心一：ADR §6.3.1 三项未决实现边界深度分析
-
-### 2.1 核心 1a：`ParadoxParameterSupportFactory.kt:443`（原 `:431`）`InContextReference` 管道符偏移比较的引号偏差 — **建议等级 A**
+### 核心 1a：`ParadoxParameterSupportFactory.kt:443`（原 `:431`）`InContextReference` 管道符偏移比较的引号偏差 — **建议等级 A**
 
 #### 代码定位与调用链
 
@@ -57,7 +53,7 @@
 
 ---
 
-### 2.2 核心 1b：5 个复杂表达式节点引用的 `isReferenceTo` 兼容性 — **建议等级 B**
+### 核心 1b：5 个复杂表达式节点引用的 `isReferenceTo` 兼容性 — **建议等级 B**
 
 #### 涉及对象与现状对照
 
@@ -90,7 +86,7 @@ ADR §6.3.1 列出的 5 个节点引用均为 `ParadoxIdentifierNode.Reference` 
 
 ---
 
-### 2.3 核心 1c：`ParadoxExpressionService.getExpressionOffset` 在引用片段前存在转义引号（`\"`）时的局部偏移对齐与范围映射 — **建议等级 C**
+### 核心 1c：`ParadoxExpressionService.getExpressionOffset` 在引用片段前存在转义引号（`\"`）时的局部偏移对齐与范围映射 — **建议等级 C**
 
 #### 根因与影响面核查
 
@@ -114,11 +110,9 @@ ADR §6.3.1 列出的 5 个节点引用均为 `ParadoxIdentifierNode.Reference` 
 - 该问题无法通过修改 `getExpressionOffset(element)` 的返回值类型或实现单点修复：`Int` 只能表达起始偏移，无法表达字符级的分段映射。
 - 正确治理需要引入类似 IntelliJ `LiteralTextEscaper` 的双向位置映射原语（如在 `ParadoxExpressionService` 提供 `mapRangeToElement(element, rangeInExpression)` 与 `mapOffsetToExpression(element, offsetInElement)`），并在全仓 ~55 处调用点同步迁移，同时核验带转义串的重命名回写（`handleElementRename` 对 `element.setValue(...)` 触发再次转义时的二次转义边界）。回归影响面跨引用、补全、高亮、检查与重命名，适合作为 `[complex-expression-refactor]` 专题在 `v3.1.2+` 整体推进。
 
----
+## 核心二：跨报告、AI ADR 与 ADR §6.2–§6.3.2 遗留事项交叉盘点
 
-## 3. 核心二：跨报告、AI ADR 与 ADR §6.2–§6.3.2 遗留事项交叉盘点
-
-### 3.1 已落地消解清单（本次予以剔除）
+### 已落地消解清单（本次予以剔除）
 
 以下曾出现在 8 份覆盖度调研报告与两份 ADR 中的高/中优先级项，经核实仓库源码与测试目录树，**均已在 Phase 5–12 及首轮 `TODO [review]` 定案整改中实际闭环**，不再作为遗留待评估项：
 
@@ -133,7 +127,7 @@ ADR §6.3.1 列出的 5 个节点引用均为 `ParadoxIdentifierNode.Reference` 
 
 ---
 
-### 3.2 真正挂起的待评估与改进事项清单（按 A / B / C 分类）
+### 真正挂起的待评估与改进事项清单（按 A / B / C 分类）
 
 #### 等级 A：推荐在 `v3.1.1` 收尾顺带处理
 
@@ -190,9 +184,7 @@ ADR §6.3.1 列出的 5 个节点引用均为 `ParadoxIdentifierNode.Reference` 
      - `#10` `ParadoxLocalisation.Text.flex` 跨游戏图标 `£...£` 结束标记放宽（前置依赖 `ParadoxSyntaxConstraint` 与游戏引擎行为核验）；
      - `#11` `ParadoxRootInfo.Injected` 在生产核心分析链路（`resolveFileInfo`、`SearchScope`、`isEquivalent`）的全面兼容梳理。
 
----
-
-## 4. 维护者定案与后续执行口径（2026-12-17）
+## 维护者定案与后续执行口径（2026-12-17）
 
 经审阅本报告，维护者对以上等级划分与处置建议正式拍板如下：
 

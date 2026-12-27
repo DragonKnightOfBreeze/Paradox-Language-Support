@@ -29,9 +29,9 @@
 - 编排与上下文：`app/src/main/java/me/rerere/rikkahub/data/ai/ChatRequestFactory.kt`、`ai/src/main/java/me/rerere/ai/agent/Agent.kt`、`AgentLoop.kt`、`ai/src/main/java/me/rerere/ai/ui/Message.kt`。
 - 测试：`ai/src/test/java/me/rerere/ai/**` 与 `ai/src/test/resources/stream-traces/`。
 
-## 1. 依赖与模块边界
+## 依赖与模块边界
 
-### 1.1 模块依赖
+### 模块依赖
 
 `ai` 模块只依赖 `common` 与少量通用库（`ai/build.gradle.kts`）：
 
@@ -41,14 +41,14 @@
 
 值得注意的是，该模块同时编译了 Android 与 Compose 依赖（`androidx.compose.material3`），`ProviderSetting` 甚至把 `@Composable` 的说明文案放进数据模型（`ProviderSetting.kt:60-65`、`:96-99`）。这说明它是“面向 Android 聊天应用”的 SDK，而不是纯 JVM 库，直接迁移到 IntelliJ 插件时需要剥离这部分。
 
-### 1.2 与 Paradox Chronicle 的差异
+### 与 Paradox Chronicle 的差异
 
 - RikkaHub 的 HTTP 栈是 OkHttp + `okhttp-sse`；Paradox Chronicle 的现有底座是 JDK `java.net.http.HttpClient`（`DownloadService`、`ProxyService`），Spike 1 的目标是 Kotlin-First 自研传输层而非再引入 OkHttp。
 - RikkaHub 依赖 `kotlin.uuid.Uuid`、Android `Context`、Compose 运行时；Paradox Chronicle 只应复用数据建模与协议解码思想，不应把 UI 依赖带入 `icu.windea.pls.ai`。
 
-## 2. Kotlin-First 提供商建模与预设体系
+## Kotlin-First 提供商建模与预设体系
 
-### 2.1 无状态的 `Provider` 契约
+### 无状态的 `Provider` 契约
 
 `Provider<T : ProviderSetting>` 定义了统一能力面（`ai/src/main/java/me/rerere/ai/provider/Provider.kt:17-55`）：
 
@@ -61,7 +61,7 @@
 
 但 RikkaHub 的接口面很宽，包含图像、嵌入与额度查询；Paradox Chronicle 的本地化翻译只需要文本与流式文本，直接照搬会把 Spike 1 做胖。
 
-### 2.2 用 `sealed class` 表达提供商类型
+### 用 `sealed class` 表达提供商类型
 
 `ProviderSetting` 是抽象密封类（`ProviderSetting.kt:51-86`），公共字段是：
 
@@ -79,7 +79,7 @@
 
 序列化通过 `@Serializable` 与 `@SerialName("openai")`、`"google"`、`"claude"`、`"chatgpt"`、`"grok"` 完成，因此持久化时是一个带类型标签的 JSON 对象，而不是“枚举 + 三套平铺字段”。`ProviderSetting.Types` 显式列出可创建的三种 API Key 类型（`ProviderSetting.kt:324-332`），供设置页生成类型切换按钮。
 
-### 2.3 预设是一等数据，而不是枚举分支
+### 预设是一等数据，而不是枚举分支
 
 RikkaHub 没有“DeepSeek 枚举项”；DeepSeek 是一个 `ProviderSetting.OpenAI` 实例：
 
@@ -89,7 +89,7 @@ RikkaHub 没有“DeepSeek 枚举项”；DeepSeek 是一个 `ProviderSetting.Op
 
 这直接回应了 Paradox Chronicle 的痛点：当前固定枚举 `OPEN_AI`、`ANTHROPIC`、`LOCAL` 把“厂商”和“协议”绑死，而 RikkaHub 用“协议子类型 + 预设实例”表达“OpenAI 兼容协议 + 任意厂商端点”。代价是预设数据量大、`DefaultProviders` 容易膨胀，因此 Paradox Chronicle 只应保留少量默认预设，并把自定义端点作为一等入口。
 
-### 2.4 模型能力表
+### 模型能力表
 
 `Model` 是模型元数据（`ai/src/main/java/me/rerere/ai/provider/Model.kt:7-22`）：
 
@@ -108,7 +108,7 @@ RikkaHub 没有“DeepSeek 枚举项”；DeepSeek 是一个 `ProviderSetting.Op
 
 对 Paradox Chronicle 的启示是：模型能力可以做成“可覆盖的推导表”，而不是让用户在每个端点手填工具/推理/上下文。但 models.dev 远程目录、复杂投票合并属于应用级能力，Spike 1 不宜引入。
 
-### 2.5 与当前插件重复 `Options`/`Properties` 的对比
+### 与当前插件重复 `Options`/`Properties` 的对比
 
 Paradox Chronicle 当前三个提供商各自复制一套 `Options`、`Properties`、`AtomicProperties` 与 `forUnitTest`/`fromProperties`/`fromSettings`（见 `report-ai-module-v3.1.0.md` 第 3.2 节）。RikkaHub 用“一个密封基类 + 子类型特有字段 + 统一 `copyProvider`”避免了这种重复：
 
@@ -118,9 +118,9 @@ Paradox Chronicle 当前三个提供商各自复制一套 `Options`、`Propertie
 
 可直接借鉴的是“单一 `ProviderSetting` 层级 + 模型级覆盖”，但要避免把 Compose lambda 与 `Uuid` 放进核心模型。
 
-## 3. HTTP 请求组装、流式解析与错误处理
+## HTTP 请求组装、流式解析与错误处理
 
-### 3.1 分层：传输、分帧、解码、事件
+### 分层：传输、分帧、解码、事件
 
 RikkaHub 的流式链路可以概括为：
 
@@ -142,7 +142,7 @@ UIMessage (消息 parts)
 
 这套分层的关键不是 OkHttp，而是“分帧与协议解码解耦”。Paradox Chronicle 可以保留同样的三接口，只把 `common/http/SSE.kt` 换成基于 JDK `HttpClient` 的行读取器。
 
-### 3.2 请求组装
+### 请求组装
 
 以 OpenAI Chat Completions 为例（`providers/openai/ChatCompletionsAPI.kt`）：
 
@@ -154,7 +154,7 @@ UIMessage (消息 parts)
 
 Claude 的请求头与模型列表也类似：`x-api-key`、`anthropic-version`、`${baseUrl}/models`（`ClaudeProvider.kt:245-258`）。Google 则用 `x-goog-api-key` 与 `models/{id}:generateContent` / `:streamGenerateContent`（`GoogleProvider.kt:133`、`:196-211`、`:244-269`）。
 
-### 3.3 SSE 增量解析
+### SSE 增量解析
 
 `ChatCompletionsStreamDecoder`（`providers/openai/ChatCompletionsStreamDecoder.kt:38-84`）的要点：
 
@@ -177,7 +177,7 @@ Claude 的请求头与模型列表也类似：`x-api-key`、`anthropic-version`�
 
 Google 的 `GoogleStreamDecoder` 采用同样的 `accept(event)` 结构，读取 `candidates[0].content.parts`，按 `thought`、`functionCall`、`thoughtSignature` 分流（`GoogleStreamDecoder.kt:37-93`）。
 
-### 3.4 错误处理
+### 错误处理
 
 统一错误类型是 `HttpException`（`util/ErrorParser.kt:10-12`），`parseErrorDetail()` 的规则是：
 
@@ -190,13 +190,13 @@ Google 的 `GoogleStreamDecoder` 采用同样的 `accept(event)` 结构，读取
 
 这比 Paradox Chronicle 当前“对 `LangChain4jException.message` 做 JSON 解析”更稳：它不依赖某个框架异常的字符串格式，而是直接拿到响应体再解析。可借鉴的是“错误类型 + 错误体解析器”，而不是照搬具体字段。
 
-### 3.5 与 Paradox Chronicle 现有底座的衔接
+### 与 Paradox Chronicle 现有底座的衔接
 
 Paradox Chronicle 已有 `JsonService`（`kotlinx-serialization`）、`DownloadService`（JDK `HttpClient`）、`ProxyService`（代理优先级）与协程工具。RikkaHub 的 `Json` 配置可作为参考：`ignoreUnknownKeys = true`、`encodeDefaults = true`、`explicitNulls = false`（`util/Json.kt:6-10`）。但传输层应继续用仓库自有 `HttpClient` 与 `ProxyService`，而不是 OkHttp。
 
-## 4. 设置页面与交互设计
+## 设置页面与交互设计
 
-### 4.1 提供商列表
+### 提供商列表
 
 `SettingProviderPage.kt` 的组织方式：
 
@@ -205,7 +205,7 @@ Paradox Chronicle 已有 `JsonService`（`kotlinx-serialization`）、`DownloadS
 - 右上角“推荐”Sheet 展示 `RECOMMENDED_PROVIDERS`，添加时复制为新的 `ProviderSetting`（`:303-325`）。
 - 支持通过分享/二维码导入提供商配置（`:522-559`）。
 
-### 4.2 单端点配置
+### 单端点配置
 
 `ProviderConfigure`（`app/.../components/ProviderConfigure.kt:81-135`）按 `when (provider)` 分派到 `ProviderConfigureOpenAI`、`ProviderConfigureGoogle`、`ProviderConfigureClaude`、`ProviderConfigureAccount`。每个子配置页用 `CardGroup` 分段：
 
@@ -221,7 +221,7 @@ Paradox Chronicle 已有 `JsonService`（`kotlinx-serialization`）、`DownloadS
 - 非默认地址时显示“恢复默认”按钮，默认地址来自 `DEFAULT_PROVIDERS` 或类型默认值（`:176-204`）。
 - 提供商类型在创建后固定，只有“模型级提供商覆盖”允许切换类型（`:94-106`、`:137-174`）。
 
-### 4.3 模型列表与 `/models` 拉取
+### 模型列表与 `/models` 拉取
 
 `SettingProviderDetailPage.kt` 用三个分页标签组织：配置、模型、高级设置（`:155-165`）。
 
@@ -231,7 +231,7 @@ Paradox Chronicle 已有 `JsonService`（`kotlinx-serialization`）、`DownloadS
 - 模型表单分“基本设置 / 高级设置 / 内置工具”三页（`:167-177`、`:575-735`），高级页里可以设置模型级 `customHeaders`、`customBodies` 与 `providerOverwrite`。
 - 模型顺序用长按拖拽调整（`:505-547`）。
 
-### 4.4 连接测试
+### 连接测试
 
 `ProviderConnectionTestDialog`（`app/.../components/ProviderConnectionTester.kt:54-223`）并行跑三项测试：
 
@@ -243,9 +243,9 @@ Paradox Chronicle 已有 `JsonService`（`kotlinx-serialization`）、`DownloadS
 
 对 Paradox Chronicle 的启示是：设置页不必做“大而全”的三套对称表单，而应做“提供商列表 + 单端点配置 + 模型列表 + 连接测试”四块；连接测试至少覆盖“非流式握手”，流式与工具调用可按需增加。Compose 组件不能直接复用，但交互结构可以映射到 IntelliJ 的 `DialogWrapper`/`FormBuilder`。
 
-## 5. 模块分层与去 `Service` 命名歧义
+## 模块分层与去 `Service` 命名歧义
 
-### 5.1 RikkaHub 的命名谱系
+### RikkaHub 的命名谱系
 
 | 角色 | 代表符号 | 位置 |
 | --- | --- | --- |
@@ -261,7 +261,7 @@ Paradox Chronicle 已有 `JsonService`（`kotlinx-serialization`）、`DownloadS
 | 会话状态 | `ChatService` | `app/.../service/ChatService.kt` |
 | 持久化 | `Repository`、`DAO` | `app/.../data/repository/**` |
 
-### 5.2 对照 Paradox Chronicle 的三层
+### 对照 Paradox Chronicle 的三层
 
 Paradox Chronicle 当前有 `services/`（平台 `@Service`）、`manipulation/`（普通单例却叫 `Service`）、`providers/`（`ChatModelProvider` + `ChatModelManager`）。RikkaHub 的命名给出更清晰的映射：
 
@@ -271,13 +271,13 @@ Paradox Chronicle 当前有 `services/`（平台 `@Service`）、`manipulation/`
 
 RikkaHub 没有出现“空标记接口 `AiService`”，也没有“`ProviderManager` 与 `ChatModelManager` 职责重叠”。对 Paradox 的可操作建议是：保留 `Service` 给平台服务，`Manager` 给高层编排，`Provider` 给传输/协议，`Factory` 给请求组装，`Decoder` 给流解析，`Util` 给纯函数。
 
-### 5.3 类型分派方式
+### 类型分派方式
 
 `ProviderManager.getProviderByType` 用 `when (setting)` 做类型分派并 `as Provider<T>` 强转（`ProviderManager.kt:60-69`）。这比“固定枚举 + `when` 返回单例”灵活，但仍依赖未检查强转；Paradox Chronicle 可以改成“`sealed class` + 每个子类型自带 `createProvider()`”，或把 `Protocol` 与 `Preset` 分开后用 `when (protocol)` 分派，避免 `as`。
 
-## 6. 提示词拼装、上下文窗口与测试方式
+## 提示词拼装、上下文窗口与测试方式
 
-### 6.1 提示词拼装
+### 提示词拼装
 
 RikkaHub 的提示词不是运行时模板引擎，而是“配置字符串 + 代码拼接 + 转换器管线”：
 
@@ -289,7 +289,7 @@ RikkaHub 的提示词不是运行时模板引擎，而是“配置字符串 + �
 
 对照 Paradox Chronicle 的 455 行模板引擎 + 8 个 Markdown 文件，RikkaHub 的路线更“代码优先”：提示词主体是字符串，动态部分交给转换器或模板库。对 Paradox 的启示是：如果没有“用户可编辑模板”的硬需求，Spike 1 可以把提示词收敛为“类型安全的 Kotlin 片段 + 少量资源文本”，而不必维护完整指令引擎。
 
-### 6.2 上下文窗口与历史截断
+### 上下文窗口与历史截断
 
 RikkaHub 的上下文控制有两层：
 
@@ -304,7 +304,7 @@ RikkaHub 的上下文控制有两层：
 
 Paradox Chronicle 当前按“条目数”分块、且 memory 只存用户消息。RikkaHub 的“阶梯式按条数截断 + 安全检查点”可以借鉴其“稳定前缀”思想，但本地化翻译是批量独立条目，不是多轮对话，直接套用消息条数意义有限；更合适的是“按字符/token 估算分块 + 稳定批次边界”。
 
-### 6.3 Kotlin 单元测试方式
+### Kotlin 单元测试方式
 
 `ai` 模块的测试以纯 JVM 单测为主，不依赖 Android 设备：
 
@@ -316,9 +316,9 @@ Paradox Chronicle 当前按“条目数”分块、且 memory 只存用户消息
 
 这套“请求 JSON 快照 + SSE 轨迹回放 + 能力表/纯函数断言”的结构，正好补上 Paradox Chronicle 当前“只有模板引擎离线单测 + 真实端点 assume 集成测试”的缺口。
 
-## 7. 对 Paradox Chronicle Spike 1 的收敛建议与不适用边界
+## 对 Paradox Chronicle Spike 1 的收敛建议与不适用边界
 
-### 7.1 可直接迁移的设计
+### 可直接迁移的设计
 
 - **协议与预设二分**：把 `ChatModelProviderType` 拆成“协议类型（OpenAI Chat Completions、Anthropic Messages、Ollama/NDJSON）”与“端点预设（名称、baseUrl、默认模型、鉴权方式）”。预设用数据类实例表达，不用枚举分支。
 - **单一配置层级**：用一个 `AiProviderSetting` 密封层级承载公共字段与协议特有字段，模型级覆盖放在 `AiModel.providerOverwrite`，替代三套 `Options`/`Properties`。
@@ -328,7 +328,7 @@ Paradox Chronicle 当前按“条目数”分块、且 memory 只存用户消息
 - **连接测试交互**：设置页提供“配置 / 模型 / 高级”三块；“测试连接”至少验证 `/models` 与非流式握手，流式可作为可选步骤。
 - **命名收敛**：`providers/` 放传输与协议，`services/` 只放平台 `@Service`，业务编排改为 `...Manager` 或 `...Factory`，纯函数下沉为 `Util`，流解析用 `...Decoder`。
 
-### 7.2 不适用边界（防止过度设计）
+### 不适用边界（防止过度设计）
 
 - **OkHttp/okhttp-sse 不适用**：Paradox Chronicle 应继续使用 JDK `HttpClient` 与 `ProxyService`；只借鉴“SSE 分帧与协议解码解耦”，不引入 OkHttp 依赖。
 - **Android/Compose 依赖不适用**：`ProviderSetting` 中的 `@Composable` 文案、`Uuid`、`Context`、`KeyRoulette`（依赖 Android LRU 缓存）都应剥离。
@@ -339,7 +339,7 @@ Paradox Chronicle 当前按“条目数”分块、且 memory 只存用户消息
 - **按主机分支的推理参数不适用**：`ChatCompletionsAPI.kt:282-428` 针对 OpenRouter、Dashscope、火山、Mistral、SiliconFlow、Moonshot、DeepSeek 等主机写死了不同思考参数，维护成本高；Spike 1 只需 OpenAI 兼容的最小公共字段，特殊参数用“额外请求体”或预设字段表达。
 - **预设清单不宜照搬**：`DefaultProviders.kt` 有二十多个商业中转预设，属于 RikkaHub 的运营内容；Paradox Chronicle 只需少量官方/常见端点，避免把设置页做成广告列表。
 
-### 7.3 建议的落地顺序
+### 建议的落地顺序
 
 1. 先定义 `AiProviderSetting` 密封层级与 `AiModel`，把“协议、端点、鉴权、模型能力”四件事分开。
 2. 再定义 `AiTransport`（发送请求、返回字节流/行流）、`AiSseReader`（分帧）、`AiStreamDecoder`（协议解码）、`AiStreamChunk`（统一事件）。
@@ -347,7 +347,7 @@ Paradox Chronicle 当前按“条目数”分块、且 memory 只存用户消息
 4. 把业务层从 `ChatModel`/`ChatRequest` 迁移到自有事件流，删除 `ChatFlowProducer`/`ChatFlowReply` 中的 lc4j 载荷。
 5. 最后收敛设置页：提供商列表 + 单端点表单 + 模型列表 + 连接测试；高级参数折叠，不默认展开。
 
-## 8. 事实锚点
+## 事实锚点
 
 | 主题 | 锚点 |
 | --- | --- |

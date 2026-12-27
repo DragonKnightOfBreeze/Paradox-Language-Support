@@ -6,11 +6,9 @@
 > - 调研范围：`src/main/kotlin/icu/windea/pls/ai/` 全量生产代码（99 个 `.kt` 文件）、`src/test/kotlin/icu/windea/pls/ai/` 全量测试与支撑代码（15 个 `.kt` 文件，14 个测试类，94 个 `@Test` 方法）、`src/test/testData/ai/`（23 个测试数据文件）、`src/test/resources/ai/stream_traces/`（4 个流式轨迹文件）及 `src/main/resources/prompts/localisation/`（11 个提示词资源文件）
 > - 基线说明：`v3.1.1` 轻量化重构已将底层传输协议适配与 HTTP 传输基础设施收敛至 `transport/` 与 `provider/`（`AiProtocol` 位于 `provider/`，`providers/` 与 `dialects/` 承载具体协议及方言适配），未单独设立 `protocol/` 子包
 
----
+## 报告概述
 
-## 一、报告概述
-
-### 1.1 报告目的
+### 报告目的
 
 本报告围绕 `icu.windea.pls.ai` 模块开展只读测试覆盖度与测试结构规范调研，旨在：
 
@@ -20,7 +18,7 @@
 - 依据 [testing.md](../guidelines/testing.md) 逐类审计既有测试类的结构规范，重点排查“一对多” `@Test` 方法、`@see` 标注、`// region ... // endregion` 分组与不必要继承 `BasePlatformTestCase` 等问题。
 - 专题盘点 `src/test/testData/ai/` 现存测试数据集结构与耦合依赖，为后续清理旧测试夹具与重构 `stellaris_localisation/` 提供依据。
 
-### 1.2 总体统计
+### 总体统计
 
 | 指标 | 数值 | 说明 |
 |---|---|---|
@@ -33,7 +31,7 @@
 | 需重点关注的核心逻辑文件覆盖情况 | 45/54（~83%）已有直接覆盖；9/54 仅间接或零覆盖 | 仅间接或零覆盖的 9 个逻辑文件：`AiTokenEstimator`、`AiProviderSupport`、`AiModelDialectSupport`、`OpenAiModelDialect`、`QwenModelDialect`、`AiPromptMessages`、`LocalisationAiRequest`、`LocalisationAiContextContributor`、`LocalisationAiContextResolutionSupport`；已覆盖文件中仍有重要分支缺口的集中于 `AiErrorParser`、`*StreamDecoder`、`DeepSeekModelDialect`、`AiSettingsOperations`、`AiContextManager`、`LocalisationRichTextValidator`、`LocalisationAiManager` 等 |
 | 跨包测试引用 | 0 | `src/test/` 下除 `icu.windea.pls.ai` 外无直接引用该模块符号的测试 |
 
-### 1.3 测试形态分布与核心边界区分
+### 测试形态分布与核心边界区分
 
 `icu.windea.pls.ai` 的测试体系天然分为“完全离线验证”与“在线受限冒烟”两大阵营，其中离线验证又可进一步拆分为零平台依赖的纯单元测试与依赖 PSI/索引/配置容器的平台集成测试：
 
@@ -46,17 +44,15 @@
 
 > **关键测试分层原则**：持久化序列化、提示词模板加载与拼装、本地化条目流式解析（`fromLine`）、富文本定界符校验、Token 估算、SSE/NDJSON 帧解码、错误分类与密钥脱敏、快速模型启发式选择、思考参数方言生成、审计产物写出与分块阈值裁剪均**可完全离线验证**，不应混入 `LocalisationAiMatrixTest`；本地化参数/封装变量/游戏概念/跨语言索引提取需要 PSI 与索引环境，属于**离线平台集成测试**；`LocalisationAiMatrixTest` 仅承担真实外部服务协议兼容性与在线凭据报错形态的最终冒烟校验。
 
----
+## 逐文件与逐子包覆盖度分析
 
-## 二、逐文件与逐子包覆盖度分析
-
-### 2.1 根包 `icu.windea.pls.ai`（1 个生产文件）
+### 根包 `icu.windea.pls.ai`（1 个生产文件）
 
 | 生产文件 | 覆盖状态 | 已有测试覆盖内容 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
 | `ChronicleAiBundle.kt` | **薄包装（已间接覆盖）** | `LocalisationAiManagerTest` 与 `AiSettingsPersistenceTest` 调用 `ChronicleAiBundle.message(...)` 读取键文本。 | `lazyMessage(...)` 与全量 properties 键完整性无专门扫描测试。 | **不建议重投入**：仅包装 `DynamicBundle`，保持现状或仅做轻量资源键校验即可。 |
 
-### 2.2 `model/`（10 个生产文件）
+### `model/`（10 个生产文件）
 
 | 生产文件 | 覆盖状态 | 已有测试覆盖内容 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -64,7 +60,7 @@
 | `AiError.kt`、`AiException.kt` | **部分（载体含属性）** | `AiHttpTransportOfflineMatrixTest` 与 `LocalisationAiOfflineMatrixTest` 验证了 `Authentication`、`RateLimit`、`QuotaExceeded`、`ContentPolicy`、`InvalidRequest`、`ServerError` 的 `isRetryable` 及 `AiHttpException`。 | `AiError.Transport` 与 `MissingAiConfigurationException` 尚未在单测中显式断言。 | **纯单元测试**：随 `AiErrorParser` 与 `LocalisationAiUiSupport` 测试顺带覆盖即可。 |
 | `AiChatRequest.kt`、`AiFinishReason.kt`、`AiMessage.kt`、`AiResult.kt`、`AiRole.kt`、`AiStreamChunk.kt`、`AiUsage.kt` | **不适用** | 纯数据类、枚举与标记接口，在协议、解码器与编排测试中充分使用。 | 无独立业务逻辑。 | 无需单独测试。 |
 
-### 2.3 `transport/` 及其子包 `decoders/`（10 个生产文件）
+### `transport/` 及其子包 `decoders/`（10 个生产文件）
 
 | 生产文件 | 覆盖状态 | 已有测试覆盖内容 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -77,7 +73,7 @@
 | `decoders/GoogleStreamDecoder.kt` | **部分** | `AiStreamDecoderTest` 轨迹回放覆盖 `thought = true` 思考增量、文本 part、`STOP`、`usageMetadata`（含缓存与推理）与流内 429 错误。 | 1. `finishReason` 映射：`MAX_TOKENS`（`LENGTH`）、`SAFETY`/`RECITATION`/`BLOCKLIST`/`PROHIBITED_CONTENT`/`SPII`（`CONTENT_FILTER`）、未知值。<br>2. 单帧多 `parts` 混合思考与正文、`candidates` 为空仅返回 `usageMetadata`、空流 `onClosed()` 返回空。 | **高价值纯单元测试**：同上。 |
 | `decoders/OllamaStreamDecoder.kt` | **部分** | `AiStreamDecoderTest` 轨迹回放覆盖 `thinking`、`content`、`done = true`、`stop`、`prompt_eval_count`/`eval_count` 与流内错误。 | 1. `done_reason` 映射：`length`（`LENGTH`）、`null`/空串（`STOP`）、未知值（`UNKNOWN`）。<br>2. `done = true` 但无 token 计数字段时不发射 `Usage`。<br>3. 未收到 `done = true` 时 `onClosed()` 补发 `Finish(UNKNOWN)` 与空流返回空。 | **高价值纯单元测试**：同上。 |
 
-### 2.4 `provider/` 及其子包 `dialects/`、`presets/`、`providers/`（26 个生产文件）
+### `provider/` 及其子包 `dialects/`、`presets/`、`providers/`（26 个生产文件）
 
 | 生产文件 | 覆盖状态 | 已有测试覆盖内容 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -98,21 +94,21 @@
 | `providers/GoogleProvider.kt` | **部分** | 覆盖基础请求、多轮角色映射（`ASSISTANT -> model`）、models 解析与 2.0/2.5/3.0/3.8 请求分支。 | 1. `buildListModelsRequest` 验证。<br>2. `gemini-2.5-pro` 与非 pro 在 `MINIMAL`（128 vs 256）、`LOW`/`MEDIUM`/`HIGH` 下的 `thinkingBudget`。<br>3. 非数字世代思考模型（`gemini-thinking`）回退 `thinkingLevel` 分支。<br>4. 非法 JSON 响应容错。 | **纯单元测试**。 |
 | `providers/OllamaProvider.kt` | **部分** | 覆盖基础请求、`/api/tags` + `/api/show` 探测及 404 回退、`qwen3:8b`/`gpt-oss`/`qwen2.5` 请求分支。 | 1. 显式配置 `apiKey` 时附加 `Authorization: Bearer ...` 请求头。<br>2. `/api/tags` 直接携带 `capabilities`/`context_length` 解析。<br>3. `/api/show` 返回 `thinking.values` 决定 `isStringLevelModel` 开关。 | **纯单元测试**（含本地 `HttpServer`）。 |
 
-### 2.5 `context/`（4 个生产文件）
+### `context/`（4 个生产文件）
 
 | 生产文件 | 覆盖状态 | 已有测试覆盖内容 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
 | `AiContextContributor.kt`、`AiContextModels.kt`、`AiContextOptions.kt` | **不适用** | 接口与不可变配置/结果模型；`itemsFor` 与 `formatSections` 已充分使用。 | 无独立复杂逻辑（`itemsFor` 空入参可顺带一测）。 | 无需单独测试。 |
 | `AiContextManager.kt` | **部分** | `AiContextManagerTest` 覆盖了 `dedupKey` 高优先级胜出、`section.order` + `priority` 排序、预算裁剪、`isEnabled = false` 过滤、统计记录及 `AiContextOptions.DISABLED`。 | 1. **`accepted.isEmpty()` 时触发 `clipToBudget()` 截断并保留首条超大片段的分支完全未测**（含 `...` 省略号、字符与 Token 折半逼近循环）。<br>2. `maxContextChars <= 0 || maxEstimatedTokens <= 0` 直接返回 `EMPTY`。<br>3. 活跃贡献者全部返回空/纯空白片段时，`collected.isEmpty()` 仍保留 `activeContributorIds` 与 `contributorStats`。<br>4. 同优先级 `dedupKey` 保留首次出现条目。<br>5. `collectInReadAction` 同步入口直接调用。 | **纯逻辑 / 轻量平台测试**：仅向 `BasicAiContextRequest` 传入 `project` 且不访问 PSI，可在 `AiContextManagerTest` 中直接补全，或对 `collectInReadAction` 剥离验证。 |
 
-### 2.6 `prompt/`（2 个生产文件）
+### `prompt/`（2 个生产文件）
 
 | 生产文件 | 覆盖状态 | 已有测试覆盖内容 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
 | `AiPromptManager.kt` | **较完整** | `LocalisationAiPromptManagerTest` 覆盖了 `load`、`extractPlaceholders`、缺失/多余变量抛 `IllegalArgumentException` 与单趟非递归替换。 | `normalizePath` 反斜杠替换与空/空白路径 `require` 异常边界。 | **纯单元测试**。 |
 | `AiPromptMessages.kt` | **仅间接覆盖** | 在 `LocalisationAiManagerTest` 中调用 `toChatRequest()`。 | `toChatRequest()` 显式单测（确认 `AiRole.USER` 与 `systemPrompt` 透传）。 | **纯单元测试**（极轻量）。 |
 
-### 2.7 `audit/`（8 个生产文件）
+### `audit/`（8 个生产文件）
 
 | 生产文件 | 覆盖状态 | 已有测试覆盖内容 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -124,7 +120,7 @@
 | `ConsoleAiAuditSink.kt` | **较好** | 验证了 start/chunk/finish 格式化输出与无明文密钥泄漏。 | `usage == null`（`N/A`）、`contributorRecords.isEmpty()`（`none`）、`sessionDirectoryResolver == null` 与 `record.error == null` 分支。 | **纯单元测试**。 |
 | `FileAiAuditSink.kt` | **部分** | 验证了全量 `session.json`/`session.log`/7 项 chunk 产物写出及不可写路径静默降级。 | 1. **多分块（`001`、`002`）顺序追加 `session.log`** 与 `presetId == null` 格式化。<br>2. `attemptLogs`、`warnings`、`error` 落盘格式验证。<br>3. `CancellationException` 重抛分支。 | **纯单元测试**（临时目录 I/O，无需 `BasePlatformTestCase`）。 |
 
-### 2.8 `settings/`（6 个生产文件）
+### `settings/`（6 个生产文件）
 
 | 生产文件 | 覆盖状态 | 已有测试覆盖内容 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -135,7 +131,7 @@
 | `AiSettingsConfigurable.kt` | **部分（关键持久化已测，高 UI 胶水不建议深挖）** | `AiSettingsPersistenceTest` 覆盖 `createComponent`/`reset`/`isModified`/checkbox 勾选/`apply()`/`disposeUIResources()` 端到端落盘。 | 下拉框联动、列表双击、弹窗调用及 EDT 按钮禁用状态刷新。 | **不建议投入高 UI 测试**：除保留 `AiSettingsPersistenceTest` 的持久化回归外，其余 Swing 事件联动 ROI 极低。 |
 | `AiSettingsDialogs.kt` | **缺失（高 UI 胶水为主）** | 无直接测试。 | 三个 Swing `DialogWrapper` 类（`AiProviderDialog`、`AiModelDialog`、`AiFetchModelsDialog`）及其内部纯静态方法 `generateUniqueId`、`formatHeaders`、`parseHeaders`。 | **不建议投入 UI 弹窗测试**：仅可将 `generateUniqueId`、`formatHeaders`、`parseHeaders` 作为低优先级纯逻辑顺带单测。 |
 
-### 2.9 `localisation/` 及其子包（32 个生产文件）
+### `localisation/` 及其子包（32 个生产文件）
 
 #### 模型、提示词与校验器（9 个生产文件）
 
@@ -173,13 +169,11 @@
 | `actions/` 3 个文件（`AiReplaceLocalisationWithPolishingAction`、`AiReplaceLocalisationWithTranslationAction`、`AiReplaceLocalisationWithTranslationFromLocaleAction`） | **缺失** | 无直接测试。 | 仅包含 `isAvailable` 开关判断、弹窗调用、进度条包装与通知胶水，核心逻辑已全部下沉至 `LocalisationAiManager` 与 `LocalisationAiUiSupport`。 | **不建议投入高 UI 测试**：属于薄平台 Action 包装；最多可做极轻量的 `isAvailable` 开关测试。 |
 | `intentions/` 6 个文件（`AiCopyLocalisationWith*Intention` 3 个、`AiReplaceLocalisationWith*Intention` 3 个） | **缺失** | 无直接测试。 | 同上，主要协调 `runEntriesWithProgress`、剪贴板/文本替换服务及状态通知，逻辑高度同构。 | **不建议投入高 UI 测试**：属于薄平台 Intention 包装；最多可做极轻量的 `isAvailable` 与 `familyName` 元数据验证。 |
 
----
-
-## 三、既有测试结构规范审计（重点）
+## 既有测试结构规范审计（重点）
 
 依据 [testing.md](../guidelines/testing.md)，对 `src/test/kotlin/icu/windea/pls/ai/` 下全部 15 个 `.kt` 文件（14 个测试类 + 1 个支撑文件）进行结构规范审计，重点核查**单个 `@Test` 覆盖多个独立测试点（一对多）**、`@see <TestTarget>` 标注、`// region ... // endregion` 分组以及测试基类与门控稳定性。
 
-### 3.1 逐类规范审计总表
+### 逐类规范审计总表
 
 | 测试文件 | `@Test` 数量 | 基类与形态 | `@see` 标注状态 | `// region` 分组 | “一对多”方法数 | 其他主要结构/稳定性隐患 |
 |---|---|---|---|---|---|---|
@@ -199,7 +193,7 @@
 | `AiHttpTransportOfflineMatrixTest.kt` | 5 | 纯 JUnit4 | 齐备 | **已分组**（4 组） | 4/5 | 矩阵循环、401/403、错误分类及重试恢复均可适度拆分；协程取消单测粒度良好。 |
 | `AiStreamDecoderTest.kt` | 7 | 纯 JUnit4 | 不完整（缺 4 个具体 `*StreamDecoder` 类） | **已分组**（2 组） | 2/7 | 4 套 `.jsonl` 轨迹回放拆分优秀；`decoders_mapInStreamErrorPayloads` 混测 4 协议。 |
 
-### 3.2 “一对多”测试方法明细与拆分建议
+### “一对多”测试方法明细与拆分建议
 
 经逐文件核查，共有 13 个测试类存在不同程度的“单个 `@Test` 方法覆盖多个独立测试点（一对多）”问题（仅 `LocalisationAiMatrixTest` 全部 21 个方法保持 1 对 1）：
 
@@ -259,7 +253,7 @@
 13. **`AiStreamDecoderTest`（2 处一对多）**
     - `sseParser_handlesBomCommentsMultilineAndFlush`（可视需要拆出 BOM、多行 data、`flush()`）与 `decoders_mapInStreamErrorPayloads`（建议按 4 个解码器分别编写流内错误测试）。
 
-### 3.3 `@see`、`// region` 与稳定性核查结论
+### `@see`、`// region` 与稳定性核查结论
 
 - **`@see <TestTarget>` 标注**：
   - `AiSettingsTest` 标注 `@see AiSettingsService` 但实际未测该类，遗漏了 `AiSettings` 与 `AiSettingsOperations`；`AiAuditTest` 漏标 `AiAuditSession` 与 `AiAuditOptions`；`LocalisationAiManagerTest` 漏标 `LocalisationAiUiSupport` 与 `LocalisationAiSummary`；`AiProviderRequestsAndModelsTest` 漏标 4 个 `*Provider`、5 个 `*ModelDialect`、`AiProviderSupport` 与 `AiModelDialectSupport`；`AiStreamDecoderTest` 漏标 4 个具体解码器实现；`LocalisationAiDatasetContextTest` 漏标 `HOI4_LOCALISATION` 与 `VIC3_LOCALISATION`。
@@ -274,11 +268,9 @@
   - `LocalisationAiMatrixTest` 中 `KIMI`、`GLM`、`QWEN` 有 `validTranslation` 但缺少 `invalidApiKeyFailsWithAuthError`，且在线矩阵仅在开启环境变量时覆盖部分数据集组合。
   - `LocalisationAiOfflineMatrixTest` 内部循环导致单点异常会阻断同方法内后续组合执行，不利于快速定位具体协议或数据集缺陷。
 
----
+## 测试数据现状盘点与改造建议
 
-## 四、测试数据现状盘点与改造建议
-
-### 4.1 `src/test/testData/ai/` 现存文件结构与关联引用盘点
+### `src/test/testData/ai/` 现存文件结构与关联引用盘点
 
 当前 `src/test/testData/ai/` 共包含 **23 个文件**（外加 `src/test/resources/ai/stream_traces/` 下 **4 个 `.jsonl` 轨迹文件**）：
 
@@ -290,7 +282,7 @@
 | `vic3_localisation/` | 4 | `.config/vic3/ai_test_vic3.cwt`（`game_concept`、`concept`/`Concept` 链接）+ 1 个 `.txt`（概念） | `azeroth_l_english.yml` / `azeroth_l_simp_chinese.yml`（各 8 条） | `AiTestDatasets.VIC3_LOCALISATION`、`LocalisationAiDatasetContextTest`、`LocalisationAiContextTest`（L724）、`LocalisationAiMatrixTest`、`LocalisationAiOfflineMatrixTest` |
 | `src/test/resources/ai/stream_traces/` | 4 | N/A | `openai_chat.jsonl`、`anthropic_messages.jsonl`、`google_gemini.jsonl`、`ollama_chat.jsonl` | `AiStreamDecoderTest` |
 
-### 4.2 覆盖盲区与结构性问题排查
+### 覆盖盲区与结构性问题排查
 
 1. **`wilderness_l_simp_chinese_stellaris.test.yml` 的遗留孤立问题**：
    - 该文件平铺于 `src/test/testData/ai/` 根目录，缺少对应的 `.config/` 规则与脚本定义文件，无法验证真实引用解析或概念解析，也未被 `LocalisationAiMatrixTest` 采用，仅在 `LocalisationAiOfflineMatrixTest` 中被附带遍历。
@@ -306,7 +298,7 @@
    - `stellaris_localisation/` 主文件缺少“无需翻译的纯占位符/纯引用条目”、“含内部 `\"` 与 `\n` 的边界条目”、“同文件内前后定义交叉引用”、“多选项事件与多后缀同族条目”的完整混排样本（大部分定义本地化被剥离到了 `ai_fixture_references_*.yml` 中）。
    - `vic3_localisation/` 主文件仅 8 条，覆盖深度有限，缺少多批次分块、空参考/多跳参数及多分组对比样本。
 
-### 4.3 后续清理与重构改造建议（含同文件多分组混排条目分布方案）
+### 后续清理与重构改造建议（含同文件多分组混排条目分布方案）
 
 1. **清理 `wilderness_l_simp_chinese_stellaris.test.yml` 及关联旧测试**：
    - 删除 `src/test/testData/ai/wilderness_l_simp_chinese_stellaris.test.yml`。
@@ -322,11 +314,9 @@
    - 为 `stellaris_localisation/` 补充第三语言参考文件（例如 `localisation/japanese/ai_fixture_l_japanese.yml` 或 `localisation/french/ai_fixture_l_french.yml`），覆盖分组一与分组二中的部分核心键（而非全部），使 `LocalisationAiDatasetContextTest` 能够端到端验证“严格排除 `l_english` 目标语言并命中第三语言参考”。
    - 核对 `AiTestDatasets.HOI4_LOCALISATION.expectedRichTextFeatures` 与 `old_world_l_simp_chinese.yml` 实际内容（`old_world.1.d` 含 `£command_power£`），补充对应特征或调整抽样范围，确保数据集描述符与断言完全对齐。
 
----
+## 优先级评估与补测重构行动清单
 
-## 五、优先级评估与补测重构行动清单
-
-### 5.1 高优先级（核心纯离线逻辑盲区与高风险边界）
+### 高优先级（核心纯离线逻辑盲区与高风险边界）
 
 1. **补齐 `provider/dialects/` 与 `AiModelDialectSupport`、`AiProviderSupport` 纯单元测试**
    - 对象：`OpenAiModelDialect`、`QwenModelDialect`、`DeepSeekModelDialect`（尤其是 `openrouter.ai` 路由分支）、`ClaudeModelDialect`（3.7/4.x 非 adaptive）、`GeminiModelDialect`、`AiModelDialectSupport`、`AiProviderSupport`（大小写无关 header 合并与 `deepMerge`）。
@@ -339,7 +329,7 @@
 4. **补齐 `AiHttpTransport` 与 `LocalisationAiManager` 异常/中断分支测试**
    - 对象：`AiHttpTransport` 在 `emitted == true` 后断流禁止重试、网络超时包装为 `AiError.Transport`、`onTelemetry` 与 `readLimitedText` 64KB 截断；`LocalisationAiManager` 的空输入、`failOnKeyMismatch = false` 跳过告警、缺条数 `PARTIAL_SUCCESS` 及失败审计 `FAILED` 状态落盘。
 
-### 5.2 中优先级（平台上下文盲区、审计完整性与数据集重构）
+### 中优先级（平台上下文盲区、审计完整性与数据集重构）
 
 5. **执行第 4.3 节测试数据集清理与 `stellaris_localisation/` 多分组混排重构**
    - 清理 `wilderness_l_simp_chinese_stellaris.test.yml`、`AiTestDatasets.STELLARIS_WILDERNESS` 与 `LocalisationAiContextTest` 中的旧名残留；扩充 `stellaris_localisation/` 同文件多分组混排条目与第三语言参考目录；对齐 `HOI4_LOCALISATION` 特征声明。
@@ -351,7 +341,7 @@
    - `AiContextManager.clipToBudget()`（`accepted.isEmpty()` 时单条超大内容折半截断保留）、`maxChars <= 0` 边界与 `collectInReadAction`。
    - `AiAuditSession.finish()` 幂等性、多分块贡献者统计累加、`CompositeAiAuditSink`/`FileAiAuditSink` 的 `CancellationException` 重抛校验。
 
-### 5.3 低优先级（既有测试结构规范化重构）
+### 低优先级（既有测试结构规范化重构）
 
 8. **拆分第 3.2 节“一对多” `@Test` 方法并补充 `@see` 与 `// region`**
    - 优先拆解 `AiProviderRequestsAndModelsTest.buildChatRequest_appliesConservativeThinkingAcrossProtocols`、`AiAuditTest`、`AiSettingsTest`、`LocalisationAiPromptManagerTest`、`LocalisationAiResultTest.richTextValidator_detectsMissingDelimiters`、`LocalisationAiContextTest` 与 `LocalisationAiOfflineMatrixTest`。
@@ -362,9 +352,7 @@
    - 为 `LocalisationAiMatrixTest` 补全 `KIMI`/`GLM`/`QWEN` 的非法 Key 鉴权失败在线探针（同样受 `ChronicleAssume.includeAi()` 门控）。
    - 不建议投入高 UI 测试成本的组件保持现状：`AiSettingsConfigurable`（除已有持久化回归外）、`AiSettingsDialogs`（可仅测 3 个纯静态字符串辅助）、`actions/` 3 个动作与 `intentions/` 6 个意向（核心逻辑已由 `LocalisationAiManager` 与 `LocalisationAiUiSupport.resolveRuntime` 承接）。
 
----
-
-## 六、数据来源与方法说明
+## 数据来源与方法说明
 
 - **生产代码盘点**：基于 `src/main/kotlin/icu/windea/pls/ai/` 全量 99 个 `.kt` 源文件的逐一阅读，并与 `src/main/resources/META-INF/chronicle-ai.xml`（1 个设置页扩展点、6 个意向动作、3 个操纵动作）及 `src/main/resources/prompts/localisation/`（11 个提示词资源文件）逐条核对。
 - **测试代码盘点**：基于 `src/test/kotlin/icu/windea/pls/ai/` 全量 15 个 `.kt` 文件（94 个 `@Test` 方法）的逐类逐方法审计，并借助 IDE 语义索引检索 `src/test/**` 确认无跨包直接引用 `icu.windea.pls.ai` 的其他测试类。

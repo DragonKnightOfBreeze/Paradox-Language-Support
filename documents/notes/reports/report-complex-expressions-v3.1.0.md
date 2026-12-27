@@ -8,7 +8,7 @@
 > - 性质：只读调研快照；本报告不修改代码，不替代 `documents/design/` 中的正式设计文档。
 > - 说明：官方 Paradox Wiki 在当前网络环境下会触发 Cloudflare 挑战，本次通过 `r.jina.ai` 只读代理取得正文；CWTools 官方 Wiki 直接可读；Tiger 的独立公开文档未能在本次检索中取得，因此外部工具对照以 CWTools 官方 Wiki 为准，不把未核实内容写成事实。
 
-## 1. 结论摘要
+## 结论摘要
 
 - 当前插件中的“复杂表达式”是一套**由 CWT 数据表达式类型驱动、运行期构造的轻量语法树**，不是语言文法层（BNF/JFlex）的产物，也不是 IntelliJ 平台意义上的 PSI 子树。
 - 这套体系的中心是 `ParadoxComplexExpression` 接口族、`ParadoxComplexExpressionNode` 节点族，以及 `ParadoxComplexExpressionResolver` 中按 `CwtDataType` 分派的私有解析入口，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxComplexExpression.kt:40` 与同文件 `:76`。
@@ -19,24 +19,24 @@
 - 当前设计与 `documents/notes/proposals/complex-expression-refactors.md` 中的重构蓝图存在明确边界：现行契约是 v3.1.0-dev 的 12 个家族与既有节点模型；Token/TokenStream/Scanner 重构、Jomini 数据函数、单引号字面量语义、动态链接字面量优化均属于 v3.1.x+ 的提案范围，不应写成现行事实。
 - 主要结构性风险集中在：解析逻辑按家族重复手写、`CwtDataType` 分派硬编码、坐标基准不统一、完整性模式依赖 `ThreadLocal`、`ScriptValueReference` 未进入通用入口、`Command` 仅占位、命名格式文档与代码不一致，详见第 6 节。
 
-## 2. 术语与层次
+## 术语与层次
 
-### 2.1 四个不同层次
+### 四个不同层次
 
 - **表达式（expression）**：脚本文件、本地化文件或 CSV 文件中的一段文本，对应 `ParadoxExpression` 或 `ParadoxExpressionElement`，参见 `src/main/kotlin/icu/windea/pls/model/expressions/ParadoxExpression.kt:47`。
 - **规则表达式（config expression）**：CWT 规则字段中的结构化语法，例如 `scope_field`、`value_field`、`$define_reference`，对应 `CwtDataExpression` 及其类型 `CwtDataType`。
 - **复杂表达式（complex expression）**：一段被解析为多节点轻量语法树的表达式，对应 `ParadoxComplexExpression`，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxComplexExpression.kt:40`。
 - **节点（node）**：复杂表达式内部的组成单元，可以是标识符、字面量、标记、运算符、链接、动态数据或嵌套复杂表达式，对应 `ParadoxComplexExpressionNode`，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxComplexExpressionNode.kt:30`。
 
-### 2.2 与 CWTools 的关系
+### 与 CWTools 的关系
 
 - CWTools 用“简单规则”“值集合”“链接规则”等描述脚本取值；插件在此基础上增加了“复杂表达式”这一层运行期结构，用于把一段文本拆成可分别解析引用、高亮与报错的节点。
 - 插件内部的数据类型名称大量沿用 CWTools 的命名（如 `scope_field`、`value_field`、`variable_field`、`localisation`），但插件的 `Value`、`ValueSet`、`DynamicValue`、`DatabaseObject`、`NameFormat`、`Template` 等类型存在扩展或语义重解释，详见第 8 节。
 - CWT 规则文档自身将复杂表达式定义为“一类轻量的语法树”，参见 `docs/zh/ref-config-format.md:40`；链接规则文档明确其“驱动了这些复杂表达式的解析逻辑以及各种相关的语言功能”，参见 `docs/zh/ref-config-format.md:732` 与 `:738`。
 
-## 3. 全家族清单与触发条件
+## 全家族清单与触发条件
 
-### 3.1 总表
+### 总表
 
 | 家族 | 触发数据表达式 / 数据类型 | 优先级 | 主要语言上下文 | 通用解析入口 |
 | --- | --- | --- | --- | --- |
@@ -57,7 +57,7 @@
 - `CwtDataTypes.Command` 的 KDoc 明确写明“目前仅作占位，不支持匹配脚本文件中的表达式”，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypes.kt:547`；脚本侧 matcher 也直接返回 `NotMatch`，参见 `src/main/kotlin/icu/windea/pls/ep/match/expression/ParadoxScriptExpressionMatchers.Core.kt:209`。
 - `CwtDataTypes.Template` 的优先级在 3.0.5 被提升到 `72.0`，以高于裸定义引用（`70.0`），参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypes.kt:729`。
 
-### 3.2 作用域字段表达式
+### 作用域字段表达式
 
 - **触发条件**：CWT 数据类型属于 `CwtDataTypeSets.ScopeField`，即 `ScopeField`、`Scope`、`ScopeGroup`，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypeSets.kt:44`。
 - **结构**：由若干作用域链接节点组成，节点之间用点号分隔；每个节点可以是系统链接、静态链接、动态链接或带参数链接，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxScopeFieldExpression.kt:18`。
@@ -69,7 +69,7 @@
 - **参数列表**：值节点会检测顶层分隔符（逗号或管道，取决于链接规则的 `argument_separator`），并保留空白、分隔符与参数值；顶层分隔符检测会考虑括号深度、单引号与参数区间，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxScopeValueNode.kt:34` 与 `:43`。
 - **校验**：`validateAllNodes` 检查每个数据源节点是否为参数感知标识符，失败则报“malformed scope field expression”；脚本文件中的表达式若包含 `(`、`)`、`,` 且未加双引号，额外报“表达式未加引号”，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxScopeFieldExpression.kt:130` 与 `util/ParadoxComplexExpressionValidatorScope.kt:30`。
 
-### 3.3 值字段表达式
+### 值字段表达式
 
 - **触发条件**：CWT 数据类型属于 `CwtDataTypeSets.ValueField`，即 `IntValueField`、`ValueField`，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypeSets.kt:51`。
 - **结构**：零个或多个作用域链接节点，加上最后一个值字段节点，节点之间用点号分隔，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxValueFieldExpression.kt:22`。
@@ -82,7 +82,7 @@
 - **校验**：同作用域字段的数据源标识符检查与引号检查，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxValueFieldExpression.kt:164`。
 - **匹配**：脚本 matcher 对整数/浮点数直接按数值匹配（含范围检查），只有非数值字符串才进入复杂表达式解析；若解析结果包含错误则返回 `PartialMatch`，否则按综合属性返回精确/通配匹配，参见 `src/main/kotlin/icu/windea/pls/ep/match/expression/ParadoxScriptExpressionMatchers.Core.kt:148` 与 `ParadoxMatchResultFactory.kt:313`。
 
-### 3.4 变量字段表达式
+### 变量字段表达式
 
 - **触发条件**：CWT 数据类型属于 `CwtDataTypeSets.VariableField`，即 `IntVariableField`、`VariableField`；KDoc 将其描述为 `ValueField` 的特殊子集，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypeSets.kt:56` 与 `src/main/kotlin/icu/windea/pls/config/CwtDataTypes.kt:496`。
 - **结构**：零个或多个作用域链接节点，加上最后一个数据源节点；最后一个节点固定使用 `configGroup.linkModel.variable` 对应的链接配置，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxVariableFieldExpression.kt:27` 与 `:125`。
@@ -90,7 +90,7 @@
 - **当前宽松点**：末尾数据源节点即使没有匹配到任何链接配置，也会被构造；校验只检查其文本是否为参数感知标识符，因此普通标识符可以通过格式校验，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxVariableFieldExpression.kt:129` 与 `:143`。
 - **匹配**：与值字段类似，先处理数值字面量，再解析为复杂表达式，参见 `src/main/kotlin/icu/windea/pls/ep/match/expression/ParadoxScriptExpressionMatchers.Core.kt:173`。
 
-### 3.5 动态值表达式
+### 动态值表达式
 
 - **触发条件**：CWT 数据类型属于 `CwtDataTypeSets.DynamicValue`，即 `Value`（读）、`ValueSet`（写）、`DynamicValue`（读写不区分），参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypeSets.kt:39`。
 - **结构**：一个动态值节点，加上可选的 `@` 标记与之后的作用域字段表达式；语法为 `dynamic_value ("@" scope_field_expression)?`，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxDynamicValueExpression.kt:36`。
@@ -100,7 +100,7 @@
 - **校验**：动态值节点必须匹配参数感知标识符（允许 `.`）；失败则报“malformed dynamic value expression”，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxDynamicValueExpression.kt:131`。
 - **引用**：`ParadoxDynamicValueNode.getReference` 在文本非参数化时返回引用，解析目标为 `ParadoxDynamicValueLightElement`，并由 `ParadoxDynamicValueManager` 按动态值类型构造，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxDynamicValueNode.kt:36` 与 `src/main/kotlin/icu/windea/pls/lang/util/ParadoxDynamicValueManager.kt:24`。
 
-### 3.6 命令表达式
+### 命令表达式
 
 - **触发条件**：CWT 数据类型为 `CwtDataTypes.Command`（数据表达式 `$command`）；在本地化侧，元素必须是 `ParadoxLocalisationCommandText`，参见 `src/main/kotlin/icu/windea/pls/lang/psi/ParadoxPsiExtensions.kt:236`。
 - **结构**：零个或多个命令作用域节点，加上最后一个命令字段节点，节点之间用点号分隔；命令作用域节点可以是系统、静态、动态或带参数链接，命令字段节点同样可以是静态、动态或带参数链接，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxCommandExpression.kt:26`。
@@ -110,7 +110,7 @@
 - **本地化参数表示**：命令文本之外的 `|argument` 后缀与 `&tags` 不计入 `ParadoxCommandExpression`；这些由本地化 PSI、参数引用与富文本相关逻辑处理，参见 `docs/zh/ref-syntax.md:369` 与 `:373`。
 - **校验**：命令表达式的数据源标识符检查与引号检查，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxCommandExpression.kt:156`。
 
-### 3.7 脚本值引用表达式
+### 脚本值引用表达式
 
 - **触发条件**：CWT 数据类型为 `CwtDataTypes.ScriptValueReference`（数据表达式 `$script_value_reference`），优先级 `60.0`，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypes.kt:573`。
 - **结构**：`script_value ("|" argument_name "|" argument_value "|")*`；脚本值名、参数名与参数值分别对应 `ParadoxScriptValueNode`、`ParadoxScriptValueArgumentNameNode`、`ParadoxScriptValueArgumentValueNode`，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxScriptValueReferenceExpression.kt:39`。
@@ -120,7 +120,7 @@
 - **引用**：脚本值节点解析为脚本值定义引用；参数名节点解析为参数光元素；参数值节点当前不提供引用/高亮，注释说明改由语言注入实现高级功能，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxScriptValueNode.kt:46`、`ParadoxScriptValueArgumentNameNode.kt:29`、`ParadoxScriptValueArgumentValueNode.kt:13`。
 - **评估边界**：KDoc 称评估结果应是一个数字字面量，但当前没有 `ScriptValueReference` 评估器；`CwtDataTypeSets.ScriptValueReferenceEvaluatable` 也未被任何代码使用，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypeSets.kt:145`。
 
-### 3.8 定值引用表达式
+### 定值引用表达式
 
 - **触发条件**：CWT 数据类型为 `CwtDataTypes.DefineReference`（数据表达式 `$define_reference`），优先级 `60.0`，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypes.kt:589`。
 - **结构**：`Namespace|Name`，对应命名空间节点、`|` 标记、变量节点，共 3 个节点，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxDefineReferenceExpression.kt:25`。
@@ -129,7 +129,7 @@
 - **校验**：所有 `ParadoxIdentifierNode` 的文本必须是参数感知标识符；节点数必须为 3，否则报格式错误，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxDefineReferenceExpression.kt:100`。
 - **评估**：`ParadoxDefineReferenceExpressionEvaluator` 解析变量节点，读取属性值，并在 `resolve=true` 时调用 `resolved()`，参见 `src/main/kotlin/icu/windea/pls/lang/util/evaluators/ParadoxDefineReferenceExpressionEvaluator.kt:55`。
 
-### 3.9 数组定值引用表达式
+### 数组定值引用表达式
 
 - **触发条件**：CWT 数据类型为 `CwtDataTypes.ArrayDefineReference`（数据表达式 `$array_define_reference`），优先级 `60.0`，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypes.kt:605`。
 - **结构**：`Namespace|Name|index`，共 5 个节点；索引从 0 开始，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxArrayDefineReferenceExpression.kt:29`。
@@ -138,7 +138,7 @@
 - **校验**：检查变量引用是否指向数组定义，并检查索引是否为整数、是否越界，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxArrayDefineReferenceExpression.kt:135`。
 - **评估**：`ParadoxArrayDefineReferenceExpressionEvaluator` 检查数组定义、读取索引值并调用 `ParadoxDefineManager.getArrayValue`，参见 `src/main/kotlin/icu/windea/pls/lang/util/evaluators/ParadoxArrayDefineReferenceExpressionEvaluator.kt:56`。
 
-### 3.10 标签集表达式
+### 标签集表达式
 
 - **触发条件**：CWT 数据类型为 `CwtDataTypes.Tags`（数据表达式 `$tags[{name}]` 或 `$tags_condition[{name}]`），优先级 `60.0`，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypes.kt:623`。
 - **结构**：逗号分隔的动态值节点序列，允许空白、允许空段；条件变体允许 `not(tag)`，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxTagsExpression.kt:21`。
@@ -147,7 +147,7 @@
 - **空字符串**：通用解析器在非完整性模式下对空文本返回 `null`；匹配层的 `ForTags` 对空字符串直接返回 `FallbackMatch`，参见 `src/main/kotlin/icu/windea/pls/ep/match/expression/ParadoxScriptExpressionMatchers.Core.kt:254`。
 - **节点**：动态值节点、取反动态值节点、标记节点、空白节点；取反节点是复合节点而不是复杂表达式，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxNegatedDynamicValueNode.kt:11`。
 
-### 3.11 数据库对象表达式
+### 数据库对象表达式
 
 - **触发条件**：CWT 数据类型为 `CwtDataTypes.DatabaseObject`（数据表达式 `$database_object`），优先级 `60.0`，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypes.kt:639`。
 - **语言上下文**：脚本表达式的值可以匹配；本地化文件中的 `ParadoxLocalisationConceptName` 在严格模式下要求包含 `:` 才作为数据库对象表达式，参见 `src/main/kotlin/icu/windea/pls/lang/psi/ParadoxPsiExtensions.kt:236` 与 `:244`。
@@ -157,7 +157,7 @@
 - **本地化解析**：数据库对象类型配置指定 `localisation` 时，只在基础值位置解析本地化，并按上下文语言/首选语言搜索，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxDatabaseObjectNode.kt:162`。
 - **校验**：节点数必须为 3 或 5；本地化类型允许 `.`、`-`、`'`，定义类型按普通参数感知标识符检查，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxDatabaseObjectExpression.kt:112`。
 
-### 3.12 命名格式表达式
+### 命名格式表达式
 
 - **触发条件**：CWT 数据类型为 `CwtDataTypes.NameFormat`（`name_format[{type}]` 或 `$name_format[{type}]`），优先级 `60.0`，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypes.kt:655`。
 - **结构**：顶层只识别花括号闭包 `{...}`；闭包内容按优先级识别命令 `[...]`、定义占位 `<name>`、本地化标识符与普通文本，空白保留为空白节点，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxNameFormatExpression.kt:21` 与 `:49`。
@@ -168,7 +168,7 @@
 - **不完整输入**：缺失 `]`、`>`、`}` 时，在包装节点内部追加空错误标记；必要时在当前层末尾追加尾随错误节点，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxNameFormatExpression.kt:60`。
 - **文档与代码的不一致**：`CwtDataTypes.NameFormat` 与 `docs/zh/ref-config-format.md` 写的是“对应的定义类型为 `{name}_name_format`”，而代码实际使用 `${formatName}_name_parts_list`，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypes.kt:648`、`docs/zh/ref-config-format.md:2174` 与 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxNameFormatExpression.kt:90`。
 
-### 3.13 模板表达式
+### 模板表达式
 
 - **触发条件**：CWT 数据类型为 `CwtDataTypes.Template`；模板字符串来自 `CwtDataExpression.expressionString`，或修正配置的 `CwtModifierConfig.template`，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxTemplateExpression.kt:53`。
 - **结构**：与模板按组匹配，顺序交替产生常量片段与引用片段；常量片段对应 `ParadoxTemplateSnippetConstantNode`，引用片段对应 `ParadoxTemplateSnippetNode`，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxTemplateExpression.kt:25`。
@@ -177,22 +177,22 @@
 - **匹配**：脚本 matcher 先做快速模板匹配；快速匹配返回 `FallbackMatch` 时再做完整的惰性模板匹配，参见 `src/main/kotlin/icu/windea/pls/lang/match/util/ParadoxMatchResultFactory.kt:261`。
 - **与片段数据类型的关系**：`DefinitionSnippet`、`LocalisationSnippet` 是独立的数据类型，不属于复杂表达式家族；它们可以出现在模板/引用片段语义中，但本身不构造 `ParadoxComplexExpression`，参见 `documents/notes/adr/snippet-match.md:11` 与 `:15`。
 
-### 3.14 不在复杂表达式范围内的相关构造
+### 不在复杂表达式范围内的相关构造
 
 - 本地化参数 `$key$`、`$key|arg$`、`$@var$` 是 `ParadoxLocalisationParameter`，由本地化 PSI 与引用提供者处理，不是复杂表达式，参见 `docs/zh/ref-syntax.md:369`。
 - 本地化颜色标记、图标、概念命令、文本格式、文本图标分别由本地化富文本 PSI/引用/检查处理；`ParadoxComplexExpression.resolve` 只识别命令文本与概念名称，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxComplexExpression.kt:84` 与 `docs/zh/ref-syntax.md:363`。
 - CSV 文件使用 `ParadoxCsvExpressionMatcher`/`ParadoxCsvExpressionSupport`，不进入 `ParadoxComplexExpression` 的脚本/本地化分支，参见 `src/main/kotlin/icu/windea/pls/ep/match/expression/ParadoxCsvExpressionMatcher.kt` 与 `src/main/kotlin/icu/windea/pls/ep/resolve/expression/ParadoxCsvExpressionSupport.kt`。
 
-## 4. 节点树与 DSL 模型
+## 节点树与 DSL 模型
 
-### 4.1 根接口与基本契约
+### 根接口与基本契约
 
 - `ParadoxComplexExpressionNode` 暴露 `text`、`rangeInExpression`、`configGroup`、`nodes`、`parent`，以及 `getRelatedConfigs()`、`getAttributesKey()`、`getAttributesKeyConfig()`、`getReference()`、`getUnresolvedError()` 与访问者方法，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxComplexExpressionNode.kt:30`。
 - `ParadoxComplexExpression` 继承节点接口，额外暴露 `getErrors()`、`getAllErrors()`、`getAllReferences()`，并提供静态 `resolve`/`resolveByConfig` 入口，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxComplexExpression.kt:40`。
 - `ParadoxComplexExpressionBase` 负责在 `finishResolution()` 时递归绑定父节点；`getAllErrors()` 先取自身错误，再递归收集每个节点的未解析错误；`getAllReferences()` 递归收集每个节点的引用，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxComplexExpressionBase.kt:10`。
 - `ParadoxComplexExpressionNodeBase` 提供默认空子节点列表、可变父节点与基于文本的相等性/哈希；各表达式实现通常再按自身接口重写相等性，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxComplexExpressionNodeBase.kt:3`。
 
-### 4.2 节点树（按抽象层次）
+### 节点树（按抽象层次）
 
 ```text
 ParadoxComplexExpressionNode
@@ -298,13 +298,13 @@ ParadoxComplexExpressionNode
 - 叶子节点通常没有子节点；复合节点（动态链接、带参数链接、取反动态值、命名格式闭包、命名部件、命令节点、数据库对象值节点）会持有子节点。
 - `ParadoxErrorNode` 是错误节点的统一标记；错误节点默认会生成未解析错误，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxErrorScopeNode.kt:14` 与 `ParadoxErrorValueFieldNode.kt:14`。
 
-### 4.3 范围、父节点与坐标约定
+### 范围、父节点与坐标约定
 
 - 正常解析时，节点 `rangeInExpression` 以表达式文本起点为基准（通常为 0），节点错误与引用在消费侧通过 `ParadoxExpressionService.getExpressionOffset(element)` 与元素起始偏移换算，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxSystemScopeNode.kt:33` 与 `util/ParadoxComplexExpressionError.kt:27`。
 - `ParadoxComplexExpression.resolveByConfig(text, range, ...)` 允许调用方传入 `range`；解析器把 `range.startOffset` 加到节点范围上，因此同一节点在不同调用中可能处于“表达式内相对坐标”或“元素内绝对坐标”两种基准；补全调用即传入 `TextRange.from(context.keywordOffset, context.keyword.length)`，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxScopeFieldExpression.kt:81` 与 `src/main/kotlin/icu/windea/pls/lang/codeInsight/completion/ParadoxComplexExpressionCompletionManager.kt:49`。
 - 父节点不是构造时传入，而是在 `finishResolution()` 中递归绑定；`ParadoxComplexExpressionAttributesEvaluator` 的宽松动态数据判定依赖 `parent` 链，因此直接构造节点而不调用 `finishResolution()` 会改变该判定，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxComplexExpressionBase.kt:11` 与 `attributes/ParadoxComplexExpressionAttributesEvaluator.kt:52`。
 
-### 4.4 DSL 模型
+### DSL 模型
 
 - `ParadoxComplexExpressionDsl` 是测试用 DSL 的密封接口，包含 `ParadoxComplexExpressionDslStub` 与 `ParadoxComplexExpressionDslNode`，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/dsl/ParadoxComplexExpressionDsl.kt:9`。
 - `ParadoxComplexExpressionDslNode` 保存节点类型、文本、起止偏移与子节点列表；`buildComplexExpression` 构造根节点，`node` 构造子节点，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/dsl/ParadoxComplexExpressionDsl.kt:22` 与 `:36`。
@@ -315,9 +315,9 @@ ParadoxComplexExpressionNode
 - 12 个家族均有独立测试类（例如 `ParadoxScopeFieldExpressionTest`、`ParadoxValueFieldExpressionTest`、`ParadoxNameFormatExpressionTest`），测试数据配置位于 `src/test/testData/features/complexExpression/.config/`，脚本/本地化测试数据位于同目录的 `common/` 与 `localisation/`。
 - DSL 只用于验证“解析结果是否与预期节点树一致”，不是生产解析器；生产解析仍然由各家族的 `resolve` 函数完成。
 
-## 5. 解析、引用解析、高亮、检查的职责边界
+## 解析、引用解析、高亮、检查的职责边界
 
-### 5.1 责任分工总表
+### 责任分工总表
 
 | 职责 | 主要入口 | 依赖 | 明确不负责 |
 | --- | --- | --- | --- |
@@ -332,7 +332,7 @@ ParadoxComplexExpressionNode
 | 相关规则/参数推断 | `CwtRelatedConfigProviders`、`ParadoxComplexExpressionNodeParameterInferredConfigProvider` | 节点 `getRelatedConfigs()`、节点类型 | 引用解析、匹配 |
 | 编辑器交互 | `ParadoxMarkerManager`、`ParadoxSemanticTypedHandler`、`ParadoxHeavyBraceHighlighter`、单词选择处理器 | 节点树、标记节点 | 结构解析、代码检查 |
 
-### 5.2 结构解析
+### 结构解析
 
 - 通用入口 `ParadoxComplexExpression.resolve` 对脚本表达式取首个匹配规则，再委托 `resolveByConfig`；对本地化表达式只处理命令文本与概念名称，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxComplexExpression.kt:77`。
 - `resolveByConfig` 的分派顺序是：作用域字段 → 值字段 → 变量字段 → 命令 → 动态值 → 定值引用 → 数组定值引用 → 标签集 → 数据库对象 → 命名格式 → 模板，参见同文件 `:102`。
@@ -343,7 +343,7 @@ ParadoxComplexExpressionNode
 - `ParadoxComplexExpression.resolveByConfig` 没有 `ScriptValueReference` 分支；`ScriptValueReference` 的顶层 EP/检查注册与实际通用入口不一致，详见 3.7 与 6.2。
 - `ParadoxComplexExpression.resolveByConfig` 对 `Command` 没有语言限制；脚本侧 matcher 明确返回 `NotMatch`，因此“解析层可构造”与“匹配层可使用”并不完全一致，详见 3.6 与 6.2。
 
-### 5.3 引用解析
+### 引用解析
 
 - 引用由节点自身构造：系统/静态作用域与值字段使用 `CwtConfigBasedPsiReference`；动态值使用 `PsiReferenceBase`；定值节点使用 `PsiPolyVariantReferenceBase`；数据库对象使用多态引用；模板片段与脚本值引用也各自实现引用，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxSystemScopeNode.kt:33`、`ParadoxDynamicValueNode.kt:36`、`ParadoxDefineNamespaceNode.kt:49`、`ParadoxDatabaseObjectNode.kt:62`、`ParadoxTemplateSnippetNode.kt:58`、`ParadoxScriptValueNode.kt:46`。
 - 所有引用实现都实现 `ParadoxIdentifierNode.Reference`，该接口继承 `ParadoxConstrainedPsiReference`，默认 `canResolveFor` 返回 `false`；具体节点按约束类型重写，例如动态值支持 `DynamicValue`/`DynamicValueReference`，数据库对象支持 `Definition`/`Localisation`，模板片段支持 `Definition`/`Localisation`/`ComplexEnumValue`/`DynamicValue`，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxIdentifierNode.kt:13`。
@@ -352,7 +352,7 @@ ParadoxComplexExpressionNode
 - 引用结果通常被 `ResolveCache` 缓存；数据库对象、模板片段、脚本值节点等都有各自的 `Resolver`/`MultiResolver`，例如 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxDatabaseObjectNode.kt:139`。
 - 参数名节点解析为参数光元素，参数值节点当前不提供引用；KDoc 说明高级功能由语言注入实现，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxScriptValueArgumentNameNode.kt:39` 与 `ParadoxScriptValueArgumentValueNode.kt:13`。
 
-### 5.4 高亮与注解
+### 高亮与注解
 
 - 复杂表达式高亮由 `ParadoxExpressionSupportFactory.annotateComplexExpression` 递归完成；节点优先使用 `getAttributesKey`，当属性键是 `PROPERTY_KEY` 或 `STRING` 时优先使用 `getAttributesKeyConfig` 进行脚本表达式注解，否则使用属性键注解，然后递归子节点，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/util/ParadoxExpressionSupportFactory.kt:79`。
 - `ParadoxTokenNode` 在非单元测试模式下会把 `HighlighterColors.TEXT` 与节点属性键合并，避免只覆盖前景色导致文本属性不完整，参见同文件 `:108`。
@@ -362,7 +362,7 @@ ParadoxComplexExpressionNode
 - `ParadoxSemanticTypedHandler` 根据复杂表达式类型自动补全闭标记；它先解析当前表达式，再用 `ParadoxMarkerManager.isLeftMaker` 判断当前字符是否可能是开标记，参见 `src/main/kotlin/icu/windea/pls/lang/editor/ParadoxSemanticTypedHandler.kt:41`。
 - 复杂表达式的单词选择处理器使用 `ParadoxComplexExpressionWordSelectionRecursiveVisitor` 按节点树扩展选择范围，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/util/ParadoxComplexExpressionVisitors.kt:34`。
 
-### 5.5 代码检查
+### 代码检查
 
 - 脚本侧专用基类 `IncorrectComplexExpressionInspectionBase` 在文件可用的前提下，取首个匹配规则，通过 `resolveByConfig` 解析，然后调用 `getAllErrors(element)` 注册全部错误；对 `EXPRESSION_NOT_QUOTED` 错误提供 `QuoteLiteralFix`，参见 `src/main/kotlin/icu/windea/pls/lang/inspections/script/complexExpression/IncorrectComplexExpressionInspectionBase.kt:47`。
 - 脚本侧每个家族都有一个薄检查类，仅按数据类型过滤是否可用，例如 `IncorrectScopeFieldExpressionInspection` 只对 `ScopeField` 集启用，`IncorrectDynamicValueExpressionInspection` 只对 `DynamicValue` 集启用，参见 `src/main/kotlin/icu/windea/pls/lang/inspections/script/complexExpression/IncorrectScopeFieldExpressionInspection.kt:10` 与 `IncorrectDynamicValueExpressionInspection.kt:10`。这些类的 KDoc 明确“不适用于嵌套的此类复杂表达式”。
@@ -372,7 +372,7 @@ ParadoxComplexExpressionNode
 - 错误对象 `ParadoxComplexExpressionError` 用数字区间区分未解析错误（`1..100`）与格式错误（`101..200`）；`register` 按区间选择高亮类型，并把表达式内范围平移到元素上，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/util/ParadoxComplexExpressionError.kt:10` 与 `:19`。
 - 错误码表中还包含数组定值相关的 `190/191`、取反标签的 `192` 与未加引号的 `201`，参见 `src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/util/ParadoxComplexExpressionErrors.kt:6`。
 
-### 5.6 语义匹配
+### 语义匹配
 
 - 脚本 matcher 按数据类型分派：动态值、作用域字段、值字段、变量字段、命令、脚本值引用、定值引用、数组定值引用、标签集、数据库对象、命名格式、模板各有 `ForXxx` 实现，参见 `src/main/kotlin/icu/windea/pls/ep/match/expression/ParadoxScriptExpressionMatchers.Core.kt:121` 起。
 - 值字段/变量字段先处理数值并做范围检查，只有非数值文本才进入复杂表达式解析；作用域字段、定值、数组定值、标签集、数据库对象、命名格式、模板都直接调用 `ParadoxMatchResultFactory` 的对应方法。
@@ -382,7 +382,7 @@ ParadoxComplexExpressionNode
 - `DynamicValue` matcher 返回 `FallbackMatch`；`Command` matcher 返回 `NotMatch`；`Tags` 空字符串返回 `FallbackMatch`；`Template` 先快速匹配，必要时再做惰性模板匹配，参见 `src/main/kotlin/icu/windea/pls/ep/match/expression/ParadoxScriptExpressionMatchers.Core.kt:121`、`:209`、`:254` 与 `ParadoxMatchResultFactory.kt:261`。
 - `CwtDataTypeSets.DynamicValueInvolved` 还用于声明类规则的属性（`involveDynamicValue`）与索引优化，见 `src/main/kotlin/icu/windea/pls/config/match/CwtConfigExpressionMatchService.kt:12` 与 `src/main/kotlin/icu/windea/pls/config/attributes/CwtDeclarationLikeConfigAttributes.kt:7`。
 
-### 5.7 作用域上下文评估
+### 作用域上下文评估
 
 - `ParadoxScopeService.evaluateScopeContextForExpression` 遍历作用域字段表达式的作用域节点，逐步更新作用域上下文，并记录链接节点与对应上下文的列表；遇到错误作用域节点时停止，参见 `src/main/kotlin/icu/windea/pls/lang/scope/ParadoxScopeService.kt:385`。
 - `evaluateScopeContextForNode` 按节点类型分派：参数化/系统/静态/动态作用域节点分别处理；命令作用域节点处理本地化提升；命令字段节点不改变作用域；错误节点返回未知上下文，参见同文件 `:400`。
@@ -390,7 +390,7 @@ ParadoxComplexExpressionNode
 - 动态值的作用域上下文由 `ParadoxDynamicValueLightElement` 和 `ParadoxScopeManager.getScopeContext` 评估；如果存在外部 EP 提供的精确上下文则优先使用，否则合并推断上下文，参见 `src/main/kotlin/icu/windea/pls/lang/scope/ParadoxScopeService.kt:354`。
 - 其他 EP 也会用作用域字段表达式推断上下文，例如 `ParadoxTriggerWithParametersAwareOverriddenScopeContextProvider` 处理 `complex_trigger_modifier`/`export_trigger_value_to_variable` 的 `trigger_scope`，参见 `src/main/kotlin/icu/windea/pls/ep/scope/ParadoxOverriddenScopeContextProviders.kt:92`。
 
-### 5.8 代码补全
+### 代码补全
 
 - `ParadoxComplexExpressionCompletionManager` 为每个家族提供入口方法；入口方法统一用 `markIncomplete` 设置完整性线程状态，并传入关键字范围解析表达式，参见 `src/main/kotlin/icu/windea/pls/lang/codeInsight/completion/ParadoxComplexExpressionCompletionManager.kt:46`。
 - 补全按节点树游标推进：遍历表达式节点，如果光标位于节点之前则中止，位于节点之后则根据节点类型切换作用域上下文，位于节点范围内则按节点类型分派具体补全，参见同文件 `:157` 与 `:179`。
@@ -398,14 +398,14 @@ ParadoxComplexExpressionNode
 - 动态值补全处理嵌套作用域字段；脚本值引用补全处理脚本值节点与参数节点；定值/数组定值补全处理命名空间、变量与索引；标签集补全处理取反；数据库对象补全处理类型、值、强制基础值与交换值；命名格式补全处理定义、本地化、命令与文本；模板补全处理片段与常量，参见同文件 `:399`、`:425`、`:469`、`:507`、`:540`、`:566`、`:610`。
 - 补全层依赖节点结构而非重新实现语法扫描，因此节点形状或范围变化会直接影响补全；这是未来重构必须保持或显式迁移的契约。
 
-### 5.9 表达式评估
+### 表达式评估
 
 - `ParadoxComplexExpressionEvaluator` 先从规则取数据表达式类型，要求属于 `CwtDataTypeSets.Evaluatable`，再通过 `findExpression` 找到最终表达式；对链式表达式取最后一个链接节点的最后一个值节点的唯一子节点，对定值/数组定值直接返回自身，参见 `src/main/kotlin/icu/windea/pls/lang/util/evaluators/ParadoxComplexExpressionEvaluator.kt:29`。
 - `findExpression` 只把 `ParadoxDefineReferenceExpression` 与 `ParadoxArrayDefineReferenceExpression` 视为可评估结果；`evaluateExpression` 也只分派这两个评估器，参见同文件 `:42` 与 `:57`。
 - `ParadoxDefineReferenceExpressionEvaluator` 解析变量节点，读取 `propertyValue`，并按需调用 `resolved()`；`ParadoxArrayDefineReferenceExpressionEvaluator` 检查数组定义、索引并读取数组值，参见 `src/main/kotlin/icu/windea/pls/lang/util/evaluators/ParadoxDefineReferenceExpressionEvaluator.kt:55` 与 `ParadoxArrayDefineReferenceExpressionEvaluator.kt:56`。
 - `CwtDataTypeSets.Evaluatable` 包含 `ScriptValueReference`、`Command` 与 `ValueField`，但当前没有脚本值引用评估器；`ScriptValueReferenceEvaluatable` 未被使用，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypeSets.kt:144` 与 `:162`。
 
-### 5.10 其他消费者
+### 其他消费者
 
 - `CwtInComplexExpressionRelatedConfigProvider` 根据光标偏移找到复杂表达式节点，并把节点 `getRelatedConfigs()` 累加到相关规则中，供快速文档等使用，参见 `src/main/kotlin/icu/windea/pls/ep/resolve/config/CwtRelatedConfigProviders.kt:153`。
 - `ParadoxComplexExpressionNodeParameterInferredConfigProvider` 根据参数节点在复杂表达式中的位置推断上下文规则：数据源节点取链接配置，动态值节点取动态值配置，脚本值节点取脚本值配置，作用域节点取 `scope_field`，值字段节点取 `value_field`，参数值节点取传入参数的推断上下文，参见 `src/main/kotlin/icu/windea/pls/ep/resolve/parameter/ParadoxParameterInferredConfigProviders.kt:173`。
@@ -413,9 +413,9 @@ ParadoxComplexExpressionNode
 - `ParadoxScopeCallStatementManipulationService` 用 `ParadoxLinkedExpression` 判断普通形式、安全形式、嵌套形式与链式形式，并进行相应的语句操作，参见 `src/main/kotlin/icu/windea/pls/lang/manipulation/ParadoxScopeCallStatementManipulationService.kt:86` 与 `:159`。
 - `ParadoxMarkerManager`、`ParadoxSemanticTypedHandler`、`ParadoxHeavyBraceHighlighter` 与单词选择处理器共同提供编辑器交互；它们只消费节点类型与标记节点，不重新解析表达式，参见 5.4。
 
-## 6. 现行设计约束与已知痛点
+## 现行设计约束与已知痛点
 
-### 6.1 结构性约束
+### 结构性约束
 
 - **分派硬编码**：复杂表达式家族由私有 `ParadoxComplexExpressionResolver` 的 `when` 决定；没有 EP、注册表或工厂扩展点，新增家族必须同时改动解析器、数据表达式、matcher、support、completion、inspection、测试与文档。
 - **解析逻辑重复**：作用域字段、值字段、变量字段、命令各自实现一套字符扫描；点号切分、括号深度、参数区间、`|` 屏障、`value:` 屏障检查位置在多处重复，参见 5.2。
@@ -424,7 +424,7 @@ ParadoxComplexExpressionNode
 - **坐标基准混用**：正常解析以表达式文本为基准，补全调用传入 `range` 后以 `range.startOffset` 为基准；消费侧统一通过表达式偏移与元素偏移换算；这要求每个节点、错误与引用实现都遵守同一约定，参见 4.3。
 - **父节点延迟绑定**：节点父链在 `finishResolution()` 时才建立；综合属性评估器依赖父链判断“最后一个链接的唯一动态值”；直接构造节点而不完成解析会得到不同属性，参见 4.3 与 5.6。
 
-### 6.2 语义与实现边界
+### 语义与实现边界
 
 - **`ScriptValueReference` 不在通用分派中**：`resolveByConfig` 没有该类型分支；它主要作为值字段的数据源由值节点构造，或由 matcher 直接调用。EP 注册了 `ForScriptValueReference`，但其 `annotate`/`getReferences` 走通用入口，顶层配置类型不会得到复杂表达式；`IncorrectScriptValueReferenceExpressionInspection` 同样走通用入口，参见 3.7、5.2 与 `src/main/kotlin/icu/windea/pls/lang/inspections/script/complexExpression/IncorrectScriptValueReferenceExpressionInspection.kt:10`。
 - **`Command` 仅占位**：数据表达式 `$command` 的 KDoc 明确“目前仅作占位，不支持匹配脚本文件中的表达式”；脚本 matcher 返回 `NotMatch`；通用解析器却不限制语言，形成“解析层可构造、匹配层不可用”的不对称，参见 3.6 与 `src/main/kotlin/icu/windea/pls/config/CwtDataTypes.kt:547`。
@@ -443,7 +443,7 @@ ParadoxComplexExpressionNode
 - **`ScriptValueReferenceEvaluatable` 未使用**：该集合定义后没有消费者；与 `Evaluatable` 的关系不清晰，设计文档应确认它是遗留物还是未来评估器的预留契约，参见 `src/main/kotlin/icu/windea/pls/config/CwtDataTypeSets.kt:145`。
 - **空字符串语义分散**：`Tags` 在解析器中对空文本返回 `null`，在 matcher 中对空文本返回 `FallbackMatch`；`DynamicValue`、`ValueField` 等对空文本也有各自的完整性模式处理；空值语义不是一个统一入口，参见 3.10 与 5.6。
 
-### 6.3 文档与外部认知差异
+### 文档与外部认知差异
 
 - `CwtDataTypes.NameFormat` 的定义类型描述与代码不一致，见 3.12。
 - `CwtDataTypes.Command` 的 KDoc 已经承认“仅占位”，但 EP、检查和补全仍然注册了命令支持，容易让读者误以为脚本命令匹配已可用，参见 3.6。
@@ -451,9 +451,9 @@ ParadoxComplexExpressionNode
 - CWTools 官方 Wiki 将 `value[key]`/`value_set[key]` 描述为“值集合”（由使用处收集候选值），而插件将 `Value`/`ValueSet` 用于动态值读/写；同名但语义不同，见第 8 节。
 - Vic3/CK3 官方 Wiki 的“data functions/data types”包含嵌套函数调用与参数，而插件命令表达式只支持点号链式命令字段；这是能力差异，不是简单命名差异，见第 8 节。
 
-## 7. 未来重构蓝图边界
+## 未来重构蓝图边界
 
-### 7.1 与 `proposals/complex-expression-refactors.md` 的界线
+### 与 `proposals/complex-expression-refactors.md` 的界线
 
 - `documents/notes/proposals/complex-expression-refactors.md` 的版本是 `v3.1.x+`，状态是“待规划”；其候选任务包括重构复杂表达式 API、把相关代码迁移到 `icu.windea.pls.expression`、优化动态链接节点中的字面量处理、支持本地化命令的高级复杂表达式与单引号字面量，参见该文件 `:3`、`:18`、`:19`、`:20`。
 - 当前 `src/main/kotlin/icu/windea/pls/expression/` 只包含 `text/ParadoxLiteralNodeQuotePattern.kt`，提案中的迁移目标尚未落地，不能把 `icu.windea.pls.expression` 写成复杂表达式现有主目录。
@@ -463,7 +463,7 @@ ParadoxComplexExpressionNode
 - 本地化命令高级语义提案对应 Issue #137、#451，计划建立 `ParadoxLocalisationFunctionCallExpression` 等新节点，参见 `documents/notes/proposals/localisation-command-advanced-semantic-support.md:56`；该模型目前不存在。
 - `localisation-syntax-advanced-rich-text.md` 与 `script-syntax-advanced-interpolations.md` 属于语法支持层提案，不是复杂表达式重构提案；当前复杂表达式不处理颜色、图标、文本格式、文本图标、内联条件化块与 Hoi4 通配参数，参见 `documents/notes/proposals/localisation-syntax-advanced-rich-text.md:15` 与 `documents/notes/proposals/script-syntax-advanced-interpolations.md:10`。
 
-### 7.2 设计文档必须保留的现行契约
+### 设计文档必须保留的现行契约
 
 - 12 个家族的触发数据类型与语言上下文，见 3.1。
 - `ParadoxComplexExpression.resolveByConfig` 的分派顺序与 `ScriptValueReference` 不在通用分派中的事实，见 5.2 与 3.7。
@@ -475,7 +475,7 @@ ParadoxComplexExpressionNode
 - 评估器只覆盖定值引用与数组定值引用的事实，见 5.9。
 - `ScriptValueReference` 缺少通用入口与评估器、`Command` 仅占位、`NameFormat` 文档与代码不一致等已知差异，见 6.2。
 
-### 7.3 建议设计文档明确回答的问题
+### 建议设计文档明确回答的问题
 
 - 新家族如何注册：继续使用 `when`，还是引入显式工厂/EP；如果引入，现行 12 个家族如何迁移。
 - 坐标基准是否统一为“表达式内相对坐标”，还是保留“调用方可传入基准范围”的能力；如果保留，如何在接口文档中固定约定。
@@ -487,9 +487,9 @@ ParadoxComplexExpressionNode
 - 模板表达式与片段数据类型的边界：模板片段是否继续使用 `CwtValueConfig.mock`，片段匹配是否继续独立于复杂表达式。
 - 错误收集与嵌套表达式的唯一归属；是否需要错误去重或分层报告。
 
-## 8. 官方 Wiki 与外部工具对照差异
+## 官方 Wiki 与外部工具对照差异
 
-### 8.1 对照表
+### 对照表
 
 | 主题 | 插件现行命名/模型 | 官方 Wiki | CWTools 官方 Wiki | 差异说明 |
 | --- | --- | --- | --- | --- |
@@ -512,7 +512,7 @@ ParadoxComplexExpressionNode
 | 本地化引用 | `Localisation`、`SyncedLocalisation`、`InlineLocalisation` | 官方 Wiki 用 `$key$`、本地化键、`localisation` 目录描述 | CWTools 有 `localisation`、`localisation_synced`、`localisation_inline` | 插件与 CWTools 更接近；官方 Wiki 不区分这三种数据表达式。 |
 | 参数/本地化参数 | `Parameter`、`ParameterValue`、`LocalisationParameter` | 官方 Wiki 用 `$PARAM$`、`$name\|arg$`、`$@var$` 描述 | CWTools 简单规则未列这些插件扩展类型 | 插件把参数名/参数值/本地化参数名拆成不同数据类型；官方只按语法位置描述。 |
 
-### 8.2 对照结论
+### 对照结论
 
 - **术语层面**：插件的 `ScopeField`、`ValueField`、`VariableField`、`Localisation` 等名称主要对齐 CWTools；官方 Wiki 更偏向游戏领域词（scope、event target、data function、data type），“复杂表达式”本身没有官方对应词。
 - **语义层面**：`Value`/`ValueSet` 与 CWTools 值集合存在同名异义；`DynamicValue`、`DatabaseObject`、`NameFormat`、`Template`、`Tags`、`DefineReference`、`ArrayDefineReference` 是插件扩展或重解释；`Command` 与官方 data function/data type 能力差距最大。
@@ -520,9 +520,9 @@ ParadoxComplexExpressionNode
 - **配置层面**：CWTools 的 `links.cwt` 用 `from_data`/`data_source`/`prefix`/`input_scopes`/`output_scope` 描述动态链接；插件复用这些字段并增加 `from_argument`、`argument_separator`；官方 Wiki 不使用 CWT 配置术语，因此对照时应以“语义角色”而不是字段名比较。
 - **文档层面**：命名格式定义类型与 `ScriptValueReference` 评估承诺是两个已确认的文档-代码差异；设计文档应把“插件实际行为”与“官方/CWTools 术语”分别列出，不应为了对齐官方 Wiki 而直接重命名现行代码。
 
-## 9. 证据索引
+## 证据索引
 
-### 9.1 代码入口
+### 代码入口
 
 - 通用接口与分派：`src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxComplexExpression.kt:40`、`:76`、`:102`。
 - 基类与父节点绑定：`src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxComplexExpressionBase.kt:10`。
@@ -536,14 +536,14 @@ ParadoxComplexExpressionNode
 - 消费入口：`src/main/kotlin/icu/windea/pls/ep/resolve/expression/ParadoxScriptExpressionSupports.ComplexExpression.kt:33`、`ParadoxLocalisationExpressionSupports.ComplexExpression.kt:23`、`src/main/kotlin/icu/windea/pls/lang/match/util/ParadoxMatchResultFactory.kt:284`、`src/main/kotlin/icu/windea/pls/lang/resolve/util/ParadoxExpressionSupportFactory.kt:79`、`src/main/kotlin/icu/windea/pls/lang/codeInsight/completion/ParadoxComplexExpressionCompletionManager.kt:43`、`src/main/kotlin/icu/windea/pls/lang/scope/ParadoxScopeService.kt:385`、`src/main/kotlin/icu/windea/pls/ep/inspections/ParadoxIncorrectExpressionCheckers.Basic.kt:110`。
 - 编辑器交互：`src/main/kotlin/icu/windea/pls/lang/util/ParadoxMarkerManager.kt:13`、`src/main/kotlin/icu/windea/pls/lang/editor/ParadoxSemanticTypedHandler.kt:41`、`src/main/kotlin/icu/windea/pls/lang/codeInsight/highlighting/ParadoxHeavyBraceHighlighter.kt:44`。
 
-### 9.2 测试
+### 测试
 
 - 测试基类：`src/test/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxComplexExpressionTest.kt:13`。
 - 家族测试：同目录下 12 个 `ParadoxXxxExpressionTest.kt`。
 - 测试配置：`src/test/testData/features/complexExpression/.config/core/`。
 - 测试数据：`src/test/testData/features/complexExpression/common/scripted_triggers/complex_vic3.test.txt` 与 `src/test/testData/features/complexExpression/localisation/complex_localisation_links.yml`。
 
-### 9.3 维护者文档与参考文档
+### 维护者文档与参考文档
 
 - `documents/notes/proposals/complex-expression-refactors.md:3`、`:18`、`:19`、`:20`。
 - `documents/notes/proposals/localisation-command-advanced-semantic-support.md:11`、`:26`、`:56`。
@@ -563,7 +563,7 @@ ParadoxComplexExpressionNode
 - `docs/zh/ref-syntax.md:363`、`:369`、`:373`。
 - `docs/zh/ref-config-format.md:40`、`:732`、`:738`、`:1838`、`:1842`、`:2174`、`:2224`、`:2240`、`:2266`。
 
-### 9.4 GitHub Issues
+### GitHub Issues
 
 - [#451](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/451)：Vic3 `|q` 引号转义导致本地化命令解析器崩溃；已修复，词法防御属于 v3.0.6。
 - [#330](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/330)：作用域字段/值字段兼容嵌套动态值；已修复，是动态值嵌套行为的直接来源。
@@ -576,7 +576,7 @@ ParadoxComplexExpressionNode
 - [#351](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/351)：SGUI 字符串中的水平括号匹配；与 `ParadoxHeavyBraceHighlighter` 的字符串回退路径相关。
 - [#458](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/458)：舰船区段本地化链接丢失；属于本地化链接/定义派生属性问题，不是复杂表达式解析问题，但影响本地化命令上下文。
 
-### 9.5 官方 Wiki 与 CWTools
+### 官方 Wiki 与 CWTools
 
 - Stellaris Wiki：[Scopes](https://stellaris.paradoxwikis.com/Scopes)、[Localisation modding](https://stellaris.paradoxwikis.com/Localisation_modding)、[Variables](https://stellaris.paradoxwikis.com/Variables)。
 - Victoria 3 Wiki：[Scope](https://vic3.paradoxwikis.com/Scope)、[Localization](https://vic3.paradoxwikis.com/Localization)。
@@ -585,7 +585,7 @@ ParadoxComplexExpressionNode
 - CWTools 官网：[CW Tools](https://cwtools.github.io/)。
 - 说明：官方 Wiki 正文通过 `r.jina.ai` 只读代理获取；CWTools Wiki 直接抓取；Tiger 独立文档未获取，因此第 8 节以 CWTools 为外部工具代表。
 
-## 10. 待确认问题与后续验证
+## 待确认问题与后续验证
 
 - `ScriptValueReference` 的最终契约：顶层配置是否需要支持，EP/检查注册是否应继续保留，是否需要评估器。
 - `Command` 的定位：是保持“本地化/命名格式内部的简单链式命令”，还是成为 Jomini 数据函数模型的一部分。

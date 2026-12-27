@@ -7,8 +7,6 @@
 > - 调研性质：只读调研，不修改代码、术语表本体或其他维护者文档，不执行 `git add` 或 `git commit`。
 > - 结论边界：本报告只客观记录术语使用现状、跨源差异与潜在歧义，不自行裁决是否改名，也不提出最终译名结论；是否统一由维护者后续评估。
 
----
-
 ## 摘要
 
 - 现行 `documents/design/terminology.md` 收录 21 条核心词条，覆盖了 `scope`、`modifier`、`trigger`、`effect`、`scripted variable`、`localisation`、`define`、`definition`、`game rule`、`on action`、`event`、`macro`、`inline script`、`definition injection`、`config`、`config group` 等最关键概念。
@@ -18,8 +16,6 @@
 - 跨来源对照显示，插件内部术语与官方 Wiki、CWTools、Tiger 并不存在一一对应关系：官方更常用 `game object` / `entry` / `database entry`，CWTools 更常用 `type` / `config` / `rules`，Tiger 更常用 `item` / `report` / `key` / `severity` / `confidence`，而插件统一使用 `definition` / `config` / `inspection` 等自有抽象。
 - 社区中文翻译（以 CK3 Wiki 中文翻译仓库为样本）把 `defines` 译为“定义”、把 `scripted trigger` 译为“脚本化触发器”、把 `on_action` 译为“触发动作”，与插件当前的“定值”“封装触发器”“动作触发”形成可直接观察到的差异。
 - 本报告建议维护者优先把“术语消歧”和“来源标注”作为术语表扩充方向，而不是在本轮直接做全局改名。
-
----
 
 ## 图例与统计口径
 
@@ -32,11 +28,9 @@
 - 本文引用的中文 UI 词条以 `*_zh.properties` 为准，英文 UI 词条以同名无后缀文件为准。
 - 本文引用的“官方 Wiki”指 Paradox 各游戏 Wiki 的英文页面；“社区中文翻译”指公开的社区翻译仓库，并非 Paradox 官方中文术语表。
 
----
+## 领域通用核心概念
 
-## 一、领域通用核心概念
-
-### 1.1 已入库词条复核
+### 已入库词条复核
 
 | 英文 | 术语表中文 | 状态 | 主要证据与备注 |
 | :--- | :--- | :--- | :--- |
@@ -62,7 +56,7 @@
 | **config (CWT)** | **规则** | 已收录 | 插件把 `config` 译为“规则”；CWTools 英文文档同时使用 `config` 与 `rules`，并未固定为单一词。 |
 | **config group** | **规则分组** | 已收录 | 插件特有概念；CWTools 没有同名的“config group”抽象。 |
 
-### 1.2 建议新增的通用领域词条
+### 建议新增的通用领域词条
 
 | 英文 | 插件中文 | 状态 | 主要证据与备注 |
 | :--- | :--- | :--- | :--- |
@@ -114,7 +108,7 @@
 | **primary localisation** | 主要本地化 | 建议新增 | 类型展示规则中的 `primary` 选项。 |
 | **primary image** | 主要图片 | 建议新增 | 类型展示规则中的 `primary` 选项。 |
 
-### 1.3 通用领域术语的主要风险
+### 通用领域术语的主要风险
 
 - **`define` / `definition` 的中文冲突**：插件用“定值”和“定义”强行区分两个英文近形词，但社区中文翻译把 `defines` 译为“定义”，把游戏对象译为“游戏对象”；新用户极易把插件的“定义”理解为“定值”。
 - **`definition` / `game object` / `entry` / `type` 的跨源冲突**：同一个“数据对象声明”在插件中叫“定义”，在官方 Wiki 中叫“游戏对象/条目”，在 CWTools 中叫“类型”，在 Tiger 中叫“item”。这不是单纯译名差异，而是抽象层级不同。
@@ -126,11 +120,9 @@
 - **`injection` 的多重含义**：定义注入、语言注入、代码注入、规则注入、注入的规则分组、注入目标共用“注入”，其中至少三种属于完全不同的子系统。
 - **`localisation` / `localization` 拼写差异**：插件功能名使用英式拼写，游戏目录与日志文件名使用美式拼写；代码已兼容两者，但文档与 UI 需要明确“功能名”和“实际路径”的区别。
 
----
+## 脚本与本地化语言构造
 
-## 二、脚本与本地化语言构造
-
-### 2.1 脚本语法构造
+### 脚本语法构造
 
 | 英文 | 插件中文 | 状态 | 主要证据与备注 |
 | :--- | :--- | :--- | :--- |
@@ -170,7 +162,7 @@
 | **complex enum value** | 复杂枚举值 | 建议新增 | UI、检查与快速文档高频使用。 |
 | **enum value** | 枚举值 | 建议新增 | 规则类型与检查描述使用。 |
 
-### 2.2 脚本语义构造
+### 脚本语义构造
 
 | 英文 | 插件中文 | 状态 | 主要证据与备注 |
 | :--- | :--- | :--- | :--- |
@@ -202,7 +194,7 @@
 | **definition reference snippet** | 定义引用片段 | 建议新增 | `CwtDataTypes.DefinitionSnippet` 与 ADR `snippet-match.md` 使用。 |
 | **localisation reference snippet** | 本地化引用片段 | 建议新增 | `CwtDataTypes.LocalisationSnippet` 与 ADR `snippet-match.md` 使用。 |
 
-### 2.3 本地化语言构造
+### 本地化语言构造
 
 | 英文 | 插件中文 | 状态 | 主要证据与备注 |
 | :--- | :--- | :--- | :--- |
@@ -226,7 +218,7 @@
 | **localisation reference** | 本地化引用 | 建议新增 | 语义高亮、链接与检查描述使用。 |
 | **localisation reference snippet** | 本地化引用片段 | 建议新增 | 见 2.2。 |
 
-### 2.4 语言构造术语的主要风险
+### 语言构造术语的主要风险
 
 - **“条件化块”与“参数化块”并存**：`guidelines.md` 与 `language-abstractions.md` 使用“条件化块”，UI、设置与多数 KDoc 使用“参数化块”，检查描述中还同时出现两者；这是当前最直接的内部术语冲突之一。
 - **`parameter` / `argument` 的默认值描述**：插件使用“参数”与“传入参数”区分 `$PARAM$` 和实际传入值，但社区文档常把两者都叫“参数”；术语表应明确这一区分。
@@ -236,11 +228,9 @@
 - **`dynamic value` 与 `value set` 的范围差异**：插件把 event target、variable、flag 等统一抽象为动态值；CWTools 的 value set 更接近按使用收集的取值集合，二者不能简单互译。
 - **`event target` 的两种中文**：动态值文档使用“事件目标”，链接规则 KDoc 使用“事件对象引用”；建议至少在同一文档内统一，或标注两者为同一概念的不同视角。
 
----
+## CWT 规则与语义系统术语
 
-## 三、CWT 规则与语义系统术语
-
-### 3.1 规则体系分层
+### 规则体系分层
 
 | 英文 | 插件中文 | 状态 | 主要证据与备注 |
 | :--- | :--- | :--- | :--- |
@@ -260,7 +250,7 @@
 | **override strategy** | 覆盖策略 | 建议新增 | `ParadoxOverrideStrategy` 的 KDoc 使用；UI 与规则文件高频出现。 |
 | **override priority** | 覆盖优先级 | 建议新增 | 差异比较分组标签使用“最高/最低覆盖优先级”；与覆盖策略不同。 |
 
-### 3.2 规则类型
+### 规则类型
 
 | 英文 | 插件中文 | 状态 | 主要证据与备注 |
 | :--- | :--- | :--- | :--- |
@@ -293,7 +283,7 @@
 | **system scope config** | 系统作用域规则 | 建议新增 | `config.description.systemScope`。 |
 | **locale config** | 语言环境规则 | 建议新增 | `config.description.locale`。 |
 
-### 3.3 规则表达式
+### 规则表达式
 
 | 英文 | 插件中文 | 状态 | 主要证据与备注 |
 | :--- | :--- | :--- | :--- |
@@ -316,7 +306,7 @@
 | **option comment** | 选项注释 | 建议新增 | CWT 语言使用 `##`；用于 cardinality、push_scope、hint 等选项。 |
 | **documentation comment** | 文档注释 | 建议新增 | CWT 语言使用 `###`；用于快速文档文本。 |
 
-### 3.4 核心数据类型
+### 核心数据类型
 
 | 英文 | 插件中文 | 状态 | 备注 |
 | :--- | :--- | :--- | :--- |
@@ -372,7 +362,7 @@
 | **Ant** | ANT 路径模式 | 建议新增 | 模式感知数据类型。 |
 | **Regex** | 正则表达式模式 | 建议新增 | 模式感知数据类型。 |
 
-### 3.5 匹配、解析与覆盖
+### 匹配、解析与覆盖
 
 | 英文 | 插件中文 | 状态 | 主要证据与备注 |
 | :--- | :--- | :--- | :--- |
@@ -400,7 +390,7 @@
 | **ORDERED** | 顺序读取（Ordered） | 建议新增 | 按序新增或合并，不覆盖既有条目。 |
 | **priority** | 优先级 | 建议新增 | 仍用于数据类型、补全、内嵌提示等非覆盖语义。 |
 
-### 3.6 CWT 术语的主要风险
+### CWT 术语的主要风险
 
 - **`config` / `rule` / `game rule` 三层重载**：插件把 CWT config 译为“规则”，把 game rule 译为“游戏规则”，但 CWTools 英文文档本身就把 config 和 rules 混用；中文读者很难仅凭“规则”判断层级。
 - **`constraint` 的三种含义**：模式表达式中的 `$$NAME` 约束、基数/范围约束、`ParadoxPathConstraint` 等模型约束都叫“约束”；术语表需要区分语法层、规则层和模型层。
@@ -413,11 +403,9 @@
 - **`database object` 与 `database entry` 的冲突**：插件的数据库对象表达式用于本地化中的 `civic:x`，官方 database entry 用于 `INJECT:` / `REPLACE:` 的目标条目；两者共享“数据库”前缀但语义不同。
 - **`injection` 的多种含义**：规则注入（`## inject`）、定义注入（VIC3/EU5）、语言注入（IntelliJ）、代码注入（内部 EP 架构）、注入的规则分组（配置来源）都使用“注入”，是当前最危险的跨子系统术语之一。
 
----
+## 跨游戏、跨工具与官方 Wiki 术语对照
 
-## 四、跨游戏、跨工具与官方 Wiki 术语对照
-
-### 4.1 官方 Wiki 术语基线
+### 官方 Wiki 术语基线
 
 以下表格用于对照外部来源，不作为插件术语表收录状态的判断依据；插件侧状态见第一至第三节。
 
@@ -435,7 +423,7 @@
 - 官方 Wiki 在 Stellaris 页面使用 **conditions/triggers** 两种说法，在 CK3 页面使用 **trigger**，在 VIC3/EU5 页面使用 **trigger** 与 **effect**。
 - 官方 Wiki 的 `localisation` / `localization` 拼写随游戏与页面变化，但实际目录要求以游戏为准。
 
-### 4.2 CWTools 术语对照
+### CWTools 术语对照
 
 | CWTools 英文 | 插件中文 | 状态 | 备注 |
 | :--- | :--- | :--- | :--- |
@@ -457,7 +445,7 @@
 | `validation` / `completion` / `GoToType` | 代码检查 / 补全 / 导航到类型 | 建议新增 | CWTools 经 cwtools-vscode 作为 LSP 使用 validation/completion/导航能力；插件映射为 inspection/completion/navigation。 |
 | `overwritten` / `overwrote` | 被重载 / 重载 | 待定夺 | CWTools 使用 overwrite 状态描述加载顺序；插件使用 override strategy 与“重载/被重载”。 |
 
-### 4.3 Tiger 术语对照
+### Tiger 术语对照
 
 | Tiger 英文 | 插件中文 | 状态 | 备注 |
 | :--- | :--- | :--- | :--- |
@@ -479,7 +467,7 @@
 | `suppression` / `ignore` | 禁用代码检查 / 抑制 | 建议新增 | Tiger 使用 ignore/suppress；插件使用“禁用代码检查”。 |
 | `localization` | 本地化 | 建议新增 | Tiger 使用美式拼写；插件功能名使用英式拼写。 |
 
-### 4.4 社区中文翻译证据（CK3 Wiki 中文翻译）
+### 社区中文翻译证据（CK3 Wiki 中文翻译）
 
 以下样本来自公开的 CK3 Wiki 中文翻译仓库，仅用于观察社区常用中文，不代表 Paradox 官方术语表；其中的“社区中文”列也不作为插件术语表收录状态的判断依据。
 
@@ -504,7 +492,7 @@
 - 社区翻译把 `defines` 译为“定义”，使插件“定义/定值”的区分在社区语境中反而增加理解成本。
 - 社区翻译把 `scripted trigger` 译为“脚本化触发器”，与插件“封装触发器”形成语体差异；插件译法强调可复用封装，社区译法强调脚本化来源。
 
-### 4.5 跨源分歧点清单
+### 跨源分歧点清单
 
 #### D1. `define` / `definition` 的中文冲突
 
@@ -652,11 +640,9 @@
 - **影响**：中到高；插件文档与社区教程之间存在学习迁移成本。
 - **待定夺**：是否在术语表中增加“插件译法 / 社区常见说法 / 官方英文”三列，而不是只保留两列。
 
----
+## 常用 IntelliJ IDE 平台工程术语（中英文对照）
 
-## 五、常用 IntelliJ IDE 平台工程术语（中英文对照）
-
-### 5.1 用户可见语言功能
+### 用户可见语言功能
 
 | 英文 | 插件中文 | 状态 | 备注 |
 | :--- | :--- | :--- | :--- |
@@ -691,7 +677,7 @@
 | **notification** | 通知 | 建议新增 | UI 与文档使用。 |
 | **run configuration** | 运行配置 | 建议新增 | IntelliJ 通用术语；插件文档较少直接使用。 |
 
-### 5.2 内部工程与架构术语
+### 内部工程与架构术语
 
 | 英文 | 插件中文 | 状态 | 备注 |
 | :--- | :--- | :--- | :--- |
@@ -735,7 +721,7 @@
 | **language injection** | 语言注入 | 建议新增 | IntelliJ 平台能力；用于参数值、本地化文本、路径等。 |
 | **injected config group** | 注入的规则分组 | 建议新增 | 规则分组来源之一；与语言注入、定义注入不同。 |
 
-### 5.3 IDE 术语使用差异与风险
+### IDE 术语使用差异与风险
 
 - **`intention` 的“意向/意图”**：README 使用“意向动作”，`docs/zh/ai.md` 与 `integrations.md` 使用“意图”；这不是严重的功能问题，但会让文档搜索与用户理解出现分叉。
 - **`call hierarchy` 的“调用层级/调用层次结构”**：插件统一使用“调用层级”，平台中文资料中也可能见到“调用层次结构”；是否对齐属于风格选择。
@@ -746,11 +732,9 @@
 - **`template` 的跨层重载**：模板表达式、模式表达式中的 Template、子句模板、文件模板/实时模板都含“模板”；建议在术语表中按层级拆分。
 - **`index` 的跨层重载**：IDE 索引、CSV 列索引、数组定值索引都含“索引”；通常可由上下文区分，但文档首次出现时应加限定语。
 
----
+## 建议新增词条汇总与优先级
 
-## 六、建议新增词条汇总与优先级
-
-### 6.1 优先级 P1（建议优先进入 `terminology.md`）
+### 优先级 P1（建议优先进入 `terminology.md`）
 
 - `definition injection` 的官方对照：`database entry modes`、`INJECT:`、`REPLACE:`、`injection target`。
 - `override config` / `override strategy` / `override priority` / `overriding/overridden` 的边界说明。
@@ -765,7 +749,7 @@
 - `scope` 的多重含义（Paradox 作用域、作用域上下文、并集作用域、搜索作用域、协程作用域、解析作用域）。
 - `snippet`、`definition reference snippet`、`localisation reference snippet`、`snippet match`。
 
-### 6.2 优先级 P2（建议随文档迭代补充）
+### 优先级 P2（建议随文档迭代补充）
 
 - `config group source`、`config repository`、`standard config`、`extended config`、`internal config`。
 - `alias config`、`single alias config`、`macro config`、`link config`、`localisation link config`、`localisation promotion config`、`localisation command config`。
@@ -775,7 +759,7 @@
 - `text format`、`text icon`、`rich text`、`grammatical tag`、`context tag`、`concept`。
 - `presentable name`、`presentable text`、`light element`、`merged index`、`stub index`、`file-based index`。
 
-### 6.3 优先级 P3（维护者内部参考即可）
+### 优先级 P3（维护者内部参考即可）
 
 - `data expression role`、`data expression metadata`、`option metadata`、`config category`、`config type`。
 - `root key`、`type key`、`name field`、`subtype expression`、`member path`、`definition source`。
@@ -783,11 +767,9 @@
 - `parameter context`、`parameter context reference`、`localisation parameter` 等参数相关细分。
 - `annotator`、`intention action`、`quick fix`、`inspection profile` 等平台细项。
 
----
+## 来源与证据
 
-## 七、来源与证据
-
-### 7.1 本地代码与资源
+### 本地代码与资源
 
 - `src/main/resources/messages/ChronicleBundle.properties` 与 `ChronicleBundle_zh.properties`：脚本、本地化、CWT、覆盖策略、定义注入、内联脚本、复杂枚举、动态值、代码层级、颜色设置等核心 UI 词条。
 - `src/main/resources/messages/ChronicleBaseBundle.properties` 与 `ChronicleBaseBundle_zh.properties`：设置页面、快速文档、代码补全、代码折叠、代码层级、推断、语言注入等词条。
@@ -812,7 +794,7 @@
 - `src/main/kotlin/icu/windea/pls/model/constants/ChronicleConstants.kt`：本地化目录同时兼容 `localisation` 与 `localization`。
 - `src/main/kotlin/icu/windea/pls/inject/`：内部代码注入子系统。
 
-### 7.2 维护者文档与用户文档
+### 维护者文档与用户文档
 
 - `documents/design/terminology.md`：现行 21 条术语表。
 - `documents/notes/guidelines.md`：语言构造、翻译、call/invoke、evaluate/calculate、索引、命名等约定。
@@ -830,7 +812,7 @@
 - `cwt/core/00_overrides.cwt`：覆盖规则注释与策略说明。
 - `cwt/cwtools-*/config/overrides.cwt`：各游戏覆盖策略。
 
-### 7.3 GitHub Issues 与提交记录
+### GitHub Issues 与提交记录
 
 - Issue #252：定义注入特性说明；正文明确提到官方开发日志/Wiki 中的“database entry modes（数据库入口模式）”。链接：`https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/252`。
 - Issue #137：VIC3/CK3 本地化命令、本地化格式、文本图标、概念等术语与需求。链接：`https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/137`。
@@ -847,7 +829,7 @@
 - 提交 `a58f898db3`：将 `CwtDataTypes.TemplateExpression` 重命名为 `CwtDataTypes.Template`。
 - 提交 `3bc248069a`：统一“单独的值”为“直接的值”。
 
-### 7.4 外部 Wiki 与工具文档
+### 外部 Wiki 与工具文档
 
 - Stellaris Wiki：`https://stellaris.paradoxwikis.com/Modding`、`https://stellaris.paradoxwikis.com/Scopes`、`https://stellaris.paradoxwikis.com/Defines`、`https://stellaris.paradoxwikis.com/Conditions`、`https://stellaris.paradoxwikis.com/Effects`、`https://stellaris.paradoxwikis.com/Dynamic_modding`、`https://stellaris.paradoxwikis.com/Localisation_modding`、`https://stellaris.paradoxwikis.com/On_actions`。
 - CK3 Wiki：`https://ck3.paradoxwikis.com/Modding`。
@@ -862,7 +844,7 @@
 - CK3 Wiki 社区中文翻译样本：`https://github.com/williamlorder/Translation_CK3/blob/493ed3e1dc4cf42721cd8dc8b59dd9c656f538d9/translated/zh/Modding.md`。
 - CK3 Wiki 社区中文 Jargon 样本：`https://github.com/williamlorder/Translation_CK3/blob/493ed3e1dc4cf42721cd8dc8b59dd9c656f538d9/translated/zh/Jargon.md`。
 
-### 7.5 调研限制
+### 调研限制
 
 - Paradox Wiki 站点带有反爬挑战，普通 HTTP 抓取会返回挑战页；本次通过真实浏览器访问并调用 MediaWiki API 获取正文，抓取结果为调研时点快照，后续页面可能变化。
 - CWTools 与 Tiger 文档以英文为主，未发现官方中文术语表；本报告中的中文对应主要来自插件现有译法与社区中文翻译样本。

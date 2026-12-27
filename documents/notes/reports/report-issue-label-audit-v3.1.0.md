@@ -8,9 +8,9 @@
 > - 结论边界：本报告仅给出标签调整建议，不代表已经执行。Issue 摘要基于标题、正文与评论的文本语义，未对每一个历史 Issue 重新执行源码级根因定位；涉及根因的表述以维护者评论或已关联修复为准。
 > - 对照口径：`.github/labels.yml`、`documents/notes/adr/github-workflow-v3.1.0.md`、`documents/notes/proposals/github-workflows.md`、`.agents/skills/issue-triage/SKILL.md`、`documents/notes/guidelines.md`。
 
-## 1. 摘要与统计概览
+## 摘要与统计概览
 
-### 1.1 总量与状态分布
+### 总量与状态分布
 
 | 指标 | 数量 |
 | --- | ---: |
@@ -20,7 +20,7 @@
 
 Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历史闭环为主，本次审计的重点不是重新定性历史结论，而是补齐可检索的维度标签并纠正少量明显错标。
 
-### 1.2 建议更新与无需更新统计
+### 建议更新与无需更新统计
 
 | 分类 | 总数 | Open | Closed |
 | --- | ---: | ---: | ---: |
@@ -30,7 +30,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 
 建议更新率为 25.0%。其中绝大多数是纯新增标签，只有 1 个 Issue 涉及移除旧标签，符合“保持克制、宁缺毋滥”的原则。
 
-### 1.3 高频变更模式汇总
+### 高频变更模式汇总
 
 - 游戏维度补缺仍是主要缺口：审计前 5 个 `game:*` 标签使用次数均为 0；按收紧后的归因口径，本次建议为 24 个 Issue 至少补一个游戏标签，其中 `game:vic3` 16 个、`game:eu5` 9 个、`game:ck3` 8 个、`game:stellaris` 3 个、`game:hoi4` 0 个（本轮不新增 `game:hoi4`）。
 - 新增模块标签开始落地：`ui` 10 个，`extensions` 2 个，`ai` 0 个。`extensions` 集中在图表/扩展集成问题，`ui` 集中在快速文档与视图呈现问题；`ai` 目前没有任何 Issue 证据，因此不为了打满标签而回填。
@@ -39,7 +39,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 种类维度仅新增 `bug` 10 个、`enhancement` 1 个，未做大规模 `bug`/`enhancement` 互改；`config-maintenance` 新增 1 个，不再新增 `question`。
 - 唯一涉及移除的 Issue 是 `#438`：该问题已解决，建议移除 `unreproducible`、保留 `enhancement`，并补 `bug` 以体现“缺陷修复 + 通用 JSON BOM 基础设施改进”的双重维度，不绑定 `game:eu5`。
 
-### 1.4 标签使用与非清单异常检查
+### 标签使用与非清单异常检查
 
 - 审计前：声明清单共 39 个标签，实际使用 24 个，15 个未使用。
 - 按本报告建议执行后：预计使用 30 个，仍有 9 个未使用，分别是 `documentation`、`help-wanted`、`ai`、`invalid`、`wontfix`、`dependencies`、`github_actions`、`java`、`game:hoi4`。
@@ -48,9 +48,9 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 未发现自动化标签误用：`dependencies`、`github_actions`、`java` 在 Issue 上使用次数为 0，符合“仅用于 Dependabot PR”的边界。
 - 未发现需要 `help-wanted` 或 `documentation` 的明确证据；相关诉求更接近 `discuss`、`question` 或具体模块标签。`invalid` 与 `wontfix` 也没有足够证据支持回填，避免把“已解决/不再复现”误写成“无效/不修”。
 
-## 2. 审计口径与判定边界
+## 审计口径与判定边界
 
-### 2.1 标签语义口径
+### 标签语义口径
 
 - **Kind**：仅使用 `bug`、`enhancement`、`documentation`、`question`、`discuss`、`help-wanted`，不新增 GitHub 默认之外的种类标签。
 - **Cause / Trigger**：严格区分 `regression`（插件近期改动导致既有行为回退）、`game-compatibility`（上游游戏或引擎更新/行为差异）、`ide-compatibility`（IDE、平台、Kotlin 运行时升级）与 `false-positives`（误报诊断）。`performance` 只用于性能、卡顿、冻结、索引耗时等主题。
@@ -58,7 +58,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - **Game**：只使用 `game:stellaris`、`game:ck3`、`game:hoi4`、`game:vic3`、`game:eu5` 五个主力游戏标签，且仅当问题与特定游戏的引擎行为、运行时行为或游戏特定规则/目录机制强相关时才添加；若游戏或复现包仅作为偶发载体（通用插件缺陷、通用 CWT 匹配/解析缺陷、通用 IDE 兼容），或虽源于某游戏规则需求但已被设计/视为通用兼容方案，则不添加 `game:<id>`。跨游戏通用问题、EU4/CK2/VIC2/IR 等早期或小众游戏不强制添加；不为“正文里偶然提到某游戏”的 Issue 机械回填。
 - **Disposition / Status**：`unreproducible` 表示闭环时无法或极难复现；`known-issue` 表示已知但困难或暂不可能修复；`not-planned` 表示明确不计划支持；`designed-so` 表示有意设计或限制；`duplicate` 必须能指向已有主 Issue。
 
-### 2.2 判定边界与克制原则
+### 判定边界与克制原则
 
 - 对已闭环且现有标签已能覆盖“种类 + 领域 + 归因”的历史 Issue，本次默认不回填游戏标签或新模块标签，避免制造大规模标签噪声。
 - 对 v3.0 之后、仍具复用价值的近期 Issue，优先补齐强相关的 `game:*`、`ui`、`extensions`、`caching-and-tracking` 以及原因标签。
@@ -66,7 +66,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 对存在争议的条目采用保守处理：`#400` 保留 `not-planned` 并补 `bug`，不绑定 `game:hoi4`；`#433` 不标记为 `duplicate`，仅补 `enhancement` 并保留 Open 独立讨论；`#438` 视为已解决的通用 JSON BOM 兼容问题，移除 `unreproducible` 并改为 `bug`、`enhancement`；`#336` 属于 CWT 语言功能层与 UI 的通用视图切换逻辑，不绑定 `config-system`，仅补 `ui`。
 - 本次不新增 `priority:*`、`severity:*`、`needs-info` 等清单外标签，也不启用 Stale Bot 或自动关闭策略。
 
-## 3. 现存 Open Issues 全量明细（15）
+## 现存 Open Issues 全量明细（15）
 
 ### #46 Scope context inference for dynamic values (e.g. event targets) from usages
 
@@ -188,7 +188,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 建议标签：`config-system`、`language-constructs`、`matching-and-resolution`、`completeness`、`enhancement`（新增 `enhancement`）。
 - 更新理由：本 Issue 是明确的 Feature Request，与 `#109` 的 GUI 支持诉求相关但保留独立讨论；补 `enhancement` 匹配其性质，不标记 `duplicate`，也不关闭 Issue。
 
-## 4. 建议更新标签的 Closed Issues 明细（50）
+## 建议更新标签的 Closed Issues 明细（50）
 
 以下按编号倒序排列。除 `#438` 外，其余均为纯新增标签；“建议标签”中会显式标注新增项。
 
@@ -602,7 +602,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - 建议标签：`bug`、`extensions`、`ui`（新增 `extensions`、`ui`）。
 - 更新理由：与 `#36` 同属 Diagrams 扩展的图表生成问题，补 `extensions` 与 `ui` 可建立图表问题集合。
 
-## 5. 无需更新标签的 Closed Issues 汇总清单（183）
+## 无需更新标签的 Closed Issues 汇总清单（183）
 
 | 编号 | 标题 | 大致内容 | 当前标签 | 保留说明 |
 | --- | --- | --- | --- | --- |
@@ -790,11 +790,11 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 | [#3](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/3) | .${gameType} file is ignored | .${gameType} file is ignored | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 | [#2](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/2) | NullPointerException when opening project | NullPointerException when opening project | `bug` | 现有标签已覆盖主要语义，历史闭环无需回填 |
 
-## 6. 可直接执行的收敛清单
+## 可直接执行的收敛清单
 
 本章把最终建议收敛为可直接用于 `gh issue edit` 的批次，区分“立即执行集”与“保留不改动/仅作历史记录项”。完整逐条字段仍以第 3、4 章为准，本章只列动作。
 
-### 6.1 立即执行集（A）：Open Issues（12 个）
+### 立即执行集（A）：Open Issues（12 个）
 
 - `#46`：补 `language-constructs`、`matching-and-resolution`。
 - `#53`：补 `game:ck3`、`config-maintenance`。
@@ -809,7 +809,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - `#400`：补 `bug`（保留 `not-planned`，不绑定 `game:hoi4`）。
 - `#433`：补 `enhancement`（不使用 `duplicate`，保留 Open 独立讨论）。
 
-### 6.2 立即执行集（B）：近期高价值 / 语义纠偏的 Closed Issues（50 个）
+### 立即执行集（B）：近期高价值 / 语义纠偏的 Closed Issues（50 个）
 
 按编号倒序，未列出的 Closed Issue 均保留不改动。
 
@@ -864,7 +864,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
 - `#36`：补 `extensions`、`ui`。
 - `#28`：补 `extensions`、`ui`。
 
-### 6.3 保留不改动 / 仅作历史记录项（186 个）
+### 保留不改动 / 仅作历史记录项（186 个）
 
 - Open（3 个）：`#77`、`#157`、`#325`，现有标签已覆盖核心语义，无需更新。
 - Closed（183 个）：
@@ -872,7 +872,7 @@ Open 占比约 6.0%，Closed 占比约 94.0%。仓库当前 Issue 体量以历�
   - 本轮移除 `game:*` 后无需其他调整（7 个）：`#347`、`#369`、`#383`、`#389`、`#458`、`#459`、`#340`，不绑定具体游戏标签，现有标签已覆盖核心语义。
   - 其余 166 个历史闭环 Issue：见第 5 章，不机械回填。
 
-### 6.4 执行后核验清单
+### 执行后核验清单
 
 - 使用 `gh issue view <N> --json labels` 抽查 10% 的更新条目，确认没有误删既有标签。
 - 统计 `gh label list` 的实际使用情况，确认 `game:vic3`、`game:eu5`、`game:ck3`、`game:stellaris`、`ui`、`extensions` 已从 0 变为非零，`game:hoi4` 与 `ai` 仍为 0 且有明确说明。

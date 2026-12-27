@@ -6,11 +6,9 @@
 > - 调研范围：`src/main/kotlin/icu/windea/pls/inject/` 全量生产代码（39 个 `.kt` 文件）、`src/test/kotlin/icu/windea/pls/inject/` 全量测试（7 个 `.kt` 文件）及跨包相关测试
 > - 基线说明：覆盖度与注册统计已同步至移除 `ParadoxLocalisationPsiCodeInjectors` 中冗余 `ForPropertyKey` 与 `ForPropertyValue` 后的代码基线
 
----
+## 报告概述
 
-## 一、报告概述
-
-### 1.1 报告目的
+### 报告目的
 
 本报告作为 `v3.1.1` 第 1 部分测试补充工作的试水样本，对 `icu.windea.pls.inject` 模块开展只读测试覆盖度与测试规范审计。报告旨在：
 
@@ -19,7 +17,7 @@
 - 逐类审计 `src/test/kotlin/icu/windea/pls/inject/` 既有测试的结构规范，重点识别“单个 `@Test` 方法覆盖多个独立测试点（一对多）”问题、`@see` 目标标注缺失以及 `// region ... // endregion` 分组缺失。
 - 结合实际崩溃与静默失效风险，给出面向后续补测与重构的高/中/低优先级行动清单。
 
-### 1.2 总体统计
+### 总体统计
 
 | 指标 | 数值 | 说明 |
 |---|---|---|
@@ -31,7 +29,7 @@
 | 有直接测试覆盖的具体注入器类（按 `<codeInjector>` 计） | 1/41（~2.4%） | 仅 `BrowserLauncherApplessCodeInjector` 有专用测试；其余 40 个注入器无直接测试 |
 | 无需单独测试的基础设施/载体文件 | 12/39（~31%） | `CodeInjector`、`CodeInjectorSupport`、`ContinueInvocationException`、`annotations/` 7 文件、`model/` 2 文件（注：`InjectedFileProcessor` 为扩展点接口，由扩展实现与调用链路测试覆盖） |
 
-### 1.3 测试类型分布与架构约束
+### 测试类型分布与架构约束
 
 | 测试形态 | 现有文件数 | 代表文件 | 特征与局限 |
 |---|---|---|---|
@@ -41,11 +39,9 @@
 
 > **关键运行机制约束**：`CodeInjectorLifecycleListener` 监听 `AppLifecycleListener.appFrameCreated` 与 `DynamicPluginListener.pluginLoaded`，在单元测试夹具（`BasePlatformTestCase`）启动过程中均不会自动触发；同时 `CodeInjectorContext.init()`、`CodeInjectorContext.cleanUp()` 与 `BaseCodeInjectorSupport.apply()` 均会根据 `ChronicleFacade.isUnitTestMode()` 切换调用方式（单元测试模式下直接生成 `CodeInjectorContext.applyInjection(...)` 调用而非通过 `Application` 的 `__applyInjectionMethod__` 反射句柄）。这意味着常规业务功能测试无法替代针对 `icu.windea.pls.inject` 的专项测试。
 
----
+## 逐文件与逐子包覆盖度分析
 
-## 二、逐文件与逐子包覆盖度分析
-
-### 2.1 根包 `icu.windea.pls.inject`（6 个生产文件）
+### 根包 `icu.windea.pls.inject`（6 个生产文件）
 
 | 生产文件 | 覆盖状态 | 已有测试覆盖内容 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -56,7 +52,7 @@
 | `CodeInjectorContext.kt` | **部分** | `CodeInjectorParameterBindingTest`、`CodeInjectorReturnValueTest`、`CodeInjectorsTest` 覆盖了 `applyInjection()` 的参数个数前缀匹配、基本类型/装箱类型互转、基本数组匹配、`suspend` 目标方法与 `@InjectReturnValue` 位置绑定；`BrowserLauncherApplessCodeInjectorTest` 间接验证了 `execute()` 捕获异常并续行。 | 1. **`applyInjection()` 扩展接收者路径（`hasReceiver == true`）完全未测**：生产中 4 个注入器均使用扩展方法写法（如 `fun Any.read(...)`），但无测试覆盖 `target` 传入接收者及静态目标传 `null`。<br>2. **`applyInjection()` 异常与查找失败分支未测**：缺少 `codeInjectorId` 不存在、缺少 `methodId`、`argIndex >= args.size` 越界、非单元测试模式下对 `InvocationTargetException.targetException` 的解包。<br>3. **`applyCodeInjectors()` 完全未测**：包括遍历 `EP_NAME`、单个注入器抛异常被捕获记录 warn 日志而不阻断后续注入器、以及取消异常（`ProcessCanceledException`）重抛。<br>4. **`reportError()` 去重抑制未测**：同一 `(codeInjectorId, name)` 仅报告一次的 `reported` 集合逻辑。<br>5. **`init()` / `cleanUp()` 生命周期未测**：测试中手动组装 `classPool`，未验证 `init()` / `cleanUp()` 对 `ClassPool.defaultPool` 与状态集合的完整清理。 | **纯单元测试为主**：`applyInjection`、`execute`、`reportError` 均可在不依赖 `BasePlatformTestCase` 下用合成类或直接调用覆盖；`applyCodeInjectors` 可在平台测试中配合 `ExtensionTestUtil.maskExtensions` 覆盖。 |
 | `CodeInjectorLifecycleListener.kt` | **缺失** | 无任何测试引用。 | `appFrameCreated` 触发初始化、`pluginLoaded`/`pluginUnloaded` 对 `ChronicleConstants.pluginId` 的过滤与非本插件事件忽略。 | **可测试（需谨慎隔离）**：`pluginLoaded`/`pluginUnloaded` 的 `pluginId` 过滤逻辑可用虚拟 `IdeaPluginDescriptor` 测试；触发 `init()`/`cleanUp()` 时若 `EP_NAME` 包含真实已加载平台类需注意使用 `ExtensionTestUtil.maskExtensions` 隔离。 |
 
-### 2.2 `annotations/`（7 个生产文件）
+### `annotations/`（7 个生产文件）
 
 | 生产文件 | 覆盖状态 | 说明 |
 |---|---|---|
@@ -68,20 +64,20 @@
 | `InlinedDelegateField.kt` | **不适用** | 运行时注解载体（`value`、`delegateExpression`），在 `InlinedDelegateFieldCodeInjectorSupportTest` 中使用（`delegateExpression` 参数尚无测试用例）。 |
 | `InlinedDelegateFields.kt` | **不适用** | 运行时注解载体，在 `InlinedDelegateFieldCodeInjectorSupportTest` 中使用。 |
 
-### 2.3 `model/`（2 个生产文件）
+### `model/`（2 个生产文件）
 
 | 生产文件 | 覆盖状态 | 说明 |
 |---|---|---|
 | `InjectionTargetInfo.kt` | **不适用** | 3 属性纯 `data class`，在 `CodeInjectorBase` 中构造与读取。 |
 | `InjectMethodInfo.kt` | **不适用** | 6 属性纯 `data class`，在 `BaseCodeInjectorSupport`、`CodeInjectorContext` 与 `BrowserLauncherApplessCodeInjectorTest` 中构造与断言。 |
 
-### 2.4 `processors/`（1 个生产文件）
+### `processors/`（1 个生产文件）
 
 | 生产文件 | 覆盖状态 | 说明与缺口 |
 |---|---|---|
 | `InjectedFileProcessor.kt` | **部分（下游实现已测，EP 集成链路缺失）** | 接口本身仅定义 `process(file: PsiFile): Boolean` 与 `EP_NAME`。唯一生产实现 `MarkdownCodeFenceInjectedFileProcessor` 已由 `MarkdownCodeFenceInjectedFileProcessorTest` 测试，但通过 `InjectionRegistrarImplCodeInjector` 遍历 `InjectedFileProcessor.EP_NAME`（及 `process` 返回 `false` 短路逻辑）的端到端分发链路尚无测试。 |
 
-### 2.5 `supports/`（4 个生产文件）
+### `supports/`（4 个生产文件）
 
 | 生产文件 | 覆盖状态 | 已有测试覆盖内容 | 主要缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -90,7 +86,7 @@
 | `OptimizedFieldCodeInjectorSupport.kt` | **部分** | `OptimizedFieldCodeInjectorSupportTest` 与 `CodeInjectorsTest` 覆盖了私有字段替换为子类型（`OldType -> NewType`）并保持方法调用行为。 | 1. **`type != initType` 场景未测**（生产用例 `BasePresentation` 即为 `MutableSet` + `ObjectArraySet`）。<br>2. **非兼容类型的私有字段替换与 `MethodCall` 强转重写（第 115-120 行）未测**：当新类型不继承原类型但提供同名同签名方法（如实现同一接口）时，需触发 `(($typeName) this.$fieldName).method($$)` 重写。<br>3. **构造函数与普通方法中的字段写入重写（`FieldAccess` writer，第 87-90、108-111 行）未显式验证**（如方法中重新赋值该字段后仍应为新实现实例）。<br>4. **非私有字段处理分支（第 62-67、76 行）未测**：非私有字段兼容子类型时仅改字段声明并跳过构造函数/方法体重写；不兼容时跳过。<br>5. 跳过路径：字段不存在、静态字段、`type == oldTypeName && type == initTypeName`、类型在 `ClassPool` 中不可解析。 | **纯单元测试**：JUnit4 + `ClassPool` + 隔离 `ByteArrayClassLoader`，测试成本低且收益高。 |
 | `InlinedDelegateFieldCodeInjectorSupport.kt` | **部分** | `InlinedDelegateFieldCodeInjectorSupportTest` 覆盖了 `@InlinedDelegateField` 自动推导 `GETSTATIC + INVOKEVIRTUAL`、`@InlinedDelegateFields` 全量模式及推导失败跳过（注意：当前生产中暂无注入器使用该支持类）。 | 1. **显式指定 `delegateExpression`**（跳过字节码推导）。<br>2. 自动推导另外 3 种指令模式：`GETSTATIC`（直接静态字段委托）、`INVOKESTATIC`（零参静态工厂）、`INVOKESPECIAL`（零参构造 `new T()`）。<br>3. 字段不存在、字段为 `static` 字段时的跳过路径。 | **纯单元测试**：JUnit4 + `ClassPool` + 隔离 `ByteArrayClassLoader`（补测优先级可适当低于生产在用的支持类）。 |
 
-### 2.6 `injectors/` 根包（9 个生产文件）
+### `injectors/` 根包（9 个生产文件）
 
 | 生产文件 | 注入目标与时机 | 覆盖状态 | 已有/间接测试情况 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -104,7 +100,7 @@
 | `DDSImageReaderCodeInjector.kt` | `DDSImageReader.read`（`BEFORE`，`pluginId = "icu.windea.pls"`，扩展接收者） | **仅下游间接覆盖** | `Issue396Test` 仅测下游 `ImageToolService.read`；`ImageServiceTest`/`ImageMetadataServiceTest` 显式调用 `ImageContext.init()` 但不启动代码注入。 | **平台集成测试（参考 `BrowserLauncherApplessCodeInjectorTest`）**：使用扩展接收者 + 父类字段 `imageInput` 反射读取。需注意若前置测试加载过 `DDSImageReader` 则不可再对真实类 `toClass()`，应对真实类做 `ClassPool` 字节码变换校验 + 用镜像类（含 `imageInput` 字段）配合替换 `ImageToolService` 验证委托、返回 `null` 回退与异常降级。 |
 | `TGAImageReaderCodeInjector.kt` | `TGAImageReader.read`（`BEFORE`，`pluginId = "icu.windea.pls"`，扩展接收者） | **缺失** | `ImageServiceTest`/`ImageMetadataServiceTest` 同样未触发代码注入。 | **平台集成测试**：与 `DDSImageReaderCodeInjector` 同构，可复用测试镜像结构覆盖扩展接收者、`imageInput` 反射及 `ImageToolService` 回退。 |
 
-### 2.7 `injectors/fix/`（5 个生产文件）
+### `injectors/fix/`（5 个生产文件）
 
 | 生产文件 | 注入目标与风险特征 | 覆盖状态 | 已有测试覆盖与缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -114,7 +110,7 @@
 | `WithAttributesPresentationCodeInjector.kt` | `WithAttributesPresentation.paint(Graphics2D, TextAttributes)`（`BEFORE`，扩展接收者，反射 3 个私有字段 `presentation`、`textAttributesKey`、`colorsScheme`） | **缺失** | 无任何测试（现有 `DeclarativeInlayHintsProviderTestCase` 测试不触发 Swing `paint` 且未注入）。**高风险**：强依赖 3 个内部私有字段名与扩展接收者。 | **高优先级平台集成测试（双轨策略）**：校验真实 `WithAttributesPresentation` 方法签名、3 个字段存在性及字节码合法性；用镜像类 + `BufferedImage(1, 1, TYPE_INT_ARGB).createGraphics()` 验证 `INLAY_DEFAULT`/`INLAY_TEXT_WITHOUT_BACKGROUND` 合并属性并委托 `presentation.paint`，其余情况走 `continueInvocation()`。 |
 | `InjectLanguageActionCodeInjector.kt` | `InjectLanguageAction.isAvailable`（`BEFORE`，`pluginId = "org.intellij.intelliLang"`，反射静态方法 `findInjectionHost`） | **缺失** | 无任何测试。**中高风险**：依赖外部捆绑插件 `org.intellij.intelliLang` 类名与静态方法 `findInjectionHost`；在未启用 IntelliLang 的单测环境下会跳过。 | **中优先级平台集成测试**：在具备 IntelliLang 依赖的平台测试环境下校验目标类/静态方法反射与字节码变换，并用镜像类测试 `ParadoxScriptFile` 禁用拦截、允许放行与非脚本文件放行分支；同时在无插件环境下验证跳过行为。 |
 
-### 2.8 `injectors/opt/`（5 个生产文件，27 个注册注入器类）
+### `injectors/opt/`（5 个生产文件，27 个注册注入器类）
 
 | 生产文件 | 注入器类数 & 注解数 | 覆盖状态 | 风险分析与缺口 | 可测试性与推荐形态 |
 |---|---|---|---|---|
@@ -124,13 +120,11 @@
 | `ParadoxLocalisationPsiCodeInjectors.kt` | 6 个类，10 个 `@FieldCache`（`cleanUp = "subtreeChanged"`） | **缺失** | 同上，涵盖 `Locale`、`Property`、`Parameter`、`Icon`、`TextFormat`、`TextIcon`。 | 同上，纳入统一的 PSI 缓存注入器批量参数化测试套件。 |
 | `ParadoxCsvPsiCodeInjectors.kt` | 1 个类（`ForColumn`），2 个 `@FieldCache`（`cleanUp = "subtreeChanged"`） | **缺失** | 同上，针对 `ParadoxCsvColumnImpl`。 | 同上，纳入统一的 PSI 缓存注入器批量参数化测试套件。 |
 
----
-
-## 三、既有测试结构规范审计（重点）
+## 既有测试结构规范审计（重点）
 
 依据仓库测试规范（参见 [testing.md](../guidelines/testing.md)），对 `src/test/kotlin/icu/windea/pls/inject/` 下全部 7 个测试类逐一进行规范审计，重点核查**测试方法与测试点“一对多”问题**、**`@see <TestTarget>` 标注**以及 **`// region ... // endregion` 分组注释**。
 
-### 3.1 逐类规范审计总表
+### 逐类规范审计总表
 
 | 测试文件 | `@Test` 数量 | `@see` 标注状态 | `// region` 分组 | “一对多”方法数 | 其他主要结构/稳定性隐患 |
 |---|---|---|---|---|---|
@@ -142,7 +136,7 @@
 | `CodeInjectorReturnValueTest.kt` | 4 | 不完整（仅 `@see CodeInjector`，缺 `InjectReturnValue`、`CodeInjectorContext`、`BaseCodeInjectorSupport`） | 缺失 | 0/4（拆分粒度良好） | 继承了较重的 `BasePlatformTestCase`，其实并未用到 `myFixture`。 |
 | `CodeInjectorsTest.kt` | 10 | 不完整（仅 `@see CodeInjector`，缺 `CodeInjectorBase`、`CodeInjectorContext` 及三个 `Support`） | 缺失 | 3/10（`baseSupport_before_continueInvocation_test`、`fieldCache_support_cache_and_cleanup_test`、`optimizedField_support_replaceType_and_init_test`） | 1. 3 个测试包含 `if (findLoadedClass(...) != null) return`，存在静默跳过假绿风险。<br>2. 与 `supports/*Test`、`CodeInjectorParameterBindingTest` 存在用例重叠。<br>3. 继承了不必要的 `BasePlatformTestCase`。 |
 
-### 3.2 “一对多”测试方法明细与拆分建议
+### “一对多”测试方法明细与拆分建议
 
 1. **`FieldCacheCodeInjectorSupportTest.testFieldCache_andCleanup`**
    - **现状问题**：同一方法内同时验证了（1）`getAndInc()` 首次计算与二次调用命中缓存；（2）`cleanUp()` 清理缓存后再次调用触发重新计算。
@@ -167,7 +161,7 @@
    - **`fieldCache_support_cache_and_cleanup_test`**：与 `FieldCacheCodeInjectorSupportTest.testFieldCache_andCleanup` 同病，同时测试缓存命中与 `cleanUp` 清理失效（且与 `supports` 测试重叠）。建议拆分为缓存命中与清理失效两个独立测试，或收敛到 `FieldCacheCodeInjectorSupportTest`。
    - **`optimizedField_support_replaceType_and_init_test`**：同时验证方法行为、反射字段 `type` 类型变更以及实例化类型（且与 `OptimizedFieldCodeInjectorSupportTest` 重叠）。建议按“字段声明类型替换”与“初始化类型/方法行为保持”拆分，或收敛到 `OptimizedFieldCodeInjectorSupportTest`。
 
-### 3.3 `@see` 与 `// region` 规范核查结论
+### `@see` 与 `// region` 规范核查结论
 
 - **`@see <TestTarget>` 标注**：
   - `supports/` 下 3 个测试类均已标注对应 `*Support` 类，建议在 `InlinedDelegateFieldCodeInjectorSupportTest` 中按需补充 `@see InlinedDelegateField` 与 `@see InlinedDelegateFields`。
@@ -180,11 +174,9 @@
   - **消除静默跳过风险**：`CodeInjectorsTest` 第 319、342、371 行使用 `if (findLoadedClass(...) != null) return` 作为前置保护，但目标类属于 `CodeInjectorsTest` 自身内部类，一旦同 JVM 内加载顺序变化就会静默跳过而不报错。建议改为向 `supports/*Test` 一样使用独立 `ByteArrayClassLoader`（或 `Assume` 显式标记跳过），从根本上避免假绿与类污染。
   - **收敛重复测试与过重基类**：`CodeInjectorsTest`、`CodeInjectorParameterBindingTest`、`CodeInjectorReturnValueTest` 均继承了 `BasePlatformTestCase` 且使用 `pluginId = "icu.windea.pls"` 触发插件类加载器定义动态类，其实如果改为 `ByteArrayClassLoader` 隔离加载，即可成为毫秒级纯单元测试，大幅降低执行成本并消除类加载器状态耦合。
 
----
+## 优先级评估与后续补充建议
 
-## 四、优先级评估与后续补充建议
-
-### 4.1 按实际风险与测试价值分级
+### 按实际风险与测试价值分级
 
 #### 高优先级（兼容防线与核心运行时盲区）
 
@@ -232,9 +224,7 @@
    - 补全所有 7 个测试类的 `@see` 标注与 `// region ... // endregion` 分组，清理 `InlinedDelegateFieldCodeInjectorSupportTest` 末尾已注释的 smoke test。
    - 评估将 `CodeInjectorsTest`、`CodeInjectorParameterBindingTest`、`CodeInjectorReturnValueTest` 中的纯动态类注入测试去重并迁移到隔离 `ByteArrayClassLoader`（脱离 `BasePlatformTestCase`）。
 
----
-
-## 五、报告数据来源与方法说明
+## 报告数据来源与方法说明
 
 - **生产代码盘点**：基于 `src/main/kotlin/icu/windea/pls/inject/` 全部 39 个 `.kt` 源文件的逐一阅读，并与 `src/main/resources/META-INF/chronicle-inject.xml`（4 个 `<codeInjectorSupport>`、41 个 `<codeInjector>`、1 个 `<injectedFileProcessor>` 扩展点）逐条核对。
 - **测试代码盘点**：基于 `src/test/kotlin/icu/windea/pls/inject/` 全部 7 个 `.kt` 测试文件的逐方法审计，以及通过 IDE 语义索引检索 `src/test/` 下跨包引用 `icu.windea.pls.inject`、`InjectedFileProcessor`、`ImageToolService`、`Commenter`、`SpecialUrlService`、`ParadoxPathReference` 与 `LightElementBase` 的相关测试。

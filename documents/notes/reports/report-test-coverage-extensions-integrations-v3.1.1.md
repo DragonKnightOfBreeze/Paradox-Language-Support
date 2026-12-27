@@ -5,11 +5,9 @@
 > - 状态：`调研快照`
 > - 调研范围：`src/main/kotlin/icu/windea/pls/{images,extensions,integrations}/` 全量生产代码（143 个 `.kt` 文件）、`src/test/kotlin/icu/windea/pls/{images,extensions,integrations}/` 全量测试（32 个 `.kt` 文件）以及 `issues/`、`lang/` 等跨包相关测试（本报告覆盖范围不含 `tools` 模块）
 
----
+## 报告概述
 
-## 一、报告概述
-
-### 1.1 报告目的
+### 报告目的
 
 本报告对 `icu.windea.pls.images`、`icu.windea.pls.extensions` 与 `icu.windea.pls.integrations` 三个模块开展只读测试覆盖度与既有测试规范审计。报告旨在：
 
@@ -18,7 +16,7 @@
 - 重点核查 `extensions/markdown/` 等模块在 `v3.1.0` 补测之后是否仍存在遗漏测试点与职责重复风险。
 - 逐类审计既有 29 个测试类的结构规范，重点识别“单个 `@Test` 方法覆盖多个独立测试点（一对多）”问题、`@see` 目标标注缺失、`// region ... // endregion` 分组缺失及稳定性隐患，并输出分优先级补测与重构行动清单。
 
-### 1.2 总体统计
+### 总体统计
 
 | 指标 | `images` | `extensions` | `integrations` | 合计 | 说明 |
 |---|---|---|---|---|---|
@@ -30,7 +28,7 @@
 | 不建议投入的高 UI/外部插件胶水 | 9 | 6 | 1 | 16 | 平台编辑器复制类、DialogWrapper、Ultimate Diagram Swing UI、TranslationPlugin EDT 回调包装 |
 | 离线可测但仍完全空白的核心逻辑文件 | 17 | 22（含分游戏） | 7 | 46 | 如 `DdsInfoReader`/`DdsPixelFormat`、`DdsDocumentationProvider`、`TigerLintToolUtil`、`TigerLintResult`、`TigerConfFileChangeCollector`、`TranslationToolService` 等 |
 
-### 1.3 测试形态分布与跨包触达
+### 测试形态分布与跨包触达
 
 | 测试形态 | 现有测试类数 | `@Test` 数量 | 代表文件 | 特征与局限 |
 |---|---|---|---|---|
@@ -39,11 +37,9 @@
 | 受 `ChronicleAssume.includeExternalTools()` 门控测试 | 3（独立）+ 2（混合） | 15 | `ExternalToolDownloadTest`、`ImageToolProviderExternalTest`、`LintToolProviderExternalTest` | 默认跳过（*skipped*），需联网下载 `texconv`/`magick`/`tiger` 或依赖特定 OS；其中 `ImageToolProviderExternalTest` 将内置策略用例误置于类级门控之下。 |
 | 跨包相关测试（`issues/` 与 `lang/`） | 4（跨包） | 23 | `Issue396Test`（6）、`Issue396TigerLintTest`（2，外部+本地 CK3）、`Issue464Test`（4）、`ParadoxImageServiceTest`（11） | 覆盖了 `ImageToolService` EDT/readAction 守卫、`ImageRenderService.applyImageScaling`、非会话 `ImageDescriptor.resolveUrl` 失败策略及 `TigerLintToolService` 端到端集成。 |
 
----
+## 逐文件与逐子包覆盖度分析
 
-## 二、逐文件与逐子包覆盖度分析
-
-### 2.1 `icu.windea.pls.images`（52 个生产文件）
+### `icu.windea.pls.images`（52 个生产文件）
 
 #### 2.1.1 根包 `images/` 与 `supports/`（15 个生产文件）
 
@@ -107,7 +103,7 @@
 
 ---
 
-### 2.2 `icu.windea.pls.extensions`（62 个生产文件）
+### `icu.windea.pls.extensions`（62 个生产文件）
 
 #### 2.2.1 根包与 `extensions/json/`（5 个生产文件）
 
@@ -159,7 +155,7 @@
 
 ---
 
-### 2.3 `icu.windea.pls.integrations`（29 个生产文件）
+### `icu.windea.pls.integrations`（29 个生产文件）
 
 #### 2.3.1 根包 `integrations/`（4 个生产文件）
 
@@ -199,13 +195,11 @@
 | `TranslationToolService.kt` | **缺失（0 测试）** | 无任何测试引用。 | 1. `findTool()` 选择最后一个可用 `TranslationToolProvider`。<br>2. 两个 `translate` 重载在无可用工具时抛 `UnsupportedOperationException`。<br>3. 正常委托返回值、异常日志去重（`warnedStacks`）与重抛、`CancellationException` 传播、`dispose()`。 | **高性价比轻量平台测试**：通过 `ExtensionTestUtil.maskExtensions(TranslationToolProvider.EP_NAME, ...)` 注入测试替身即可 100% 离线覆盖。 |
 | `providers/TranslationPluginToolProvider.kt` | **缺失（0 测试）** | 无任何测试引用。 | 依赖第三方插件 `cn.yiiguxing.plugin.translate` 的 `TranslateService`（需切换到 `Dispatchers.UI` 并通过 `TranslateListener` 回调恢复协程）及 `toLang` 语言码映射。 | **外部插件重度耦合胶水（不建议强写端到端 UI 测试）**：仅 `toLang` 映射若后续抽为纯辅助可单测，端到端调用不建议纳入常规离线 CI。 |
 
----
-
-## 三、既有测试结构规范审计（重点）
+## 既有测试结构规范审计（重点）
 
 依据仓库测试规范（参见 [testing.md](../guidelines/testing.md)），对目标包下全部 29 个既有测试类（共 225 个 `@Test`）逐一核查**测试方法与测试点“一对多”问题**、**`@see <TestTarget>` 标注**、**`// region ... // endregion` 分组注释**以及**稳定性/夹具选型问题**（目标原则为测试方法与测试点“一对一”或“多对一”）。
 
-### 3.1 逐类规范审计总表
+### 逐类规范审计总表
 
 | 测试类 | `@Test` 数 | 基类 / 形态 | `@see` 标注状态 | `// region` 分组 | “一对多”方法数 | 主要结构 / 稳定性隐患 |
 |---|---|---|---|---|---|---|
@@ -241,7 +235,7 @@
 
 > 跨包相关测试简况：`Issue396Test`（6 `@Test`）拆分粒度严格一对一，建议补充 `// region`；`Issue396TigerLintTest`（2 `@Test`）与 `Issue464Test`（4 `@Test`）KDoc 与注释符合回归规范；`ParadoxImageServiceTest`（11 `@Test`）`isImageFile_test` 同时测正反例且缺 `// region`。
 
-### 3.2 “一对多”测试方法明细与拆分建议
+### “一对多”测试方法明细与拆分建议
 
 1. **`ImageCacheCleanerTest.cleanup_removesEmptyDirectories_test`**（轻度）
    - **现状问题**：同时测试“嵌套空目录被自底向上删除”与“根目录、`_tmp`、`_tool` 空目录被保留”。
@@ -307,7 +301,7 @@
     - **现状问题**：`ck3TigerToolProvider_test`、`irTigerToolProvider_test`、`vic3TigerToolProvider_test` 通过 `assertTigerProvider` 把外部下载、可用性开关判断、可执行文件路径正反校验与 `.conf` 文件正反校验全部打包在同一外部测试方法中，导致纯离线可测的校验逻辑也被锁死在 `ChronicleAssume.includeExternalTools()` 门控之后。
     - **拆分建议**：将 `isEnabled`/`isSupported`/`isAvailable`/`validateExecutablePath`/`validateConfPath`（包括 `Eu5` 与 `Hoi4`）拆出至独立的离线 `TigerLintToolProviderTest`；本类仅保留真实下载后 `isAvailable()` 与路径衔接验证（或直接收敛到 `ExternalToolDownloadTest`）。
 
-### 3.3 `@see`、`// region` 与稳定性核查汇总
+### `@see`、`// region` 与稳定性核查汇总
 
 - **`@see <TestTarget>` 标注**：
   - 全部 29 个测试类均已提供基础 `@see` 标注，其中 `ImageMetadataServiceTest`（缺 `ImageMetadataReader`）、`ImageRenderServiceTest`（缺 `ImageDescriptor`、`ImageRenderSession`）、`ImageServiceTest`（缺 `DefaultImageSupport`）、`ImageFormatConversionTest`（缺 `ImageService`、`ImageToolService`）及 `MarkdownInlineCodeReferenceProviderTest`（缺 `MarkdownInlineCodeSymbolReference`）建议进一步补全关联目标类。
@@ -319,11 +313,9 @@
   - **临时目录清理不一致**：`ImageCacheCleanerTest` 前 3 个方法未做预清理，`ImageMetadataServiceTest`、`ExternalToolDownloadServiceTest`、`CommandLineBasedImageToolProviderTest` 缺少 `@After` 清理。
   - **重复测试与辅助代码**：`ImageFormatConversionTest`、`ImageServiceTest`、`ConvertImageFormatActionTest`、`ImageToolProviderExternalTest` 四处存在策略矩阵/基础转换重叠；`MarkdownInlineCodeReferenceProviderTest` 与 `MarkdownInlineCodeRenameUsageSearcherTest` 重复定义 `collectRenameUsages`。
 
----
+## 优先级评估与后续补充建议
 
-## 四、优先级评估与后续补充建议
-
-### 4.1 高优先级（高故障风险、纯逻辑盲区与稳定性修复）
+### 高优先级（高故障风险、纯逻辑盲区与稳定性修复）
 
 1. **修复既有测试稳定性与门控错配**
    - 为 `ImageFormatConversionTest` 的 `@Before` 补充 `ImageContext.init()`，消除对其他测试运行顺序的隐式依赖。
@@ -344,7 +336,7 @@
    - `ImageService` & `ToolBasedImageSupport`：EP 链式回退（`false`/抛异常传递与 `UnsupportedOperationException` 包装）、流式重载与 `checkTargetPath` 空文件清理。
    - `ImageToolService`：`findTool()` 末尾优先选择、`convertImageFormat(Path, Path)` 的 EDT/readAction 守卫与 `strictContext`、异常日志去重与 `dispose()`。
 
-### 4.2 中优先级（`extensions/markdown` 遗漏点、`diagram` 核心数据模型与 `translation` 服务）
+### 中优先级（`extensions/markdown` 遗漏点、`diagram` 核心数据模型与 `translation` 服务）
 
 5. **补全 `extensions/markdown/` 在 `v3.1.0` 后的遗漏测试点与入口收敛**
    - 在 `MarkdownExtensionManagerTest` 补充 `preferredLocale`、定义优先于本地化、匿名元素兜底名称、`PARADOX_CSV`/`.csv` 代码块注入、真实 `Game`/`Mod` 宿主注入及 `getCodeFenceFromInjectedFile` 负例。
@@ -363,7 +355,7 @@
    - 新增 `TranslationToolServiceTest`，利用 `ExtensionTestUtil.maskExtensions` 覆盖工具选择、无工具抛 `UnsupportedOperationException`、异常去重日志与 `CancellationException` 传播。
    - `ExternalToolDownloadServiceTest` 补充非空目录 `require` 校验及本地离线 `file://` URI 下载解压/缺失可执行文件异常测试。
 
-### 4.3 低优先级（次要平台集成、状态类与既有测试规范重构）
+### 低优先级（次要平台集成、状态类与既有测试规范重构）
 
 8. **补充次要图像功能测试**
    - `DdsDocumentationProvider` / `TgaDocumentationProvider` 与 `DdsLookupInfoProvider` / `TgaLookupInfoProvider`、`ImageContext` 的 `setFileNameMap`/`cleanUp`、`ImageMetadataReader` 的 `InputStream` 与回退链路、`ImageFileEditorState` 序列化。
@@ -373,9 +365,7 @@
    - 拆分第 3.2 节列出的 15 个测试类中的 31 个“一对多”测试方法，消除 `ImageFormatConversionTest`、`ImageServiceTest`、`ConvertImageFormatActionTest`、`ImageToolProviderExternalTest` 之间的重叠矩阵用例。
    - 为 `ImageRenderServiceTest` 等 18 个完全缺失分组的测试类补全 `// region ... // endregion`，补全缺失的关联 `@see` 标注，并抽取 `MarkdownInlineCodeReferenceProviderTest` 与 `MarkdownInlineCodeRenameUsageSearcherTest` 中重复的 `collectRenameUsages` 辅助方法。
 
----
-
-## 五、报告数据来源与方法说明
+## 报告数据来源与方法说明
 
 - **生产代码盘点**：基于 `src/main/kotlin/icu/windea/pls/{images,extensions,integrations}/` 下全部 143 个 `.kt` 源文件的读取与结构梳理，并与 `META-INF/chronicle-images.xml`、`META-INF/chronicle-integrations.xml`、`META-INF/chronicle-extension-diagram.xml`、`META-INF/chronicle-extension-json.xml`、`META-INF/chronicle-extension-markdown.xml` 与 `META-INF/chronicle-extension-translation.xml` 中的扩展点及注册声明逐项核对（范围明确排除 `tools` 模块）。
 - **测试代码盘点**：基于 `src/test/kotlin/icu/windea/pls/{images,extensions,integrations}/` 下全部 32 个 `.kt` 测试文件的逐文件逐方法审计，并借助 IDE 语义索引检索 `src/test/kotlin/` 下跨包引用目标模块符号的相关测试（覆盖 `Issue396Test`、`Issue396TigerLintTest`、`Issue464Test` 与 `ParadoxImageServiceTest`）。

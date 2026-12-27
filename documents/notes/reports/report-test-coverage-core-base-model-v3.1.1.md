@@ -8,11 +8,9 @@
 >   - 测试代码：`ChronicleIconsTest.kt`、`core/`、`base/`、`misc/`（辅助核查），以及跨包测试中的间接调用与覆盖
 > - 基线对照：与 [`report-test-coverage-core-v3.0.1.md`](report-test-coverage-core-v3.0.1.md) 开展 `core/` 增量核对，并参照 [`report-test-coverage-inject-v3.1.1.md`](report-test-coverage-inject-v3.1.1.md) 体例执行测试结构规范审计
 
----
+## 总体统计与测试形态分布
 
-## 1. 总体统计与测试形态分布
-
-### 1.1 目标模块规模与覆盖总览
+### 目标模块规模与覆盖总览
 
 本次调研共盘点 **357** 个生产源文件与 **118** 个主范围测试源文件（含 **113** 个测试类与 **5** 个测试辅助/数据文件），累计包含 **1,141** 个启用中的 `@Test` 方法（不含 `StdlibExtensionsTest` 中 1 处已注释的 `escapeBlank_test`）；另单独核查 `src/test/kotlin/icu/windea/pls/misc/` 下的 **6** 个探索性测试文件。
 
@@ -25,14 +23,14 @@
 | **主范围合计** | **357** | **118** | **113** | **5** | **1,141** | `core/` 已实现主体纯逻辑覆盖；`base/` 与 `model/` 的纯逻辑校验入口存在高性价比补测空间 | — |
 | `misc/`（核查） | — | 6 | 6 | 0 | — | `ByteBuddyTest1/2`、`ColorConversionTest`、`FastTypeCheckTest`、`LambdaTest`、`SortedSetTest` 均为技术验证或语法实验测试，无一测试 `core` / `base` / `model` / `Chronicle*` | 实验/临时测试（可按需清理或迁入专题包） |
 
-### 1.2 测试形态分布（按既有 113 个测试类统计）
+### 测试形态分布（按既有 113 个测试类统计）
 
 1. **纯 Kotlin / JVM 单元测试（99 个无平台、无外部环境依赖的独立测试类）**：占既有测试类总数的 **87.6%**，不依赖 IntelliJ 平台夹具或仅构造轻量 `UserDataHolderBase` / `ProcessingContext` / 内存流对象即可运行，集中于 `core/` 根扩展（除 `ExecutionExtensionsTest`）、`collections`、`coroutines`、`data`、`match`、`math`、`op`、`optimizer`、`sequences`、`text`、`ui` 与 `util`（除 `net/DownloadServiceTest` 外多数子包）。
 2. **IntelliJ 平台集成测试（10 个 `BasePlatformTestCase` 测试类，其中 9 个确需平台环境）**：继承 `BasePlatformTestCase`（部分混入 `ChronicleTestScope`），包括 `ChronicleIconsTest`、`EditorServiceTest`、`InspectionServiceTest`、`SuppressionServiceTest`、`PsiServiceTest`、`VirtualFileBomServiceTest`、`VirtualFileServiceTest`、`ProcessExecutorTest`（使用 `ProgressManager`）、`ChronicleGitServiceTest`（混用外部 Git），以及 1 个误继承 `BasePlatformTestCase` 的 `ChronicleSqliteServiceTest`。
 3. **外部工具 / 本地网络 / 平台条件受限测试（6 个测试类，与前两类存在交叉）**：包含 5 个基于 `Assume.assumeTrue` 按操作系统或外部命令/代理条件动态跳过的测试（`ExecutionExtensionsTest`、`CommandLineExecutorTest`、`ProcessExecutorTest.execute_git_smokeTest`、`ChronicleGitServiceTest`、`DownloadServiceTest`），以及使用真实本地 `~/.windea/chronicle` 目录的 `ChronicleDataPathServiceTest`。
 4. **无需单测的载体 / 高 UI 胶水 / 薄平台包装器**：主要包括 `core/annotations/` 注解声明、`core/ui/` 与 `core/options/OptionsService` 的 Swing/UI DSL 绑定与设置窗口跳转、`core/codeInsight/*Context` 上下文接口、`base/settings/*Configurable` 与 `*Dialogs`、`base/notification/`、以及 `model/` 中 85 个纯数据类、纯枚举、常量定义与薄键访问器文件。
 
-### 1.3 `misc/` 测试包核查结论
+### `misc/` 测试包核查结论
 
 | 测试文件 | 实际验证对象 | 与目标模块关系 | 建议处置 |
 | --- | --- | --- | --- |
@@ -43,13 +41,11 @@
 | `misc/LambdaTest.kt` | JVM Lambda 生成类名格式实验 | 无关 | 建议清理。 |
 | `misc/SortedSetTest.kt` | JDK `TreeSet` / 比较器行为验证 | 无关 | 建议清理。 |
 
----
-
-## 2. `core/` 增量复核（`v3.0.1` -> `v3.1.1`）
+## `core/` 增量复核（`v3.0.1` -> `v3.1.1`）
 
 对照 [`report-test-coverage-core-v3.0.1.md`](report-test-coverage-core-v3.0.1.md)，`core/` 包的体量与测试基础设施在 `v3.0.1` 至 `v3.1.1` 之间发生了显著演进：生产文件由 **105** 个（20 个子包 + 14 个根扩展）增长至 **208** 个（25 个子包 + 13 个根扩展）；测试文件由 **42** 个跃升至 **114** 个（109 个测试类 + 5 个辅助文件，1,129 个 `@Test`）；测试类整体覆盖率由约 40%（按文件数口径）提升至超过 73%（按可测非胶水文件口径已超过 85%）。
 
-### 2.1 `v3.0.1` 缺口的补测完成情况
+### `v3.0.1` 缺口的补测完成情况
 
 1. **高优先级文本层全面补齐**：`core/text/` 从 `v3.0.1` 的 **0%** 扩展并补齐至 12 生产 / 8 测试类（133 个 `@Test`），覆盖 `ColorPattern`（Hex/Rgb/Hsv/Hsv360）、`EscapePattern`（Default/HtmlLineBreak）、`HtmlBuilder`、`QuotePattern`、`TextPattern`、`TextPatternBasedProvider`、`TextPatternBasedBuilder` 与 `TextService`。
 2. **`core/util/` 拆分重构并完成高强度补测**：`v3.0.1` 中零测试的 10 个核心工具类（`Processors` / `ProcessorFactory`、`CallbackLock`、`OnceMarker` / `ToggleMarker`、`LazyValue`、`ReversibleValue`、`SoftValue`、`MergedModificationTracker`、`Keys` / `KeyAccessors`、`RecursionService` / `RecursionGuard` 等）均已补齐；其中 `util/recursion/` 通过根级 `RecursionExtensionsTest` 完整覆盖（并在测试类头部注释说明设计原因）。
@@ -58,7 +54,7 @@
 5. **平台服务层破冰**：`editor/EditorServiceTest`、`inspections/InspectionServiceTest`、`inspections/SuppressionServiceTest`、`psi/PsiServiceTest`、`vfs/VirtualFileBomServiceTest`、`vfs/VirtualFileServiceTest` 与 `execution/ProcessExecutorTest` 均从无到有建立。
 6. **根扩展缺口大幅收敛**：`v3.0.1` 未覆盖的 `AccessorExtensions`、`AddonExtensions`、`ConcurrentExtensions`、`ExecutionExtensions`、`OptimizerExtensions`、`RecursionExtensions` 与 `StdlibFastExtraExtensions` 均已有独立测试类；`ReflectionExtensionsTest` 补充了负向与泛型检查；`StdlibExtensionsTest` 补充至 46 个 `@Test`。
 
-### 2.2 `v3.0.1` -> `v3.1.1` 新增与结构调整清单
+### `v3.0.1` -> `v3.1.1` 新增与结构调整清单
 
 | 变更类别 | `v3.0.1` 状态 | `v3.1.1` 状态 | 变化说明 |
 | --- | --- | --- | --- |
@@ -67,7 +63,7 @@
 | `core/match/` 扩展 | 7 文件 / 5 测试 | 18 文件 / 15 测试 | 新增 `match/date/`（`DateMatcher`、`DateMatchers`、`DateMatchService`）与 `match/similarity/`（6 生产文件 + 4 测试类含缓存淘汰基准测试），`MatchService` 新增正则/多模式入口；`RegexMatcherTest` 独立成类。 |
 | 新增低层 IDE/PSI 子包 | 尚无独立划分 | 新增 `fixes/`（4）、`intentions/`（2）、`select/`（2）、`diff/`（1）、`navigation/`（1）与扩展后的 `codeInsight/`（13） | 这些新增子包目前无独立单元测试，仅 `DocumentationBuilder`（`core/codeInsight/documentation`）与 `core/select` 在跨包集成测试中被间接使用。 |
 
-### 2.3 `v3.0.1` 遗留至今仍未关闭的缺口
+### `v3.0.1` 遗留至今仍未关闭的缺口
 
 1. **根扩展遗留缺口**：`PlatformExtensions.kt` 仍仅覆盖 `mergeValue`、`cancellable`、`runCatchingCancellable`、`Segment.contains`、`findKeywordsWithTextRanges` 与 `mergeTextRanges` 6 个纯函数；`checkCancellation(InvocationTargetException/cause)`、`Query.process`/`processAsync`、`ASTNode` / `LighterASTNode` 遍历、`PsiElement.isSamePosition` / `createPointer` / `resolveFirst` / `collectReferences` / `isIncomplete`、`runSmartReadAction` 等仍在 `core/` 无单测。
 2. **`core/accessor/` 未完成收口**：`AccessorTest` 依然仅覆盖正常读写调用与 `staticFunction("doInitialize")` 1 个异常；`v3.0.1` 指出的 `Accessors` 属性委托运算符（`getValue`/`setValue`）与 `execute` / `executeOnly` 容错吞错机制、`AccessorProviderImpl` 类型不匹配（`ClassCastException`）、回退到 Java 字段/getter/setter 的路径、以及 `targetClassName = null` 运行时推断仍未覆盖；此外 `AccessorDelegateBuilder` 与 `AccessorDelegates` 仍无单独断言。
@@ -75,11 +71,9 @@
 4. **`core/codeInsight/editorActions/ContainerBasedMover.kt`、`core/psi/PsiFileService.kt`、`core/psi/FilteredRequestResultProcessor.kt`**：自 `v3.0.1` 指出至今，三者仍无 `core/` 直接单测或针对基类边界的专项测试。
 5. **`core/util/values/LazyValueTest` 的 `LazyValue.from` 等与 `CachedValues.kt`**：`CachedValues.kt`（特别是 `getCachedValueOnDemand` 在 `onDemand = false` 退化分支）在 `src/test/` 下依然没有测试命中记录。
 
----
+## 逐模块与逐子包覆盖度分析
 
-## 3. 逐模块与逐子包覆盖度分析
-
-### 3.1 根级 `Chronicle*.kt` 文件（5 生产 / 1 测试类）
+### 根级 `Chronicle*.kt` 文件（5 生产 / 1 测试类）
 
 | 文件 | 核心职责 | 已覆盖行为 | 主要缺口 | 可测试性与推荐形态 |
 | --- | --- | --- | --- | --- |
@@ -89,7 +83,7 @@
 | `ChronicleDocBundle.kt` | 快速文档文案与游戏本地化文本/科技层级/领域/分类等查询回退逻辑 | 0 直接及跨包测试引用 | `message`、`locale`、`eventType`、`eventAttribute`、`technologyTier`、`technologyArea`、`technologyCategory`、`technologyAttribute` 全部未测 | 中；平台集成测试（涉及定义与本地化索引查找+字符串回退，建议补基础回退用例） |
 | `ChronicleCapabilities.kt` | 通过 JVM 系统属性控制通用、缓存、测试与基准开关的配置中心 | `General.recordCacheStats` 在 `SimilarityMatchServiceBenchmarkTest` 被读写，`Test.*` 在 `ChronicleAssume` 与少量问题测试中被读取 | 整数范围越界钳位（`getIntProperty(..., range)`）、布尔默认值回退（`getBooleanProperty`）、空白字符串裁切与 `orNull`（`getStringProperty`）无专项测试 | 高；纯 Kotlin 单测 |
 
-### 3.2 `core/` 根扩展与 25 个子包
+### `core/` 根扩展与 25 个子包
 
 #### A. 根级扩展文件（13 生产 / 15 测试类）
 
@@ -152,7 +146,7 @@
 
 \*注：`ui/` 包内 3 个测试类位于 `core/ui/`，另有 2 个错位置于 `core/` 根目录。
 
-### 3.3 `base/` 模块（38 生产 / 3 测试类）
+### `base/` 模块（38 生产 / 3 测试类）
 
 | 子包 | 生产文件 | 测试情况 | 已覆盖行为与主要缺口 | 可测试性与投入建议 |
 | --- | --- | --- | --- | --- |
@@ -166,7 +160,7 @@
 | `base/notification/` | `ChronicleNotificationGroups.kt` | 0 测试 | **不建议投入**：纯 IntelliJ `NotificationGroupManager` 薄取值包装器 | 无需单测 |
 | `base/settings/` | 17 文件（8 `*Settings.kt`、6 `*Configurable.kt`、3 `*Dialogs.kt`） | 0 专属测试（跨包仅读取状态字段） | 6 个 `*Configurable` 与 3 个 `*Dialogs` 为 Swing UI 布局与设置面板绑定（不建议单测）。但多个 `*Settings.kt` 内含可观的业务状态逻辑：**`ChronicleSettings`**（`HierarchyState.showDefinitionsInCallHierarchyByBindings`、`State.ignoredFileNameSet` 解析计算）、**`ChronicleProfilesSettings`**（`fromRootInfo`、`finalGameType`、`finalGameDirectory`、`qualifiedName`、`copyModDependencies` 等）、**`ChronicleIntegrationSettings`**（`TigerHighlightState` 状态映射），当前均无直接单元测试 | 高（状态类纯计算/推导方法）+ 不建议投入（`*Configurable` / `*Dialogs`） |
 
-### 3.4 `model/` 模块（106 生产 / 0 专属测试）
+### `model/` 模块（106 生产 / 0 专属测试）
 
 鉴于 `model/` 包含大量数据模型、常量与枚举，必须严格区分 **A. 含实质逻辑（解析、构造、匹配、转换、校验）的类型** 与 **B. 纯数据载体 / 纯枚举 / 常量容器（无需单独测试）**。
 
@@ -195,13 +189,11 @@
 2. **索引与注入纯数据 DTO（18 个）**：`index/` 全包 15 个文件（`CwtConfigIndexInfo.kt`、`CwtConfigSymbolIndexInfo.kt`、`IndexInfo.kt`、`ParadoxIndexInfo.kt` 及各具体索引 DTO）、`injection/` 全包 3 个文件（`ParadoxLocalisationTextInjectionInfo.kt`、`ParadoxParameterValueInjectionInfo.kt`、`ParadoxPathInjectionInfo.kt`）。
 3. **纯数据 info / 上下文接口 / 枚举与策略标记（60 个）**：包括根包其余纯模型与接口（`CwtConfigSymbolInfo.kt`、`ParadoxComplexEnumValueInfo.kt`、`ParadoxDefineInfo.kt`、`ParadoxDefineNamespaceInfo.kt`、`ParadoxDefineVariableInfo.kt`、`ParadoxDefineVariableKey.kt`、`ParadoxDefinitionCandidateInfo.kt`、`ParadoxDefinitionSource.kt`、`ParadoxEconomicCategoryInfo.kt`、`ParadoxEconomicCategoryModifierInfo.kt`、`ParadoxGameTypeInfo.kt`、`ParadoxModifierInfo.kt`、`ParadoxParameterContextInfo.kt`、`ParadoxParameterContextReferenceInfo.kt`、`ParadoxParameterInfo.kt`、`ParadoxTargetInfo.kt`、`ParadoxTextColorInfo.kt`）、`analysis/` 中的抽象接口与 `@Serializable` 数据结构体（`ParadoxGameTypeMetadata.kt`、`ParadoxRootMetadata.kt`、`ParadoxRootMetadataInfo.kt`、`ParadoxRootMetadataInfoImpls.Game.kt`、`ParadoxRootMetadataInfoImpls.Mod.kt`）、`policies/` 全包 5 个纯枚举（`ImageCacheCleanupPolicy.kt`、`ImageRenderFailurePolicy.kt`、`ParadoxDiffGroupingPolicy.kt`、`ParadoxHierarchyGroupingPolicy.kt`、`ParadoxLocalisationGenerationStrategy.kt`）、`overrides/` 2 文件（`ParadoxOverrideResult.kt`、`ParadoxOverrideStrategy.kt`）、`type/` 下 10 个纯枚举（`CwtExpressionRole.kt`、`CwtExpressionType.kt`、`CwtMemberRole.kt`、`CwtSeparatorType.kt`、`CwtType.kt`、`ParadoxExpressionRole.kt`、`ParadoxExpressionType.kt`、`ParadoxMemberRole.kt`、`ParadoxSeparatorType.kt`、`ParadoxType.kt`）、`data/annotated/`（`ParadoxAnnotatedData.kt`、`ParadoxAnnotatedLevel.kt`）、`expressions/ParadoxExpression.kt`、`scope/ParadoxScopeContextInferenceInfo.kt`、`scope/_accessors.kt` 及根包 `_accessors.kt`。
 
----
-
-## 4. 既有测试结构规范审计（重点）
+## 既有测试结构规范审计（重点）
 
 依据 [`guidelines/testing.md`](../guidelines/testing.md) 对既有的 **113** 个测试类（`core/` 109 + `base/` 3 + `ChronicleIconsTest` 1）执行全面规范审计，统计维度包括：`@Test` 粒度（一对一 / 多对一 vs 一对多）、`@see` 目标类标注、`// region ... // endregion` 逻辑分组、`BasePlatformTestCase` 使用必要性、条件跳过与环境副作用。
 
-### 4.1 规范维度量化统计
+### 规范维度量化统计
 
 | 规范维度 | 达标数量 / 情况 | 缺失或异常情况 | 总体评价 |
 | --- | --- | --- | --- |
@@ -211,7 +203,7 @@
 | 包路径与命名规范 | 110 / 113 个测试类的包路径与生产包完全一致 | **3 处包归属错位**：`DelegatedIconTest`（实测 `core.ui.DelegatedIcon`）与 `UiExtensionsTest`（实测 `core.ui.UiExtensions`）留在 `core` 根目录；`OptionProviderTest` 置于 `core.op`（生产包为 `core.options`） | 建议迁移对齐。 |
 | 静默跳过与测试隔离 | 0 处 `@Ignore`（`misc/` 实验类除外） | 5 个测试类使用了 `Assume.assumeTrue`（`ExecutionExtensionsTest`、`CommandLineExecutorTest`、`ProcessExecutorTest`、`DownloadServiceTest`、`ChronicleGitServiceTest`）；`ChronicleDataPathServiceTest` 直接使用真实 `~/.windea/chronicle` 目录；`SimilarityMatchServiceBenchmarkTest` 运行时动态翻转全局 `ChronicleCapabilities.General.recordCacheStats` | 整体无静默吞错问题，仅本地目录与全局状态开关需注意并行隔离。 |
 
-### 4.2 单个 `@Test` 覆盖多个独立测试点（一对多）详细清单与拆法建议
+### 单个 `@Test` 覆盖多个独立测试点（一对多）详细清单与拆法建议
 
 审计发现 **20** 个测试类中存在明显“单个 `@Test` 方法内捆绑多个相互独立 API 或独立测试场景”的案例（尤以 `PsiServiceTest` 全部 7 个方法嵌套 `run { ... }` 子块、`StdlibExtensionsTest` 多合一方法和 `ChronicleGitServiceTest` 最为突出）：
 
@@ -247,7 +239,7 @@
 | `base/io/ChronicleGitServiceTest` | `lsRemoteAndClone_test` 与 `syncFromRemote_test` | 前者单方法连测 `lsRemote` + `checkRemote` + `clone` 三套操作；后者单方法连测首次克隆与后续拉取两套流程 | 强烈建议拆为 `lsRemote_test`、`checkRemote_test`、`clone_test`、`syncFromRemote_initialClone_test`、`syncFromRemote_pullUpdate_test`。 |
 | `base/io/ChronicleDataPathServiceTest` | `checkDirectories` 与 `checkFiles` | 分别一次断言 7 个路径属性（如 `checkDirectories` 一次校验全部 6 个缓存/数据目录及名称） | 可拆分为独立验证方法，或保持目录族验证但切换至独立隔离根路径。 |
 
-### 4.3 `@see` 缺失、`// region` 漏用与其它规范问题明细
+### `@see` 缺失、`// region` 漏用与其它规范问题明细
 
 1. **缺失 `@see` 的 33 个 `core/` 测试类**：
    - `core/` 根级全部 15 个测试类（`AccessorExtensionsTest`、`AddonExtensionsTest`、`ComparisonExtensionsTest`、`ConcurrentExtensionsTest`、`DelegatedIconTest`、`ExecutionExtensionsTest`、`OptimizerExtensionsTest`、`PlatformExtensionsTest`、`RecursionExtensionsTest`、`ReflectionExtensionsTest`、`StdlibExtensionsTest`、`StdlibFastExtensionsTest`、`StdlibFastExtraExtensionsTest`、`TextExtensionsTest`、`UiExtensionsTest`）。
@@ -264,11 +256,9 @@
    - `core/StdlibExtensionsTest` 含一段注释掉的 `escapeBlank_test`（L125-132）与注释掉的断言行（L165）；对应 `StdlibExtensions.kt` 中也有已注释掉的 `escapeBlank` / `truncateAndKeepQuotes`，建议在清理生产废弃注释后同步移除死测试代码。
    - `ChronicleIcons.kt` 中 `Nodes.DefinitionGroup`（L61）与其他图标路径风格不同（缺少前导 `/`），而 `ChronicleIconsTest` 未遍历验证所有字段图标资源，仅覆盖了 1 个图标字段与 `ChronicleIconMappings.json`。
 
----
+## 补测与重构行动清单
 
-## 5. 补测与重构行动清单
-
-### 5.1 高优先级（纯逻辑高收益、零/低平台成本）
+### 高优先级（纯逻辑高收益、零/低平台成本）
 
 1. **补齐 `model/` 核心纯逻辑包单元测试**（新设独立包测试，预计纯单测即可全覆盖）：
    - `model/expressions/`：`ParadoxDefinitionTypeExpressionTest`、`ParadoxDefinitionSubtypeExpressionTest`、`ParadoxConditionalExpressionTest`（点分割、取反 `!`、交集 `&`、`null` 参数集匹配）。
@@ -286,7 +276,7 @@
    - 为 `AccessorTest` 补充 `execute` / `executeOnly` 异常吞错与日志去重、`AccessorProviderImpl` 类型不匹配抛 `ClassCastException`、`targetClassName = null` 运行时推断与 Java 字段读写回退路径。
    - 为 `MatchServiceTest` 补充 `matchesPattern`、`matchesAntPattern`、`matchesRegex` 及 `input == null` 短路分支；补充 `SimilarityMatchResult.render()` 单测。
 
-### 5.2 中优先级（测试规范重构、稳定化与中层集成）
+### 中优先级（测试规范重构、稳定化与中层集成）
 
 1. **拆分 `core/` 与 `base/` 一对多测试方法**：优先重构 `core/psi/PsiServiceTest`（将 7 个包含 4-8 个 `run { ... }` 子块的测试拆分还原为单点 `@Test`）、`core/StdlibExtensionsTest`（拆解多函数合测方法并修复清理注释掉的 `escapeBlank_test`）及 `base/io/ChronicleGitServiceTest`（拆分 `lsRemoteAndClone_test` 与 `syncFromRemote_test`）。
 2. **修复测试类继承、包落位与潜在重复问题**：
@@ -299,15 +289,13 @@
    - 为 `core/fixes/`（重点 `DeleteStringByElementTypeFix` 的起止元素类型删域分支）与 `core/util/CachedValues.kt`（`getCachedValueOnDemand` 的 `onDemand = false` 退化分支）、`util/properties/ObservableTest`、`util/net/DownloadServiceTest`（断流、限速与 408/429 重试）补充专项测试。
 4. **统一补齐测试元信息与分组**：为根包 15 类、`collections/` 7 类等缺失 `@see` 的 33 个类补齐 `@see` 目标类标注；为 `CollectionExtensionsTest`、`KeyAccessorsTest`、`KeysTest`、`IoServiceTest` 补齐 `// region ... // endregion`，并收纳 `PlatformExtensionsTest`/`ReflectionExtensionsTest`/`StdlibExtensionsTest` 游离于 `region` 外的用例。
 
-### 5.3 低优先级（高集成成本或低收益胶水，暂缓或按需推进）
+### 低优先级（高集成成本或低收益胶水，暂缓或按需推进）
 
 1. **高平台耦合但可轻量验证项**：`core/codeInsight/editorActions/ContainerBasedMover` 可借用具体语言 Mover 或测试桩覆盖跳过空行与注释附着边界；`core/psi/FilteredRequestResultProcessor`、`base/ChronicleModificationTrackers` 可按后续对应功能回归需求逐步补测。
 2. **明确不建议投入独立单测的高 UI 胶水 / 薄封装**：`core/options/OptionsService`、`core/diff/DiffWindowWrapper`、`core/execution/filters/ShowDiffWindowHyperlinkInfo`、`core/navigation/NavigationElement`、`core/intentions/*` 抽象基类、`core/ui/*` 纯 Swing/UI DSL 扩展（`UiService`、`smaller` 等）、`core/annotations/*`、`base/notification/*`、`base/settings/*Configurable` 与 `*Dialogs`、`base/annotations/ChronicleAnnotationService`（已有 TODO 待重构）、`base/listeners/ChronicleLifecycleListener` 及 `model/` 中 85 个纯数据类/枚举/常量文件。
 3. **清理 `misc/` 临时探索测试**：经评审确认无继续保留必要的 `LambdaTest`、`SortedSetTest`、`ColorConversionTest`、`FastTypeCheckTest`、`ByteBuddyTest1/2` 建议移出常规测试源集或归档。
 
----
-
-## 6. 数据来源与方法说明
+## 数据来源与方法说明
 
 1. **代码清点范围**：基于当前工作区全部目标目录树清点——`src/main/kotlin/icu/windea/pls/` 根级 `Chronicle*.kt`（5 文件）、`core/`（208 文件，25 子包 + 13 根扩展）、`base/`（38 文件）、`model/`（106 文件），与对应 `src/test/kotlin/icu/windea/pls/`（`ChronicleIconsTest.kt` 1 文件、`core/` 114 文件、`base/` 3 文件、`misc/` 6 文件）；`ep/` 明确排除。
 2. **语义检索与统计手段**：全程采用只读分析，不修改任何源码、测试或夹具文件，未运行 Gradle 测试或提交命令。通过 IDE 语义索引检索（`ide_search_text` / `ide_file_structure` / `ide_find_file`）结合逐文件代码审阅，核实 `src/test/**` 对目标包的直接与跨包间接引用，以及 1,141 个 `@Test` 方法、`@see` 标注（101 处/76 个 `core` 类 + 5 处/3 个 `base` 类 + 1 处根类）、`// region` 分组（230 处/38 个 `core` 类）、`BasePlatformTestCase` 与 `Assume` 用法分布。

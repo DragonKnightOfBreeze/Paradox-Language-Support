@@ -21,9 +21,9 @@
 - 外部资料：Stellaris/CK3/Vic3 官方 Wiki 的 Scopes 页面；CWTools 的 `CWTools/Process/Scopes/Scopes.fs`、`CWTools/Rules/RulesParser.fs`、配置示例与测试样例；Tiger 的 `src/scopes.rs`、`src/context.rs` 与维护者 Wiki。
 - Issue：GitHub 仓库 `DragonKnightOfBreeze/Paradox-Language-Support` 中与作用域推断、event target、localisation scope、并集作用域和误报相关的条目。
 
-## 一、术语与作用域分类模型
+## 术语与作用域分类模型
 
-### 1.1 插件中的术语
+### 插件中的术语
 
 插件在概念上区分以下对象。
 
@@ -38,7 +38,7 @@
 | 通过继承关系形成的父/子类型集合 | 并集作用域（union scopes） | 插件非正式术语；代码中通过 `is_subscope_of`、匹配/合并服务实现。 |
 | 由数据源携带的数据 | 动态值（dynamic value） | 如 `event_target`、`var`、`scope`、`scripted_loc`；插件用轻量元素和动态值 EP 建模。 |
 
-### 1.2 `ParadoxScope` 的封闭层级
+### `ParadoxScope` 的封闭层级
 
 `ParadoxScope` 是 `sealed interface`，只有三种实现（`src/main/kotlin/icu/windea/pls/model/scope/ParadoxScope.kt:32`）。
 
@@ -57,7 +57,7 @@
 - 提供 `getScopeName`，优先使用 `configGroup.scopes` 的规则名，其次使用 `scopeAliasMap`，最后回退为首字母大写形式（同文件 `:31`）。
 - 提供 `resolveScopeContext`、`resolveNextScopeContext`、`toScopeMap`、`toScopeIdMap`、`toPresentableString` 等上下文构造和展示工具（同文件 `:58`）。
 
-### 1.3 表达式节点的分类
+### 表达式节点的分类
 
 作用域字段表达式由 `ParadoxScopeFieldExpression` 表示（`src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxScopeFieldExpression.kt:62`），其节点分类如下。
 
@@ -74,7 +74,7 @@
 
 本地化命令表达式使用另一套节点：`ParadoxCommandScopeNode` 与 `ParadoxCommandFieldNode`（`src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxCommandExpression.kt`）。命令作用域节点同样分为系统、静态、动态、参数化和错误五类，但静态链接从 `localisationLinks` 读取；命令字段节点不切换作用域。
 
-### 1.4 并集作用域的实现方式
+### 并集作用域的实现方式
 
 插件没有 `ParadoxScope.Union` 这样的类型。并集作用域通过作用域继承图实现，主要是 Stellaris 的 `carrier` 场景（`documents/notes/adr/union-scopes.md:9`、`documents/notes/roadmap/v3.0.2.md:133`）。
 
@@ -84,7 +84,7 @@
 - `ParadoxScopeMergeService` 在合并时把子作用域提升到父作用域：子 vs 父返回父，兄弟返回共同父作用域；没有共同父作用域时返回 `null`（`src/main/kotlin/icu/windea/pls/lang/scope/ParadoxScopeMergeService.kt:67`）。
 - 该实现会丢失“当前到底是 `planet` 还是 `ship`”的分支信息，只保留共同父类型；这是有意的宽松匹配，但也意味着并集不是可继续细分的集合。
 
-### 1.5 `Any`、`Unknown` 与 `null` 的语义
+### `Any`、`Unknown` 与 `null` 的语义
 
 匹配与合并服务对三种“非具体”输入的处理并不对称，设计文档必须明确记录。
 
@@ -94,13 +94,13 @@
 - 合并时 `Any` 优先于 `Unknown`，`Unknown` 优先于具体作用域（`ParadoxScopeMergeService.kt:41`）；`any` 与 `?` 同时出现时返回 `any`。这一优先级在 `ParadoxScopeMergeServiceTest` 中有明确断言。
 - 在集合形式中，只有恰好等于 `setOf("any")` 的集合才视为通配；包含 `any` 的混合集合不会整体通配，`?` 也不会作为集合通配符（`ParadoxScopeMatchService.kt:104`、`ParadoxScopeMatchServiceTest.kt` 中 `matchesScope_forStellaris_withScopesSet`）。
 
-### 1.6 作用域分组与“无作用域/原始作用域”
+### 作用域分组与“无作用域/原始作用域”
 
 `scope_groups` 规则定义一组作用域类型，用于 `scope_group[...]` 数据类型和触发器的期望作用域集合；其值在解析时按作用域 ID 归一化（`src/main/kotlin/icu/windea/pls/config/config/delegated/CwtScopeGroupConfig.kt:45`）。`ParadoxScopeMatchService.matchesScopeGroup` 先按分组集合精确匹配，再按关系模型和提升关系匹配（`ParadoxScopeMatchService.kt:170`）。
 
 Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`flag` 等都被当作普通作用域 ID 处理；插件没有像 Tiger 那样区分 primitive scope（`Value`/`Bool`/`Flag`）与数据库作用域。这是后续设计需要明确的边界，尤其是“scopeless/global”内容的语义。
 
-### 1.7 易混淆的同名概念
+### 易混淆的同名概念
 
 维护者文档中还有两类“scope”容易与领域作用域混淆，阅读和设计时应显式区分：
 
@@ -108,7 +108,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 - `documents/notes/adr/root-info-and-metadata-resolution.md` 讨论的是 `ParadoxRootInfo`/`ParadoxRootMetadata`（游戏或模组根目录的解析元数据），不是脚本中的 `root` 系统作用域。
 - 代码中的 `CwtConfigResolutionScope`/`ParadoxSelectScope` 等接口是“规则解析/选择的作用域辅助器”，同样不是 `ParadoxScopeContext`；只有 `icu.windea.pls.model.scope`、`ParadoxScopeService`、`ParadoxScopeManager` 和 `ep.scope` 包属于领域作用域系统。
 
-### 1.8 分类速览
+### 分类速览
 
 | 分类 | 表示来源 | 上下文结果 | 备注 |
 | :--- | :--- | :--- | :--- |
@@ -121,9 +121,9 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 | 未知作用域 | `Unknown`/`?` | 作为输入总是匹配；作为目标不是通配 | 用于无法解析的切换或错误节点。 |
 | 作用域分组 | `scope_groups` 规则 | 按命名集合匹配期望作用域 | 不进入上下文值。 |
 
-## 二、CWT 规则侧配置体系
+## CWT 规则侧配置体系
 
-### 2.1 作用域规则：`scopes.cwt` 与 `CwtScopeConfig`
+### 作用域规则：`scopes.cwt` 与 `CwtScopeConfig`
 
 `CwtScopeConfig` 由 `scopes` 容器下的属性规则解析（`src/main/kotlin/icu/windea/pls/config/config/delegated/CwtScopeConfig.kt:45`）。
 
@@ -137,17 +137,17 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 
 与 CWTools 的差异：CWTools 的 `is_subscope_of` 解析为多个叶子值（`CWTools/Parser/UtilityParser.fs` 中收集 `LeafValues`），测试规则中可见 `is_subscope_of = { parent }`；插件目前只读取单个字符串，因此多父作用域规则会被忽略，且 `data_type_name` 字段没有对应模型。这是后续决定“是否继续兼容 CWTools 的并集/多父模型”的关键事实。
 
-### 2.2 作用域分组规则：`CwtScopeGroupConfig`
+### 作用域分组规则：`CwtScopeGroupConfig`
 
 `CwtScopeGroupConfig` 由 `scope_groups` 容器解析（`src/main/kotlin/icu/windea/pls/config/config/delegated/CwtScopeGroupConfig.kt:45`）。`values` 是分组内作用域 ID 的集合，`valueConfigMap` 保存每个 ID 到原始值规则的映射。空分组会返回空集合而不是无效规则；无法解析的值会被跳过。分组匹配的输入是作用域上下文或作用域 ID，语义详见 `ParadoxScopeMatchService.matchesScopeGroup`（`src/main/kotlin/icu/windea/pls/lang/scope/ParadoxScopeMatchService.kt:170`）。
 
-### 2.3 系统作用域规则：`CwtSystemScopeConfig`
+### 系统作用域规则：`CwtSystemScopeConfig`
 
 `CwtSystemScopeConfig` 由 `system_scopes` 容器解析（`src/main/kotlin/icu/windea/pls/config/config/delegated/CwtSystemScopeConfig.kt:49`），字段只有 `name` 和 `base`；`base` 默认等于名称，用于把 `Prev`、`PrevPrev`、`From`、`FromFrom` 等归入同族。核心规则文件 `cwt/core/00_system_scopes.cwt` 给出了 10 个系统作用域的完整定义，`cwt/core/internal/schema.cwt` 给出了规则 schema（`:250` 附近）。
 
 系统作用域在表达式节点解析中的实际行为是硬编码的：`evaluateScopeContextFromNode` 按 `This`、`Root`、`Prev`、`PrevPrev`、`PrevPrevPrev`、`PrevPrevPrevPrev`、`From`、`FromFrom`、`FromFromFrom`、`FromFromFromFrom` 逐一比较名称（`src/main/kotlin/icu/windea/pls/lang/scope/ParadoxScopeService.kt:498`）。只有 `base == "From"` 的节点会触发 `isFrom` 语义；其他系统作用域（包括未来在 `system_scopes` 中新增的条目）不会被这个 switch 识别。核心规则使用 PascalCase 名称，若规则文件中使用其他大小写形式，节点解析可能失配。
 
-### 2.4 链接规则：`links.cwt` 与 `CwtLinkConfig`
+### 链接规则：`links.cwt` 与 `CwtLinkConfig`
 
 `CwtLinkConfig` 是复杂表达式链接节点的规则模型（`src/main/kotlin/icu/windea/pls/config/config/delegated/CwtLinkConfig.kt:94`）。
 
@@ -173,7 +173,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 - CK3 的事件目标（如 `holder`、`mother`）通常是没有前缀的静态链接，直接声明 `input_scopes` 与 `output_scope`；CK3 的 `scope:` 是保存作用域引用，配置为动态值链接（`cwt/cwtools-ck3-config/config/links.cwt`）。
 - Vic3 的 `scope` 链接同样以 `prefix = scope:` 和 `data_source = value[event_target]` 表示保存作用域（`cwt/cwtools-vic3-config/config/links.cwt`）。
 
-### 2.5 本地化链接、命令与提升
+### 本地化链接、命令与提升
 
 本地化命令表达式使用 `localisation_links`、`localisation_commands` 和 `localisation_promotions`。
 
@@ -182,7 +182,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 - `CwtLinkConfig` 也用于本地化链接，`isLocalisationLink` 标记规则来源；静态常规链接在没有显式本地化链接声明时会作为本地化链接的复制来源（`CwtLinkConfig.kt:55` 的文档注释）。
 - 本地化命令作用域节点在静态情况下会从 `localisationPromotions` 读取提升作用域，并写入作用域上下文的 `promotions` 扩展属性（`ParadoxScopeService.kt:440`）；匹配服务会使用该提升集合继续匹配（`ParadoxScopeMatchService.kt:138`）。
 
-### 2.6 选项元数据：`push_scope`、`replace_scopes`、`scope(s)`
+### 选项元数据：`push_scope`、`replace_scopes`、`scope(s)`
 
 选项元数据由 `CwtOptionMetadataService` 解析（`src/main/kotlin/icu/windea/pls/config/option/CwtOptionMetadataService.kt:46`）。
 
@@ -202,7 +202,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 
 规则文档对 `replace_scopes` 的限制有明确说明：仅支持 `this`、`root` 和基于 `from` 的系统作用域，不支持 `prev` 系列（`docs/zh/ref-config-format.md:2709`、`docs/en/ref-config-format.md:2709`）。
 
-### 2.7 `CwtScopeModel`：关系索引
+### `CwtScopeModel`：关系索引
 
 `CwtScopeModel` 是作用域匹配/合并的性能优化模型（`src/main/kotlin/icu/windea/pls/config/model/CwtScopeModel.kt:11`），包含五组 `Int -> Set<Int>` 映射。
 
@@ -222,7 +222,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 - 循环父作用域（如测试数据中的 `Alpha <-> Beta`）不会导致无限循环，但会形成双向匹配，合并时表现为顺序相关的提升结果（测试 `ParadoxScopeMatchServiceTest`/`ParadoxScopeMergeServiceTest` 中有断言）。
 - ADR 期望在 `is_subscope_of` 非法或意外递归时于规则解析阶段打印警告（`documents/notes/adr/union-scopes.md:13`），当前代码只做了循环保护，没有看到对应的警告日志；后续可补充校验。
 
-### 2.8 类型/别名模型与预定义数据
+### 类型/别名模型与预定义数据
 
 `CwtTypeModel` 保存了与作用域上下文相关的定义类型集合（`src/main/kotlin/icu/windea/pls/config/model/CwtTypeModel.kt:17`）：
 
@@ -243,7 +243,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 
 `CwtAliasModel.supportScope` 保存支持作用域约束的别名名称；`ParadoxScopeService.isScopeContextSupportedForMember` 会用它判断某个配置是否值得计算作用域上下文（`src/main/kotlin/icu/windea/pls/lang/scope/ParadoxScopeService.kt:219`）。
 
-### 2.9 数据类型与链接模型
+### 数据类型与链接模型
 
 与作用域直接相关的数据表达式类型（`src/main/kotlin/icu/windea/pls/config/CwtDataTypes.kt:405`、`src/main/kotlin/icu/windea/pls/config/CwtDataTypeSets.kt:44`）：
 
@@ -253,9 +253,9 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 
 `CwtLinkModel` 把链接规则分为静态、无前缀动态、从数据动态、从参数动态等集合，并额外维护值链接集合（`src/main/kotlin/icu/windea/pls/config/model/CwtLinkModel.kt:13`）。这套模型同时服务常规脚本表达式和本地化命令表达式。
 
-## 三、`ParadoxScopeContext` 的数据结构与机制
+## `ParadoxScopeContext` 的数据结构与机制
 
-### 3.1 结构
+### 结构
 
 `ParadoxScopeContext` 是 `sealed interface`，并有三种实现（`src/main/kotlin/icu/windea/pls/model/scope/ParadoxScopeContext.kt:39`）。
 
@@ -269,7 +269,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 
 `prevStack` 的更新方式是“把当前输入上下文压到栈顶”：每次 `resolveNext` 都会在栈顶插入输入上下文（`src/main/kotlin/icu/windea/pls/model/scope/ParadoxScopeResolver.kt:107`、`:121`）。因此 `prev` 表示“切换前的上下文”，而不是脚本中显式的 `prev` 节点结果。
 
-### 3.2 构造与 map 转换
+### 构造与 map 转换
 
 `ParadoxScopeResolver` 提供以下入口：
 
@@ -281,7 +281,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 
 `toScopeMap(showFrom, showPrev)` 总是包含 `this`，在存在时包含 `root`，并按参数决定是否包含 `from` 系列和 `prev` 系列（`ParadoxScopeResolver.kt:136`）。`toScopeIdMap` 与之一一对应，只是值改为 ID 字符串（同文件 `:157`）。`toPresentableString` 把 map 渲染成 `key = value` 的拼接文本，供内嵌提示和类型信息使用（同文件 `:178`）。
 
-### 3.3 传播规则
+### 传播规则
 
 | 入口 | `scope` | `root` | `from` 系列 | `prevStack` | 备注 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -293,7 +293,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 
 上述规则见 `ParadoxScopeResolver.kt:99`、`:114`、`:128`。需要特别注意的是，`resolveNext(input, next)` 不会采用 `next.root`，而是始终保留 `input.root`；这符合“切换作用域不改变根作用域”的语义，但也意味着外部传入的 `next.root` 会被忽略。
 
-### 3.4 合并机制
+### 合并机制
 
 `ParadoxScopeMergeService` 提供四个层次的合并（`src/main/kotlin/icu/windea/pls/lang/scope/ParadoxScopeMergeService.kt:37`）。
 
@@ -310,7 +310,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 
 这些规则在 `ParadoxScopeMergeServiceTest` 中有大量断言，包括别名、父子、多级父、兄弟、循环父、`orUnknown` 和 `prev` 丢弃等场景。
 
-### 3.5 匹配机制
+### 匹配机制
 
 `ParadoxScopeMatchService` 提供 ID、`ParadoxScope`、`ParadoxScopeContext`、作用域集合和作用域分组的匹配入口（`src/main/kotlin/icu/windea/pls/lang/scope/ParadoxScopeMatchService.kt:35`）。
 
@@ -320,7 +320,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 - 分组入口先查分组配置，再按分组值、关系模型和提升关系匹配；分组不存在时返回 `false`。
 - 关系匹配使用索引集合，避免重复字符串比较；提升匹配先检查提升 ID，再检查提升作用域的关系模型。
 
-### 3.6 用户数据扩展
+### 用户数据扩展
 
 `ParadoxScopeContext` 继承 `UserDataHolder`，并在 `_accessors.kt` 中注册了三个扩展属性（`src/main/kotlin/icu/windea/pls/model/scope/_accessors.kt:9`）：
 
@@ -330,13 +330,13 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 
 这些扩展属性使上下文可以携带“是否还需推断”“是否来自覆盖”“可用于哪些本地化命令”等元信息，而不必扩展接口本身。
 
-### 3.7 `Linked` 上下文的注意事项
+### `Linked` 上下文的注意事项
 
 `Linked` 适合表示链式表达式的逐步结果，但其字段委托给最后一个节点上下文，且 `promotions`、`isExact` 等用户数据不会自动从节点结果继承。若后续需要把本地化提升或精确标记带入最终链式上下文，可能需要显式传播这些扩展属性。
 
-## 四、作用域上下文推导管线
+## 作用域上下文推导管线
 
-### 4.1 总览
+### 总览
 
 以脚本成员为例，推导管线可以概括为以下步骤。
 
@@ -350,7 +350,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 8. 用 `ParadoxScopeManager` 的 `CachedValue` 缓存结果，依赖文件修改和全局推断修改跟踪器。
 9. 语言功能通过 `ParadoxScopeMatchService` 判断当前上下文是否满足期望作用域/分组，或通过 `ParadoxScopeMergeService` 合并多个上下文。
 
-### 4.2 定义级上下文
+### 定义级上下文
 
 `ParadoxScopeService.getScopeContext(definition, definitionInfo)` 遍历 `ParadoxDefinitionScopeContextProvider` 扩展点（`src/main/kotlin/icu/windea/pls/lang/scope/ParadoxScopeService.kt:85`）。每个 EP 先检查游戏类型，再检查 `supports`，并调用 `ProgressManager.checkCanceled`；第一个返回非 `null` 的 EP 生效。
 
@@ -371,7 +371,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 
 需要特别记录的是：只有“类型上下文 + 声明上下文”组合会把 `isExact` 设为 `false`；仅由类型/子类型 `push_scope` 产生的上下文默认是精确的。因此如果某个定义类型（例如当前配置中多数 `event` 子类型）仅通过 `push_scope` 提供 `this/root`，推断 EP 可能不会参与该定义的求值。该行为是否符合预期需要后续用专项测试确认，并应在设计文档中明确“精确”的定义。
 
-### 4.3 成员级上下文
+### 成员级上下文
 
 `ParadoxScopeService.evaluateScopeContextForMember` 先尝试定义级上下文，再尝试成员级上下文（`ParadoxScopeService.kt:288`）。
 
@@ -386,7 +386,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 
 `ParadoxScopeManager.getScopeContext(element)` 提供成员级缓存入口（`src/main/kotlin/icu/windea/pls/lang/util/ParadoxScopeManager.kt:64`）。缓存键为 `Keys.cachedScopeContext`，依赖 `element.containingFile` 和 `ChronicleModificationTrackers.ScopeResolution`；`ScopeResolution` 目前就是 `DefinitionScopeContextInference` 的别名（`src/main/kotlin/icu/windea/pls/base/ChronicleModificationTrackers.kt:47`）。
 
-### 4.4 表达式级节点求值
+### 表达式级节点求值
 
 `evaluateScopeContextForExpression(element, expression, inputScopeContext)` 逐一遍历 `expression.scopeNodes`，把每个节点结果收集到 `links`，最后返回 `input.resolveNext(links)`；遇到 `ParadoxErrorScopeNode` 会停止后续节点（`ParadoxScopeService.kt:385`）。
 
@@ -406,13 +406,13 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 | 命令作用域-错误 | 返回 `Unknown(input)`。 |
 | 命令字段 | 不改变上下文。 |
 
-### 4.5 动态值上下文
+### 动态值上下文
 
 `ParadoxScopeManager.getScopeContext(dynamicValue)` 返回动态值的上下文；若没有显式/推断结果则回退 `Any`（`ParadoxScopeManager.kt:75`）。`getScopeContext(dynamicValue, inputScopeContext)` 只接收动态值的 `this` 作用域，忽略其 `root`、`from` 等其他信息，再在输入上下文上执行 `resolveNext(scope.id)`（`ParadoxScopeManager.kt:86`）。这意味着 `event_target` 或 `var` 自身的复杂上下文在切换时可能被压缩为单个 `this`。
 
 动态值的显式提供者 `ParadoxBaseDynamicValueScopeContextProvider` 从 `extendedDynamicValues` 的 `scopeContext` 选项读取（`src/main/kotlin/icu/windea/pls/ep/scope/ParadoxDynamicValueScopeContextProviders.kt:8`）。动态值推断提供者目前只是返回 `null` 的占位实现（`src/main/kotlin/icu/windea/pls/ep/scope/ParadoxDynamicValueInferredScopeContextProviders.kt:6`），对应 Issue #46 的“从用法推断动态值作用域”仍未实现。
 
-### 4.6 覆盖提供者
+### 覆盖提供者
 
 `ParadoxOverriddenScopeContextProvider` 用于对特定脚本结构的上下文进行覆盖（`src/main/kotlin/icu/windea/pls/ep/scope/ParadoxOverriddenScopeContextProvider.kt:9`）。当前有两个实现：
 
@@ -421,7 +421,7 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 
 覆盖提供者的结果会写入 `overriddenProvider`，并且 `isScopeContextSupportedForMember` 会因此把成员视为支持作用域上下文（`ParadoxScopeService.kt:219`）。
 
-### 4.7 支持性判定与诊断
+### 支持性判定与诊断
 
 `ParadoxScopeService.isScopeContextSupportedForMember` 的判定条件（`ParadoxScopeService.kt:219`）：
 
@@ -437,9 +437,9 @@ Stellaris 的 `No Scope`/`no_scope`、Vic3 的 `none`、`value`、`boolean`、`f
 - `ConflictingScopeContextInferenceInspection`：报告推断冲突，默认不启用（`src/main/kotlin/icu/windea/pls/lang/inspections/script/scope/ConflictingScopeContextInferenceInspection.kt:12`）。
 - 本地化命令版本使用 `ParadoxCommandScopeNode`/`ParadoxCommandFieldNode` 逐节点检查，并且每个复杂表达式只报告第一个问题（`src/main/kotlin/icu/windea/pls/lang/inspections/localisation/scope/IncorrectScopeSwitchInspection.kt`、`IncorrectScopeInspection.kt`）。
 
-## 五、扩展点、索引与缓存
+## 扩展点、索引与缓存
 
-### 5.1 作用域相关 EP
+### 作用域相关 EP
 
 | EP | 接口 | 当前实现/用途 |
 | :--- | :--- | :--- |
@@ -456,7 +456,7 @@ EP 注册见 `src/main/resources/META-INF/chronicle-ep.xml:396` 附近。`Parado
 
 `ParadoxDefinitionSupportedScopesProvider` 当前只有一个实现 `StellarisScriptedModifierSupportedScopesProvider`，仅支持 Stellaris 的 `scripted_modifier`，通过修正分类汇总支持作用域（`src/main/kotlin/icu/windea/pls/ep/scope/ParadoxDefinitionSupportedScopesProviders.kt:10`、`ParadoxScopeManager.getSupportedScopes`）。`ParadoxScopeManager.getSupportedScopes(modifierCategories)` 在分类为空或任一分类支持 `any` 时返回 `anyScopes`，否则取分类支持作用域的并集（`ParadoxScopeManager.kt:117`）。
 
-### 5.2 推断提供者细节
+### 推断提供者细节
 
 所有推断提供者都先通过 `ParadoxSearchScope.fromElement(definition)` 从定义获取搜索范围，事件/动作触发再分别用 `withFilePath("common/on_actions", "txt")` 或 `events/**/*.txt` 收窄范围，以减少索引查询量（`ParadoxDefinitionInferredScopeContextProviders.kt:78`、`:182`、`:289`、`:439`）。
 
@@ -490,7 +490,7 @@ EP 注册见 `src/main/resources/META-INF/chronicle-ep.xml:396` 附近。`Parado
 - 搜索 `OnActionInEvent` 索引；初始 `this`/`root` 为 `any`；其余逻辑与事件在事件中的 `from` 推断类似。
 - 缓存依赖 `events/**/*.txt` 和全局推断跟踪器。
 
-### 5.3 合并索引
+### 合并索引
 
 作用域推断使用的合并索引类型定义在 `src/main/kotlin/icu/windea/pls/lang/index/ParadoxMergedIndexTypes.kt:18`。
 
@@ -505,7 +505,7 @@ EP 注册见 `src/main/resources/META-INF/chronicle-ep.xml:396` 附近。`Parado
 
 索引优化器只为可能包含目标数据的类型/声明构建对应索引（`src/main/kotlin/icu/windea/pls/ep/index/ParadoxMergedIndexOptimizers.kt:78`）：`on_action` 强制 `EventInOnAction`，`event` 强制 `EventInEvent` 与 `OnActionInEvent`，其他类型按声明规则综合属性决定是否加入 `ScopeInferrableDefinition`。`scope` 元素偏移的提取对事件/动作触发的结构有硬编码假设，并留有 `TODO 3.1.0+ [major-refactor]`（`ParadoxMergedIndexSupports.Inference.kt:153`、`:220`）。
 
-### 5.4 缓存与失效
+### 缓存与失效
 
 | 缓存 | 位置 | 依赖 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -518,7 +518,7 @@ EP 注册见 `src/main/resources/META-INF/chronicle-ep.xml:396` 附近。`Parado
 
 历史问题 P14：在事件脚本中修改文件内容后，部分作用域推断出现误报，最终定位到 `ParadoxMatchResult.LazyMatch` 的并发处理，并已修复（`documents/notes/issues/p14-event-script-scope-inference-false-positive.md:1`）。这说明作用域推断对并发缓存和惰性匹配的依赖较深，后续修改需要保持并发安全。
 
-## 六、语言功能消费面
+## 语言功能消费面
 
 作用域上下文不只是检查器的输入，也是补全、文档、提示和类型信息的基础。
 
@@ -536,9 +536,9 @@ EP 注册见 `src/main/resources/META-INF/chronicle-ep.xml:396` 附近。`Parado
 
 测试覆盖主要集中在匹配/合并服务：`src/test/kotlin/icu/windea/pls/lang/scope/ParadoxScopeMatchServiceTest.kt` 与 `ParadoxScopeMergeServiceTest.kt` 覆盖了别名、父子、多级父、循环父、通配、`any`/`?`、`orUnknown`、`prev` 丢弃等行为；测试配置位于 `src/test/testData/features/scope/.config/stellaris/scopes.cwt`，其中包含 `carrier`、`world`、`moon`、`star`、`army`、`satellite`、`alpha`/`beta` 等专门构造。`ParadoxScopeFieldExpressionTest` 覆盖表达式解析；`Issue383Test` 覆盖复杂触发器修饰符的作用域上下文。推断 EP、事件/动作触发跨文件推断和缓存失效目前缺少同等密度的专项测试。
 
-## 七、已知局限与待改进项
+## 已知局限与待改进项
 
-### 7.1 模型与语义
+### 模型与语义
 
 - 并集作用域不是一等类型，只有继承关系；不能表达“精确的 planet 或 ship 集合”，也不能在并集成员之间继续保留分支信息。
 - `is_subscope_of` 只支持单个父作用域，CWTools 支持多个父作用域；多父规则会被静默忽略，且 `data_type_name` 字段没有对应模型。
@@ -549,7 +549,7 @@ EP 注册见 `src/main/resources/META-INF/chronicle-ep.xml:396` 附近。`Parado
 - 系统作用域节点解析使用硬编码名称，只有 `base == From` 的节点会触发 `isFrom`；新增或改名的 `system_scopes` 条目可能只在规则层可见，而不会参与表达式求值。
 - 原始/无作用域（Stellaris `No Scope`、Vic3 `none`）和 primitive scope（`value`/`bool`/`flag`）没有独立分类，全部按普通作用域 ID 处理。
 
-### 7.2 推断准确性
+### 推断准确性
 
 - 基础推断只收集 `this` 和 `root`；事件/动作触发推断才涉及 `from` 系列，且最多 4 层。
 - 任意推断方式存在冲突时整个推断返回 `null`，最终由定义求值回退到 `Any`；这可能丢失仍有价值的部分信息。
@@ -560,7 +560,7 @@ EP 注册见 `src/main/resources/META-INF/chronicle-ep.xml:396` 附近。`Parado
 - `ParadoxCommandExpression.scopeNodes` 当前过滤的是 `ParadoxScopeNode`（`src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/ParadoxCommandExpression.kt` 的实现），而命令节点实现的是 `ParadoxCommandScopeNode`（`src/main/kotlin/icu/windea/pls/lang/resolve/complexExpression/nodes/ParadoxCommandScopeNode.kt`），两者是 `ParadoxLinkNode` 下的兄弟接口；该属性看起来不会被填充，后续应确认是否应改为命令节点类型或移除。
 - `Linked` 上下文不会自动传播 `promotions`/`isExact` 等用户数据，链式表达式和提升逻辑组合时可能出现信息丢失。
 
-### 7.3 规则与兼容性
+### 规则与兼容性
 
 - CWTools 的 `replace_scope`（单数）在插件中同时支持 `replace_scope`/`replace_scopes`；`system_scopes`、`localisation_promotions` 等是插件扩展，迁移规则时不能假定 CWTools 完全等价。
 - `input_scopes`/`input_scope` 缺失或空集合时回退为 `any`；`output_scope` 为 `null` 时按数据源传递或推断；动态链接的数据源类型只显式处理 `scope_field` 和 `dynamic_value`，其他类型会透传输入，可能不符合预期。
@@ -568,7 +568,7 @@ EP 注册见 `src/main/resources/META-INF/chronicle-ep.xml:396` 附近。`Parado
 - `scope_groups` 的值必须使用可归一化的作用域 ID；空分组和缺失分组的行为不同，规则作者需要明确。
 - `CwtScopeConfig` 名称不做归一化，`scopeAliasMap` 在别名冲突时后写入者覆盖先写入者，没有冲突诊断。
 
-### 7.4 索引、缓存与性能
+### 索引、缓存与性能
 
 - 合并索引只保存少量字段，ScopeInferrableDefinition 只保存定义名/类型表达式/偏移，事件索引只保存事件名/包含关系/偏移；`documents/notes/ideas.md:65` 与 `:143` 提出的“为更准确的作用域推断在合并索引中收集更多数据”仍是 P4 想法。
 - 事件/动作触发的 `scopes` 元素偏移提取依赖硬编码结构，留有 3.1.0+ 重构 TODO；事件链跨越 `scripted_effect` 仍不支持（`ideas.md:442`）。
@@ -576,7 +576,7 @@ EP 注册见 `src/main/resources/META-INF/chronicle-ep.xml:396` 附近。`Parado
 - 推断默认关闭，开启后会在大型游戏目录中查询多个合并索引并递归合并；推断冲突直接放弃，可能掩盖性能问题或准确性问题。
 - `CwtScopeModel` 使用 `Int2ObjectOpenHashMap`/`IntArraySet`，构建阶段不是线程安全的；构建完成后由规则分组持有，应避免在错误线程修改。
 
-### 7.5 低优先级想法与待验证项
+### 低优先级想法与待验证项
 
 - `ideas.md:407` 提出“快速推断”策略，避免默认合并所有用法；可用于降低推断成本。
 - `ideas.md:404` 提出数据流分析，检测作用域在当前上下文是否存在；目前只有静态上下文校验，没有完整数据流。
@@ -588,9 +588,9 @@ EP 注册见 `src/main/resources/META-INF/chronicle-ep.xml:396` 附近。`Parado
 - `CHANGELOG.md` 3.0.6 修复了作用域链接被误报为“匹配多个冲突规则”的问题（#284），说明作用域链接匹配与规则优先级仍然敏感。
 - `CHANGELOG.md` 3.0.2 已实现并集作用域匹配/合并；3.0.3 跳过参数化表达式的作用域上下文评估；3.0.4 支持嵌套动态值表达式。
 
-## 八、与官方 Wiki、CWTools、Tiger 的术语与模型对照
+## 与官方 Wiki、CWTools、Tiger 的术语与模型对照
 
-### 8.1 官方 Wiki
+### 官方 Wiki
 
 Stellaris Wiki（`https://stellaris.paradoxwikis.com/Scopes`，页面标注版本 3.2/checked 3.4）：
 
@@ -620,7 +620,7 @@ Vic3 Wiki（`https://vic3.paradoxwikis.com/Scopes`，页面标注版本 1.10）�
 
 这些页面描述的是游戏运行时语义；它们没有定义 `is_subscope_of`、`input_scopes`、`output_scope` 等 CWT 规则字段，这些是规则系统/工具层的抽象。
 
-### 8.2 CWTools
+### CWTools
 
 CWTools 的相关事实（以仓库代码与配置为准）：
 
@@ -630,7 +630,7 @@ CWTools 的相关事实（以仓库代码与配置为准）：
 - CWTools 用 `ScopeResult` 表示求值结果：`NewScope`、`WrongScope`、`NotFound`、`VarFound`、`VarNotFound`、`ValueFound`，并通过 `Scope.IsOfScope` 检查当前作用域是否符合期望列表；默认上下文使用 `AnyScope`，无上下文使用 `InvalidScope`。
 - CWTools 的处理模型是按作用域栈和期望作用域列表逐段匹配，和插件的 `this/root/from/prev` 命名映射不同；插件在保留 CWT 语法兼容的同时，加入了更丰富的上下文对象和推断管线。
 
-### 8.3 Tiger
+### Tiger
 
 Tiger 的实现事实（`src/scopes.rs`、`src/context.rs`）：
 
@@ -641,7 +641,7 @@ Tiger 的实现事实（`src/scopes.rs`、`src/context.rs`）：
 - Tiger 的作用域类型和事件目标数据来自游戏导出的日志（如 `event_scopes.log`、`event_targets.log`），不是 CWT 规则；此外有 `scope_override` 配置用于修正已知错误的上下文。
 - Tiger 的本地化数据类型区分 promotes 与 functions，并在作用域上下文中校验数据链；插件则以 `localisation_links`/`localisation_commands`/`localisation_promotions` 建模，概念相近但规则来源不同。
 
-### 8.4 对照表
+### 对照表
 
 | 维度 | 插件 | 官方 Wiki | CWTools | Tiger |
 | :--- | :--- | :--- | :--- | :--- |
@@ -653,7 +653,7 @@ Tiger 的实现事实（`src/scopes.rs`、`src/context.rs`）：
 | 本地化范围 | `localisation_links`/命令/提升 | localization 命令/数据函数 | `localisation_commands`/`localisation_links` | datatype promotes/functions |
 | 规则来源 | CWT 规则文件 | 游戏运行时/日志 | CWT 规则文件 | 游戏日志 + `scope_override` |
 
-## 九、结论与后续设计建议
+## 结论与后续设计建议
 
 作用域系统的现状可以概括为“以 CWT 规则为骨架、以单个作用域类型为值、以系统作用域命名槽为上下文、以继承关系模拟并集、以 EP 和合并索引补充推断”。这一模型已经覆盖了 Stellaris 的 `carrier`、事件/动作触发的 `from` 推断、本地化命令提升和复杂表达式的链式切换，但也留下了若干需要在设计文档中明确的问题。
 

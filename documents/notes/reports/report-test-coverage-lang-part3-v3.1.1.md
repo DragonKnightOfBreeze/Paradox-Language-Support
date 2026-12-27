@@ -6,11 +6,9 @@
 > - 定位：立足 `v3.1.1` 代码基线摸清家底的只读调研快照，为后续版本逐步补测提供基线依据（当前版本不安排大规模第 3 部分补测）
 > - 范围：`src/main/kotlin/icu/windea/pls/lang/` 下 `analysis/`、`data/`、`type/`、`codeInsight/completion/`、`index/`、`search/`、`select/`、`injection/`、`match/`、`overrides/`、`psi/`、`references/`、`resolve/`（含 `complexExpression/`、`util/` 及原配置上下文合并落位类）、`scope/` 共 14 个子包（`406` 个生产 `.kt` 文件），对应 `src/test/kotlin/icu/windea/pls/lang/` 直接测试、`src/test/testData/`、`src/test/resources/` 与 `src/test/kotlin/icu/windea/pls/test/issues/` 等跨包间接覆盖
 
----
+## 报告概述
 
-## 1. 报告概述
-
-### 1.1 调研范围与架构边界
+### 调研范围与架构边界
 
 本报告对 `icu.windea.pls.lang` 模块第 3 部分（核心语义解析、匹配、索引、上下文、搜索、代码补全与复杂表达式子系统）开展只读测试覆盖度与测试质量审计，与第 2 部分（`actions/`、`intentions/`、`inspections/`、`codeInsight/hints/`、`editor/`、`folding/`、`highlighting/`、`manipulation/`、`presentation/`、`refactoring/` 等语言编辑器与交互动作子系统）保持严格互补：
 
@@ -18,7 +16,7 @@
 - **配置上下文演进边界**：既有规划中提及的 `resolve/configContext/` 已重构并收敛为 `resolve/CwtConfigContext.kt`、`resolve/CwtDeclarationConfigContext.kt`、`match/CwtConfigMatchContexts.kt` 及 `ep/resolve/config/` 下的扩展提供者（`CwtConfigContextProvider`、`CwtDeclarationConfigContextProvider`、`CwtOverriddenConfigProvider`），本次盘点已按现行代码落位完整纳入 `resolve/` 与 `match/` 统计。
 - **测试分布错位与跨包间接覆盖特征**：目标包内共有 `48` 个直接测试 `.kt` 文件（含 `1` 个抽象基类 `ParadoxComplexExpressionTest`）、`541` 个 `@Test` 方法。值得注意的是，`search/` 下的 11 个 `*SearchTest` 类（`114` 个 `@Test`）物理落位在 `src/test/kotlin/icu/windea/pls/lang/index/` 中；而表面上测试文件数为 `0` 的 `codeInsight/completion/`、`references/`、`injection/` 与 `data/`，实际上被 `src/test/kotlin/icu/windea/pls/test/issues/`（25 个文件 / 105 个 `@Test`）、`test/features/`（3 个文件 / 35 个 `@Test`）、`test/chronicle/`（4 个文件 / 10 个 `@Test`）及 `lang/refactoring/`、`lang/util/renderers/` 等跨包集成测试部分经过。本次盘点严格区分“直接专项覆盖”“跨包/回归间接覆盖”与“彻底盲区”。
 
-### 1.2 总体统计与直接/间接覆盖全景
+### 总体统计与直接/间接覆盖全景
 
 | 子包 | 生产 `.kt` | 直接测试 `.kt` | 直接 `@Test` | 跨包 / `issues/` 间接覆盖实况 | 整体覆盖评级 |
 |---|---:|---:|---:|---|---|
@@ -38,7 +36,7 @@
 | `scope/` | 3 | 2 | 50 | `ParadoxScopeMatchServiceTest`（32）与 `ParadoxScopeMergeServiceTest`（18）对匹配与合并逻辑覆盖充分；`ParadoxScopeService`（621 行，上下文求值链）`0` 直接测试，仅由 `Issue383Test`、`ChronicleAnnotatedSnapshotTest` 及作用域检查间接经过。 | **匹配/合并高覆盖，求值服务盲区** |
 | **合计** | **406** | **48** | **541** | 另有 `issues/`（25 类 105 `@Test`）、`features/`（3 类 35 `@Test`）、`chronicle/`（4 类 10 `@Test`）、`ep/match/`（1 类 3 `@Test`）、`expression/`（1 类 7 `@Test`）提供跨包集成保障。 | — |
 
-### 1.3 跨包间接覆盖映射与彻底盲区辨析
+### 跨包间接覆盖映射与彻底盲区辨析
 
 | 覆盖层级 | 涉及子系统与具体模块 | 实际验证能力与代表来源 | 局限与不可替代性 |
 |---|---|---|---|
@@ -47,17 +45,15 @@
 | **仅有极弱或偶发间接经过，实际接近盲区** | `codeInsight/completion/`（44 文件中仅 3 个 Issue 测试与 `SnippetMatchTest` 触发少数 `complete(BASIC)`）、`analysis/ParadoxAnalysisManager` 与 `ParadoxGameTypeManager`、`resolve/` 多数领域服务（`ParadoxEconomicCategoryService`、`ParadoxTechnologyService`、`ParadoxSyntaxService`、`ParadoxInlineScriptService`、`ParadoxLocalisationIconService`、`CwtConfigSymbolService`、`ReferenceLinkService` 等）、`match/ParadoxConfigMatchService`（子类型/复杂枚举结构匹配）与 `ParadoxPatternMatchService` | 仅在平台测试初始化或渲染/重构调用链中被顺带调用，未对其独立分支、异常输入与多游戏差异建立断言。 | 一旦出现静默空返回、边界越界或缓存污染，现有回归套件难以第一时间精确归因定位。 |
 | **彻底测试盲区（直接与专项间接均为 0）** | `type/`（`CwtTypeService`、`ParadoxTypeService`）、`search/scope/`（`ParadoxSearchScopeProvider` 及 8 个游戏/模组/依赖作用域类）、`search/searchers/implementations/`（5 类）、`search/searchers/usages/`（8 类）、`search/` 6 个专项搜索（`InlineScriptUsage`、`LocalisationParameter`、`Parameter`、`MeshLocator`、`ShaderEffect`、`TargetByText`）、`index/` 7 个受约束索引中的多数与 `ParadoxMergedIndex` 10 个非动态值切片、`psi/` 的 `ParadoxPsiMatchService` / `ParadoxPsiPresentationService` / `ParadoxPsiTreeChangePreprocessor` / `Description` / `Presentation`、`scope/ParadoxScopeService`、以及 4 门语言的补全贡献者与大多数 `CompletionProvider` | 几乎无任何测试主动构造断言验证其契约（除部分 `refactoring/rename/` 可能在内部触发 `ReferencesSearch` 间接走查个别 `UsagesSearcher`）。 | 属于后续版本最需要结合优先级与可测性切口逐步建立专项防护的空白地带。 |
 
----
+## 潜在生产缺陷与既有测试隐患汇总
 
-## 2. 潜在生产缺陷与既有测试隐患汇总
-
-### 2.1 只读审计发现的潜在生产缺陷与代码异常
+### 只读审计发现的潜在生产缺陷与代码异常
 
 1. **参数值语言注入传入未去引号范围导致变量悬空**：`src/main/kotlin/icu/windea/pls/lang/injection/ParadoxLanguageInjectionService.kt` 第 72–75 行先调用 `val rangeInsideHost = argumentValueRangeInsideHost.unquote(argumentValue)` 计算去除两侧双引号后的内部区间，并用其判定 `parameterValueQuoted`，但第 75 行构造 `ParadoxParameterValueInjectionInfo` 时仍传入了原带引号区间 `argumentValueRangeInsideHost` 而非 `rangeInsideHost`，导致 `rangeInsideHost` 实际未作用于最终脚本注入切片（当传入值带引号且内部为脚本片段时，注入后的脚本仍包含外层引号）。
 2. **本地化文本语言注入 `TextRange.from` 长度错位多含尾引号**：`src/main/kotlin/icu/windea/pls/lang/injection/ParadoxLanguageInjectionService.kt` 第 144 行使用 `TextRange.from(1, text.length - 1)`，而 `TextRange.from(startOffset, length)` 的第二个参数为长度而非结束偏移；对于两端带引号的字符串 `text`（长度为 `L`），`from(1, L - 1)` 生成区间 `[1, L)`，多包含了末尾右引号 `"`（正确应为 `TextRange.from(1, text.length - 2)` 或 `TextRange.create(1, text.length - 1)`），与注释 `// 不包含括起的双引号` 及 `ParadoxLocalisationTextInjectionInfo` 文档契约相违背。
 3. **递归守卫键名拼写笔误**：`src/main/kotlin/icu/windea/pls/lang/match/ParadoxExpressionMatchService.kt` 第 92 行 `val guardName = "exprssion.matchesConstant"` 存在 `exprssion` 拼写笔误（当前仅用于该处局部守卫，无功能冲突，建议在后续重构时顺带规范）。
 
-### 2.2 既有测试隐患与结构规范问题
+### 既有测试隐患与结构规范问题
 
 1. **`ParadoxGameManagerTest` 嵌套参数化未接入外层运行器且存在恒假 `Assume` 守卫**：`src/test/kotlin/icu/windea/pls/lang/analysis/ParadoxGameManagerTest.kt` 外层类未标注 `@RunWith(Enclosed::class)`，导致内嵌 `@RunWith(Parameterized::class) class PerGameType` 在运行外层测试类时不会执行；更严重的是，第 71 行 `Assume.assumeTrue("Branch path for ${gameType.title}: (not found)", branchPath != null && rootPath.isRegularFile())` 误将 `branchPath.isRegularFile()` 写成了 `rootPath.isRegularFile()`（`rootPath` 在第 66 行已断言为目录），导致该守卫恒为 `false` 从而静默跳过；此外本地游戏目录检测未使用 `ChronicleAssume.includeLocalEnv()`。
 2. **`ParadoxAnalysisServiceTest` 运行器注解与基类错位**：`src/test/kotlin/icu/windea/pls/lang/analysis/ParadoxAnalysisServiceTest.kt` 外层使用 `@RunWith(JUnit4::class)` 而非 `@RunWith(Enclosed::class)`，同样导致内嵌 `PerGameType` 参数化测试脱钩；`isIgnoredFile_topLevel` 与 `isIgnoredFile_forced` 仅测纯路径规则，却令外层类继承了 `BasePlatformTestCase`；`PerGameType.getRootMetadata` 亦未采用 `ChronicleAssume.includeLocalEnv()`。
@@ -66,11 +62,9 @@
 5. **`ParadoxImageServiceTest` 缺少 `@After` 临时目录清理**：`src/test/kotlin/icu/windea/pls/lang/resolve/ParadoxImageServiceTest.kt` 仅在 `@Before` 中清理 `build/tmp/paradox-image-service-test`，未在 `@After` 中收尾清理。
 6. **其余局部测试结构细节**：`ParadoxScriptedVariableSearchTest.test_Local_withOverride` 包含 2 个活跃 `run {}` 块及 1 段注释掉的 `run {}` 代码；`ParadoxSelectDslTest` 与 `ParadoxSelectDslSemanticTest` 缺少 `// region` 分组，且部分方法（如 `nameElement_and_nameFieldElement_variants`）将多组无关联参数塞入单个方法；`ParadoxScopeMatchServiceTest` 与 `ParadoxScopeMergeServiceTest` 仅在 `doSetUp()` 中显式初始化了 `Stellaris` 规则分组，依赖 `Vic3` 无自定义作用域配置从而回退为空模型的隐式假设（虽然当前成立，建议显式初始化或加注释锁定前置条件）。
 
----
+## 分包逐子系统覆盖度深度盘点
 
-## 3. 分包逐子系统覆盖度深度盘点
-
-### 3.1 `analysis/`（10 文件 | 4 直接测试类 | 11 `@Test`）
+### `analysis/`（10 文件 | 4 直接测试类 | 11 `@Test`）
 
 #### 生产架构与规模
 
@@ -94,7 +88,7 @@
 
 ---
 
-### 3.2 `data/`（6 文件 | 0 直接测试类 | 0 `@Test`）
+### `data/`（6 文件 | 0 直接测试类 | 0 `@Test`）
 
 #### 生产架构与规模
 
@@ -113,7 +107,7 @@
 
 ---
 
-### 3.3 `type/`（2 文件 | 0 直接测试类 | 0 `@Test`）
+### `type/`（2 文件 | 0 直接测试类 | 0 `@Test`）
 
 #### 生产架构与规模
 
@@ -132,7 +126,7 @@
 
 ---
 
-### 3.4 `codeInsight/completion/`（44 文件 | 0 直接测试类 | 0 `@Test`）
+### `codeInsight/completion/`（44 文件 | 0 直接测试类 | 0 `@Test`）
 
 #### 生产架构与规模
 
@@ -167,7 +161,7 @@
 
 ---
 
-### 3.5 `index/`（42 文件 | 11 索引直接测试类 + 11 搜索测试类 | 79 索引 `@Test`）
+### `index/`（42 文件 | 11 索引直接测试类 + 11 搜索测试类 | 79 索引 `@Test`）
 
 #### 生产架构与规模
 
@@ -193,7 +187,7 @@
 
 ---
 
-### 3.6 `search/`（71 文件 | 11 `*SearchTest` 置于 `lang/index/` | 114 `@Test`）
+### `search/`（71 文件 | 11 `*SearchTest` 置于 `lang/index/` | 114 `@Test`）
 
 #### 生产架构与规模
 
@@ -219,7 +213,7 @@
 
 ---
 
-### 3.7 `select/`（4 文件 | 2 直接测试类 | 32 `@Test`）
+### `select/`（4 文件 | 2 直接测试类 | 32 `@Test`）
 
 #### 生产架构与规模
 
@@ -239,7 +233,7 @@
 
 ---
 
-### 3.8 `injection/`（4 文件 | 0 直接测试类 | 0 `@Test`）
+### `injection/`（4 文件 | 0 直接测试类 | 0 `@Test`）
 
 #### 生产架构与规模
 
@@ -265,7 +259,7 @@
 
 ---
 
-### 3.9 `match/`（18 文件 | 1 直接测试类 | 7 `@Test`）
+### `match/`（18 文件 | 1 直接测试类 | 7 `@Test`）
 
 #### 生产架构与规模
 
@@ -297,7 +291,7 @@
 
 ---
 
-### 3.10 `overrides/`（2 文件 | 1 直接测试类 | 25 `@Test`）
+### `overrides/`（2 文件 | 1 直接测试类 | 25 `@Test`）
 
 #### 生产架构与规模
 
@@ -318,7 +312,7 @@
 
 ---
 
-### 3.11 `psi/`（36 文件 | 1 直接测试类 | 2 `@Test`）
+### `psi/`（36 文件 | 1 直接测试类 | 2 `@Test`）
 
 #### 生产架构与规模
 
@@ -344,7 +338,7 @@
 
 ---
 
-### 3.12 `references/`（38 文件 | 0 直接测试类 | 0 `@Test`）
+### `references/`（38 文件 | 0 直接测试类 | 0 `@Test`）
 
 #### 生产架构与规模
 
@@ -373,7 +367,7 @@
 
 ---
 
-### 3.13 `resolve/`（126 文件 | 15 直接测试类含 1 抽象基类 | 221 `@Test`）
+### `resolve/`（126 文件 | 15 直接测试类含 1 抽象基类 | 221 `@Test`）
 
 `resolve/` 是整个 `lang` 模块体量最大、语义密度最高的子包（126 个生产文件），内部清晰划分为 **复杂表达式子系统（92 文件）** 与 **语义上下文及领域解析服务（34 文件）** 两大板块：
 
@@ -411,7 +405,7 @@
 
 ---
 
-### 3.14 `scope/`（3 文件 | 2 直接测试类 | 50 `@Test`）
+### `scope/`（3 文件 | 2 直接测试类 | 50 `@Test`）
 
 #### 生产架构与规模
 
@@ -435,9 +429,7 @@
   4. `evaluateSupportedScopesForNode` 与 `isScopeContextSupportedForMember`（定义级 `supportScope` / `indirect`、根配置 `alias_keys_field` 与祖先别名链判定）。
 - **后续补测路径**：高优先级新建 `ParadoxScopeServiceTest`（`BasePlatformTestCase` + `ChronicleTestScope`），复用 `features/scope/.config` 或轻量内联规则，重点断言成员 `replace_scopes`/`push_scope`、参数化节点推断、`event_target:` 动态作用域传递、系统作用域链回溯及多推断冲突中止逻辑。
 
----
-
-## 4. 既有测试结构规范审计（48 个直接测试文件）
+## 既有测试结构规范审计（48 个直接测试文件）
 
 对照现行 [testing.md](../guidelines/testing.md) 及第 1 阶段核校口径（仅在测试类对应明确具名类/接口/对象时标 `@see`；仅在需要文件/根注入或配置分组初始化时按需混入 `ChronicleTestScope`；纯单测矩阵优先 `@RunWith(Parameterized::class)`，重夹具平台矩阵采用延迟失败收集器），对目标包内 48 个测试文件的审计结果如下：
 
@@ -452,20 +444,18 @@
 4. **`// region` 分组与输出清理**：`analysis/`（4 类）、`select/`（2 类）、`resolve/ParadoxImageServiceTest` 与 `resolve/complexExpression/`（11 个具体类）尚未统一补全 `// region ... // endregion`；`ParadoxComplexExpressionTest` 子类普遍存在的 `renderAndPrintln()` 建议在后续重构中按需精简或静默，避免 CI 日志冗余。
 5. **受限本地环境测试与临时目录卫生**：`ParadoxAnalysisServiceTest.PerGameType` 与 `ParadoxGameManagerTest.PerGameType` 应统一迁移至 `ChronicleAssume.includeLocalEnv()`，修复 `ParadoxGameManagerTest.kt:71` 的 `rootPath.isRegularFile()` 逻辑笔误，并在外层添加 `@RunWith(Enclosed::class)`；`ParadoxImageServiceTest` 应补充 `@After` 清理 `build/tmp/paradox-image-service-test`。
 
----
-
-## 5. 供后续版本参考的分层补测路线建议
+## 供后续版本参考的分层补测路线建议
 
 结合生产架构风险、现有间接覆盖缓冲厚度与测试改造成本，建议在后续版本（如 `v3.1.2+` 或 `v3.2.0`）按以下四级梯度有序推进第 3 部分补测与规范治理：
 
-### 5.1 P0：缺陷止血与测试隐患修复
+### P0：缺陷止血与测试隐患修复
 
 | 目标对象 | 缺陷 / 隐患事实 | 建议行动 | 推荐测试形态 |
 |---|---|---|---|
 | `ParadoxLanguageInjectionService`（`:72-75` 与 `:144`） | 参数值注入传入未去引号的 `argumentValueRangeInsideHost`；本地化文本注入误用 `TextRange.from(1, text.length - 1)` 多含末尾引号。 | 核对两处区间语义并修复后，新建 `ParadoxLanguageInjectionServiceTest` 断言精准 `rangeInsideHost`、参数默认值注入与操作符过滤。 | `BasePlatformTestCase` + `ChronicleTestScope` |
 | `ParadoxGameManagerTest`（`:71`）与 `ParadoxAnalysisServiceTest` | `rootPath.isRegularFile()` 误写导致恒跳过；外层缺少 `@RunWith(Enclosed::class)` 使 `PerGameType` 脱钩；未使用 `ChronicleAssume.includeLocalEnv()`；纯路径测试误继承平台夹具。 | 拆出纯单测基类，修复 `branchPath.isRegularFile()` 笔误，统一接入 `@RunWith(Enclosed::class)` 与 `ChronicleAssume.includeLocalEnv()`。 | 纯单测（JUnit4 `Parameterized` + `Enclosed`） |
 
-### 5.2 P1：高核心耦合且缺乏直接保障的引擎级盲区
+### P1：高核心耦合且缺乏直接保障的引擎级盲区
 
 1. **`ParadoxScopeServiceTest`（`scope/`）**：补齐 `getInferredScopeContext` 冲突中止、成员 `replace_scopes`/`push_scope`、参数化作用域节点与 `event_target:` 动态作用域链求值。
 2. **`ParadoxConfigServiceTest` 与 `ParadoxExpressionServiceTest`（`resolve/`）**：补齐 `ParadoxConfigService` 动态上下文缓存、递归截断、`Any`/`WildcardAny` 回退，以及 `ParadoxExpressionService` 偏移/参数范围提取。
@@ -473,7 +463,7 @@
 4. **`ParadoxMergedIndexTest` & `ParadoxConstrainedIndexTest`（`index/`）**：补齐 `ParadoxMergedIndex` 其余关键索引切片（`Parameter`、`LocalisationParameter`、`ShaderEffect`/`MeshLocator`、事件联动）、内联脚本 `useLazyIndex`、`saveValue`/`readValue` 压缩序列化与 7 个受约束索引的谓词/回退边界。
 5. **`codeInsight/completion/` 核心补全基线**：优先建立 `ParadoxScriptCompletionTest` 与 `ParadoxComplexExpressionCompletionTest`（`BasePlatformTestCase` + `myFixture.complete(CompletionType.BASIC)`），保障键/值基数过滤、作用域匹配、链式表达式补全及引号/等号 `InsertHandler`。
 
-### 5.3 P2：零测试空白子系统与专项搜索/引用补全
+### P2：零测试空白子系统与专项搜索/引用补全
 
 1. **补齐 `codeInsight/completion/` 其余语言**：新增 `ParadoxLocalisationCompletionTest`、`ParadoxCsvCompletionTest` 与 `CwtCompletionTest`，覆盖富文本触发符、CSV 列与 CWT Schema 补全。
 2. **补齐 `references/` 专项解析测试**：按语言建立 `ParadoxScriptPsiReferenceTest`、`ParadoxLocalisationPsiReferenceTest`、`ParadoxCsvAndCwtPsiReferenceTest`（含 `ParadoxPathReference`），校验 `resolve`、`multiResolve`、`isReferenceTo` 与 `handleElementRename`。
@@ -481,14 +471,12 @@
 4. **补齐 `type/`、`data/`、`psi/` 与 `overrides/` 剩余缺口**：新增 `ParadoxTypeServiceTest`、`CwtTypeServiceTest`、`ParadoxScriptDataResolverTest`、`ParadoxPsiService` 内联/引入测试、`ParadoxPsiFileServiceTest`、`ParadoxPsiTreeChangePreprocessorTest` 与 `ParadoxOverrideComparatorTest`（及 `DUPL`/跨根 `isOverrideCorrect`）。
 5. **补齐 `resolve/` 领域服务与 `complexExpression/` 错误/引用断言**：为 `ParadoxEconomicCategoryService`、`ParadoxTechnologyService`、`ParadoxSyntaxService`、`ParadoxInlineScriptService`、`ReferenceLinkService`、`ParadoxComplexExpressionAttributesEvaluator` 与复杂表达式 `getErrors`/`getAllReferences` 补充定向测试用例。
 
-### 5.4 P3：既有测试纯化与结构规范收口
+### P3：既有测试纯化与结构规范收口
 
 1. **纯单元测试化与矩阵标准化**：将 `ParadoxAnalysisService.isIgnoredFile`、`ParadoxGameManager.compareGameVersion` / `isBinariesDirectoryPath`、`ParadoxGameTypeManager`、`ParadoxMetadataUtil` 位置解析/格式化、`ParadoxLocalisationIndexConstraint` 等纯逻辑统一剥离为无 `BasePlatformTestCase` 的 JUnit4 纯单测或 `Parameterized` 矩阵，降低平台夹具启动开销。
 2. **一对多拆解与输出规范化**：拆分 `ParadoxPsiServiceTest`、`ParadoxScriptedVariableSearchTest`（并清理注释死代码）与 `ParadoxSelectDsl*Test` 少数混测方法；为 `ParadoxImageServiceTest` 补齐 `@After` 清理；统一补全 `analysis/`、`select/` 与 `resolve/complexExpression/` 的 `// region` 分组并清理 `dumpOnly` / 冗余 `renderAndPrintln()` 输出。
 
----
-
-## 6. 报告数据来源与方法说明
+## 报告数据来源与方法说明
 
 - **数据采集范围与方法**：本次调研基于当前工作区源码与测试代码的静态盘点与语义索引核验；利用 IntelliJ 语义索引工具（`ide_search_text`、`ide_find_file`、`ide_find_symbol`、`ide_find_references`、`ide_diagnostics`）对 14 个目标子包的生产文件、直接测试类、跨包与 `issues/` 回归测试的调用与引用关系进行了全库检索，并逐一阅读了核心生产服务、全部 25 个 `issues/` 测试、代表性 `features/` / `chronicle/` 测试与核心直接测试类。
 - **统计口径与局限说明**：所有文件计数（`406` 个生产 `.kt` 文件、`48` 个直接测试 `.kt` 文件、`541` 个直接 `@Test`、以及 `issues/` 25 类 105 `@Test`、`features/` 3 类 35 `@Test`、`chronicle/` 4 类 10 `@Test`）均直接来源于代码库静态统计；调研严格保持只读模式，未修改任何生产/测试/配置源码，也未运行 `./gradlew test` 或采集运行时字节码行覆盖率指标。
