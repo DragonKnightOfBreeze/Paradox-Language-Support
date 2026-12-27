@@ -5,7 +5,7 @@
 
 本文评估 `icu.windea.pls.config.config` 包中基础规则（`CwtPropertyConfig`、`CwtValueConfig`、`CwtOptionConfig`、`CwtOptionValueConfig`）的当前设计方案，并考量进一步的内存优化空间。
 
-## 一、评估范围与背景
+## 评估范围与背景
 
 CWT 规则（`CwtConfig`）体系是整个插件的语义驱动核心——代码补全、解析、校验、文档等几乎所有语言功能都依赖对规则对象的高频访问。在支持 Stellaris / VIC3 / EU5 等大型游戏目录时，规则对象的总数量庞大（数以万计的 `CwtPropertyConfig` 实例），因此其内存布局和分配策略对插件的堆内存占用有直接影响。
 
@@ -28,7 +28,7 @@ CWT 规则（`CwtConfig`）体系是整个插件的语义驱动核心——代�
 - `icu.windea.pls.cwt.psi.CwtPropertyPointer` — 属性元素的复合智能指针
 - `icu.windea.pls.inject.injectors.addon.InlinedDelegateFieldCodeInjectors` — 委托字段内联注入
 
-## 二、类型层次结构
+## 类型层次结构
 
 ```
 CwtConfig<T>
@@ -60,11 +60,11 @@ CwtConfig<T>
 
 `CwtOptionConfig` / `CwtOptionValueConfig` 由于继承自 `CwtDetachedConfig`（不持有 PSI 指针和 configGroup），对象更轻量：`CwtOptionConfigImpl` 估算 24 bytes，`CwtOptionValueConfigImpl` 估算 16~24 bytes。
 
-## 三、已有内存优化技术
+## 已有内存优化技术
 
 这套实现已经落地了相当全面的内存优化手段，以下逐项说明。
 
-### 3.1 枚举类型 → Byte 存储
+### 枚举类型 → Byte 存储
 
 **位置**：`CwtPropertyConfig.kt:266,281`、`CwtValueConfig.kt:224`、`CwtOptionConfig.kt:142,155`、`CwtOptionValueConfig.kt:91`
 
@@ -77,13 +77,13 @@ override val valueType: CwtType get() = valueTypeId.deoptimized(OptimizerRegistr
 
 每个字段从 4 字节对象引用（指向枚举单例）节省为 1 字节 Byte 字段。JVM 对象布局中 Byte 字段的实际内存节省取决于字段排列和填充，但在多个 Byte 字段连续时（如同时存储 `separatorTypeId` 和 `valueTypeId`）效果较好。
 
-### 3.2 String interning
+### String interning
 
 **位置**：`Optimizers.kt:39-46`（`StringOptimizer`）、`CwtOptionConfig.kt:144`、`CwtOptionValueConfig.kt:93`
 
 对 `key`、`value` 等字符串字段通过 Caffeine `Interner.newWeakInterner()` 做弱引用 interning，相同内容的字符串在 JVM 内只保留一个实例。在大型游戏目录中，CWT 规则文件里存在大量重复的键名（如 `"type"`、`"scope"`、`"cardinality"` 等），interning 能显著减少 `String` 对象数量。
 
-### 3.3 `configs` 列表 → ImmutableList
+### `configs` 列表 → ImmutableList
 
 **位置**：`CwtPropertyConfig.kt:178,315`、`CwtValueConfig.kt:143,257`、`CwtFileConfig.kt:79`（均调用 `optimized()`）
 
@@ -95,7 +95,7 @@ override val valueType: CwtType get() = valueTypeId.deoptimized(OptimizerRegistr
 
 相比 `ArrayList`（会预留额外容量、持有可变状态），`ImmutableList` 内存更紧凑，且有助于 JIT 做不变性分析。
 
-### 3.4 CwtMembersType 延迟计算
+### CwtMembersType 延迟计算
 
 **位置**：`CwtPropertyConfig.kt:301-310`、`CwtValueConfig.kt:243-252`、`CwtFileConfig.kt:134-143`
 
@@ -107,7 +107,7 @@ override val valueType: CwtType get() = valueTypeId.deoptimized(OptimizerRegistr
 
 这避免了绝大多数情况下（规则块通常是纯属性或纯值）的不必要列表分配。
 
-### 3.5 CwtPropertyPointer 复合指针
+### CwtPropertyPointer 复合指针
 
 **位置**：`CwtPropertyPointer.kt`、`CwtPropertyConfig.kt:153`
 
@@ -120,25 +120,25 @@ val valuePointer = when {
 } ?: return null
 ```
 
-### 3.6 DefaultProject 使用空指针
+### DefaultProject 使用空指针
 
 **位置**：`CwtPropertyConfig.kt:153`、`CwtValueConfig.kt:112`
 
 对 `default project` 的 config group，`pointer` 直接使用 `emptyPointer()`（`PlatformExtensions.kt:669`，返回全局单例），不创建 `SmartPsiElementPointer`，避免 SmartPointerManager 的资源占用。
 
-### 3.7 valueConfig 的懒加载 + 哨兵值
+### valueConfig 的懒加载 + 哨兵值
 
 **位置**：`CwtPropertyConfig.kt:208-223`
 
 `CwtPropertyConfigBase._valueConfig` 使用 `EMPTY_OBJECT` 作为哨兵值区分"未初始化"与"值为 null"，配合 `@Volatile` 和 `@Synchronized` 保证多线程安全的单次计算。
 
-### 3.8 CwtOptionConfig / CwtOptionValueConfig 的强实例缓存
+### CwtOptionConfig / CwtOptionValueConfig 的强实例缓存
 
 **位置**：`CwtOptionConfig.kt:69,116-122`、`CwtOptionValueConfig.kt:50,61-68`
 
 对不含嵌套子选项的简单选项规则，通过 `CacheBuilder` 的复合 key 缓存（`"${valueType.ordinal}#${separatorType.ordinal}#${key}#${value}"`）实现相同内容的全局实例复用。由于选项注释中频繁出现重复的常见选项（如 `## cardinality = 0..1`、`## scope = country`），这个缓存能显著减少重复对象分配。
 
-### 3.9 @InlinedDelegateFields 字节码注入
+### @InlinedDelegateFields 字节码注入
 
 **位置**：`InlinedDelegateFieldCodeInjectors.kt:10-13`、`InlinedDelegateFieldCodeInjectorSupport.kt`
 
@@ -150,7 +150,7 @@ val valuePointer = when {
 
 最终效果：每个继承自 `CwtOptionDataHolderBase` 的规则实例节省约 **120 字节**的委托引用字段。
 
-### 3.10 按是否有子规则分拆实现类
+### 按是否有子规则分拆实现类
 
 **位置**：`CwtPropertyConfig.kt:272-333`、`CwtValueConfig.kt:216-275`
 
@@ -164,11 +164,11 @@ override val configs: List<CwtMemberConfig<*>>?
 
 相比统一持有 `configs: List?` 字段，叶节点每实例节省 8 字节（1 个列表引用 + 1 个枚举字段 `membersType`）。考虑到 CWT 规则树中叶节点数量远多于块节点，这是一个有价值的分拆。
 
-## 四、进一步优化空间分析
+## 进一步优化空间分析
 
 经过以上分析，可以识别若干尚有讨论余地的方向。总体而言，收益均为**边际性**，需要结合实际 heap profiling 数据判断是否值得处理。
 
-### 4.1 _valueConfig 字段的按需存储
+### _valueConfig 字段的按需存储
 
 **位置**：`CwtPropertyConfig.kt:208`
 
@@ -186,7 +186,7 @@ override val configs: List<CwtMemberConfig<*>>?
 
 **评估**：收益有限（4 字节/实例），且 `UserDataHolder` 内部 CHM 的首次 `put` 本身有内存成本。除非有明确的 profiling 数据证明 `valueConfig` 访问率极低，否则不建议优化。
 
-### 4.2 membersType 字段的 Byte 化
+### membersType 字段的 Byte 化
 
 **位置**：`CwtPropertyConfig.kt:299`、`CwtValueConfig.kt:241`
 
@@ -198,7 +198,7 @@ override val configs: List<CwtMemberConfig<*>>?
 
 **评估**：影响范围小，收益微弱，不建议实施。
 
-### 4.3 CwtOptionConfig 缓存 key 的字符串分配
+### CwtOptionConfig 缓存 key 的字符串分配
 
 **位置**：`CwtOptionConfig.kt:116`、`CwtOptionValueConfig.kt:63`
 
@@ -214,7 +214,7 @@ val cacheKey = "${valueType.ordinal}#${separatorType.ordinal}#${key}#${value}"
 
 **评估**：这是 config 加载期的一次性开销，插件启动后不再调用，对运行时内存无持续影响。不建议优化。
 
-### 4.4 UserDataHolderBase 内部 CHM 的初始化行为确认
+### UserDataHolderBase 内部 CHM 的初始化行为确认
 
 **位置**：`CwtOptionDataHolderBase.kt`（继承 `UserDataHolderBase`）
 
@@ -226,7 +226,7 @@ val cacheKey = "${valueType.ordinal}#${separatorType.ordinal}#${key}#${value}"
 
 **建议**：通过实际 heap dump 或 JOL 分析确认 IntelliJ 版本的 `UserDataHolderBase` 初始化行为，若为急切初始化则此处有优化空间（例如使用 lazy 包装或自定义简单 map 替代）。
 
-### 4.5 @Volatile 字段的访问模式评估
+### @Volatile 字段的访问模式评估
 
 **位置**：`CwtPropertyConfig.kt:205,208`、`CwtValueConfig.kt:174,240`
 
@@ -241,7 +241,7 @@ val cacheKey = "${valueType.ordinal}#${separatorType.ordinal}#${key}#${value}"
 
 **评估**：这涉及对 config 生命周期的系统性理解，改动影响面较大，风险高于收益，不建议优化。
 
-## 五、总体评价
+## 总体评价
 
 | 维度 | 评价 |
 |---|---|

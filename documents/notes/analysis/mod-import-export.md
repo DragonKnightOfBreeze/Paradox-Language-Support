@@ -182,7 +182,7 @@
 
 ---
 
-### 一、本地 sqlite 快照（通过 MCP：`jdbc_launcher_v2_sqlite`）
+### 本地 sqlite 快照（通过 MCP：`jdbc_launcher_v2_sqlite`）
 
 - 表结构
   - `playsets_mods` 描述：
@@ -198,7 +198,7 @@
 
 ---
 
-### 二、IMM 在线源码关键信息
+### IMM 在线源码关键信息
 
 - V2 JSON 导出（`src/IronyModManager.IO/Mods/Exporter/ParadoxLauncherExporter.cs`）
   - 生成 position 的代码：
@@ -215,7 +215,7 @@
 
 ---
 
-### 三、PLS 当前实现核对与差异点
+### PLS 当前实现核对与差异点
 
 - V2 JSON 导出（`icu.windea.pls.ep.tools.exporter.ParadoxLauncherJsonV2Exporter`）
   - 通过 `ParadoxMetadataManager.formatLauncherPosition(index, isV4Plus=false)` 生成 position
@@ -242,7 +242,7 @@
 
 ---
 
-### 四、问题与可优化项列表
+### 问题与可优化项列表
 
 - 问题（建议尽快修复）
   - V2 JSON 导出的 `position` 编码格式偏差：
@@ -264,7 +264,7 @@
 
 ---
 
-### 五、建议的修复方案（不复杂，若你同意我可直接修改）
+### 建议的修复方案（不复杂，若你同意我可直接修改）
 
 - 修改工具方法 `ParadoxMetadataManager.formatLauncherPosition`
   - 逻辑：
@@ -291,7 +291,7 @@
 
 ---
 
-### 六、PLS 与 IMM 在导入/导出逻辑上的差异总结
+### PLS 与 IMM 在导入/导出逻辑上的差异总结
 
 - 版本检测
   - PLS：通过 JSON 节点类型（V2 为 string，V3 为 int）精准探测；SQLite 通过迁移表判断 V4+/V5
@@ -307,7 +307,7 @@
 
 ---
 
-### 七、结论与后续建议
+### 结论与后续建议
 
 - 结论
   - V2 `playlist.json` 的 `position` 应当使用十六进制 10 位字符串（与 IMM 对齐），这也是社区事实标准。

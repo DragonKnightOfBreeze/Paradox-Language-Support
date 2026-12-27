@@ -42,14 +42,14 @@ icu.windea.pls.ai/
 └── localisation/                       ← 本地化领域垂直自包含包（actions / intentions / context(+contributors) / model / prompt / validation / LocalisationAiManager / LocalisationAiUiSupport）
 ```
 
-### 1. 入口层与垂直领域编排层（去 `Service` 歧义）
+### 入口层与垂直领域编排层（去 `Service` 歧义）
 
 - **`localisation/actions/` & `localisation/intentions/`**：收归本地化垂直包 `icu.windea.pls.ai.localisation`。只要启用了 AI 总开关且启用了对应功能开关，入口即保持可用（不再隐藏未配好模型时的入口）。调用时若因未配置、未选模型、密钥失效或余额不足失败，在右下角弹出警告通知，并附带快捷 `NotificationAction`（例如直达 AI 设置页面、打开预设渠道的管理/计费控制台网页）。
 - **领域编排层（`localisation/` 与 `audit/`）**：
   - 废除空标记接口 `AiService`、带状态基类 `ManipulateLocalisationAiService` 以及语义偏窄的 `manipulation/` 与 `services/` 目录；具体领域的编排器（`LocalisationAiManager`）、UI/通知辅助（`LocalisationAiUiSupport`）及富文本校验（`LocalisationRichTextValidator`）垂直内聚于 `icu.windea.pls.ai.localisation`，与通用的 `context/`、`prompt/`、`provider/`、`audit/`、`transport/`、`model/` 清晰分层。
   - 引入可选脱敏审计基础设施 `icu.windea.pls.ai.audit`（配合 `ChronicleDataPathService.aiAuditPath` 与设置开关），按会话落盘脱敏后的结构化日志与分块对照产物（`input.txt` / `output.txt` 等）。
 
-### 2. 三层 `provider` 架构（`Protocol` → `Provider` → `Model`）
+### 三层 `provider` 架构（`Protocol` → `Provider` → `Model`）
 
 完全抛弃“按厂商写死枚举与独立 Provider 类”的做法，拆分为正交的三层显式组件与注册表模型（`AiProviderRegistry`、`AiProviderPresetRegistry` 及独立隔离在 `provider/{providers,presets,dialects}/` 下的实现组件，参见 [ep-vs-component.md](ep-vs-component.md)）：
 
@@ -69,7 +69,7 @@ icu.windea.pls.ai/
    - **模型级设置**：参照 RikkaHub，每个 `Model` 具备基础设置（模型 ID、展示名称、能力标记如是否支持推理等）与高级设置（`temperature`、`maxTokens`、模型级额外参数或自定义请求头）。
    - **运行时选择与快速模型启发式**：用户未配置或未选择可用 `(Provider, Model)` 时在运行期报错阻断并引导设置；除在设置页提供统一默认选择入口外，也可在功能弹窗处快捷切换。同时在生产代码中内置一个轻量的启发式选择器（`AiModelSelector`），用于在在线拉取的模型列表中优先定位**最轻量（如名称含 `flash` / `mini` / `nano` / `haiku` / `lite`）且版本最新**的“快速模型”，兼顾 UI 快速推荐与测试夹具自动选型。
 
-### 3. 独立 `context` 模块（可控的组件化上下文注入）
+### 独立 `context` 模块（可控的组件化上下文注入）
 
 将上下文收集从请求模型与提示词中独立出来，设立 `icu.windea.pls.ai.context`（避免与 `lang.injection` 冲突，也避免误用 `rag` 命名）：
 - **编排器（`AiContextManager`）**：在 `readAction` / `smartReadAction` 内调度已启用的贡献者，执行去重、排序与总字符/粗略 token 预算控制（**绝不跨网络 IO 持读锁**）。
@@ -81,7 +81,7 @@ icu.windea.pls.ai/
   - **富文本语法提示（扫描并按需提供）**：先扫描当前待处理批次内实际出现的 `ParadoxLocalisationRichText` PSI 节点，仅针对确实存在的结构（如 `§...§!`、`$...$`、`[...]`、`£...£`、概念命令、文本格式）按需注入对应的保留规则与最小示例；
   - **合成记忆（作为 `ContextContributor` 接入）**：淘汰旧版 `MessageWindowChatMemory`，将“上一批次末尾若干对 `(key: 原文 -> 译文)` 锚点”统一抽取为一个受开关与预算控制的 `ContextContributor`，消除单腿记忆缺陷与 `memorySize=0` 崩溃。
 
-### 4. `prompt` 模块瘦身、缓存友好与可自定义附加说明
+### `prompt` 模块瘦身、缓存友好与可自定义附加说明
 
 - **废除自定义模板引擎**：删除 455 行 `PromptTemplateEngine` / `PromptTemplateImpl`、指令注册表及 655 行引擎测试，并将 `documents/design/prompt-template-engine.md` 与用户参考文档（`docs/zh/ai.md`、`docs/en/ai.md`）明确纳入同步清理与更新范围。
 - **仅使用规范英文提示词**：移除 `src/main/resources/prompts/` 中重复的 4 份 `_zh.md` 文件，只保留规范精炼的英文 `.md` 片段资源（顺手修正旧版 `localisation-text-syntax.md` 中参数示例缺 `$` 与文本图标格式笔误）。
@@ -90,7 +90,7 @@ icu.windea.pls.ai/
 - **多行附加说明自定义**：暂不开放用户修改核心系统提示词，但支持在**设置页面**（持久化全局默认附加说明）及**功能弹窗**（单次追加/微调）中通过多行文本域（`JBTextArea`）输入自定义附加说明，彻底移除原 `AiManipulationService.getOptimizedDescription` 截断首行的限制。
 - **角色定位优化**：将当前略显泛化且与本地化场景不够贴切的 `"experienced mod author"` 调整为更聚焦游戏本地化翻译与润色的专业角色表述，保持指令清晰克制，避免分散模型对格式与语义约束的注意力。
 
-### 5. `transport` 与 `model` 契约（现代协程 + 容错解析）
+### `transport` 与 `model` 契约（现代协程 + 容错解析）
 
 - **纯协程 HTTP 与代理**：基于 JDK `java.net.http.HttpClient.sendAsync(...)` + `kotlinx.coroutines.future.await()` 与仓库现有的 `ProxyService` 发起请求，流式读取使用 `callbackFlow` / `Flow`，协程取消时立即取消 `CompletableFuture` 并关闭响应体流。
 - **三段式流解码**：`AiHttpTransport`（原始字节流/行流）→ `SseEvent`（传输无关分帧，与 Ollama NDJSON 行流并列，配合 `AiStreamFraming`）→ 有状态 `AiStreamDecoder`（独立置于 `transport/decoders/` 下的 4 套协议解码器实现）→ 统一 `AiStreamChunk`（收敛为 `TextDelta`、`ThinkingDelta`、`Usage`、`Finish`、`Error`，删除当前未使用的 5 个 RAG/Tool 事件）。
@@ -99,7 +99,7 @@ icu.windea.pls.ai/
   - 将“行为细节”中的分块改为**条目数上限 + 估算字符/token 上限**双阈值控制，单条超长文本独立成块，避免撑爆上下文。
   - 加固 `LocalisationAiResult.fromLine` 与收集器：显式剥离 Markdown 代码块围栏、忽略空行与解释性前缀、兼容缺失或多余引号、防止输出行多于输入条目时索引越界，并对关键占位符/富文本定界符做轻量一致性校验或告警。
 
-### 6. 设置持久化与设置页面重设计（路线 A 垂直自包含）
+### 设置持久化与设置页面重设计（路线 A 垂直自包含）
 
 - **所在位置与命名契约（路线 A）**：依据 [plugin-settings-refactor-and-redesign.md](plugin-settings-refactor-and-redesign.md) 确立的路线 A，将纯 `@Serializable` 持久化状态模型 `AiSettings` 与平台持久化服务组件 `AiSettingsService` 清晰分离，连同 `AiSettingsConfigurable`、异步凭据辅助类与嵌套不可变模型统一归入 `icu.windea.pls.ai.settings`，并在 `chronicle-ai.xml` 中注册 `<applicationConfigurable id="chronicle.ai" ...>`；`ChronicleIntegrationSettingsConfigurable` 改用 `OptionsService.select("chronicle.ai")` 完成跨设置页跳转；资源束 `ChronicleAiBundle` 继续保留在 `icu.windea.pls.ai` 根包下。
 - **率先试用现代持久化与扁平状态模型**：基于 `AiSettingsService`（`SerializablePersistentStateComponent<AiSettings>`，编译期通过 `compileOnly` 对齐平台 `kotlinx-serialization 1.11.0`）+ 扁平 `@Serializable data class` 状态模型与 `AiProtocol` 枚举（不引入 `sealed class` 多态序列化，参见 [options-vs-settings.md](options-vs-settings.md)），替换掉旧的 `@State(name = "PlsAiSettings")` 与 `BaseState` 属性委托，采取干净切换不编写专门的旧 XML 迁移器（在 `CHANGELOG.md`、路线图与用户文档 `docs/{zh,en}/ai.md` 中同步更新说明）。API Key 按稳定端点 ID 通过异步 `PasswordSafe` 读写，全面支持环境变量覆盖。

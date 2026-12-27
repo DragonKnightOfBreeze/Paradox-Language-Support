@@ -21,8 +21,6 @@
   - CWT 指引（CWTools）：`references/documents/cwtools/guidance.md)`
   - 作用域（Scope）领域知识：`documents/ai-notes/笔记：模组开发_作用域.md`
 
----
-
 ## 术语与约定
 
 - **规则 / 扩展规则（config / extended config）**：对应 `.cwt` 文件中的条目与插件扩展条目（如 inline scripts、parameters 等）。
@@ -36,8 +34,6 @@
   - 系统作用域规则：`scopes/$`
 
 > 规范参考：`.windsurf/rules/docstring.md`（中文 KDoc、简介优先、@property 汇总字段、参数尽量内联描述）。
-
----
 
 ## 规则接口总览（Model）
 
@@ -73,8 +69,6 @@
   - 后者：文件级松散扩展（如 `definitions`、`game_rules`、`inline_scripts` 等）。
 
 > 代码参考：`config/config/*.kt`；扩展与辅助：`config/config/_accessors.kt`、`config/config/_extensions.kt`。
-
----
 
 ## 规则分类与“路径定位”范式
 
@@ -117,8 +111,6 @@
 
 > 详细指南：`references/documents/cwtools/guidance.md)`；PLS 具体扩展请对照 `docs/zh/config.md` 的“编写规范（扩展的 CWT 规则）”。
 
----
-
 ## 规则选项（Options）
 
 - **出现次数**：`## cardinality = 0..1`、`## cardinality = ~1..2`（放宽下限为 warning）
@@ -131,8 +123,6 @@
 
 > 在 PLS 中，`toOccurrence(...)` 会结合 `cardinalityMinDefine`/`cardinalityMaxDefine` 的 define 值实时覆盖 UI 展示（参见 `_types.kt`）。
 
----
-
 ## 作用域上下文与脚本层面的“Scope”
 
 - 脚本域（THIS/ROOT/FROM/PREV、链式 owner.prev 等）与规则域（push/replace_scopes）概念相互呼应：
@@ -142,8 +132,6 @@
   - 系统作用域：THIS/ROOT/FROM/PREV（大小写不敏感，PREV 回溯 ≤ 4）
   - 点链式：`a.b.c`（最多 5 层，唯一对象）
   - 遍历/流程/属性型跳跃与 `event_target` 的互补关系
-
----
 
 ## 规则表达式与数据表达式（Expressions）
 
@@ -157,8 +145,6 @@
   - `valueExpression`：成员规则右值的数据表达式
   - `configExpression`：绑定到整条规则的表达式（例如属性键/值的组合）
 
----
-
 ## 覆盖策略与来源追踪（Overrides）
 
 - 覆盖策略：按“文件路径 + 规则 ID”后序覆盖（见 `docs/zh/config.md` → 覆盖策略）。
@@ -169,8 +155,6 @@
   1) 读取内置规则分组 → 读取本地/项目的本地规则分组
   2) 根据路径与 ID 进行合并/覆盖
   3) 解析阶段填充扩展元信息（single alias/alias/inline/tagType 等）
-
----
 
 ## 常见“定位与命名”模板（KDoc 友好）
 
@@ -191,8 +175,6 @@
 
 > 注：示例路径采用“游戏标识:文件（或逻辑路径）”简写，仅用于说明；以实际仓库/安装路径为准。
 
----
-
 ## 与脚本文档（script-docs）的映射
 
 - 典型对照：
@@ -203,8 +185,6 @@
   - 利用 `alias`/`single_alias` 对 effect/trigger 栈进行建模
   - 利用 `types`/`enums`/`complex_enum` 约束引用
   - 利用作用域选项（push/replace）与 `scope[...]`/`event_target[...]` 类型表达式校验上下文
-
----
 
 ## 最佳实践与注意事项
 
@@ -218,8 +198,6 @@
   - 遵循覆盖策略；保留 `originalConfig` 便于回溯。
 - **表达式**：
   - 模板/ANT/正则的选择：优先模板（可读性），路径匹配用 ANT，复杂匹配再考虑正则。
-
----
 
 ## 后续工作（面向“参考文档”）
 

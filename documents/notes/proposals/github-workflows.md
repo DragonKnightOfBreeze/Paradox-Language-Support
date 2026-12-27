@@ -19,14 +19,14 @@
 
 ## 候选演进方向（待观察 / 暂不实施）
 
-### 1. PR 模板与贡献者检查清单
+### PR 模板与贡献者检查清单
 
 - **背景与现状**：目前插件仓库外部 PR 极少，日常协作规则已由 `CONTRIBUTING.md`（含 `Inbound = Outbound (GPL-3.0)` 与核心语义层准入边界）承载；在 `v3.1.0` 周期内刻意不增设 `.github/PULL_REQUEST_TEMPLATE.md`，避免为低频场景引入冗余仪式。
 - **未来候选示例**：
   - 若后续外部 PR 频率明显上升，可增设轻量 `.github/PULL_REQUEST_TEMPLATE.md`，仅包含关联 Issue、验证方式（Targeted tests / `./gradlew buildPlugin`）与 `GPL-3.0` 贡献条款勾选。
   - 可配合 `CONTRIBUTING.md` 中的“非核心代码 / 文档 / 规则”分流提示，减少未经讨论直接改动核心匹配层的 PR 摩擦。
 
-### 2. 仓库标签体系扩展与优先级标签评估
+### 仓库标签体系扩展与优先级标签评估
 
 - **代码模块与标签映射**：`v3.1.0` 仅按实际 Issue 频率增补了 `ui`、`extensions`、`ai` 与 5 个主力游戏 `game:<id>` 标签；其余源码模块（如 `general-infrastructure` 对应 `core`/`base`、`ux` 以及小众/早期游戏 `game:eu4`/`game:ir`/`game:ck2`/`game:vic2`）暂不建空标签，未来按需增补。
 - **优先级标签（Priority Labels）评估**：
@@ -34,7 +34,7 @@
   - 曾有 AI 代理反馈现行内部优先级与公开 Issue 之间缺少显性映射，但公开仓库暴露 `priority:*` 标签容易制造“承诺响应 SLA”的错觉，对单人全职维护者收益有限。
   - 因此暂不在 GitHub 启用优先级标签，后续仅当需要按严重度批量排期外部反馈时再行评估（例如 `priority:high` / `priority:low`）。
 
-### 3. 轻量自动化工作流候选
+### 轻量自动化工作流候选
 
 - **Path-based PR Labeler**：若未来外部 PR 增多，可基于路径自动附加模块标签（例如 `cwt/**` → `config-maintenance`，`docs/**` → `documentation`，`.github/**` → `github_actions`）。
 - **表单驱动自动打标**：GitHub Issue Forms 本身不支持按下拉选项动态附加 `game:<id>` 标签；若后续需要全自动归类，可评估引入轻量 Action 解析表单正文中的 `### Game` 字段并追加对应标签。

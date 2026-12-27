@@ -15,14 +15,14 @@
 
 ## 分析
 
-### 1. 触发链路
+### 触发链路
 
 - 多数 EP 接口采用如下写法：`companion object INSTANCE` 中持有 `LazyValue<...> CACHE`，并在 `init { ... }` 中**急切**调用 `CACHE.initialize { computeCache() }`（或 `CACHE.reinitialize { compute() }`）。
 - `companion object` 的 `init { ... }` 会在伴生类的 `<clinit>`（静态初始化）阶段执行，该阶段并未处于可读上下文（read action）中，也可能处于线程被取消的状态。
 - 缓存计算内部需要读取 `EP_NAME.extensionList`，在不满足可读条件时平台会抛出 `ReadAction.CannotReadException`，线程被取消时则抛出 `ProcessCanceledException`。
 - 这两个异常从 `<clinit>` 逸出后，JVM 会把该类标记为初始化失败并包装为 `ExceptionInInitializerError`。此后**同一 JVM 中再次访问该类都会直接抛出 `NoClassDefFoundError`**，且无法通过“重试”恢复，这是本 Issue 危害较大的根本原因。
 
-### 2. 为什么必须改为惰性初始化
+### 为什么必须改为惰性初始化
 
 - `<clinit>` 每个类生命周期内**只会执行一次**，任何在该阶段失败的一次性初始化都具有永久性，无法被后续重试纠正。
 - `LazyValue.initialize` 本身已经是“初始化器成功返回后才写入值”的语义：
@@ -39,7 +39,7 @@
   ```
   因而只要把初始化调用从 `<clinit>` 移到**实际读取缓存的方法**中，失败就不会污染 `LazyValue` 的已初始化状态，后续对同一读取入口的调用可以正常重试。
 
-### 3. `get()` 与 `getOrNull()` 的语义区分
+### `get()` 与 `getOrNull()` 的语义区分
 
 - 早期 `LazyValue` 实现了 `Supplier<T?>`，`get()` 实际返回可空值，语义容易与 `getOrNull()` 混淆。
 - 重构后：
@@ -121,14 +121,14 @@ companion object INSTANCE {
 
 ## 验证
 
-### 1. 回归测试
+### 回归测试
 
 - `src/test/kotlin/icu/windea/pls/test/issues/Issue459Test.kt`：
   - `testLazyValue_doesNotMarkInitializedWhenInitializerCanceled`：初始化器抛出 `ProcessCanceledException` 后 `isInitialized()` 仍为 `false`、`getOrNull()` 为 `null`，重试可正常完成并写入值。
   - `testEpCache_isInitializedLazily`：访问代表性 EP（`CwtRelatedConfigProvider`）的 `CACHE` 触发 `<clinit>` 后 `isInitialized()` 仍为 `false`；调用 `getAll()` 后变为 `true` 且能取到已注册扩展。
 - `LazyValueTest` 补充 `get()` / `getOrNull()` 的语义用例。
 
-### 2. 执行命令
+### 执行命令
 
 ```bash
 ./gradlew compileKotlin compileTestKotlin test \

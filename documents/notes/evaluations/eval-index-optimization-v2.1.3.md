@@ -5,7 +5,7 @@
 
 基于 JFR 性能分析报告（2026-02-19，Stellaris 游戏目录，4GB 内存，索引构建 150s）
 
-## 一、瓶颈总览
+## 瓶颈总览
 
 索引构建总耗时 121.665s（`IndexInfoAwareFileBasedIndex.indexData`），其中：
 
@@ -21,9 +21,9 @@
 
 **核心瓶颈**：`getCacheKey` 为了构建缓存键而调用了 `getDeclaration(options)`，而 `getDeclaration` 本身就是需要被缓存的昂贵操作（**"先有鸡还是先有蛋"问题**）。
 
-## 二、根因分析
+## 根因分析
 
-### 2.1 getCacheKey 中的昂贵调用
+### getCacheKey 中的昂贵调用
 
 ```
 CwtDefinitionConfigContextProvider.getCacheKey(context, options)
@@ -47,7 +47,7 @@ return if (finalOptions == ParadoxMatchOptions.DEFAULT) {
 }
 ```
 
-### 2.2 影响放大机制
+### 影响放大机制
 
 在合并索引构建期间，PSI 树的每个元素都会触发规则解析：
 
@@ -65,7 +65,7 @@ buildDataForScriptFile → visitElement(每个元素)
 - **一个有 100 个子属性的定义**：子类型匹配执行 100 次（而非 1 次）
 - **Stellaris 游戏目录有数千个定义**：总计数万次冗余的子类型匹配
 
-### 2.3 次要瓶颈
+### 次要瓶颈
 
 | 热点 | 耗时 | 说明 |
 |---|---|---|
@@ -76,7 +76,7 @@ buildDataForScriptFile → visitElement(每个元素)
 | `ParadoxMemberService.getPath` | 2.244s | 成员路径解析（PSI 遍历，不可避免） |
 | `selectRootFile` | 1.222s | 根文件选择 |
 
-## 三、优化方案评估
+## 优化方案评估
 
 ### 方案 A：在 getCacheKey 中使用 DEFAULT（可缓存的）选项解析声明规则 ⭐ 推荐
 
@@ -192,7 +192,7 @@ override fun getCacheKey(context: CwtConfigContext, options: ParadoxMatchOptions
 
 **风险**：**中等**。需要验证各 `CwtDeclarationConfigContextProvider` 的键格式一致性。
 
-## 四、推荐实施策略
+## 推荐实施策略
 
 ### 第一阶段（立即可行，预期节省 ~35s）
 
@@ -215,21 +215,21 @@ override fun getCacheKey(context: CwtConfigContext, options: ParadoxMatchOptions
 | `ParadoxMergedIndex.buildData` | ~108s | ~73s | ~68s |
 | 总索引时间 | ~150s | ~115s | ~110s |
 
-## 五、补充观察
+## 补充观察
 
-### 5.1 不可避免的开销
+### 不可避免的开销
 
 - **`ParadoxMemberService.getPath`**（2.244s）：需要遍历 PSI 获取成员路径，属于结构性开销。
 - **`ParadoxMemberPathBase.normalize`**（1.122s）：路径归一化，不可绕过。
 - **`ParadoxDefinitionManager.getInfo`**（7.428s）：定义信息解析，涉及 PSI 结构遍历和类型匹配。
 
-### 5.2 潜在的进一步优化方向（未深入评估）
+### 潜在的进一步优化方向（未深入评估）
 
 - **`ParadoxParameterIndexInfoSupport.buildData`**：对所有 `ParadoxScriptParameter`、`ParadoxScriptConditionParameter` 和表达式元素触发引用解析。可考虑更细粒度的过滤（如仅对确实包含参数引用的元素触发）。
 - **`matchesDefinitionForSubtype`** 内部的 `properties(inline = true)`：对大型定义遍历所有子属性。可考虑引入早期终止条件或结构化缓存。
 - **`configsCache` 的嵌套缓存结构**（`rootFile → cacheKey → configs`）：可评估是否存在 GC 压力或锁竞争。
 
-## 六、相关代码位置
+## 相关代码位置
 
 | 文件 | 关键方法 |
 |---|---|
@@ -248,7 +248,7 @@ override fun getCacheKey(context: CwtConfigContext, options: ParadoxMatchOptions
 
 > 基于 JFR 性能分析报告（2026-02-20，同测试环境）
 
-## 一、优化效果确认
+## 优化效果确认
 
 ### 已实施的优化
 
@@ -265,11 +265,11 @@ override fun getCacheKey(context: CwtConfigContext, options: ParadoxMatchOptions
 
 `getCacheKey` 不再是主要瓶颈。优化效果与预期一致。
 
-## 二、新瓶颈分布
+## 新瓶颈分布
 
 优化后，原本被 `getCacheKey` 掩盖的其他热点浮出水面：
 
-### 2.1 热点总览
+### 热点总览
 
 | 热点 | 耗时 | 说明 |
 |---|---|---|
@@ -281,7 +281,7 @@ override fun getCacheKey(context: CwtConfigContext, options: ParadoxMatchOptions
 | `ParadoxDefinitionManager.getInfo` | 10.287s | 定义信息解析 |
 | `matchScriptExpression` | 4.51s | 表达式匹配 |
 
-### 2.2 调用链分析
+### 调用链分析
 
 ```
 buildDataForScriptFile (90.777s)
@@ -301,7 +301,7 @@ CwtConfigSymbolIndex.indexData (22.991s)      ← 独立热点
    └─ matchesAntPattern (9.59s)               ← 30+ 次/元素
 ```
 
-## 三、新优化方案评估
+## 新优化方案评估
 
 ### 方案 E：替换 `resolveConfigType` 中的 `matchesAntPattern` 为快速字符串操作 ⭐ 推荐
 
@@ -423,7 +423,7 @@ fun resolveConfigType(element: CwtMember, file: PsiFile): CwtConfigType? {
 
 **风险**：**低**。
 
-## 四、推荐实施策略
+## 推荐实施策略
 
 ### 第一优先级（预期节省 ~9s）
 
@@ -447,7 +447,7 @@ fun resolveConfigType(element: CwtMember, file: PsiFile): CwtConfigType? {
 | `selectRootFile` | ~1.8s | ~1.8s | ~0.3s |
 | 总索引时间（挂钟） | ~90s | ~81s | ~80s |
 
-## 五、剩余结构性开销分析
+## 剩余结构性开销分析
 
 以下开销是 PSI 遍历和规则匹配的固有成本，优化空间有限：
 
@@ -462,7 +462,7 @@ fun resolveConfigType(element: CwtMember, file: PsiFile): CwtConfigType? {
 
 这些合计约 **45s**，构成了当前架构下的性能下限。进一步大幅优化需要考虑更深层的架构变更（如将部分规则匹配下沉到 stub 索引层、或引入增量索引）。
 
-## 六、相关代码位置（新增）
+## 相关代码位置（新增）
 
 | 文件 | 关键方法 |
 |---|---|

@@ -12,13 +12,13 @@
 
 ## 概念与命名边界
 
-### 1. 现有双轨语义
+### 现有双轨语义
 
 在插件既有实践中：
 - **`Options`**：通常指**不可变数据类**（例如 `DownloadOptions`、`IoOptions`、`JsonOptions`、`MarkdownOptions`、`ParadoxMatchOptions`），带有合理默认值与预定义档位常量（如 `DEFAULT`），用于向服务或组件传入运行时行为参数。
 - **`Settings`**：通常指**可变状态**（或绑定到 IntelliJ 平台持久化组件、设置表单的插件设置对象，如 `ChronicleSettings`、`ChronicleAiSettings`）。
 
-### 2. 收敛后的分层准则
+### 收敛后的分层准则
 
 从更清晰的架构角度看，组件运行期理想状态下应当始终消费**不可变配置**，而持久化设置（`PersistentStateComponent`）只是配置值的一种来源（其他来源还包括预定义默认常量、环境变量或单元测试直接注入的实例）。但在命名与建模上，可以按主要用途区分两条自然路径：
 
@@ -32,14 +32,14 @@
 
 ## 基于 `SerializablePersistentStateComponent` 的现代持久化实践
 
-### 1. 摆脱 `BaseState` 双模型负担
+### 摆脱 `BaseState` 双模型负担
 
 在升级至 IntelliJ Platform `2026.3`（`263`）与新版本 Kotlin / `kotlinx-serialization` 后，参考 `ParadoxDeclarativeHintsSettings` 已验证的做法：
 - 直接使用 `SerializablePersistentStateComponent<State>` 配合 `@Serializable data class State(...)`（已不再需要 `@JvmField`）。
 - 状态更新统一通过不可变副本 `updateState { it.copy(...) }` 完成，无需继承 `BaseState`，也无需在每个字段上堆砌 `@Property`、`@Tag`、`property(...)` 与 `string()` 委托。
 - 列表、嵌套对象乃至可序列化多态结构（如多种协议/提供商配置）可以直接放进不可变 `State` 数据类中，避免平铺对称字段的重复复制。
 
-### 2. 淘汰 `CredentialAttributes` 属性委托
+### 淘汰 `CredentialAttributes` 属性委托
 
 早期代码（例如 `ChronicleAiSettings`）曾通过 `PlatformExtensions.kt` 中的 `CredentialAttributes.getValue` / `setValue` 扩展，在 `BaseState` 字段上直接声明 `var apiKey by CredentialAttributes(...)`。这一模式存在多处隐患：
 - **EDT 同步阻塞风险**：每次读取或写入属性（包括在设置页构造与绑定 UI 时）都会在当前线程同步调用 `PasswordSafe.instance.getPassword` / `setPassword`，属于平台慢操作，容易引发界面卡顿或线程断言告警。
@@ -49,7 +49,7 @@
 - 持久化状态对象（`@Serializable` `Settings`）**绝不直接保存明文密钥，也不挂载 `CredentialAttributes` 属性委托**，只保存稳定的凭据标识（例如基于提供商稳定 `id` 生成的键，而非可变的显示名称）。
 - 敏感凭据（API Key、未来若需存储的代理密码等）统一收拢到专用凭据存储辅助类中，以挂起/异步方式在 `Dispatchers.IO` 上读写 `PasswordSafe`，UI 表单通过 `Dispatchers.EDT + ModalityState` 异步回填与提交。
 
-### 3. 设置表单绑定方式取舍
+### 设置表单绑定方式取舍
 
 切到不可变 `@Serializable data class` 后，在 `BoundConfigurable` 中有两种清晰绑定方式：
 - 对于简单扁平字段：可通过 UI DSL 的 getter/setter 回调绑定（由 `DialogPanel` 在 `apply()` 时统一提交 `updateState`）。

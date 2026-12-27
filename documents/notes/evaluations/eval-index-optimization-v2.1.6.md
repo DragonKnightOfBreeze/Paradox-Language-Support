@@ -7,13 +7,13 @@
 
 前序评估：[eval-index-optimization-v2.1.3.md](eval-index-optimization-v2.1.3.md)
 
-## 一、优化背景与目标
+## 优化背景与目标
 
 v2.1.3 的优化聚焦于"获取匹配的规则"本身的性能——主要瓶颈是 `getCacheKey` 中对 `getDeclaration(DUMB)` 的重复调用，通过引入 DUMB 模式独立缓存，将 Stellaris 游戏目录的总索引时间从 ~150s 降至 ~95s（-37%）。
 
 v2.1.6 的优化转移到**更高层次**：不再仅仅优化单次规则匹配的效率，而是从**是否需要匹配**入手，通过多级过滤减少不必要的规则匹配调用。目标是在文件级别和定义级别尽早判断"此文件/此定义是否可能包含需要索引的数据"，如果不包含则跳过整个 PSI 遍历或表达式解析流程。
 
-## 二、优化方案概述
+## 优化方案概述
 
 <!-- 代码位置：icu.windea.pls.ep.index.ParadoxMergedIndexOptimizer（EP 接口）、ParadoxMergedIndexOptimizers.kt（实现） -->
 <!-- 代码位置：icu.windea.pls.config.attributes.CwtDeclarationConfigAttributes（综合属性模型） -->
@@ -67,9 +67,9 @@ v2.1.6 的优化转移到**更高层次**：不再仅仅优化单次规则匹配
 
 此方案的实现复杂度较高（需要在规则树上建立双向连接，处理 `alias` 循环引用，以及维护继承属性的传播逻辑），且方案 A + B + D 已经取得了显著效果，因此目前搁置评估。
 
-## 三、架构设计评估
+## 架构设计评估
 
-### 3.1 扩展点（EP）设计
+### 扩展点（EP）设计
 
 优化逻辑被封装为 `ParadoxMergedIndexOptimizer` 扩展点，这是一个干净的设计选择：
 
@@ -79,7 +79,7 @@ v2.1.6 的优化转移到**更高层次**：不再仅仅优化单次规则匹配
 
 这一 EP 设计与已有的 `ParadoxMergedIndexSupport` EP 形成互补——后者定义"索引什么数据"，前者定义"何时值得去索引"。
 
-### 3.2 综合属性模型
+### 综合属性模型
 
 `CwtDeclarationConfigAttributes` 和 `CwtInlinedConfigAttributes` 形成了两层属性模型：
 
@@ -92,7 +92,7 @@ v2.1.6 的优化转移到**更高层次**：不再仅仅优化单次规则匹配
 
 `EMPTY` 常量实例的使用（`CwtDeclarationConfigAttributes.EMPTY`、`CwtInlinedConfigAttributes.EMPTY` / `ALL`）减少了不必要的对象分配。
 
-### 3.3 合并索引的遍历结构优化
+### 合并索引的遍历结构优化
 
 `ParadoxMergedIndex.buildDataForScriptFile` 的遍历结构经过了精心设计：
 
@@ -100,9 +100,9 @@ v2.1.6 的优化转移到**更高层次**：不再仅仅优化单次规则匹配
 - **标记式清理**：通过 `indexInfoMarkerKey` 在 `PsiElement.userData` 上标记定义入口，在 `elementFinished` 中弹栈并清理 DUMB 模式缓存（`cachedSubtypeConfigsDumb`、`cachedDeclarationDumb`、`cachedExpressionReferencesDumb`），防止内存泄漏。
 - **分层处理**：对所有 PSI 元素调用 `buildDataFromSupports`（用于参数等不依赖规则匹配的索引），仅对表达式元素且 `definitionAvailableStatus == true` 时才进入昂贵的 `getConfigs` 路径。
 
-## 四、性能效果评估
+## 性能效果评估
 
-### 4.1 数据总览
+### 数据总览
 
 以下数据来自对三个游戏目录的 JFR 性能分析，评估指标采用"脚本文件/本地化文件耗时比"的相对变化率，消除分析器干扰影响。
 
@@ -122,7 +122,7 @@ v2.1.6 的优化转移到**更高层次**：不再仅仅优化单次规则匹配
 | VIC3 | 8.44 | 4.00 | **47%** | -53% |
 | EU5 | 3.96 | 1.00 | **25%** | -75% |
 
-### 4.2 效果分析
+### 效果分析
 
 **总体判断**：优化效果显著且符合预期。三个游戏目录的脚本文件索引耗时降幅在 35%~75% 之间，与各游戏数据文件的结构特征高度吻合。
 
@@ -132,7 +132,7 @@ v2.1.6 的优化转移到**更高层次**：不再仅仅优化单次规则匹配
 
 **为什么 Stellaris 降幅最小（35%）？** Stellaris 是最成熟的游戏，其模组系统最为复杂，定义类型中涉及动态值、参数等属性的比例最高。因此，方案 B 的综合属性过滤能跳过的定义比例相对较低。不过 35% 的降幅仍然相当可观。
 
-### 4.3 `getConfigs` 耗时变化
+### `getConfigs` 耗时变化
 
 | 游戏 | 优化前 `getConfigs` | 优化后（A+B） | 优化后（A+B+D） | 降幅 |
 |---|---|---|---|---|
@@ -144,7 +144,7 @@ v2.1.6 的优化转移到**更高层次**：不再仅仅优化单次规则匹配
 
 对于 Stellaris，`getConfigs` 从 58s 降到 28.5s 是方案 D 的主要贡献——定义级别过滤直接跳过了不涉及目标属性的定义内的所有表达式元素，避免了大量 `getConfigs` 调用。
 
-### 4.4 合并索引的绝对耗时
+### 合并索引的绝对耗时
 
 | 游戏 | 优化前 | 优化后（A+B+D） |
 |---|---|---|
@@ -153,9 +153,9 @@ v2.1.6 的优化转移到**更高层次**：不再仅仅优化单次规则匹配
 
 Stellaris 的合并索引从 ~95s 降至 ~50s，EU5 从 ~136s 降至 ~63s。这些都是实质性的改善，对用户的日常体验（打开项目后的索引等待时间）有直接影响。
 
-## 五、正确性评估
+## 正确性评估
 
-### 5.1 过滤的安全性
+### 过滤的安全性
 
 优化方案的核心风险是"错误跳过"——如果某个文件或定义实际上包含需要索引的数据，但被优化器判断为不可用并跳过，会导致索引数据丢失。
 
@@ -167,7 +167,7 @@ Stellaris 的合并索引从 ~95s 降至 ~50s，EU5 从 ~136s 降至 ~63s。这�
 
 **内联脚本和注入文件的处理**：`useLazyIndex` 检查在所有过滤之前进行——如果文件是注入文件或内联脚本文件，则使用懒索引，不受优化器过滤影响。
 
-### 5.2 测试覆盖
+### 测试覆盖
 
 `CwtDeclarationConfigAttributesEvaluatorTest` 覆盖了综合属性评估器的核心场景：
 
@@ -181,9 +181,9 @@ Stellaris 的合并索引从 ~95s 降至 ~50s，EU5 从 ~136s 降至 ~63s。这�
 
 覆盖范围合理，涵盖了主要的正确性关切。
 
-## 六、剩余瓶颈与后续方向
+## 剩余瓶颈与后续方向
 
-### 6.1 当前剩余热点（基于 Stellaris 第二轮数据）
+### 当前剩余热点（基于 Stellaris 第二轮数据）
 
 | 热点 | 耗时 | 说明 |
 |---|---|---|
@@ -195,7 +195,7 @@ Stellaris 的合并索引从 ~95s 降至 ~50s，EU5 从 ~136s 降至 ~63s。这�
 | `CwtConfigSymbolIndex.indexData` | ~6s | CWT 规则符号索引 |
 | `ParadoxLocalisationPropertyValueElementType.parseContents` | ~2.7s | 本地化属性值的懒解析 |
 
-### 6.2 已识别的后续优化机会
+### 已识别的后续优化机会
 
 性能分析笔记中已标识了若干进一步的优化方向：
 
@@ -204,7 +204,7 @@ Stellaris 的合并索引从 ~95s 降至 ~50s，EU5 从 ~136s 降至 ~63s。这�
 - **`ParadoxDefinitionIndex`**（~3-5s）：考虑利用 `maxDepth`、`rootKeys`、`typeKeys` 进行更激进的裁剪。
 - **`ParadoxDefinitionManager.getTypeKey`**：计划迁移到 `ParadoxMemberService.getTypeKey`。
 
-### 6.3 方案 C 的可行性评估
+### 方案 C 的可行性评估
 
 方案 C（上下文感知的增量规则匹配）的核心价值在于：即使一个定义被标记为"涉及动态值"，也可能只有极少数子属性路径实际需要处理。方案 C 通过在规则树上标记"污染路径"，使得只有特定子树需要深入。
 
@@ -214,13 +214,13 @@ Stellaris 的合并索引从 ~95s 降至 ~50s，EU5 从 ~136s 降至 ~63s。这�
 
 **建议**：可以作为远期优化项。如果后续发现 Stellaris 等老游戏的索引耗时仍不满意，再考虑实施。当前的 A+B+D 组合已经是一个很好的性价比平衡点。
 
-## 七、综合评价
+## 综合评价
 
-### 7.1 优化策略
+### 优化策略
 
 本轮优化体现了正确的性能优化思路——**先减少工作量，再优化单次工作效率**。v2.1.3 聚焦于后者（缓存 `getDeclaration`），v2.1.6 聚焦于前者（跳过不需要处理的文件和定义）。两轮优化相互叠加，从不同层面削减了合并索引的构建耗时。
 
-### 7.2 工程质量
+### 工程质量
 
 - **EP 设计清晰**：`ParadoxMergedIndexOptimizer` 的接口设计简洁，扩展性好，与已有的 `ParadoxMergedIndexSupport` 形成互补。
 - **属性模型健全**：`CwtDeclarationConfigAttributes` / `CwtInlinedConfigAttributes` 的两层模型设计合理，缓存策略恰当，`EMPTY` 常量实例减少了内存分配。
@@ -228,7 +228,7 @@ Stellaris 的合并索引从 ~95s 降至 ~50s，EU5 从 ~136s 降至 ~63s。这�
 - **测试覆盖充分**：`CwtDeclarationConfigAttributesEvaluatorTest` 提供了 12 个测试用例，覆盖了主要场景。
 - **缓存清理机制完善**：`elementFinished` 中清理 DUMB 模式缓存，防止内存泄漏。
 
-### 7.3 效果总结
+### 效果总结
 
 | 游戏 | 优化前合并索引耗时 | 优化后 | 脚本文件相对耗时 |
 |---|---|---|---|

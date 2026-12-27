@@ -17,7 +17,7 @@
 
 ## 只读核查
 
-### 1. 原版数据与规则
+### 原版数据与规则
 
 - 原版 `common/section_templates/battleship.txt` 使用：
   ```txt
@@ -46,7 +46,7 @@
   ```
   即：区段本地化**只声明在 `needs_locs` 子类型下**，而该子类型要求引用的 `ship_size` 定义匹配 `ship_size.designable`。`battleship` 没有显式写 `is_designable = yes`，但规则中该属性为可选（`## cardinality = 0..1`），因此“未声明”仍可匹配 `designable`。
 
-### 2. 双向链路
+### 双向链路
 
 - **定义 → 本地化**：`ParadoxDefinitionManager.getRelatedLocalisations(...)` → `ParadoxDefinitionService.resolveRelatedLocalisations(...)`，依赖 `definitionInfo.localisations`。
 - **本地化 → 定义**：`ParadoxLocalisationManager.getRelatedDefinitions(...)` → `ParadoxLocalisationService.resolveRelatedDefinitions(...)`，逐一检查候选定义的 `definitionInfo.localisations`。
@@ -54,7 +54,7 @@
 
 ## 根因
 
-### 1. 回归提交
+### 回归提交
 
 - 提交 `b16a1a17e3`（`[infra/fix/refactor] Optimize the command-line execution logic and image processing logic to avoid possible IDE freezes - post revision (cleanup)`）把 `ParadoxDefinitionInfo` 中的若干派生属性从**计算属性（getter）**改成了**构造期立即初始化**：
   ```kotlin
@@ -66,7 +66,7 @@
   return ParadoxDefinitionInfo(...).also { it.element = element }
   ```
 
-### 2. 失效链路
+### 失效链路
 
 1. 构造 `ParadoxDefinitionInfo` 时，`element` 仍为 `null`。
 2. `localisations` 初始化会调用 `resolveRelatedLocalisationInfos(...)`，其中需要 `definitionInfo.subtypes`。

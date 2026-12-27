@@ -74,7 +74,7 @@
 
 > 以下几项与本次修复相邻，但本轮**刻意不改动代码**，只记录事实与待评估的方向。
 
-### 1. block 匹配逻辑分散在两处（此前已登记）
+### block 匹配逻辑分散在两处（此前已登记）
 
 - `ideas.md`（`2026-09-21`）已有两项 P3：
   - 考虑进一步完善 `ParadoxScriptExpressionBlockMatchOptimizer`；
@@ -89,7 +89,7 @@
   - `ParadoxMatchCandidateService.processLenient` 中，当多个 `LazyBlockAwareMatch` 候选项**全部**匹配失败时会退化为“只取第一个”（代码内已有 `NOTE 3.0.3 may collect first or all` 的注释，并点名了 `forBlock` / `BlockMatchOptimizer` 的重构时机）。本次修复让“部分匹配、部分不匹配”成为常态，该回退分支的触发概率下降，但在语义模糊的场景（如空块）仍然存在。
   - `ParadoxScriptExpressionBlockMatchOptimizer` 在 `filtered` 非空时直接以 `filtered` 作为返回结果，这意味着输入中**非块值**的候选项会被一并丢弃；是否为预期行为需要确认。
 
-### 2. 规则文件中的 `==` 尚未参与匹配
+### 规则文件中的 `==` 尚未参与匹配
 
 - `CwtSeparatorType`（`icu.windea.pls.model.type`）有三个取值：`Equal("=")`、`NotEqual("!=")`、`DoubleEqual("==")`（注释为 `matches comparison operators`）。
 - 参考文档 `docs/zh/ref-syntax.md`（CWT 语言 → 基本元素）说明：`==` 类似 `=`，但表示匹配的脚本属性应使用比较运算符（如 `=` `!=` `>=`），而不是赋值运算符；并明确写到“如果规则文件中使用了 `==`，插件默认不会严格检查匹配的脚本属性的分隔符是否正确。这项检查可在设置页面中显式启用，然而，取决于规则的完善程度，这可能引发额外的误报。”
