@@ -12,7 +12,6 @@ import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsProvider
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsService
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsSettings
 import icu.windea.pls.lang.codeInsight.hints.addInlinePresentation
-import icu.windea.pls.lang.util.ParadoxDefinitionManager
 import icu.windea.pls.lang.util.renderers.ParadoxLocalisationTextInlayRenderer
 import icu.windea.pls.script.psi.ParadoxScriptProperty
 import icu.windea.pls.script.psi.ParadoxScriptPropertyKey
@@ -40,9 +39,9 @@ class ParadoxDefinitionHintTextHintsProvider : ParadoxHintsProvider() {
         if (element !is ParadoxScriptPropertyKey) return
         val definition = element.parent as? ParadoxScriptProperty ?: return
 
-        val primaryLocalisation = ParadoxDefinitionManager.getRelatedLocalisations(definition, onlyOne = true, onlyPrimary = true).firstOrNull() ?: return
+        val hintLocalisation = ParadoxHintsService.getHintLocalisation(definition) ?: return
         val renderer = ParadoxLocalisationTextInlayRenderer(context)
-        val presentation = renderer.render(primaryLocalisation) ?: return
+        val presentation = renderer.render(hintLocalisation) ?: return
         sink.addInlinePresentation(element.endOffset, smallInset = true) { add(presentation) }
     }
 

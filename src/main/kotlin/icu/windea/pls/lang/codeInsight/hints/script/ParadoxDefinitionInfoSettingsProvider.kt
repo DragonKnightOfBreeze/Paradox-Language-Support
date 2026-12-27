@@ -58,8 +58,8 @@ class ParadoxDefinitionInfoSettingsProvider : InlayHintsCustomSettingsProvider<S
 
     override fun isDifferentFrom(project: Project, settings: Settings): Boolean {
         return settings.showName != showName
-            && settings.showSubtypes != showSubtypes
-            && settings.truncateSubtypes != truncateSubtypes
+            || settings.showSubtypes != showSubtypes
+            || settings.truncateSubtypes != truncateSubtypes
     }
 
     override fun getSettingsCopy(): Settings {
