@@ -61,7 +61,6 @@ sealed class ParadoxHintTextProviderBase : ParadoxHintTextProvider {
             val name = definitionInfo.name
             if (name.isEmpty()) return null
             if (name.isParameterized()) return null
-            if (name.isParameterized()) return null
             return doGetHintLocalisation(element, definitionInfo, locale)
         }
 

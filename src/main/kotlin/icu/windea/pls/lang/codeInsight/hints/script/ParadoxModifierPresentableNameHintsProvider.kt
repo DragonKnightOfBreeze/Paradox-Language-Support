@@ -29,10 +29,10 @@ import icu.windea.pls.script.psi.isDataExpression
  */
 @Suppress("UnstableApiUsage")
 class ParadoxModifierPresentableNameHintsProvider : ParadoxHintsProvider() {
-    private val settingsKey = SettingsKey<ParadoxHintsSettings>("paradox.script.modifierHintText")
+    private val settingsKey = SettingsKey<ParadoxHintsSettings>("paradox.script.modifierPresentableName")
 
-    override val name get() = ChronicleBundle.message("script.hints.modifierHintText")
-    override val description get() = ChronicleBundle.message("script.hints.modifierHintText.description")
+    override val name get() = ChronicleBundle.message("script.hints.modifierPresentableName")
+    override val description get() = ChronicleBundle.message("script.hints.modifierPresentableName.description")
     override val key get() = settingsKey
 
     override val renderLocalisation get() = true

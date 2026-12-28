@@ -41,11 +41,11 @@ class ParadoxDeclarativeHintsSettings : SerializablePersistentStateComponent<Par
         get() = state.truncateDefinitionSubtypesForInjections
         set(value) = run { updateState { it.copy(truncateDefinitionSubtypesForInjections = value) } } // endregion
     var showArrayValueForDefines: Boolean // region
-        get() = state.showArrayValueForDefine
-        set(value) = run { updateState { it.copy(showArrayValueForDefine = value) } } // endregion
+        get() = state.showArrayValueForDefines
+        set(value) = run { updateState { it.copy(showArrayValueForDefines = value) } } // endregion
     var truncateArrayValueForDefines: Int // region
-        get() = state.truncateArrayValueForDefine
-        set(value) = run { updateState { it.copy(truncateArrayValueForDefine = value) } } // endregion
+        get() = state.truncateArrayValueForDefines
+        set(value) = run { updateState { it.copy(truncateArrayValueForDefines = value) } } // endregion
 
     // NOTE 3.1.0 since IDEA-263, use kotlin-serialization `@Serializable` without `@JvmField` is feasible
 
@@ -58,7 +58,7 @@ class ParadoxDeclarativeHintsSettings : SerializablePersistentStateComponent<Par
         val truncateDefinitionSubtypesForReferences: Int = -1,
         val showDefinitionSubtypesForInjections: Boolean = true,
         val truncateDefinitionSubtypesForInjections: Int = -1,
-        val showArrayValueForDefine: Boolean = true,
-        val truncateArrayValueForDefine: Int = -1,
+        val showArrayValueForDefines: Boolean = true,
+        val truncateArrayValueForDefines: Int = -1,
     )
 }

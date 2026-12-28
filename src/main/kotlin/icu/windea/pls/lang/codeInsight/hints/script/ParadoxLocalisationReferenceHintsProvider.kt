@@ -22,7 +22,7 @@ import icu.windea.pls.script.psi.ParadoxScriptStringExpressionElement
  */
 @Suppress("UnstableApiUsage")
 class ParadoxLocalisationReferenceHintsProvider : ParadoxHintsProvider() {
-    private val settingsKey = SettingsKey<ParadoxHintsSettings>("paradox.script.localisationReferenceInfo")
+    private val settingsKey = SettingsKey<ParadoxHintsSettings>("paradox.script.localisationReference")
 
     override val name get() = ChronicleBundle.message("script.hints.localisationReferenceInfo")
     override val description get() = ChronicleBundle.message("script.hints.localisationReferenceInfo.description")
