@@ -83,10 +83,10 @@ documents/
 
 - [开发规范](notes/guidelines.md) - 插件的代码架构约定、模块依赖约束与编码规范
   - [命名规范](notes/guidelines/naming.md) - 文件与符号、特定用途命名、命名选型及跨载体命名约定
+  - [排序规范](notes/guidelines/ordering.md) - 模块与语法元素的排序约定
   - [写作指南](notes/guidelines/writing.md) - 写作基调、`Native Core, English Facade`、`Markdown It`、维护者笔记规范、提交、注释、KDoc 与双语更新日志规范
   - [测试指南](notes/guidelines/testing.md) - 单元测试、平台集成测试（`ChronicleTestScope`）、测试 DSL、快照与受限测试
   - [基准测试指南](notes/guidelines/benchmarking.md) - JMH 微基准约定及其与真实环境 IDEA Profiling 的适用边界
-  - [排序规范](notes/guidelines/ordering.md) - 模块与语法元素的排序约定
 - [开发路线](notes/roadmap.md) - 后续规划与版本记录总览（`notes/roadmap/`）
 - [架构提案](notes/proposals.md) - 探索沙盒与未定稿设计蓝图（`notes/proposals/`）
 - [想法记录](notes/ideas.md) - 随时记录的灵感池与长期待办事项

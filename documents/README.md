@@ -83,10 +83,10 @@ Living design specifications for top-level design, visual systems, and core abst
 
 - [Guidelines](notes/guidelines.md) - Code architecture conventions, module dependencies, and style standards
   - [Naming Guide](notes/guidelines/naming.md) - File, symbol, EP implementation, word choice, and cross-carrier naming conventions
+  - [Ordering Guide](notes/guidelines/ordering.md) - Module and grammar element ordering conventions
   - [Writing Guide](notes/guidelines/writing.md) - Tone, `Native Core, English Facade`, `Markdown It`, maintainer note formats, commits, comments, KDoc, and bilingual changelogs
   - [Testing Guide](notes/guidelines/testing.md) - Unit tests, platform tests (`ChronicleTestScope`), test DSLs, snapshot & assume-gated tests
   - [Benchmarking Guide](notes/guidelines/benchmarking.md) - JMH micro benchmarks and their boundary vs. real-world IDEA profiling
-  - [Ordering Guide](notes/guidelines/ordering.md) - Module and grammar element ordering conventions
 - [Roadmap](notes/roadmap.md) - Version overview (`notes/roadmap/`) covering upcoming plans and release records
 - [Proposals](notes/proposals.md) - Exploration sandbox and pre-decision blueprints (`notes/proposals/`)
 - [Ideas](notes/ideas.md) - Inspiration pool and unscheduled long-term ideas

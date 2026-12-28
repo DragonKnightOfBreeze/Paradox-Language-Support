@@ -61,7 +61,7 @@ In addition to language features, the plugin also includes:
 
 ### Required reading by task
 
-- Before writing or modifying code: read relevant sections of `documents/notes/guidelines.md` (architecture, module boundaries, `Service`/`Manager`/`Util` layering, imports, caching, indexing, and grammar formatting) and `documents/notes/guidelines/naming.md` (file, symbol, EP implementation, and cross-carrier naming conventions).
+- Before writing or modifying code: read relevant sections of `documents/notes/guidelines.md` (code architecture, code guidelines, code formatting, naming, ordering, modules, layers, imports, caching, indexing, etc.).
 - Before writing or modifying docs, comments, KDoc, commit messages, i18n text, or changelogs: read `documents/notes/guidelines/writing.md` (tone, `Native Core, English Facade`, `Markdown It`, layout minimalism, maintainer note formats, commit format, inline comments, KDoc, and bilingual changelogs).
 - Before writing or debugging non-trivial tests or test data: read `documents/notes/guidelines/testing.md`.
 - Before writing or running JMH benchmarks: read `documents/notes/guidelines/benchmarking.md`.

@@ -2,7 +2,7 @@
 
 > 本文档拆自 [开发规范](../guidelines.md)，作为文字载体、维护者笔记、注释、提交信息、i18n 文案与双语更新日志的写作规范。
 >
-> 关于模块边界、缓存与索引约定，参见 [guidelines.md](../guidelines.md)。关于代码与跨载体命名、测试、基准测试与排序规范，参见 [naming.md](naming.md)、[testing.md](testing.md)、[benchmarking.md](benchmarking.md) 与 [ordering.md](ordering.md)。
+> 关于模块边界、缓存与索引约定，参见 [guidelines.md](../guidelines.md)。关于代码与跨载体的命名与排序规范，参见 [naming.md](naming.md) 与 [ordering.md](ordering.md)。
 
 ## 总体原则
 
