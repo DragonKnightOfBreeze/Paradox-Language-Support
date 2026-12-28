@@ -24,8 +24,8 @@ import icu.windea.pls.script.psi.ParadoxScriptStringExpressionElement
 class ParadoxLocalisationReferenceHintsProvider : ParadoxHintsProvider() {
     private val settingsKey = SettingsKey<ParadoxHintsSettings>("paradox.script.localisationReference")
 
-    override val name get() = ChronicleBundle.message("script.hints.localisationReferenceInfo")
-    override val description get() = ChronicleBundle.message("script.hints.localisationReferenceInfo.description")
+    override val name get() = ChronicleBundle.message("script.hints.localisationReference")
+    override val description get() = ChronicleBundle.message("script.hints.localisationReference.description")
     override val key get() = settingsKey
 
     override val renderLocalisation get() = true
