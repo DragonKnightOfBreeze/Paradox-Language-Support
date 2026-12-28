@@ -30,10 +30,17 @@
 - **双文件拆分与样式对齐**：将根目录未归档与近期版本（`## Unreleased`、`## 3.1.2` 及 `3.1.1`–`3.0.0`）拆净为纯英文 `CHANGELOG.md` 与纯中文 `CHANGELOG_zh.md`，顶部添加 `#2f89d7` 引用式语言切换徽章，采用原形祈使短句与扁平任务列表（不设三级分组标题），`documents/changelogs/` 历史归档保持不动。
 - **独立 `changelog` Skill 与 `release` 衔接**：新增 `.agents/skills/changelog/SKILL.md` 固化基于上一个 release tag 至 `HEAD` 提交记录、笔记与路线图起草/定稿双语更新日志的流程，并同步清理 `.agents/skills/release/SKILL.md` 中的旧斜线混排与 `HIDDEN` 说明。
 
+### 路线图门面重组与暂定路线摘要
+
+- 移除 [roadmap.md](../roadmap.md) 中与 [proposals.md](../proposals.md) 重叠且难以持续同步的 `## 按主题` 章节，以及未被任何文档或脚本引用的 3 处 `{#...}` 标题锚点。
+- 将 `## 按版本` 重命名为 `## 版本路线`，拆分为 `### 后续规划`（4 列，去掉无意义的周期列，在前）与 `### 版本记录`（5 列，保留倒序历史版本，在后），并同步更新 `## 概述` 备注以明确 `ideas.md`、`proposals.md`、`CHANGELOG.md` 与 `roadmap.md` 的职责分工。
+- 在 `documents/notes/roadmap/` 下新增 9 份后续暂定版本与未定编号独立专题的轻量摘要文件（`v3.1.3.md`、`v3.2.x.md` 至 `v3.6.x.md`、`v3.x-complex-expressions.md`、`v3.x-macro-expansion-and-evaluation.md`、`v3.x-prefix-tag-match.md`），仅保留真实存在的元数据字段（省略空占位的工作分支与起止日期），正文只记录目标、预期范围与边界，技术方案细节统一指回对应 `proposals/` 文档以避免双重维护。
+
 ## 关键文件位置
 
 - `documents/notes/guidelines/writing.md` 与 `documents/notes/guidelines.md`
 - `documents/notes/guidelines/testing.md` 与 `AGENTS.md`
+- `documents/notes/roadmap.md` 与 `documents/notes/roadmap/`（含 `v3.1.2.md` 及新增的 9 份暂定路线摘要文件）
 - `buildSrc/src/main/kotlin/icu/windea/pls/gradle/markdown/ChangelogSupport.kt`
 - `buildSrc/src/test/kotlin/icu/windea/pls/gradle/markdown/ChangelogSupportTest.kt`
 - `build.gradle.kts`、`CHANGELOG.md` 与 `CHANGELOG_zh.md`
@@ -43,3 +50,9 @@
 
 - 运行 `./gradlew -p buildSrc test --rerun-tasks --no-daemon --console=plain`，`ChangelogSupportTest` 全部 6 个用例编译并通过。
 - 运行 `./gradlew generateReleaseNotes "-PreleaseVersion=3.1.1" --no-daemon --console=plain` 与 `"-PreleaseVersion=3.1.2"`，确认 `3.1.1` 生成包含 `**Update notes:**`（英文）与 `**更新说明：**`（中文）的双语 Release Notes，且 `3.1.2`（空占位段落）干净输出标题与路线图链接。
+- 运行 `python scripts/check/check_markdown_links.py`，核验重组后的 `roadmap.md`、新增 9 份暂定路线文件、`roadmap/v3.1.2.md` 与本 ADR 均无新增断链。
+
+## 修订记录
+
+- `2026-12-23`：初始实施并记录 `guidelines/writing.md` 拆分、双语更新日志管线与 `changelog` Skill 改造。
+- `2026-12-28`：补充 `documents/notes/roadmap.md` 重组与 9 份后续暂定路线摘要文件的实施记录。
