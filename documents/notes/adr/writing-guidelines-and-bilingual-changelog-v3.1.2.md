@@ -1,8 +1,8 @@
 # 写作规范体系重构与双语更新日志管线改造（v3.1.2）
 
 > - 模块：工程治理与工作流 > AI 代理与发布工作流
-> - 版本：v3.1.2
-> - 日期：2026-12-23
+> - 版本：`v3.1.2`
+> - 日期：`2026-12-23`
 > - 状态：已实施
 > - 标签：`guidelines` / `writing` / `changelog` / `skills` / `buildSrc`
 
@@ -41,6 +41,7 @@
 - 在 [writing.md](../guidelines/writing.md) 新增「维护者笔记格式与类型」小节，确立统一基线（`> - 键：值` 紧致元数据块、ISO 日期 `YYYY-MM-DD`、按需正序 `## 修订记录`、维护者笔记禁用 `{#...}` 标题锚点、`docs/` 参考站除外），并给出极简骨架示例、8 类子目录笔记对照表（区分 `roadmap/` 进行中/已发布与暂定规划极薄摘要壳）及门面索引页免责边界。
 - 删除 [adr.md](../adr.md)、[solutions.md](../solutions.md)、[analysis.md](../analysis.md)、[reports.md](../reports.md)、[evaluations.md](../evaluations.md) 5 份门面中重复且日期格式不一的 `## 格式说明` 章节，统一在各自 `## 概述` 末尾补充指向 `guidelines/writing.md` 的轻量链接；[proposals.md](../proposals.md) 保留信用隔离与流转规则并补齐该链接，[issues.md](../issues.md) 与 [roadmap.md](../roadmap.md) 同步补齐轻量链接（`ideas.md` 与 `cheatsheet.md` 保持精简）。
 - 移除 [ideas.md](../ideas.md) 中的 4 处 `{#...}` 标题锚点；在 [documents/README.md](../../README.md) 与 [documents/README_zh.md](../../README_zh.md) 的语言与命名策略节补齐指向 `notes/guidelines/writing.md` 的提示；历史归档文件与 `analysis/` 下的既有锚点保持原样不动。
+- 复核并完成细部对齐：将 [writing.md](../guidelines/writing.md) 标题收束为 `## 维护者笔记规范` 与 `## KDoc 规范`，迁出 `## 文档排版` 中重复的元数据块与修订记录规则，去掉冗余括注与防御性措辞并明确元数据版本号与日期使用反引号；同步更新 `AGENTS.md`、`documents/README*.md`（含移除过时的 `topic routing` 描述）、`guidelines.md`、`CONTRIBUTING.md`（补列 `ordering.md`）与 `issue-triage/SKILL.md`；统一 8 份门面文档 `## 概述` 末段导向链接，清理 `proposals.md` 旧口径表述与三级标题、`reports.md` 独立引用块、`analysis.md` 分号混用、`adr.md` 空 `#### 通用` 标题及 `issues.md` 的 `GitHub` 拼写与反引号空格。
 
 ## 关键文件位置
 
@@ -48,7 +49,7 @@
 - `documents/notes/guidelines/testing.md` 与 `AGENTS.md`
 - `documents/notes/roadmap.md` 与 `documents/notes/roadmap/`（含 `v3.1.2.md` 及新增的 9 份暂定路线摘要文件）
 - `documents/notes/adr.md`、`solutions.md`、`analysis.md`、`reports.md`、`evaluations.md`、`proposals.md`、`issues.md`、`ideas.md`
-- `documents/README.md` 与 `documents/README_zh.md`
+- `documents/README.md`、`documents/README_zh.md`、`AGENTS.md`、`CONTRIBUTING.md` 与 `.agents/skills/issue-triage/SKILL.md`
 - `buildSrc/src/main/kotlin/icu/windea/pls/gradle/markdown/ChangelogSupport.kt`
 - `buildSrc/src/test/kotlin/icu/windea/pls/gradle/markdown/ChangelogSupportTest.kt`
 - `build.gradle.kts`、`CHANGELOG.md` 与 `CHANGELOG_zh.md`
@@ -60,9 +61,11 @@
 - 运行 `./gradlew generateReleaseNotes "-PreleaseVersion=3.1.1" --no-daemon --console=plain` 与 `"-PreleaseVersion=3.1.2"`，确认 `3.1.1` 生成包含 `**Update notes:**`（英文）与 `**更新说明：**`（中文）的双语 Release Notes，且 `3.1.2`（空占位段落）干净输出标题与路线图链接。
 - 运行 `python scripts/check/check_markdown_links.py`，核验重组后的 `roadmap.md`、新增 9 份暂定路线文件、`roadmap/v3.1.2.md` 与本 ADR 均无新增断链。
 - 维护者笔记格式收口与门面精简后再次运行 `python scripts/check/check_markdown_links.py`，确认仅余既有的 7 处 `v3.1.1` 归档报告断链，零新增断链；并核验 `documents/notes/*.md` 根目录文档已无 `## 格式说明` 与 `{#...}` 标题锚点。
+- 复核对齐修改完成后再次运行 `python scripts/check/check_markdown_links.py`，确认仅余既有的 7 处 `v3.1.1` 归档报告断链，零新增断链，并核验全部修改文件保持原有编码与行尾。
 
 ## 修订记录
 
 - `2026-12-23`：初始实施并记录 `guidelines/writing.md` 拆分、双语更新日志管线与 `changelog` Skill 改造。
 - `2026-12-28`：补充 `documents/notes/roadmap.md` 重组与 9 份后续暂定路线摘要文件的实施记录。
 - `2026-12-28`：补充 `guidelines/writing.md` 维护者笔记格式与类型规范、门面文档精简、`ideas.md` 标题锚点清理及 `documents/README*.md` 提示更新的实施记录。
+- `2026-12-29`：完成 `writing.md` 去冗收束、全仓入口描述同步（含 `ordering.md` 与 `roadmap.md` 概述对齐）及 8 份门面文档细部对齐。

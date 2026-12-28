@@ -49,7 +49,7 @@ Add dedicated regression coverage when an issue warrants deterministic reproduct
 
 ## 4. Maintainer Archive and Closure
 
-- **Issue case note**: for non-trivial diagnostics or reusable lessons, add a Chinese note in `documents/notes/issues/` and link it in `documents/notes/issues.md`. Follow Markdown layout rules in `documents/notes/guidelines/writing.md`.
+- **Issue case note**: for non-trivial diagnostics or reusable lessons, add a Chinese note in `documents/notes/issues/` and link it in `documents/notes/issues.md`. Follow maintainer note and Markdown layout rules in `documents/notes/guidelines/writing.md`.
 - **Solutions**: once a stable root cause is confirmed, update `documents/notes/solutions/` and `documents/notes/solutions.md` as needed. Record only project code, config, or build facts.
 - **Commits**: keep commits focused (fix, regression test, docs/changelog), referencing `(#<N>)` or using `Fixes: #N` / `Closes: #N` when auto-closing.
 - **Local boundaries**: keep execution local (investigation, fixes, tests, notes, local commits). Do not push commits, edit GitHub labels, post comments, or close issues unless explicitly requested.

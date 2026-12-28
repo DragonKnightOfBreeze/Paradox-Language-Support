@@ -4,7 +4,7 @@
 
 本目录存放项目维护过程中产出的专题调研与阶段性现状报告（如测试覆盖度盘点、子包代码风格收敛报告等）。
 
-> **与 `documents/reports/` 的区别**：`documents/reports/` 存放由 Gradle 或自动化脚本定期生成的原始统计快照与 JMH 跑分输出（`statistics/`、`benchmarks/`），本目录存放经过整理、总结与解读的文字报告卷宗。
+与 `documents/reports/` 的区别：`documents/reports/` 存放由 Gradle 或自动化脚本定期生成的原始统计快照与 JMH 跑分输出（`statistics/`、`benchmarks/`），本目录存放经过整理、总结与解读的文字报告卷宗。
 
 元数据与格式约定见 [写作指南](guidelines/writing.md)。
 

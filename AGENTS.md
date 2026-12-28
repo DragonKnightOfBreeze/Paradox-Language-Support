@@ -62,7 +62,7 @@ In addition to language features, the plugin also includes:
 ### Required reading by task
 
 - Before writing or modifying code: read relevant sections of `documents/notes/guidelines.md` (architecture, module boundaries, `Service`/`Manager`/`Util` layering, naming, imports, caching, indexing, and grammar formatting).
-- Before writing or modifying docs, comments, KDoc, commit messages, i18n text, or changelogs: read `documents/notes/guidelines/writing.md` (tone, `Native Core, English Facade`, `Markdown It`, layout minimalism, commit format, inline comments, KDoc, and bilingual changelogs).
+- Before writing or modifying docs, comments, KDoc, commit messages, i18n text, or changelogs: read `documents/notes/guidelines/writing.md` (tone, `Native Core, English Facade`, `Markdown It`, layout minimalism, maintainer note formats, commit format, inline comments, KDoc, and bilingual changelogs).
 - Before writing or debugging non-trivial tests or test data: read `documents/notes/guidelines/testing.md`.
 - Before writing or running JMH benchmarks: read `documents/notes/guidelines/benchmarking.md`.
 - When touching domain terminology, inspection or intention messages, icons, colors, or user-facing docs: read `documents/design/terminology-overview.md` and `documents/design/terminology.md` (e.g., refer to CWT configs as `config`/`规则` instead of `rule`), and consult `documents/design/icon-design.md` or `documents/design/color-scheme.md` when applicable.

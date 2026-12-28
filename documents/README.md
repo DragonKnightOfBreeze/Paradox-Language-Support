@@ -37,7 +37,7 @@ documents/
 ├── notes/                  # Unified maintainer knowledge base (living specs & immutable archives)
 │   ├── guidelines.md       # Living coding, architecture, naming, and grammar formatting conventions
 │   ├── guidelines/         # Focused writing, testing, JMH benchmarking & ordering manuals
-│   ├── roadmap.md          # High-level version index & cross-version topic routing
+│   ├── roadmap.md          # High-level version index of upcoming plans and released versions
 │   ├── roadmap/            # Per-version execution roadmaps and task checklists
 │   ├── proposals.md        # Living exploration sandbox & pre-decision blueprints index
 │   ├── proposals/          # Unsettled architectural proposals & cross-version blueprints
@@ -82,11 +82,11 @@ Living design specifications for top-level design, visual systems, and core abst
 #### Living Specifications
 
 - [Guidelines](notes/guidelines.md) - Code architecture conventions, module dependencies, naming, and style standards
-  - [Writing Guide](notes/guidelines/writing.md) - Tone, `Native Core, English Facade`, `Markdown It`, commits, comments, KDoc, and bilingual changelogs
+  - [Writing Guide](notes/guidelines/writing.md) - Tone, `Native Core, English Facade`, `Markdown It`, maintainer note formats, commits, comments, KDoc, and bilingual changelogs
   - [Testing Guide](notes/guidelines/testing.md) - Unit tests, platform tests (`ChronicleTestScope`), test DSLs, snapshot & assume-gated tests
   - [Benchmarking Guide](notes/guidelines/benchmarking.md) - JMH micro benchmarks and their boundary vs. real-world IDEA profiling
   - [Ordering Guide](notes/guidelines/ordering.md) - Module and grammar element ordering conventions
-- [Roadmap](notes/roadmap.md) - Per-version index (`notes/roadmap/`) and topic routing
+- [Roadmap](notes/roadmap.md) - Version overview (`notes/roadmap/`) covering upcoming plans and release records
 - [Proposals](notes/proposals.md) - Exploration sandbox and pre-decision blueprints (`notes/proposals/`)
 - [Ideas](notes/ideas.md) - Inspiration pool and unscheduled long-term ideas
 - [Cheatsheet](notes/cheatsheet.md) - Live templates, common regular expressions, and script quick reference

@@ -1,8 +1,8 @@
 # 写作指南
 
-> 本文档拆自 [开发规范](../guidelines.md)，作为文字载体、注释、提交信息、i18n 文案与双语更新日志的现行写作规范。
+> 本文档拆自 [开发规范](../guidelines.md)，作为文字载体、维护者笔记、注释、提交信息、i18n 文案与双语更新日志的写作规范。
 >
-> 关于代码命名、模块边界、缓存与索引约定，参见 [guidelines.md](../guidelines.md)；关于测试与基准测试的规范，参见 [testing.md](testing.md) 与 [benchmarking.md](benchmarking.md)。
+> 关于代码命名、模块边界、缓存与索引约定，参见 [guidelines.md](../guidelines.md)。关于测试、基准测试与排序规范，参见 [testing.md](testing.md)、[benchmarking.md](benchmarking.md) 与 [ordering.md](ordering.md)。
 
 ## 总体原则
 
@@ -61,26 +61,25 @@ script.missingParameter.desc.1=No value passed for required parameter: `{0}`
 
 ## 文档排版
 
-- 段落禁止句中折行：绝对不要为了控制每行字符数（如 80 列）而在句子中途换行，段落可以整段不换行，仅在必要或合适时于冒号、分号或句号之后换行（适用于中文、英文及其他任何语言）。
-- 列表结尾标点一致：多行列表等列举中每项结尾应使用一致的结束标记（统一使用句号，或统一省略结尾符号），不要前面几项用分号、最后一项用句号。行内列举不受此限制，必要时可使用分号。
+- 段落禁止句中折行：不要为了控制每行字符数（如 80 列）而在句子中途换行，段落可以整段不换行，仅在必要或合适时于冒号、分号或句号之后换行。
+- 列表结尾标点一致：多行列表等列举中每项结尾应使用一致的结束标记（统一使用句号，或统一省略结尾符号）。行内列举不受此限制，必要时可使用分号。
 - 标题不加冗余序号：默认不在 `##`、`###` 标题中使用序号（确有强步骤或阶段语义时例外）。
 - 不滥用水平分隔线：不在章节之间随意使用 `---` 分隔线，依靠标题层级组织结构（文件顶部 YAML frontmatter 围栏除外）。
-- 克制使用有序列表与加粗：仅在存在真实顺序语义时使用有序列表；普通列表项首词已有反引号或短词标签结构时不加粗，将加粗留给真正的关键约束或警示。
-- 元数据块整洁充分：文档顶部元数据块保持紧致且信息充分（如 `> - 键：值` 列表），避免散落或过度装饰。
-- 修订记录正序追加：包含「修订记录」小节的文档统一按日期正序（旧到新）追加。
+- 克制使用有序列表与加粗：仅在存在真实顺序语义时使用有序列表。普通列表项首词已有反引号或短词标签结构时不加粗，将加粗留给真正的关键约束或警示。
 - 术语一致性：涉及领域词汇、游戏机制与平台概念时，遵循 [术语概览与翻译约定](/documents/design/terminology-overview.md) 与 [领域名词与术语表](/documents/design/terminology.md)（例如英文语境下 CWT 规则统一称为 `config` 而非 `rule`，本地化统一使用英式拼写 `localisation`）。
 
-## 维护者笔记格式与类型
+## 维护者笔记规范
 
-以下约定适用于 `documents/notes/` 下的维护者笔记。历史归档文件不因规范调整而回溯重写，新增或大幅更新笔记时按本节执行。
+本节适用于 `documents/notes/` 下的维护者笔记。顶部元数据块与修订记录在当前公开文档中属于维护者笔记独有的约定。
 
 ### 统一基线
 
-- 顶部紧致元数据块使用 `> - 键：值` 列表格式，按笔记类型填写必要字段，不留空占位项。
-- 日期统一使用 ISO 格式 `YYYY-MM-DD`（必要时可为持续演进中的草案附加 `+`，如 `2026-12-28+`）。
-- `## 修订记录` 按需使用（多轮演进的活文档或发生后续补充的 ADR 推荐保留），统一置于文末并按日期正序（旧到新）追加。
-- 维护者笔记不使用 `{#...}` 标题锚点（面向 VuePress 站点的 `docs/` 参考文档除外），跨文档引用优先直接链接到目标文件或依靠标题定位。
-- 门面索引页（`adr.md`、`proposals.md`、`roadmap.md`、`evaluations.md`、`reports.md`、`analysis.md`、`solutions.md`、`issues.md`）本身不加顶部键值元数据块与 `## 修订记录`，也不重复粘贴格式模板，统一指向本指南。
+- 元数据块整洁充分：顶部使用紧致的 `> - 键：值` 列表格式，按笔记类型填写必要字段，不留空占位项。
+- 版本号与日期：日期统一使用 ISO 格式 `YYYY-MM-DD`，元数据中的版本号与日期使用反引号标出（例如 `` `v3.1.2` ``、`` `2026-12-28` ``）。
+- 修订记录正序追加：`## 修订记录` 按需使用，统一置于文末并按日期正序（旧到新）追加。
+- 标题锚点：维护者笔记不使用 `{#...}` 标题锚点，跨文档引用优先直接链接到目标文件或依靠标题定位。
+
+门面索引页自身不加顶部键值元数据块与 `## 修订记录`，在 `## 概述` 末尾独立成段指向本指南即可。
 
 **极简格式骨架**：
 
@@ -111,7 +110,7 @@ script.missingParameter.desc.1=No value passed for required parameter: `{0}`
 | `analysis/` | 性能/内存剖析、故障现场转储与底层机制分析（除长期剖析外多为历史卷宗） | 版本、日期、状态、相关文件（按需） | 已归档、告一段落 |
 | `solutions/` | 构建、环境、依赖与平台陷阱的避坑手册（历史卷宗或可复用参考） | 模块、版本、日期、状态、标签 | 已归档、已解决 |
 | `issues/` | `P1`~`Pnn` 与 GitHub Issue 现场诊断案卷（历史卷宗） | 模块、版本、日期、状态、相关问题（按需） | 进行中、已解决、已归档 |
-| `roadmap/` | 单版本执行路线与后续暂定规划摘要（活文档） | 进行中/已发布：目标版本、工作分支、开始日期、结束日期、状态。暂定规划极薄摘要壳：目标版本、状态、关联决策/提案（按需，省略空工作分支与起止日期） | 计划中、进行中、已完成 |
+| `roadmap/` | 单版本执行路线与暂定规划摘要（活文档） | 进行中/已发布：目标版本、工作分支、开始日期、结束日期、状态<br>暂定规划摘要：目标版本、状态、关联提案/决策 | 计划中、进行中、已完成 |
 
 ## 提交信息规范
 
@@ -119,9 +118,9 @@ script.missingParameter.desc.1=No value passed for required parameter: `{0}`
 
 - 默认采用 Conventional Commits：使用 `<type>[optional (<scope>)]: <description>` 格式编写首行，并结合 `Markdown It`（对符号、文件名、配置键与代码片段使用反引号）。常用 `type` 包括 `feat`、`fix`、`refactor`、`perf`、`test`、`docs`、`build`、`ci`、`chore`、`style` 等。
 - 首行简洁无多余冒号：首行描述使用简洁的英文祈使短语，描述正文中避免再出现冒号 `:`，以免与 Conventional Commits 的 `type(scope): ` 分隔符混淆。
-- 首行大小写与结尾标点：Conventional Commits 的描述开头一律使用小写字母（专有名词或反引号标识符开头除外），结尾不加句号；仅无前缀的极简杂务提交（如 `Optimize imports`、`Minor updates`）保持首字母大写且结尾不加句号。
+- 首行大小写与结尾标点：Conventional Commits 的描述开头一律使用小写字母（专有名词或反引号标识符开头除外），结尾不加句号。仅无前缀的极简杂务提交（如 `Optimize imports`、`Minor updates`）保持首字母大写且结尾不加句号。
 - 单提交单主 `type`：每次提交应当对应一个清晰独立的逻辑单元。如果混合多种性质的改动，优先**拆分为多个独立提交**。确需合并提交时，**仅标注最核心的主 `type`**（不在 `type` 位使用 `feat/fix` 等斜杠拼接）。
-- 极简单行例外与防偷懒边界：对于确实琐碎且无实质语义变化的日常微调（如无语义影响的格式整理、笔误修正或杂项同步），允许使用极简单行摘要（例如 `Minor updates`）。**不以 `Minor updates`、`Update` 等空泛标题敷衍掩盖实质性的代码修改、功能演进或缺陷修复**。
+- 极简单行例外与适用边界：对于确实琐碎且无实质语义变化的日常微调（如无语义影响的格式整理、笔误修正或杂项同步），允许使用极简单行摘要（例如 `Minor updates`）。**不使用 `Minor updates`、`Update` 等空泛标题掩盖实质性的代码修改、功能演进或缺陷修复**。
 
 ### 正文与尾注（Trailers）
 
@@ -203,7 +202,7 @@ Ref: documents/notes/adr/unresolved-expression-inspection-fix.md
 // NOTE 3.1.1 Keep the default 4-space indent untouched here so non-pretty round-trips stay valid
 ```
 
-## KDoc 规范（弹性光谱）
+## KDoc 规范
 
 - 全中文与 Kotlin 风格：Kotlin 与 Java 主体代码及测试类的 KDoc 默认全量使用简体中文编写，遵循 Kotlin KDoc 规范（而非 Javadoc）。
 - 自然语言与符号链接：优先使用内联链接（如 `[PsiElement]`）将关键符号融入自然语言描述，并在必要时于末尾通过 `@see` 引用关联类型或方法。避免引用大段代码片段，也不必机械地为简单成员属性或参数逐个堆砌 `@property`/`@param`（可将参数说明自然融入描述并以 `[param]` 引用，仅在字段较多的数据模型或复杂公开 API 中按需展开 `@property`/`@param`）。
@@ -229,6 +228,6 @@ Ref: documents/notes/adr/unresolved-expression-inspection-fix.md
   - 中文动宾短句：中文条目以简洁动宾短句开头（如 `修复……`、`支持……`、`优化……`、`移除……`）。
   - 任务列表：条目使用 `- [x] `（已完成）或 `- [ ] `（规划中/待完成，多用于 `## Unreleased`），按 `Markdown It` 规则对符号、文件名、配置键使用反引号。
   - Issue 链接：关联 Issue 放在行尾，格式为 `([#N](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/N))`。
-  - 扁平结构：版本标题（`## <version> - YYYY-MM-DD`、`## <version>` 或 `## Unreleased`）下保持单层扁平列表，**不设 `Fix` / `Feature` / `Improvement` 等三级分组标题**。
-  - 独立成条：**不随机合并互不相关的小更新**，也不将不相关改动硬塞入笼统兜底条目。
+  - 扁平结构：版本标题（`## <version> - YYYY-MM-DD`、`## <version>` 或 `## Unreleased`）下保持单层扁平列表，不设 `Fix` / `Feature` / `Improvement` 等三级分组标题。
+  - 独立成条：独立改动各自成条，避免合并互不相关的小更新。
 - 双语发布管线：构建时分别从 `CHANGELOG.md` 与 `CHANGELOG_zh.md` 提取对应版本段落并拼接为双语发布说明。具体流程参见 [changelog Skill](/.agents/skills/changelog/SKILL.md) 与 [release Skill](/.agents/skills/release/SKILL.md)。

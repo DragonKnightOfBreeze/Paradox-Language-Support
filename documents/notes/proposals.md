@@ -2,13 +2,14 @@
 
 ## 概述
 
-本目录属于**探索沙盒与活蓝图（Living Proposals）**，存放尚未最终定稿、尚未进入生产实施、或尚在跨版本演进中的架构提案与专题设计草案。元数据与格式约定见 [写作指南](guidelines/writing.md)。
+本目录属于**探索沙盒与活蓝图（Living Proposals）**，存放尚未最终定稿、尚未进入生产实施、或尚在跨版本演进中的架构提案与专题设计草案。
 
-### Proposals vs ADR 信用隔离与流转规则
+流转与定位约定：
+- 边界定位：`proposals/` 记录随技术预研持续修订的未定稿草案与候选项，`adr/` 仅记录已决并已实施（Accepted / Completed）的架构决策，一经实施即封存为不可变历史卷宗。
+- 聚焦型提案：方案实施落地并经验证后，将文档精炼定稿并迁入 `adr/`（同步更新索引）。
+- 大型跨版本蓝图：涉及多个里程碑的大体量规划继续留驻 `proposals/`，在推进过程中按实际落地的子课题沿途孵化并沉淀独立的子 `adr/`（例如 [complex-expression-refactors.md](proposals/complex-expression-refactors.md) 已孵化出 [adr/localisation-command-lexical-defense.md](adr/localisation-command-lexical-defense.md)）。
 
-- **信用隔离**：`proposals/` 中的文档允许由 AI 辅助起草并随技术预研持续修订，属于低信用候选项；`adr/` 中的文档仅记录**已决并已实施（Accepted / Completed）**的架构决策，一经实施即封存为不可变历史基线。
-- **聚焦型提案**：一旦方案实施落地，应经人工/测试验证后将文档内容精炼定稿，并**晋升迁入 `adr/`**（同步更新索引）。
-- **大型跨版本蓝图**：涉及多个里程碑的大体量规划继续留驻 `proposals/`，在推进过程中按实际落地的子课题**沿途孵化并沉淀独立的子 `adr/`**（例如 [complex-expression-refactors.md](proposals/complex-expression-refactors.md) 已孵化出 [adr/localisation-command-lexical-defense.md](adr/localisation-command-lexical-defense.md)）。
+元数据与格式约定见 [写作指南](guidelines/writing.md)。
 
 ## 目录索引
 
