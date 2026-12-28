@@ -52,6 +52,7 @@
 - [扩展点（EP）与显式组件（Component）的边界收敛](proposals/ep-vs-component.md)
 - [`Options` 与 `Settings` 的定位边界及序列化实践](proposals/options-vs-settings.md)
 - [插件设置体系重构与页面 UI 重设计](proposals/plugin-settings-refactor-and-redesign.md)
+- [`TextValidator` 引入与 `core.text` 策略体系重构](proposals/text-validator-refactor.md)
 
 ### AI 集成
 
