@@ -25,6 +25,7 @@ Documents here are organized by **lifecycle and authority** rather than authorsh
 
 - **Content Language**: Primarily written in **Simplified Chinese** for cognitive density and precision during core maintenance. Non-Chinese readers are encouraged to use translation tools or AI assistants. English contributions to maintainer notes are also welcome.
 - **File System & Paths**: Strictly **lowercase kebab-case English naming** (e.g., `snippet-match.md`, `roadmap.md`) for cross-platform filesystem, Git reference, and GitHub Web anchor compatibility.
+- **Writing & Format Conventions**: Refer to [notes/guidelines/writing.md](notes/guidelines/writing.md) when adding or substantially updating maintainer notes.
 
 ---
 

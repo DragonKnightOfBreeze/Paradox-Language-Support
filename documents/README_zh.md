@@ -25,6 +25,7 @@
 
 - **正文语言**：主要以**简体中文**编写，以保证单人核心维护时的思维密度与表达精准度。非中文读者可借助翻译工具或 AI 助手查阅。外部贡献者补充维护者笔记时亦欢迎直接使用英文。
 - **文件系统与路径**：全量推行**小写 kebab-case 英文命名**（如 `snippet-match.md`、`roadmap.md`），避免跨平台文件系统、Git 引用与 GitHub Web 端锚点兼容问题。
+- **写作与格式约定**：新增或大幅更新维护者笔记时，参照 [notes/guidelines/writing.md](notes/guidelines/writing.md) 中的格式与类型约定。
 
 ---
 

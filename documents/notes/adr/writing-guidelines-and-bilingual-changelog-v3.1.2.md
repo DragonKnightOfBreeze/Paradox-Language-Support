@@ -36,11 +36,19 @@
 - 将 `## 按版本` 重命名为 `## 版本路线`，拆分为 `### 后续规划`（4 列，去掉无意义的周期列，在前）与 `### 版本记录`（5 列，保留倒序历史版本，在后），并同步更新 `## 概述` 备注以明确 `ideas.md`、`proposals.md`、`CHANGELOG.md` 与 `roadmap.md` 的职责分工。
 - 在 `documents/notes/roadmap/` 下新增 9 份后续暂定版本与未定编号独立专题的轻量摘要文件（`v3.1.3.md`、`v3.2.x.md` 至 `v3.6.x.md`、`v3.x-complex-expressions.md`、`v3.x-macro-expansion-and-evaluation.md`、`v3.x-prefix-tag-match.md`），仅保留真实存在的元数据字段（省略空占位的工作分支与起止日期），正文只记录目标、预期范围与边界，技术方案细节统一指回对应 `proposals/` 文档以避免双重维护。
 
+### 维护者笔记格式收口与门面文档精简
+
+- 在 [writing.md](../guidelines/writing.md) 新增「维护者笔记格式与类型」小节，确立统一基线（`> - 键：值` 紧致元数据块、ISO 日期 `YYYY-MM-DD`、按需正序 `## 修订记录`、维护者笔记禁用 `{#...}` 标题锚点、`docs/` 参考站除外），并给出极简骨架示例、8 类子目录笔记对照表（区分 `roadmap/` 进行中/已发布与暂定规划极薄摘要壳）及门面索引页免责边界。
+- 删除 [adr.md](../adr.md)、[solutions.md](../solutions.md)、[analysis.md](../analysis.md)、[reports.md](../reports.md)、[evaluations.md](../evaluations.md) 5 份门面中重复且日期格式不一的 `## 格式说明` 章节，统一在各自 `## 概述` 末尾补充指向 `guidelines/writing.md` 的轻量链接；[proposals.md](../proposals.md) 保留信用隔离与流转规则并补齐该链接，[issues.md](../issues.md) 与 [roadmap.md](../roadmap.md) 同步补齐轻量链接（`ideas.md` 与 `cheatsheet.md` 保持精简）。
+- 移除 [ideas.md](../ideas.md) 中的 4 处 `{#...}` 标题锚点；在 [documents/README.md](../../README.md) 与 [documents/README_zh.md](../../README_zh.md) 的语言与命名策略节补齐指向 `notes/guidelines/writing.md` 的提示；历史归档文件与 `analysis/` 下的既有锚点保持原样不动。
+
 ## 关键文件位置
 
 - `documents/notes/guidelines/writing.md` 与 `documents/notes/guidelines.md`
 - `documents/notes/guidelines/testing.md` 与 `AGENTS.md`
 - `documents/notes/roadmap.md` 与 `documents/notes/roadmap/`（含 `v3.1.2.md` 及新增的 9 份暂定路线摘要文件）
+- `documents/notes/adr.md`、`solutions.md`、`analysis.md`、`reports.md`、`evaluations.md`、`proposals.md`、`issues.md`、`ideas.md`
+- `documents/README.md` 与 `documents/README_zh.md`
 - `buildSrc/src/main/kotlin/icu/windea/pls/gradle/markdown/ChangelogSupport.kt`
 - `buildSrc/src/test/kotlin/icu/windea/pls/gradle/markdown/ChangelogSupportTest.kt`
 - `build.gradle.kts`、`CHANGELOG.md` 与 `CHANGELOG_zh.md`
@@ -51,8 +59,10 @@
 - 运行 `./gradlew -p buildSrc test --rerun-tasks --no-daemon --console=plain`，`ChangelogSupportTest` 全部 6 个用例编译并通过。
 - 运行 `./gradlew generateReleaseNotes "-PreleaseVersion=3.1.1" --no-daemon --console=plain` 与 `"-PreleaseVersion=3.1.2"`，确认 `3.1.1` 生成包含 `**Update notes:**`（英文）与 `**更新说明：**`（中文）的双语 Release Notes，且 `3.1.2`（空占位段落）干净输出标题与路线图链接。
 - 运行 `python scripts/check/check_markdown_links.py`，核验重组后的 `roadmap.md`、新增 9 份暂定路线文件、`roadmap/v3.1.2.md` 与本 ADR 均无新增断链。
+- 维护者笔记格式收口与门面精简后再次运行 `python scripts/check/check_markdown_links.py`，确认仅余既有的 7 处 `v3.1.1` 归档报告断链，零新增断链；并核验 `documents/notes/*.md` 根目录文档已无 `## 格式说明` 与 `{#...}` 标题锚点。
 
 ## 修订记录
 
 - `2026-12-23`：初始实施并记录 `guidelines/writing.md` 拆分、双语更新日志管线与 `changelog` Skill 改造。
 - `2026-12-28`：补充 `documents/notes/roadmap.md` 重组与 9 份后续暂定路线摘要文件的实施记录。
+- `2026-12-28`：补充 `guidelines/writing.md` 维护者笔记格式与类型规范、门面文档精简、`ideas.md` 标题锚点清理及 `documents/README*.md` 提示更新的实施记录。
