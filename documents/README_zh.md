@@ -18,7 +18,7 @@
 本目录以**文档生命周期与权威度**（而非“人类手写 vs AI 生成”的作者身份）作为组织坐标：
 
 - **现行活规范（Living Specifications）**：随代码与工程实践持续演进的权威规范与看板（`design/`、`notes/guidelines*`、`notes/roadmap*`、`notes/proposals*`、`notes/ideas.md`、`notes/cheatsheet.md`）。
-- **不可变历史卷宗（Immutable Archives）**：一经实施或结案即封存的历史切片（`notes/adr/`、`notes/issues/`、`notes/solutions/`、`notes/analysis/`、`notes/evaluations/`、`notes/reports/`）。历史案卷不追随后续微观代码重命名而回写。架构前提被推翻时，另立新 ADR 并标注 `Supersedes`。
+- **不可变历史卷宗（Immutable Archives）**：一经实施或结案即封存的历史切片（`notes/adr/`、`notes/issues/`、`notes/solutions/`、`notes/analysis/`、`notes/evaluations/`、`notes/reports/`）。其中提案可长期保留并承担导航作用，ADR 则在活跃开发周期内兼具任务列表功能并同步更新，结案后封存。历史案卷不追随后续微观代码重命名而回写。架构前提被推翻时，另立新 ADR 并标注 `Supersedes`。
 - **事实层级校准**：文档仅记录意图、规范约定与历史切片，并非“唯一事实来源”。经过编译器与测试套件检验的项目源码更为准确可信，同时仍受制于 IntelliJ Platform 运行时机制、Paradox 游戏引擎实际行为以及当前尚未修复的缺陷。
 
 ### 语言与命名策略

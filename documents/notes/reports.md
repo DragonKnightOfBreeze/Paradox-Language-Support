@@ -32,3 +32,4 @@
 - [报告：测试覆盖度 - `lang` 模块第 3 部分（v3.1.1）](reports/report-test-coverage-lang-part3-v3.1.1.md)
 - [报告：`TODO [review]` 审查注释侦查与定案（v3.1.1）](reports/report-review-items-v3.1.1.md)
 - [报告：待评估与后续改进事项侦查与定案（v3.1.1）](reports/report-deferred-evaluations-v3.1.1.md)
+- [报告：行尾、尾随空格与仓库配置现状（v3.1.2）](reports/report-eol-and-whitespace-config-v3.1.2.md)

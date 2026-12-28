@@ -103,8 +103,8 @@ script.missingParameter.desc.1=No value passed for required parameter: `{0}`
 
 | 目录 | 定位与生命周期 | 推荐元数据字段 | 典型状态值 |
 | :--- | :--- | :--- | :--- |
-| `adr/` | 已决并实施的架构决策档案（封存，推翻时另立新 ADR 并标 `Supersedes`） | 模块、版本、日期、状态、标签 | 已实施、部分实施、记录中、已变更 |
-| `proposals/` | 未定稿提案与跨版本活蓝图（持续修订，落地后晋升或孵化 `adr/`） | 模块、版本、日期、状态、标签、已孵化 ADR / 相关问题（按需） | 孵化中、演进中、计划中、`TODO` |
+| `adr/` | 已决架构决策档案（兼具任务列表功能，活跃周期内同步更新，结案后封存；推翻时另立新 ADR 并标 `Supersedes`） | 模块、版本、日期、状态、标签 | 已实施、部分实施、记录中、已变更 |
+| `proposals/` | 未定稿提案与跨版本活蓝图（可长期保留并承担导航作用，落地时迁入或孵化 `adr/`） | 模块、版本、日期、状态、标签、已孵化 ADR / 相关问题（按需） | 孵化中、演进中、计划中、`TODO` |
 | `evaluations/` | 复杂度、内存设计与索引收益等阶段性评估（历史卷宗） | 版本、日期、状态、数据来源、评估范围 | 已归档 |
 | `reports/` | 经整理与解读的调研、审计及覆盖度文字报告（历史卷宗） | 版本、日期、状态、目标定位 / 调研范围（按需） | 调研快照、已归档 |
 | `analysis/` | 性能/内存剖析、故障现场转储与底层机制分析（除长期剖析外多为历史卷宗） | 版本、日期、状态、相关文件（按需） | 已归档、告一段落 |
@@ -148,7 +148,7 @@ script.missingParameter.desc.1=No value passed for required parameter: `{0}`
 ```text
 docs(guidelines): split `writing.md` and align `AGENTS.md`
 
-Ref: documents/notes/adr/writing-guidelines-and-bilingual-changelog-v3.1.2.md
+Ref: documents/notes/adr/writing-guidelines-v3.1.2.md
 ```
 
 ```text

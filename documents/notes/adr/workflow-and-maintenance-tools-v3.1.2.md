@@ -45,4 +45,4 @@
 - `scripts/run_reports.py`、`scripts/run_checks.py`、`scripts/audit/*.py`、`scripts/check/*.py`
 - `documents/notes/.assets/stack-traces/`、`documents/notes/.assets/thread-dumps/`
 - `documents/notes/guidelines.md`、`documents/notes/guidelines/ordering.md`
-- `documents/notes/ideas.md`、`documents/notes/roadmap/v3.1.2.md`、`documents/notes/adr/writing-guidelines-and-bilingual-changelog-v3.1.2.md`
+- `documents/notes/ideas.md`、`documents/notes/roadmap/v3.1.2.md`、`documents/notes/adr/writing-guidelines-v3.1.2.md`

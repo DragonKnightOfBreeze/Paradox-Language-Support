@@ -5,7 +5,7 @@
 本目录属于**探索沙盒与活蓝图（Living Proposals）**，存放尚未最终定稿、尚未进入生产实施、或尚在跨版本演进中的架构提案与专题设计草案。
 
 流转与定位约定：
-- 边界定位：`proposals/` 记录随技术预研持续修订的未定稿草案与候选项，`adr/` 仅记录已决并已实施（Accepted / Completed）的架构决策，一经实施即封存为不可变历史卷宗。
+- 边界定位：`proposals/` 记录随技术预研持续修订的未定稿草案与候选项，部分大型提案可能长期保留并承担导航作用。`adr/` 兼具任务列表功能，记录已决并推进中的架构决策，在活跃周期（通常是一个开发中版本，未来也可能是 PR 或分支等）内同步更新，结案后即封存为不可变历史卷宗。
 - 聚焦型提案：方案实施落地并经验证后，将文档精炼定稿并迁入 `adr/`（同步更新索引）。
 - 大型跨版本蓝图：涉及多个里程碑的大体量规划继续留驻 `proposals/`，在推进过程中按实际落地的子课题沿途孵化并沉淀独立的子 `adr/`（例如 [complex-expression-refactors.md](proposals/complex-expression-refactors.md) 已孵化出 [adr/localisation-command-lexical-defense.md](adr/localisation-command-lexical-defense.md)）。
 

@@ -18,7 +18,7 @@ They record system design specifications, development guidelines, version roadma
 Documents here are organized by **lifecycle and authority** rather than authorship (human-written vs. AI-generated):
 
 - **Living Specifications**: Authoritative, actively evolving documents maintained alongside the codebase (`design/`, `notes/guidelines*`, `notes/roadmap*`, `notes/proposals*`, `notes/ideas.md`, `notes/cheatsheet.md`).
-- **Immutable Archives**: Point-in-time historical snapshots sealed once closed or verified (`notes/adr/`, `notes/issues/`, `notes/solutions/`, `notes/analysis/`, `notes/evaluations/`, `notes/reports/`). Historical slices are not rewritten merely to chase routine code renames. When an architectural premise is overturned, a new ADR is added marking `Supersedes`.
+- **Immutable Archives**: Point-in-time historical snapshots sealed once closed or verified (`notes/adr/`, `notes/issues/`, `notes/solutions/`, `notes/analysis/`, `notes/evaluations/`, `notes/reports/`). Proposals may remain long-term as navigation hubs, while ADRs also serve as task lists during their active cycle and are sealed once closed. Historical slices are not rewritten merely to chase routine code renames. When an architectural premise is overturned, a new ADR is added marking `Supersedes`.
 - **Epistemic Hierarchy**: Documentation captures intent, agreements, and historical context—never a "single source of truth". The verified codebase is a more reliable source of truth, which itself remains subject to IntelliJ Platform runtime behavior and Paradox game engine realities.
 
 ### Language & Naming Policy
