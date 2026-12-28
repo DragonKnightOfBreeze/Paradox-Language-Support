@@ -706,7 +706,7 @@ icu.windea.pls.lang.index.IndexInfoAwareFileBasedIndex.indexData(FileContent) - 
 
 参见：[adr/add-benchmarks.md](../adr/add-benchmarks.md)
 
-## A5 性能分析 构建索引时 Stellaris 游戏目录 {#a5}
+## A5b 性能分析 构建索引时 Stellaris 游戏目录 {#a5b}
 
 > - 版本：v3.0.1
 > - 日期：2026-07-31
@@ -1040,7 +1040,7 @@ icu.windea.pls.lang.index.IndexInfoAwareFileBasedIndex.indexData(FileContent) - 
 - [ ] （忽略或搁置）~~对于 `ParadoxInlineScriptManager.getInlineScriptExpression`，可以考虑不走 `ParadoxPathReferenceExpressionSupport.extract`。~~ (<1.032s)
 - [ ] （忽略或搁置）~~对于 `CwtConfigManipulationService.injectConfigsForDeepCopy`，可以考虑延迟应用递归守卫。~~ (~0.5s)
 
-## A6 性能分析 构建索引时 Stellaris 游戏目录 {#a7}
+## A7 性能分析 构建索引时 Stellaris 游戏目录 {#a7}
 
 > - 版本：v3.0.1
 > - 日期：2026-08-04

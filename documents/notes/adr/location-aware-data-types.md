@@ -1,7 +1,7 @@
 # 支持位置感知的数据类型
 
 > - 模块：后端 > 规则系统
-> - 状态：已变更，参见 [#snippet-match](##snippet-match)
+> - 状态：已变更，参见 [snippet-match.md](snippet-match.md)
 > - 相关问题：[#340](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/340), [#413](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/413)
 
 说明：
