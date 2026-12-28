@@ -35,8 +35,8 @@ Documents here are organized by **lifecycle and authority** rather than authorsh
 documents/
 ├── design/                 # Living system design specifications (UI, colors, language abstractions, etc.)
 ├── notes/                  # Unified maintainer knowledge base (living specs & immutable archives)
-│   ├── guidelines.md       # Living coding, architecture, naming, and grammar formatting conventions
-│   ├── guidelines/         # Focused writing, testing, JMH benchmarking & ordering manuals
+│   ├── guidelines.md       # Living coding, architecture, and grammar formatting conventions
+│   ├── guidelines/         # Focused naming, writing, testing, JMH benchmarking & ordering manuals
 │   ├── roadmap.md          # High-level version index of upcoming plans and released versions
 │   ├── roadmap/            # Per-version execution roadmaps and task checklists
 │   ├── proposals.md        # Living exploration sandbox & pre-decision blueprints index
@@ -81,7 +81,8 @@ Living design specifications for top-level design, visual systems, and core abst
 
 #### Living Specifications
 
-- [Guidelines](notes/guidelines.md) - Code architecture conventions, module dependencies, naming, and style standards
+- [Guidelines](notes/guidelines.md) - Code architecture conventions, module dependencies, and style standards
+  - [Naming Guide](notes/guidelines/naming.md) - File, symbol, EP implementation, word choice, and cross-carrier naming conventions
   - [Writing Guide](notes/guidelines/writing.md) - Tone, `Native Core, English Facade`, `Markdown It`, maintainer note formats, commits, comments, KDoc, and bilingual changelogs
   - [Testing Guide](notes/guidelines/testing.md) - Unit tests, platform tests (`ChronicleTestScope`), test DSLs, snapshot & assume-gated tests
   - [Benchmarking Guide](notes/guidelines/benchmarking.md) - JMH micro benchmarks and their boundary vs. real-world IDEA profiling

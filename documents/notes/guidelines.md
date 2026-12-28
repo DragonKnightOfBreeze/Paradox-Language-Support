@@ -29,7 +29,9 @@
   - `lints` - 用于外部检查工具（[tiger](https://github.com/amtep/tiger)）。驱动相关的外部注解器和代码检查。
   - `translation` - 用于翻译工具（[Translation Plugin](https://github.com/yiiguxing/TranslationPlugin)）。驱动相关的意向和动作。
 - `icu.windea.pls.tools` - 工具模块。提供一些附带的实用工具和集成。例如游戏启动器和规则生成器。
+- `icu.windea.pls.ai` - AI 模块。提供 AI 服务商预设、提示词构建、本地化翻译与润色、设置与审计以及传输层实现。
 - `icu.windea.pls.ep` - 用于提供语言构造支持、语言功能支持以及部分便捷功能的多种 EP 接口和实现。
+- `icu.windea.pls.inject` - 代码注入子系统。包括注解、注入器、模型、处理器与支持类。
 
 ### 模块依赖
 
@@ -89,9 +91,11 @@
 
 原则：
 
-- 对于类名，如果需要，优先使用语言和领域的对应前缀，如 `Cwt...` `Paradox...` `ParadoxScript`。
+- 对于类名，如果需要，优先使用语言和领域的对应前缀，如 `Cwt...` `Paradox...` `ParadoxScript...`。
 - 对于动作（actions）和意向（intentions），优先使用动词形式（如 `CopyDefinitionNameIntention`）。
 - 优先使用基于单词或前缀的缩写（例如，对于 `scopeContext`，`context` `sc` `c` 都是可接受的，而 `ctx` 则是不建议的）。
+
+具体文件、后缀、选型与跨载体命名约定参见 [命名规范](guidelines/naming.md)。
 
 ### 导入
 
@@ -163,76 +167,11 @@
 
 ## 命名
 
-### 文件与符号
-
-| 类别 | 约定 | 示例 |
-| :--- | :--- | :--- |
-| 单类 / 单对象文件 | `PascalCase` | `ParadoxDefinitionManager.kt` |
-| 包级辅助文件 | `_types.kt`、`_accessors.kt`、`_models.kt` | `_types.kt` |
-| 类级辅助文件 | `SomeExtensions.kt`、`SomeAccessors.kt` | `ParadoxDefinitionExtensions.kt` |
-| EP 分组实现文件 | `SomeProviders.kt`、`SomeProviders.Category.kt` | `ParadoxHintTextProviders.kt` |
-| 类名 | `PascalCase`，按需加领域前缀（`Cwt`、`CwtConfig`、`Paradox`） | `ParadoxDefinitionInfo`、`CwtTypeConfig` |
-| 抽象类后缀 | `Base` | `ParadoxScriptExpressionSupportBase` |
-| Action / Intention / Inspection | 动词或形容词开头，不加领域前缀 | `CopyPathFromRootProvider`、`GoToPathAction` |
-| 函数与变量 | `camelCase` | `getInfo`、`resolveInfo` |
-| 常量 | `UPPER_SNAKE_CASE` | `EMPTY_OBJECT` |
-| 工厂方法 | `PascalCase()` | `SomeFactoryMethod()` |
-| 枚举值 | `PascalCase` 或 `UPPER_SNAKE_CASE`（无严格限定） | `Stellaris`、`GAME_TYPE` |
-
-### 命名指南
-
-如何命名拥有特定用途的接口：
-
-- 可感知某一领域模型
-  - `*Aware`
-- 用于在语义级别解析特定领域模型（规则、表达式等）
-  - `*Resolver`
-- 用于提供仅适用于特定组件的工具方法（包括扩展方法）
-  - `*Scope` - 限定作用域
-
-如何命名拥有特定用途的数据类：
-
-- 表示选项/设置
-  - `*Options` - 不可变，可能提供默认值
-  - `*Settings` - 可变
-- 表示综合属性/继承属性（synthesized attribute/inherited attribute）
-  - `*Attributes` - 通常不可变
-- 表示上下文对象
-  - `*Context` - 通常不可变
-
-如何命名 EP 的实现类：
-
-- 建议格式：`[Domain][Layer][ImplementationType][Role]`
-  - `[Domain]` - 领域前缀，如 `Cwt` `Paradox` `Stellaris`
-  - `[Layer]` - 分层限定，如 `Base` `Core` `Default`
-  - `[ImplementationType]` - 具体的实现类型，暗示实现逻辑
-  - `[Role]`  - 角色名，EP 接口名的核心部分，如 `ExpressionSupport`
-  - 始终“领域优先”，确保自然分组
-- 关于各种实现：
-  - `Default`  - 默认实现，适用于唯一默认的场景，或者比后续实现更一般的场景
-  - `Base`  - 基础实现，适用于存在内置的核心实现或扩展实现的场合
-  - `Core` - 核心实现，同样内置，但是相比基础实现要更高级
-- 抽象类：
-  - 可以考虑把 `Base` 放到最后，如 `ParadoxScriptExpressionSupportBase`
-
-### 命名选型
-
-*计算/calculate* VS *评估/求值/evaluate*：
-
-- 评估内联数学表达式（inlineMathExpression）：应当使用 *evaluate*，因为涉及到参数解析和上下文。
-- 评估触发器（trigger）：使用 *evaluate*，因为需要将动态的游戏数据加入上下文。
-
-*call* VS *invoke*：
-
-- 核心意思完全相同，都是指“执行一段代码（如函数或方法）”。
-- **call 偏向基础、直接的操作**：最常见于**静态调用**。即在编译阶段就确定了要执行哪个函数，也泛指任何普通的函数执行。
-- **invoke 偏向间接、动态或特殊的执行**：常见于**反射**（通过名称调用未知方法）、**委托/回调**、**动态调用**（如 JavaScript 的 `apply`），以及**跨线程操作**（如在 UI 线程执行代码）等场景。
-- 对于 scripted_trigger/scripted_effect/script_value/inline_script - 使用 *call*。
-- 对于 event - 使用 *invoke*（或 *trigger/fire*）。
+- **文件与符号、特定用途命名、命名选型及跨载体命名速览**：参见 [命名规范](guidelines/naming.md)。
 
 ## 排序
 
-关于模块与语法元素的推荐排序规则，参见 [ordering.md](guidelines/ordering.md)。
+- **模块与语法元素的推荐排序规则**：参见 [排序规范](guidelines/ordering.md)。
 
 ## 写作与文档
 

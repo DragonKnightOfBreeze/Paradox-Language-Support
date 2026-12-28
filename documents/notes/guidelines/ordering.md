@@ -17,6 +17,8 @@
 - `integrations` - `icu.windea.pls.integrations`
 - `tools` - `icu.windea.pls.tools`
 - `ai` - `icu.windea.pls.ai`
+- `ep` - `icu.windea.pls.ep`
+- `inject` - `icu.windea.pls.inject`
 
 ## 语法相关
 
