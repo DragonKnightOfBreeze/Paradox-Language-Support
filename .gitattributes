@@ -1,2 +1,2 @@
-.opencode eof=lf
-src/*/resources/** text eof=lf
+.opencode/** text eol=lf
+src/*/resources/** text eol=lf
