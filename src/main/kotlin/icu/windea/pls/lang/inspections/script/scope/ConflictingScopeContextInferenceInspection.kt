@@ -10,7 +10,9 @@ import icu.windea.pls.lang.scope.ParadoxScopeService
 import icu.windea.pls.script.psi.ParadoxScriptProperty
 
 /**
- * 检查作用域上下文的推断结果是否存在冲突。默认不启用。
+ * 检查作用域上下文的推断结果是否存在冲突。
+ *
+ * 默认不启用。
  */
 class ConflictingScopeContextInferenceInspection : ScopeInspectionBase() {
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor {
