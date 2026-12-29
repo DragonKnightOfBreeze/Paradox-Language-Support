@@ -22,19 +22,46 @@ object ChangelogSupport {
     }
 
     /**
-     * 构建用于 GitHub Release 的 Markdown 正文。
+     * 从英文更新日志 [englishChangelog] 与中文更新日志 [chineseChangelog] 中提取 [targetVersion] 对应的段落，
+     * 并按“英文在前、中文在后”的顺序拼接，各段前分别附加加粗引导行 `**Update notes:**` 与 `**更新说明：**`。
      *
-     * 遵循项目惯例，依次包含 `## Release Notes`（保留任务列表格式）、`## Roadmap` 链接，以及可选的附加说明。
+     * @param keepTaskList 为 `true` 时保留 `- [x]` 与 `- [ ]` 任务列表格式（适用于 GitHub Release Notes）；
+     * 为 `false` 时剔除未完成项并将 `- [x] ` 转为普通列表项 `- `（适用于插件详情页 HTML）。
+     */
+    fun extractBilingualSectionForVersion(
+        englishChangelog: String,
+        chineseChangelog: String,
+        targetVersion: String,
+        keepTaskList: Boolean = false,
+    ): String {
+        val englishSection = extractSectionForVersion(englishChangelog, targetVersion, keepTaskList)
+        val chineseSection = extractSectionForVersion(chineseChangelog, targetVersion, keepTaskList)
+        return formatBilingualSections(englishSection, chineseSection)
+    }
+
+    /**
+     * 构建用于 GitHub Release 的双语 Markdown 正文。
+     *
+     * 遵循项目惯例，依次包含 `## Release Notes`（保留任务列表格式，英文在前、中文在后）、`## Roadmap` 链接，以及可选的附加说明。
+     * 当 [hasVersionRoadmap] 为 `true` 时优先链接对应版本的 `documents/notes/roadmap/v<version>.md`（并附总览 `roadmap.md` 链接），否则回退为总览 `roadmap.md` 链接。
      */
     fun buildGitHubReleaseNotes(
-        fullChangelog: String,
+        englishChangelog: String,
+        chineseChangelog: String,
         targetVersion: String,
         repositoryUrl: String,
         roadmapRef: String,
         extraNotes: String? = null,
+        hasVersionRoadmap: Boolean = false,
     ): String {
-        val releaseNotes = extractSectionForVersion(fullChangelog, targetVersion, keepTaskList = true)
+        val releaseNotes = extractBilingualSectionForVersion(
+            englishChangelog = englishChangelog,
+            chineseChangelog = chineseChangelog,
+            targetVersion = targetVersion,
+            keepTaskList = true,
+        )
         val normalizedRepoUrl = repositoryUrl.trimEnd('/')
+        val roadmapVersion = targetVersion.removePrefix("v").substringBefore('-')
         return buildString {
             appendLine("## Release Notes")
             if (releaseNotes.isNotBlank()) {
@@ -44,7 +71,11 @@ object ChangelogSupport {
             appendLine()
             appendLine("## Roadmap")
             appendLine()
-            append("See [roadmap.md]($normalizedRepoUrl/blob/$roadmapRef/documents/notes/roadmap.md)")
+            if (hasVersionRoadmap) {
+                append("See [roadmap/v$roadmapVersion.md]($normalizedRepoUrl/blob/$roadmapRef/documents/notes/roadmap/v$roadmapVersion.md) (and [roadmap.md]($normalizedRepoUrl/blob/$roadmapRef/documents/notes/roadmap.md) for the overall roadmap).")
+            } else {
+                append("See [roadmap.md]($normalizedRepoUrl/blob/$roadmapRef/documents/notes/roadmap.md)")
+            }
             val extra = extraNotes?.trim()
             if (!extra.isNullOrEmpty()) {
                 appendLine()
@@ -52,6 +83,18 @@ object ChangelogSupport {
                 append(extra)
             }
         }
+    }
+
+    private fun formatBilingualSections(englishSection: String, chineseSection: String): String {
+        val blocks = buildList {
+            if (englishSection.isNotBlank()) {
+                add("**Update notes:**\n\n$englishSection")
+            }
+            if (chineseSection.isNotBlank()) {
+                add("**更新说明：**\n\n$chineseSection")
+            }
+        }
+        return blocks.joinToString("\n\n")
     }
 
     private fun findSectionContent(fullChangelog: String, targetVersion: String): String {
@@ -96,7 +139,7 @@ object ChangelogSupport {
         }
 
         // 2. 回退到非空的 Unreleased 段落
-        val unreleased = sections.find { it.heading == "Unreleased" }?.content
+        val unreleased = sections.find { it.heading == "Unreleased" || it.heading == "未发布" }?.content
         if (!unreleased.isNullOrBlank()) {
             return unreleased
         }
@@ -110,7 +153,6 @@ object ChangelogSupport {
         val processed = lines.mapNotNull { line ->
             val trimmed = line.trimStart()
             when {
-                trimmed.contains("HIDDEN", ignoreCase = true) -> null
                 !keepTaskList && trimmed.startsWith("- [ ] ") -> null
                 !keepTaskList && trimmed.startsWith("- [x] ", ignoreCase = true) -> line.replaceFirst(Regex("- \\[[xX]] "), "- ")
                 else -> line

@@ -16,13 +16,13 @@
 
 ## 决策与权衡
 
-### 1. `IoOptions` 保持纯不可变策略配置，单一可选参数
+### `IoOptions` 保持纯不可变策略配置，单一可选参数
 
 - `IoOptions` 仅承载 `bufferSize`、`cancellable` 与 `cancellationThreshold`，**严禁混入运行时回调闭包或平台进度对象**，避免破坏 `data class` 的值语义与不可变前提；
 - `IoService.copy` 统一收敛为单一可选参数 `options: IoOptions = IoOptions.DEFAULT`；
 - 将 `ArchiveService.extract` 与 `DownloadService.download` 的参数名一并对齐为 `options`。
 
-### 2. `Monitorable*Stream` 与 `Cancellable*Stream` 保持正交双胞胎关系
+### `Monitorable*Stream` 与 `Cancellable*Stream` 保持正交双胞胎关系
 
 拒绝将“监控进度”强行合并进 `CancellableInputStream` / `CancellableOutputStream`：
 - 许多底层读取场景（如 `ImageMetadataReader`、`TgaMetadataReader`）仅需要轻量的取消检查，不应背负字节计数与回调字段；
@@ -30,7 +30,7 @@
 - 需要在关闭流时对小于阈值或尾部未触发的余量补发一次最终回调，且保证 `close()` 幂等；
 - 若调用方同时需要监控与取消，可通过流包装器正交组合叠加。
 
-### 3. `DownloadOptions` 重试边界与 `.part` 原子落位
+### `DownloadOptions` 重试边界与 `.part` 原子落位
 
 - `DownloadOptions` 新增 `maxRetries: Int = 3` 与 `retryDelay: Duration = 1.seconds`；
 - **Fail-Fast 边界**：`CancellationException`（含 `ProcessCanceledException`）、`IllegalArgumentException` 与不可恢复的 HTTP 4xx（408、429 除外）立即终止不重试；网络 `IOException`、超时、限速/停滞触发、5xx 与 SHA-256 不匹配触发线性退避重试；

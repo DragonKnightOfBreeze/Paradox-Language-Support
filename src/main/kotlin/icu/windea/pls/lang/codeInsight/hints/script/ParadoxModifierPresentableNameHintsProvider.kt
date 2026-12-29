@@ -8,6 +8,7 @@ import icu.windea.pls.ChronicleBundle
 import icu.windea.pls.config.CwtDataTypes
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsContext
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsProvider
+import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsService
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsSettings
 import icu.windea.pls.lang.codeInsight.hints.addInlinePresentation
 import icu.windea.pls.lang.index.constraints.ParadoxLocalisationIndexConstraint
@@ -29,10 +30,10 @@ import icu.windea.pls.script.psi.isDataExpression
  */
 @Suppress("UnstableApiUsage")
 class ParadoxModifierPresentableNameHintsProvider : ParadoxHintsProvider() {
-    private val settingsKey = SettingsKey<ParadoxHintsSettings>("paradox.script.modifierHintText")
+    private val settingsKey = SettingsKey<ParadoxHintsSettings>("paradox.script.modifierPresentableName")
 
-    override val name get() = ChronicleBundle.message("script.hints.modifierHintText")
-    override val description get() = ChronicleBundle.message("script.hints.modifierHintText.description")
+    override val name get() = ChronicleBundle.message("script.hints.modifierPresentableName")
+    override val description get() = ChronicleBundle.message("script.hints.modifierPresentableName.description")
     override val key get() = settingsKey
 
     override val renderLocalisation get() = true
@@ -62,5 +63,12 @@ class ParadoxModifierPresentableNameHintsProvider : ParadoxHintsProvider() {
         val renderer = ParadoxLocalisationTextInlayRenderer(context)
         val presentation = renderer.render(localisation) ?: return
         sink.addInlinePresentation(element.endOffset) { add(presentation) }
+    }
+
+    context(context: ParadoxHintsContext)
+    override fun collectForPreview(element: PsiElement, sink: InlayHintsSink) {
+        if (element !is ParadoxScriptStringExpressionElement) return
+        if (!element.isDataExpression()) return
+        ParadoxHintsService.fillPreviewData(element, sink)
     }
 }

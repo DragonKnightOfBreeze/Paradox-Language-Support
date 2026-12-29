@@ -17,19 +17,19 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#456](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/456)
+ * [#456](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/456) 的回归测试。
  *
- * In Stellaris 4.6 ("Corona Borealis"), Paradox changed the file encoding convention for script files under `common/name_lists`:
- * - All vanilla name list script files under `common/name_lists` have been converted to UTF-8 without BOM.
- * - If a name list file contains a UTF-8 BOM, reading it causes parsing errors or crashes in game.
+ * 在 Stellaris 4.6（“Corona Borealis”）中，Paradox 调整了 `common/name_lists` 下脚本文件的编码约定：
+ * - 原版 `common/name_lists` 下所有命名列表脚本均已转换为无 BOM 的 UTF-8。
+ * - 若命名列表文件包含 UTF-8 BOM，游戏读取时会发生解析错误或崩溃。
  *
- * Cause:
- * - `ParadoxFileEncodingService.useBom()` unconditionally expected BOM for `common/name_lists` in Stellaris.
- * - `ParadoxUtf8BomOptionProvider` unconditionally added BOM when creating new files under `common/name_lists`.
+ * 原因：
+ * - `ParadoxFileEncodingService.useBom()` 对 Stellaris `common/name_lists` 无条件要求包含 BOM。
+ * - `ParadoxUtf8BomOptionProvider` 在 `common/name_lists` 下新建文件时无条件写入 BOM。
  *
- * Solution:
- * - Check `gameVersion` against `"4.6"`: require BOM only when `gameVersion < 4.6`.
- * - For Stellaris >= 4.6 (or unspecified `gameVersion = null`), require UTF-8 NO BOM.
+ * 解决方案：
+ * - 对比 `gameVersion` 与 `"4.6"`，仅在 `gameVersion < 4.6` 时要求 BOM。
+ * - 对于 Stellaris `>= 4.6`（或未指定 `gameVersion = null`），要求无 BOM 的 UTF-8。
  *
  * @see icu.windea.pls.lang.vfs.ParadoxFileEncodingService
  * @see icu.windea.pls.lang.vfs.ParadoxUtf8BomOptionProvider

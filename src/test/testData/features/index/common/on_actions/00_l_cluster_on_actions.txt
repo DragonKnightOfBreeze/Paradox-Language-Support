@@ -1,0 +1,11 @@
+# L星团年度钩子
+on_l_cluster_pulse = {
+    events = {
+        l_cluster.1
+        l_cluster.2
+    }
+    random_events = {
+        10 = l_cluster.3
+        90 = 0
+    }
+}

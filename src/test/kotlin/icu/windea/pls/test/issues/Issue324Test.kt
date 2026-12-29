@@ -14,15 +14,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#324](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/324)
+ * [#324](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/324) 的回归测试。
  *
- * Nested subtypes were not supported in type localisation (and presentation) configs: a `subtype[x] = {...}`
- * nested inside another `subtype[x] = {...}` was not resolved, so the related localisation of the nested
- * subtype was missing.
+ * 类型本地化（及展示）规则先前不支持嵌套子类型：嵌套在另一层 `subtype[x] = {...}` 内的 `subtype[x] = {...}` 无法被解析，导致对应的子类型本地化缺失。
  *
- * Cause: the resolver only handled a single level of `subtype[x] = {...}` and matched the plain location
- * rules directly, without flattening the nested subtype expressions first. The subtype expressions are now
- * flattened before grouping the location configs by subtype expression recursively.
+ * 原因：解析器仅处理单层 `subtype[x] = {...}` 并直接匹配普通位置规则，未先展平嵌套的子类型表达式。现改为递归展平子类型表达式后再按子类型表达式分组位置规则。
  *
  * @see icu.windea.pls.config.config.delegated.CwtTypeLocalisationConfig
  * @see icu.windea.pls.config.manipulation.CwtConfigExpansionService.expandBySubtypeExpression

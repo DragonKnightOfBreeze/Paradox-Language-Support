@@ -1,0 +1,128 @@
+types = {
+    type[waypoint] = {
+        path = "game/common/waypoints"
+        path_extension = .txt
+        localisation = {
+            ## primary
+            name = name
+            title = title
+        }
+    }
+    type[route] = {
+        path = "game/common/routes"
+        path_extension = .txt
+        localisation = {
+            ## primary
+            name = name
+        }
+    }
+    type[entry] = {
+        path = "game/common/entries"
+        path_extension = .txt
+        localisation = {
+            ## primary
+            name = name
+        }
+    }
+    type[journal_notes] = {
+        path_file = journal_notes.txt
+        type_per_file = yes
+    }
+}
+
+waypoint = {
+    name = localisation
+    ## cardinality = 0..1
+    title = localisation
+    ## cardinality = 0..1
+    desc = localisation
+    ## cardinality = 0..1
+    route = <route>
+    ## cardinality = 0..1
+    next_stop = <route>
+    ## cardinality = 0..1
+    moods = {
+        ## cardinality = 0..inf
+        enum[mood_tag]
+    }
+    ## cardinality = 0..1
+    blessing = <modifier>
+    ## cardinality = 0..1
+    ## replace_scopes = { this = waypoint root = waypoint from = waypoint fromfrom = route }
+    on_arrival = single_alias_right[effect_clause]
+    ## cardinality = 0..1
+    ## replace_scopes = { this = waypoint root = waypoint from = waypoint fromfrom = route }
+    on_departure = single_alias_right[effect_clause]
+}
+
+route = {
+    name = localisation
+}
+
+entry = {
+    name = localisation
+    page = int
+    mood = enum[mood_tag]
+}
+
+journal_notes = {
+    ## cardinality = 0..inf
+    opening = value_field # localisation
+    ## cardinality = 0..inf
+    greeting = value_field # localisation array
+}
+
+defines = {
+    NJournal = {
+        OPENING_NOTE = localisation
+        GREETINGS = {
+            ## cardinality = 0..inf
+            localisation
+        }
+        BAGGAGE = {
+            ## cardinality = 0..inf
+            scalar
+        }
+    }
+}
+
+rows = {
+    row[entry_page] = {
+        path = "game/common/entries"
+        path_extension = .csv
+        columns = {
+            name = <entry>
+            page = int
+            mood = enum[mood_tag]
+            clue = value[journal_clue]
+            fallback = <entry>
+        }
+    }
+}
+
+enums = {
+    complex_enum[mood_tag] = {
+        path = "game/common/mood_tags"
+        path_extension = .txt
+        start_from_root = yes
+        name = {
+            enum_name
+        }
+    }
+}
+
+modifiers = {
+    travel_blessing = Travel
+}
+
+scopes = {
+    Waypoint = {
+        aliases = { waypoint }
+    }
+    Route = {
+        aliases = { route }
+    }
+    Camp = {
+        aliases = { camp }
+    }
+}

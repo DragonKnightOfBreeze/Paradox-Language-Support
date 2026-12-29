@@ -26,7 +26,7 @@ class ParadoxDefinitionReferenceInfoHintsProviderTest : DeclarativeInlayHintsPro
     fun doSetUp() {
         markIntegrationTest()
         markRootDirectory("features/inlayHints")
-        markConfigDirectory("chronicle/.config")
+        markConfigDirectory("features/inlayHints/.config")
         initConfigGroups(project, ParadoxGameType.Stellaris)
     }
 
@@ -35,10 +35,10 @@ class ParadoxDefinitionReferenceInfoHintsProviderTest : DeclarativeInlayHintsPro
 
     @Test
     fun preview() {
-        markFileInfo(ParadoxGameType.Stellaris, "common/species/00_species.txt")
-        myFixture.configureByFile("features/inlayHints/common/species/00_species.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/routes/00_routes.txt")
+        myFixture.configureByFile("features/inlayHints/common/routes/00_routes.txt")
 
-        markFileInfo(ParadoxGameType.Stellaris, "common/characters/00_characters.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/waypoints/00_waypoints.txt")
         val text = loadText("/inlayProviders/paradox.script.definitionReferenceInfo/preview.txt")
         doTest(text)
     }

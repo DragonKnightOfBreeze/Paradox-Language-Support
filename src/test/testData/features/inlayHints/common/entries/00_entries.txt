@@ -1,0 +1,35 @@
+empyreal_light = {
+    name = entry_empyreal_light
+    page = 1
+    mood = spiraling_gales
+}
+
+pine_ridge = {
+    name = entry_pine_ridge
+    page = 2
+    mood = morning_mist
+}
+
+dawn_bazaar = {
+    name = entry_dawn_bazaar
+    page = 3
+    mood = sunny_breeze
+}
+
+hearth_inn = {
+    name = entry_hearth_inn
+    page = 4
+    mood = quiet_dusk
+}
+
+river_pier = {
+    name = entry_river_pier
+    page = 5
+    mood = azure_skies
+}
+
+alpenglow_camp = {
+    name = entry_alpenglow_camp
+    page = 6
+    mood = alpenglow
+}

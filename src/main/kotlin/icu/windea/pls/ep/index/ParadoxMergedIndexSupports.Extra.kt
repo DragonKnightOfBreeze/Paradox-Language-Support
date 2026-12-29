@@ -7,6 +7,7 @@ import icu.windea.pls.core.util.io.writeOrWriteFrom
 import icu.windea.pls.core.util.io.writeUTFFast
 import icu.windea.pls.lang.index.ParadoxMergedIndexContext
 import icu.windea.pls.lang.index.ParadoxMergedIndexTypes
+import icu.windea.pls.lang.psi.light.ParadoxMeshLocatorLightElement
 import icu.windea.pls.lang.psi.light.ParadoxShaderEffectLightElement
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.model.constraints.ParadoxReferenceConstraint
@@ -44,8 +45,8 @@ class ParadoxMeshLocatorMergedIndexSupport : ParadoxMergedIndexSupportFromExpres
     override val constraint = ParadoxReferenceConstraint.MeshLocator
 
     override fun buildDataFromResolved(resolved: PsiElement, context: ParadoxMergedIndexContext) {
-        if (resolved !is ParadoxShaderEffectLightElement) return
-        val info = ParadoxShaderEffectIndexInfo(resolved.name, resolved.gameType)
+        if (resolved !is ParadoxMeshLocatorLightElement) return
+        val info = ParadoxMeshLocatorIndexInfo(resolved.name, resolved.gameType)
         addToFileData(info, context)
     }
 

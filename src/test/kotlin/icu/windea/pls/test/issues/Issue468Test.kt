@@ -14,25 +14,16 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#468](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/468)
+ * [#468](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/468) 的回归测试。
  *
- * A geographic region iterator such as `any_state_in_owens_valley` inside `should_be_involved`
- * was reported as an unresolved data source:
- * `Cannot resolve data source 'any_state_in_owens_valley' (expect matching: <script_value>, <static_value>)`.
+ * 位于 `should_be_involved` 内的地理区域迭代器（如 `any_state_in_owens_valley`）被误报为未解析数据源：`Cannot resolve data source 'any_state_in_owens_valley' (expect matching: <script_value>, <static_value>)`。
  *
- * Cause:
- * - Template aliases (e.g., `alias[trigger:any_state_in_<geographic_region_short_key>]`) are matched
- *   from their sub-name expression only, where no owning config is available. After the template
- *   matching refactor, `ParadoxScriptExpressionMatchers.Core.ForTemplate` required a non-null config,
- *   so these aliases never matched and the generic `value_field` fallback produced a false-positive
- *   `IncorrectValueFieldExpressionInspection` error.
+ * 原因：
+ * - 模板别名（如 `alias[trigger:any_state_in_<geographic_region_short_key>]`）仅通过子名表达式进行匹配，不存在所属规则。模板匹配重构后，`ParadoxScriptExpressionMatchers.Core.ForTemplate` 要求非空规则，导致这类别名无法匹配，并由通用 `value_field` 兜底分支误报 `IncorrectValueFieldExpressionInspection`。
  *
- * Solution:
- * - `ForTemplate`, `ForTags`, and `ForNameFormat` now build a mock config with
- *   `CwtValueConfig.mock(configGroup, configExpression.expressionString)` when `config` is absent,
- *   instead of returning `NotMatch` directly.
- * - Template resolution from a config is centralized in `CwtTemplateExpression.resolveFromConfig`,
- *   which `ParadoxMatchResultFactory.forTemplate` and `ParadoxTemplateExpressionResolver` share.
+ * 解决方案：
+ * - 当 `config` 缺失时，`ForTemplate`、`ForTags` 与 `ForNameFormat` 改为通过 `CwtValueConfig.mock(configGroup, configExpression.expressionString)` 构造模拟规则，而非直接返回 `NotMatch`。
+ * - 从规则解析模板的逻辑统一收口至 `CwtTemplateExpression.resolveFromConfig`，由 `ParadoxMatchResultFactory.forTemplate` 与 `ParadoxTemplateExpressionResolver` 共用。
  *
  * @see icu.windea.pls.lang.inspections.script.complexExpression.IncorrectValueFieldExpressionInspection
  * @see icu.windea.pls.ep.match.expression.ParadoxScriptExpressionMatcher.match

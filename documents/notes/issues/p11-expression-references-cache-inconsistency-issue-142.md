@@ -2,7 +2,7 @@
 
 > - 状态：可能已解决
 
-堆栈跟踪：[stack-trace-10](../assets/stack-trace-10.txt)
+堆栈跟踪：[p11.txt](../.assets/stack-traces/p11.txt)
 
 表达式 PSI 引用的缓存不一致，有时会导致 `Issue142Test.testVarInEffect` 无法通过。
 

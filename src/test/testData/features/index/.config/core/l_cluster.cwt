@@ -1,0 +1,71 @@
+types = {
+    # 基础：属性定义，name = type key
+    type[l_cluster_vessel] = {
+        path = "common/l_cluster/vessels"
+        path_extension = .txt
+    }
+
+    # type_per_file：文件级定义
+    type[l_cluster_world] = {
+        path = "common/l_cluster/worlds"
+        path_extension = .txt
+        type_per_file = yes
+    }
+
+    # name_field：从指定子属性取名
+    type[l_cluster_species] = {
+        path = "common/l_cluster/species"
+        path_extension = .txt
+        name_field = "species_name"
+    }
+
+    # skip_root_key：跳过顶级键
+    type[l_cluster_station] = {
+        path = "common/l_cluster/stations"
+        path_extension = .txt
+        skip_root_key = stations
+    }
+
+    # type_key_filter（包含）
+    ## type_key_filter = { l_gate_drive hyperdrive }
+    type[ftl_drive] = {
+        path = "common/l_cluster/drives"
+        path_extension = .txt
+    }
+
+    # type_key_filter（排除），与 ftl_drive 同路径
+    ## type_key_filter <> { l_gate_drive hyperdrive }
+    type[sublight_drive] = {
+        path = "common/l_cluster/drives"
+        path_extension = .txt
+    }
+
+    # starts_with：名称去除前缀
+    ## starts_with = d_
+    type[l_cluster_district] = {
+        path = "common/l_cluster/districts"
+        path_extension = .txt
+    }
+
+    # type_key_regex：正则匹配 type key
+    ## type_key_regex = "^fleet_.*"
+    type[fleet_template] = {
+        path = "common/l_cluster/fleets"
+        path_extension = .txt
+    }
+
+    # skip_root_key 多选项：两种可选根键
+    type[l_cluster_garrison] = {
+        path = "common/l_cluster/garrisons"
+        path_extension = .txt
+        skip_root_key = ground_forces
+        skip_root_key = naval_forces
+    }
+
+    # name_field = "-"：名称取自属性值
+    type[l_cluster_anomaly] = {
+        path = "common/l_cluster/anomalies"
+        path_extension = .txt
+        name_field = "-"
+    }
+}

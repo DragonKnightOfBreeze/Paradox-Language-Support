@@ -2,7 +2,7 @@
 
 > - 状态：不再复现
 
-堆栈跟踪：[stack-trace-2](../assets/stack-trace-2.txt)
+堆栈跟踪：[p02.txt](../.assets/stack-traces/p02.txt)
 
 推测：
 

@@ -1,6 +1,6 @@
 # 维护者文档
 
-[By the dragon knight a coffee ☕](https://afdian.com/a/dk_breeze)
+[Buy the dragon knight a coffee ☕](https://afdian.com/a/dk_breeze)
 
 [English](README.md) | [中文](README_zh.md)
 
@@ -15,16 +15,17 @@
 
 ### 生命周期与认识论原则
 
-本目录以**文档生命周期与权威度**（而非“人类手写 vs AI 生成”的作者身份）作为唯一组织坐标：
+本目录以**文档生命周期与权威度**（而非“人类手写 vs AI 生成”的作者身份）作为组织坐标：
 
 - **现行活规范（Living Specifications）**：随代码与工程实践持续演进的权威规范与看板（`design/`、`notes/guidelines*`、`notes/roadmap*`、`notes/proposals*`、`notes/ideas.md`、`notes/cheatsheet.md`）。
-- **不可变历史卷宗（Immutable Archives）**：一经实施或结案即封存的历史切片（`notes/adr/`、`notes/issues/`、`notes/solutions/`、`notes/analysis/`、`notes/evaluations/`、`notes/reports/`）。历史案卷不追随后续微观代码重命名而回写；架构前提被推翻时，另立新 ADR 并标注 `Supersedes`。
+- **不可变历史卷宗（Immutable Archives）**：一经实施或结案即封存的历史切片（`notes/adr/`、`notes/issues/`、`notes/solutions/`、`notes/analysis/`、`notes/evaluations/`、`notes/reports/`）。其中提案可长期保留并承担导航作用，ADR 则在活跃开发周期内兼具任务列表功能并同步更新，结案后封存。历史案卷不追随后续微观代码重命名而回写。架构前提被推翻时，另立新 ADR 并标注 `Supersedes`。
 - **事实层级校准**：文档仅记录意图、规范约定与历史切片，并非“唯一事实来源”。经过编译器与测试套件检验的项目源码更为准确可信，同时仍受制于 IntelliJ Platform 运行时机制、Paradox 游戏引擎实际行为以及当前尚未修复的缺陷。
 
 ### 语言与命名策略
 
-- **正文语言**：主要以**简体中文**编写，以保证单人核心维护时的思维密度与表达精准度。非中文读者可借助翻译工具或 AI 助手查阅；外部贡献者补充维护者笔记时亦欢迎直接使用英文。
+- **正文语言**：主要以**简体中文**编写，以保证单人核心维护时的思维密度与表达精准度。非中文读者可借助翻译工具或 AI 助手查阅。外部贡献者补充维护者笔记时亦欢迎直接使用英文。
 - **文件系统与路径**：全量推行**小写 kebab-case 英文命名**（如 `snippet-match.md`、`roadmap.md`），避免跨平台文件系统、Git 引用与 GitHub Web 端锚点兼容问题。
+- **写作与格式约定**：新增或大幅更新维护者笔记时，参照 [notes/guidelines/writing.md](notes/guidelines/writing.md) 中的格式与类型约定。
 
 ---
 
@@ -34,9 +35,9 @@
 documents/
 ├── design/                 # 系统设计规范（UI/视觉体系、语言抽象模型、核心子系统等活规范）
 ├── notes/                  # 统一的维护者知识库（按“活规范 vs 不可变历史卷宗”组织）
-│   ├── guidelines.md       # 现行代码架构、模块依赖、命名与格式规范
-│   ├── guidelines/         # 测试指南与 JMH 微基准测试专册
-│   ├── roadmap.md          # 按版本号总览索引与跨版本主题路由
+│   ├── guidelines.md       # 现行代码架构、模块依赖与编码规范
+│   ├── guidelines/         # 命名规范、写作规范、测试指南、JMH 微基准测试与排序规范专册
+│   ├── roadmap.md          # 后续规划与版本记录总览索引
 │   ├── roadmap/            # 单版本开发路线与任务进度文件
 │   ├── proposals.md        # 探索沙盒与未定稿架构蓝图索引
 │   ├── proposals/          # 待评估/进行中的架构提案与主题草案
@@ -54,7 +55,7 @@ documents/
 │   ├── evaluations/        # 复杂度、内存设计与索引优化收益等专题评估快照
 │   ├── reports.md          # 整理后的调研与现状报告索引
 │   ├── reports/            # 代码风格收敛、测试覆盖度等文字报告卷宗
-│   └── assets/             # 堆栈跟踪、线程转储与日志附件
+│   └── .assets/            # 堆栈跟踪与线程转储附件
 ├── changelogs/             # 历史更新日志归档（0.x / 1.x）
 └── reports/                # 自动化工具定期生成的原始统计与跑分产物
 ```
@@ -80,10 +81,13 @@ documents/
 
 #### 现行活规范
 
-- [开发规范](notes/guidelines.md) - 插件的代码架构约定、模块依赖约束、命名与编码规范
+- [开发规范](notes/guidelines.md) - 插件的代码架构约定、模块依赖约束与编码规范
+  - [命名规范](notes/guidelines/naming.md) - 文件与符号、特定用途命名、命名选型及跨载体命名约定
+  - [排序规范](notes/guidelines/ordering.md) - 模块与语法元素的排序约定
+  - [写作指南](notes/guidelines/writing.md) - 写作基调、`Native Core, English Facade`、`Markdown It`、维护者笔记规范、提交、注释、KDoc 与双语更新日志规范
   - [测试指南](notes/guidelines/testing.md) - 单元测试、平台集成测试（`ChronicleTestScope`）、测试 DSL、快照与受限测试
   - [基准测试指南](notes/guidelines/benchmarking.md) - JMH 微基准约定及其与真实环境 IDEA Profiling 的适用边界
-- [开发路线](notes/roadmap.md) - 单版本索引（`notes/roadmap/`）与主题规划路由
+- [开发路线](notes/roadmap.md) - 后续规划与版本记录总览（`notes/roadmap/`）
 - [架构提案](notes/proposals.md) - 探索沙盒与未定稿设计蓝图（`notes/proposals/`）
 - [想法记录](notes/ideas.md) - 随时记录的灵感池与长期待办事项
 - [实用技巧](notes/cheatsheet.md) - 实时模板、常用正则与脚本速查手册

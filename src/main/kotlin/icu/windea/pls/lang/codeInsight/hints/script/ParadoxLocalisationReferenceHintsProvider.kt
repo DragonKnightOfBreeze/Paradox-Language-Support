@@ -16,16 +16,16 @@ import icu.windea.pls.model.constraints.ParadoxReferenceConstraint
 import icu.windea.pls.script.psi.ParadoxScriptStringExpressionElement
 
 /**
- * 通过内嵌提示显示渲染后的本地化文本，适用于引用的本地化。默认不启用。
+ * 通过内嵌提示显示渲染后的本地化文本，适用于引用的本地化。
  *
  * 如果本地化文本过长则会先被截断。
  */
 @Suppress("UnstableApiUsage")
 class ParadoxLocalisationReferenceHintsProvider : ParadoxHintsProvider() {
-    private val settingsKey = SettingsKey<ParadoxHintsSettings>("paradox.script.localisationReferenceInfo")
+    private val settingsKey = SettingsKey<ParadoxHintsSettings>("paradox.script.localisationReference")
 
-    override val name get() = ChronicleBundle.message("script.hints.localisationReferenceInfo")
-    override val description get() = ChronicleBundle.message("script.hints.localisationReferenceInfo.description")
+    override val name get() = ChronicleBundle.message("script.hints.localisationReference")
+    override val description get() = ChronicleBundle.message("script.hints.localisationReference.description")
     override val key get() = settingsKey
 
     override val renderLocalisation get() = true

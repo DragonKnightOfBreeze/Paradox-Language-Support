@@ -13,18 +13,15 @@ import org.junit.runners.JUnit4
 import icu.windea.pls.localisation.highlighting.ParadoxLocalisationHighlighterColors as Colors
 
 /**
- * See: [#418](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/418)
+ * [#418](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/418) 的回归测试。
  *
- * Two regressions:
- * - Localisation text starting with a leading blank (e.g., a leading `\n`) was not rendered in inlay hints.
- * - `<effect>log` text containing commands (e.g., `[This.GetName]`) was not recognized as localisation text,
- *   so it was not injected/rendered like localisation.
+ * 包含两处回归：
+ * - 以前导空白（如前导 `\n`）开头的本地化文本无法在内嵌提示中渲染。
+ * - 包含命令（如 `[This.GetName]`）的 `<effect>log` 文本未被识别为本地化文本，导致无法像本地化一样注入与渲染。
  *
- * Cause:
- * - In the localisation language injection service, the call to the rich-localisation-text check was not
- *   negated, so the injection was accepted only for plain (non-rich) text instead of rich text.
- * - In the localisation text inlay render context, the leading blank of the whole localisation text was not
- *   trimmed before rendering the inlay hint, so the text starting with a blank was skipped.
+ * 原因：
+ * - 本地化语言注入服务中未对富本地化文本判定取反，导致仅对纯文本（非富文本）接受注入。
+ * - 本地化文本内嵌渲染上下文在渲染前未裁剪整段文本的前导空白，导致以空白开头的文本被跳过。
  *
  * @see icu.windea.pls.lang.injection.ParadoxLanguageInjectionService.acceptLocalisationTextInjection
  * @see icu.windea.pls.lang.util.ParadoxLocalisationManager.isRichLocalisationText

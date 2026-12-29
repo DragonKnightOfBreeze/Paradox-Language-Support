@@ -23,7 +23,7 @@
 
 ## 分析
 
-### 1. 语法机制与业务背景
+### 语法机制与业务背景
 
 - **Jomini 本地化函数中的 `|q`**：
   在 Victoria 3（以及 CK3 等 Jomini 引擎游戏）中，本地化支持在方括号内调用数据函数（如 `Concept(...)`、`Concatenate(...)`、`AddTextIf(...)` 等）。
@@ -35,7 +35,7 @@
   - 管道符 `|` 引导参数修饰符；
   - 参数值为 `q`（`ARGUMENT_TOKEN`）。
 
-### 2. 词法与语法分析层面的根本原因
+### 词法与语法分析层面的根本原因
 
 通过对 `ParadoxLocalisation.Text.flex` 和 `ParadoxLocalisation.bnf` 进行深入白盒审查，发现了导致解析崩溃的链式根因：
 
@@ -83,7 +83,7 @@ CommandTextToken = {CommandTextBoundChar}({CommandTextChar}*{CommandTextBoundCha
    `ARGUMENT_TOKEN, PARAMETER_START or RIGHT_BRACKET expected, got '$'`。
 4. **连锁反应**：解析器在恐慌模式下试图跳过该符号，但紧随其后的 `')` 无法被外部富文本结构认领，再次爆出二次错误，导致整个属性值的语法高亮与 AST 全面崩溃。
 
-### 3. 为什么此前未暴露（兼历史潜伏 Bug 剖析）
+### 为什么此前未暴露（兼历史潜伏 Bug 剖析）
 
 检查快照测试 `src/test/testData/localisation/syntax/construct_commands.txt` 发现：
 在 `command_parameterized_1:0 "[a_$b$_c]"` 的快照中，`a_$b$_c` 实际上整个被生成为了 `COMMAND_TEXT_TOKEN('a_$b$_c')`，而非预期的 `parameter('$b$')`。
@@ -93,7 +93,7 @@ CommandTextToken = {CommandTextBoundChar}({CommandTextChar}*{CommandTextBoundCha
 
 本解决方案遵循最小侵入性、高容错性与完整性原则，无需修改底层业务逻辑架构，仅需在词法定义、容错回退与辅助工具类上进行精准增强。
 
-### 1. 修正 `ParadoxLocalisation.Text.flex` 字符集
+### 修正 `ParadoxLocalisation.Text.flex` 字符集
 
 在 `ParadoxLocalisation.Text.flex` 中，将 `$` 明确加入 `CommandTextChar` 与 `CommandTextBoundChar` 的排除列表：
 
@@ -108,7 +108,7 @@ CommandTextToken = {CommandTextBoundChar}({CommandTextChar}*{CommandTextBoundCha
 - `$concept_gate_magic_ethics|q$` 将被完整解析为标准的 `ParadoxLocalisationParameter`（包含 `PARAMETER_TOKEN`、`PIPE`、`ARGUMENT_TOKEN` 与 `PARAMETER_END`）；
 - 解析完成后退出回到 `IN_COMMAND_TEXT`，后续的 `')` 继续作为 `COMMAND_TEXT_TOKEN`，整个命令以 `RIGHT_BRACKET` 正常闭合。
 
-### 2. 增强 `getFallbackToken()` 状态感知容错
+### 增强 `getFallbackToken()` 状态感知容错
 
 在 `ParadoxLocalisation.Text.flex` 的内嵌 Java 逻辑中，改进 `getFallbackToken()`，使其能够感知当前词法状态并返回合理的兜底 Token，避免语法树在遇到非法/孤立单 `$` 时产生无法恢复的硬崩：
 
@@ -122,7 +122,7 @@ private IElementType getFallbackToken() {
 }
 ```
 
-### 3. 增强本地化参数修饰符文档（Quick Doc）
+### 增强本地化参数修饰符文档（Quick Doc）
 
 在 `ParadoxLocalisationArgumentManager.kt` 中识别 `q` 修饰符，并在属性包中补充描述：
 
@@ -143,7 +143,7 @@ c == 'q' || c == 'Q' -> {
   formattingTag.q=<code>q</code> - 引号转义：在本地化函数/命令（例如 <code>Concept</code>）中引用时，对展开文本中的引号进行转义。
   ```
 
-### 4. 引用解析与 IDE 功能天然支持确认
+### 引用解析与 IDE 功能天然支持确认
 
 由于解析修正后 `$concept_gate_magic_ethics|q$` 生成了标准的 `ParadoxLocalisationParameter` AST 节点：
 - 其 `idElement` 精确对应 `concept_gate_magic_ethics`；
@@ -152,7 +152,7 @@ c == 'q' || c == 'Q' -> {
 
 ## 验证
 
-### 1. 测试用例补充
+### 测试用例补充
 
 在 `src/test/testData/localisation/syntax/construct_commands.test.yml` 中新增针对本场景的回归测试用例：
 ```yaml
@@ -162,7 +162,7 @@ c == 'q' || c == 'Q' -> {
 
 并在 `src/test/testData/localisation/syntax/construct_concept_commands_vic3.test.yml` 中补充相关用法。
 
-### 2. 测试执行验证步骤
+### 测试执行验证步骤
 
 1. 重新生成 Lexer：
    执行 Grammar-Kit 生成命令，更新 `src/main/gen/icu/windea/pls/localisation/lexer/_ParadoxLocalisationTextLexer.java`；
@@ -175,7 +175,7 @@ c == 'q' || c == 'Q' -> {
 
 > 以下几项与本次修复相邻，但本轮**刻意不改动代码**，只记录事实与后续演进评估方向。
 
-### 1. Jomini 数据函数（Data Function）语义支持评估
+### Jomini 数据函数（Data Function）语义支持评估
 
 - **现状**：
   在当前 AST 体系中，`[Concept('concept_key', '$loc_key|q$')]` 仍然被视作普通的 `command`，其内部的 `Concept(...)` 被拆分存放在 `command_text` 中。
@@ -189,7 +189,7 @@ c == 'q' || c == 'Q' -> {
   2. 第一个参数对 Concept 定义的直接强引用解析（目前仅支持 Stellaris 风格的 `['concept_name']` 语法）；
   3. 参数个数与参数类型的检查。
 
-### 2. 单引号内特殊字符（如嵌套方括号）的边界评估
+### 单引号内特殊字符（如嵌套方括号）的边界评估
 
 - 目前 Jomini 允许在函数中传入复杂的嵌套字符串。如果未来在参数的单引号字符串内部出现未转义的 `[`、`]` 或 `|`，词法分析器是否能通过有状态的引号计数保持在字符串上下文内，值得在未来做进一步的语法边界考察。
 

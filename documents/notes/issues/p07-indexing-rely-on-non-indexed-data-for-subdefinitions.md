@@ -2,7 +2,7 @@
 
 > - 状态：已解决
 
-堆栈跟踪：[stack-trace-6](../assets/stack-trace-6.txt)
+堆栈跟踪：[p07.txt](../.assets/stack-traces/p07.txt)
 
 ```
 	at icu.windea.pls.lang.resolve.ParadoxDefinitionService.resolveSubtypeConfigs(ParadoxDefinitionService.kt:74) <- 可能需要访问尚未索引的父定义

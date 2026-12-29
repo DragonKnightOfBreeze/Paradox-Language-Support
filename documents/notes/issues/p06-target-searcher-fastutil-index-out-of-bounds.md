@@ -2,7 +2,7 @@
 
 > - 状态：已解决
 
-堆栈跟踪：[stack-trace-5](../assets/stack-trace-5.txt)
+堆栈跟踪：[p06.txt](../.assets/stack-traces/p06.txt)
 
 结论：
 

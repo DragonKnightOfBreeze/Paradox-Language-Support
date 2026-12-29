@@ -1,0 +1,5 @@
+﻿l_english:
+ mod_wheat_price_mult:0 "Wheat Price Multiplier"
+ MOD_AMBER_TRADE_ADD:0 "Amber Trade Value"
+ mod_pelts_desc:0 "Marten pelts trade modifier."
+ non_modifier_entry:0 "Not a modifier"

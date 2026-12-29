@@ -1,0 +1,8 @@
+NJournal = {
+    OPENING_NOTE = opening_note
+    GREETINGS = {
+        greet_breeze
+        greet_horizon
+    }
+    BAGGAGE = {}
+}

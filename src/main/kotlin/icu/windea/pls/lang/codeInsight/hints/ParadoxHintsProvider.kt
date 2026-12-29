@@ -35,10 +35,15 @@ abstract class ParadoxHintsProvider : InlayHintsProvider<ParadoxHintsSettings> {
 
     override fun isLanguageSupported(language: Language) = language is ParadoxLanguage
 
+    override fun preparePreview(editor: Editor, file: PsiFile, settings: ParadoxHintsSettings) {
+        if (file !is ParadoxFile) return
+        ParadoxHintsService.markPreview(file)
+    }
+
     override fun getCollectorFor(file: PsiFile, editor: Editor, settings: ParadoxHintsSettings, sink: InlayHintsSink): InlayHintsCollector? {
         val project = editor.project ?: file.project
         if (project.isDefault || file !is ParadoxFile) return null
-        val isPreview = ParadoxHintsService.detectPreview(file, 4)
+        val isPreview = ParadoxHintsService.isPreview(file)
         if (!isPreview && !isAvailable(file, editor)) return null
 
         return object : FactoryInlayHintsCollector(editor) {
@@ -66,12 +71,12 @@ abstract class ParadoxHintsProvider : InlayHintsProvider<ParadoxHintsSettings> {
         }
     }
 
-    protected open fun isAvailable(file: PsiFile, editor: Editor): Boolean = true
+    open fun isAvailable(file: PsiFile, editor: Editor): Boolean = true
 
     context(context: ParadoxHintsContext)
-    protected abstract fun collectFromElement(element: PsiElement, sink: InlayHintsSink)
+    abstract fun collectFromElement(element: PsiElement, sink: InlayHintsSink)
 
     context(context: ParadoxHintsContext)
-    protected open fun collectForPreview(element: PsiElement, sink: InlayHintsSink) {
+    open fun collectForPreview(element: PsiElement, sink: InlayHintsSink) {
     }
 }

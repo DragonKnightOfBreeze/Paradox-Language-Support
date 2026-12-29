@@ -26,7 +26,7 @@ class ParadoxDefinitionInfoHintsProviderTest : DeclarativeInlayHintsProviderTest
     fun doSetUp() {
         markIntegrationTest()
         markRootDirectory("features/inlayHints")
-        markConfigDirectory("chronicle/.config")
+        markConfigDirectory("features/inlayHints/.config")
         initConfigGroups(project, ParadoxGameType.Stellaris)
     }
 
@@ -35,7 +35,7 @@ class ParadoxDefinitionInfoHintsProviderTest : DeclarativeInlayHintsProviderTest
 
     @Test
     fun preview() {
-        markFileInfo(ParadoxGameType.Stellaris, "common/characters/00_characters.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/waypoints/00_waypoints.txt")
         val text = loadText("/inlayProviders/paradox.script.definitionInfo/preview.txt")
         doTest(text)
     }

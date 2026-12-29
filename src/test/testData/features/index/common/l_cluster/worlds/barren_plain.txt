@@ -1,0 +1,3 @@
+# 荒芜平原
+climate = arid
+habitability = 0.2

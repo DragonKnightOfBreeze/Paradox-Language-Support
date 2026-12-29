@@ -21,11 +21,11 @@ class MarkdownLinkReferenceContributorTest : MarkdownTestBase() {
     fun testProvidesParadoxPathReference() {
         copyFixture("localisation/main_l_english.yml")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
-        configureMarkdown("[valid](pdx.l:stellaris:title_windea)")
+        configureMarkdown("[valid](pdx.l:stellaris:title_alice)")
 
         val reference = findParadoxPathReference()
         assertNotNull(reference)
-        assertEquals("pdx.l:stellaris:title_windea", reference!!.link)
+        assertEquals("pdx.l:stellaris:title_alice", reference!!.link)
         assertNotNull(reference.resolve())
     }
 
@@ -53,7 +53,7 @@ class MarkdownLinkReferenceContributorTest : MarkdownTestBase() {
         copyFixture("localisation/main_l_english.yml")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
         ChronicleExtensionSettings.getInstance().state.markdown.resolveLinks = false
-        configureMarkdown("[valid](pdx.l:stellaris:title_windea)")
+        configureMarkdown("[valid](pdx.l:stellaris:title_alice)")
 
         assertNull(findParadoxPathReference())
     }

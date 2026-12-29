@@ -1,0 +1,3 @@
+@breeze_speed = 3
+step_pace = @breeze_speed
+gust_pace = @[ breeze_speed + 2 ]

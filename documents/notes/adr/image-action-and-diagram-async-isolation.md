@@ -17,7 +17,7 @@
 
 ## 决策与权衡
 
-### 1. `ConvertImageFormatAction`：四阶段纯协程分离与带后缀临时文件
+### `ConvertImageFormatAction`：四阶段纯协程分离与带后缀临时文件
 
 - 拆分为清晰的四阶段流转：
   1. **EDT 交互**：通过可覆写钩子 `promptConversionOptions` 收集目标路径与文件名，检查只读状态；
@@ -26,7 +26,7 @@
   4. **EDT 汇报**：发 Warning 通知或错误提示。
 - 补齐 `ConvertImageFormatActions.Jpg`（兼容 `.jpg`/`.jpeg` 禁用）与 `Gif`，形成 `PNG / JPG / GIF / DDS / TGA` 五格式动作矩阵。
 
-### 2. `diagramProvider`：去外层读锁 + 适度轻量模型与三段隔离
+### `diagramProvider`：去外层读锁 + 适度轻量模型与三段隔离
 
 保持 `v3.0.6` 克制边界（不急于在当前版本敲定跨游戏通用图引擎最终形态），以“消除冻结 + 适度抽象”收口：
 - **解除外层锁**：移除 `ParadoxDiagramDataModel.refreshDataModel()` 的外层 `runSmartReadAction`，将精确分段读锁权交还给具体 `DataModel.updateDataModel()`；

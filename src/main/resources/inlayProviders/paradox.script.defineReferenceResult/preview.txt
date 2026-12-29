@@ -1,7 +1,7 @@
-# common/entrance.txt
-description = define:NEntrance|INTRODUCE/*<# => here_we_introduce #>*/
-description = define:NEntrance|INTRODUCE_UNDEFINED
-tip = array_define:NEntrance|WELCOMES|0
-tip = array_define:NEntrance|WELCOMES_UNDEFINED|0
-tip = array_define:NEntrance|WELCOMES|var
-tip = array_define:NEntrance|WELCOMES|-1
+# common/journal_notes.txt
+opening = define:NJournal|OPENING_NOTE/*<# => opening_note #>*/
+opening = define:NJournal|MISSING_NOTE
+greeting = array_define:NJournal|GREETINGS|0
+greeting = array_define:NJournal|GREETINGS_MISSING|0
+greeting = array_define:NJournal|GREETINGS|breeze_speed
+greeting = array_define:NJournal|GREETINGS|-1

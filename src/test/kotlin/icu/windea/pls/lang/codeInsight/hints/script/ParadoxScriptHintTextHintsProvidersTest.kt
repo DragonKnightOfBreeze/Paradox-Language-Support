@@ -102,6 +102,21 @@ class ParadoxScriptHintTextHintsProvidersTest : BasePlatformTestCase(), Chronicl
     }
 
     @Test
+    fun definitionHintText_prefersExtendedHintOverPrimaryLocalisation() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/00_items_l_english.yml")
+        myFixture.configureByText("00_items_l_english.yml", "l_english:\n item_ext: \"Item Extended Primary\"")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_items/00_items.txt")
+        myFixture.configureByText("00_items.txt", "item_ext = {}")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val hints = collectHints(ParadoxDefinitionHintTextHintsProvider())
+        assertEquals(1, hints.size)
+        assertTrue(hints.single().presentation.toString().contains("Extended Hint Label"))
+    }
+
+    @Test
     fun definitionReferenceHintText_collectsTargetLocalisation() {
         markFileInfo(ParadoxGameType.Stellaris, "common/hint_targets/00_targets.txt")
         myFixture.configureByText("00_targets.txt", "target_one = { is_s1 = yes }")
@@ -150,6 +165,56 @@ class ParadoxScriptHintTextHintsProvidersTest : BasePlatformTestCase(), Chronicl
         val hints = collectHints(ParadoxScriptedVariableHintTextHintsProvider())
         assertEquals(1, hints.size)
         assertTrue(hints.single().presentation.toString().contains("My Scripted Var"))
+    }
+
+    @Test
+    fun extendedHintText_prefersExtendedConfigsAcrossTargetTypes() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_variables/00_ext_vars.txt")
+        myFixture.configureByText("00_ext_vars.txt", "@sv_ext = 1")
+        assertEquals(1, collectHints(ParadoxScriptedVariableHintTextHintsProvider()).size)
+        assertTrue(collectHints(ParadoxScriptedVariableHintTextHintsProvider()).single().presentation.toString().contains("Extended Scripted Var Hint"))
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/game_rules/00_rules.txt")
+        myFixture.configureByText("00_rules.txt", "rule_ext = {}")
+        val ruleHints = collectHints(ParadoxDefinitionHintTextHintsProvider())
+        assertEquals(1, ruleHints.size)
+        assertTrue(ruleHints.single().presentation.toString().contains("Extended Game Rule Hint"))
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/on_actions/00_actions.txt")
+        myFixture.configureByText("00_actions.txt", "on_action_ext = {}")
+        val actionHints = collectHints(ParadoxDefinitionHintTextHintsProvider())
+        assertEquals(1, actionHints.size)
+        assertTrue(actionHints.single().presentation.toString().contains("Extended On Action Hint"))
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_tags/00_ext_tags.txt")
+        myFixture.configureByText("00_ext_tags.txt", "tag_ext")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_items/00_ext_items.txt")
+        myFixture.configureByText("00_ext_items.txt", "item_a = {\n enum_ref = tag_ext\n dyn_set = dyn_ext\n}")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val enumHints = collectHints(ParadoxComplexEnumValueHintTextHintsProvider())
+        assertEquals(1, enumHints.size)
+        assertTrue(enumHints.single().presentation.toString().contains("Extended Enum Tag Hint"))
+
+        val dynHints = collectHints(ParadoxDynamicValueHintTextHintsProvider())
+        assertEquals(1, dynHints.size)
+        assertTrue(dynHints.single().presentation.toString().contains("Extended Dynamic Value Hint"))
+    }
+
+    @Test
+    fun hintText_skipsParameterizedNames() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_variables/00_param_vars.txt")
+        myFixture.configureByText("00_param_vars.txt", "@\$PARAM\$ = 1")
+        assertTrue(collectHints(ParadoxScriptedVariableHintTextHintsProvider()).isEmpty())
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_items/00_param_items.txt")
+        myFixture.configureByText("00_param_items.txt", "item_a = {\n enum_ref = tag_\$PARAM\$\n dyn_set = dyn_\$PARAM\$\n}")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        assertTrue(collectHints(ParadoxComplexEnumValueHintTextHintsProvider()).isEmpty())
+        assertTrue(collectHints(ParadoxDynamicValueHintTextHintsProvider()).isEmpty())
     }
 
     // endregion

@@ -1,0 +1,9 @@
+# 账簿标题格式
+MerchantTitle = {
+    bold = yes
+}
+
+# 金额高亮格式
+GOLD_VALUE = {
+    color = gold
+}

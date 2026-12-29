@@ -4,23 +4,9 @@
 
 本目录存放插件的自包含架构决策档案（RFC-style ADRs）。
 
-记录技术选型、依赖替换、语言文法与语义支持、规则系统模型扩展，以及未来平台多进程或异步化模型等架构演进的决策因果。文档通常自包含：背景与问题分析、决策方案、关键代码位置、使用说明与实施任务清单。一经实施即封存，历史切片不再追随后续代码微调（仅被推翻时另立新 ADR 并标注 `Supersedes`）。尚未真正落定的探索蓝图与待定提案见 [proposals.md](proposals.md)。
+记录技术选型、依赖替换、语言文法与语义支持、规则系统模型扩展，以及未来平台多进程或异步化模型等架构演进的决策因果。文档通常自包含：背景与问题分析、决策方案、关键代码位置、使用说明与实施任务清单。ADR 兼具任务列表功能，在其活跃周期（通常是一个开发中版本，未来也可能是 PR 或分支等）内同步更新与勾选任务状态，结案后即封存为不可变历史切片，不再追随后续代码微调（仅被推翻时另立新 ADR 并标注 `Supersedes`）。
 
-## 备注
-
-笔记中应当包含必要的元数据，例如：模块、标签、版本、日期、状态，等等。
-
-格式示例如下：
-
-```
-# （一级标题）
-
-> - 模块：后端
-> - 版本：v3.0.0
-> - 日期：2026.01.01
-
-（笔记内容）
-```
+尚未真正落定的探索蓝图与待定提案见 [proposals.md](proposals.md)。元数据与格式约定见 [写作指南](guidelines/writing.md)。
 
 ## 目录索引
 
@@ -30,11 +16,13 @@
 
 - [标准化 AI 代理配置、引导体系与首批项目级 Skill（v3.1.0）](adr/ai-agent-workflow-v3.1.0.md)
 - [跨 CLI 代理 MCP 配置同步工作流（`mcp-sync`，v3.1.1）](adr/cross-cli-mcp-sync-v3.1.1.md)
+- [写作规范体系重构与双语更新日志管线改造（v3.1.2）](adr/writing-guidelines-v3.1.2.md)
 
 #### GitHub 工作流
 
 - [完善 GitHub 发布、标签与 Issue 模板工作流（v3.1.0）](adr/github-workflow-v3.1.0.md)
 - [GitHub Issue 标签审计与归因口径收敛（v3.1.0）](adr/github-issue-label-audit-v3.1.0.md)
+- [GitHub 发布工作流优化、维护工具集重构与规范细化（v3.1.2）](adr/workflow-and-maintenance-tools-v3.1.2.md)
 
 #### 许可证与合规
 
@@ -56,8 +44,6 @@
 - [重构 `build.gradle.kts`：构建逻辑的封装与约定](adr/refactor-build-gradle-kts.md)
 
 ### 后端（语法支持）
-
-#### 通用
 
 #### 脚本文件
 
@@ -184,6 +170,7 @@
 
 - [重构测试作用域方法，提取到 `ChronicleTestScope`](adr/test-scope.md)
 - [测试体系治理、规范校准与覆盖率提升规划（v3.1.1）](adr/test-improvement-and-coverage-v3.1.1.md)
+- [测试数据分层清理、`lang` 语义模块补测与关联缺陷修复（v3.1.2）](adr/test-improvement-and-data-cleanup-v3.1.2.md)
 
 #### 基准测试
 

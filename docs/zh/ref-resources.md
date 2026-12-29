@@ -3,9 +3,7 @@
 <!--
 @doc-meta
 本文档介绍项目中不直接属于插件代码或用户文档、但对模组作者和感兴趣的开发者仍有实用价值的附加资源。
-包括审计与统计脚本、语法高亮定义文件等。
 
-@see scripts/
 @see docs/.vuepress/highlighters/
 @see docs/.vuepress/plugins/
 @see docs/.vuepress/configs/highlighters.ts
@@ -13,112 +11,15 @@
 
 ## 概述 {#overview}
 
-本文档介绍项目中附带的**附加资源**——它们不直接属于插件源代码或面向用户的文档，但对于模组作者、规则文件协助维护者以及对插件项目感兴趣的人仍然具有参考价值。
+本文档介绍项目中内置的附加资源。它们不直接属于插件源代码或面向用户的文档，但对于模组作者、规则文件协助维护者以及对插件项目感兴趣的人仍然具有参考价值。
 
-目前涵盖两类资源：
+目前包括：
 
-- **审计与统计脚本**：位于 `scripts/` 目录下的 Python 脚本，用于对插件代码、CWT 规则文件和游戏文件进行统计分析和热点审计。
-- **语法高亮定义**：位于 `docs/.vuepress/highlighters/` 目录下的高亮语法定义文件，为 CWT、Paradox Script、Paradox Localisation 和 Paradox CSV 提供代码块语法高亮。
+- **语法高亮定义文件**：位于 `docs/.vuepress/highlighters/` 目录下，为 CWT、Paradox Script、Paradox Localisation 和 Paradox CSV 提供代码块语法高亮。
+<!-- NOTE 3.1.2 考虑到附加脚本（`scripts/`）已被重新归类，目前不再在此参考文档中列出，包括但不限于审计与统计脚本（`scripts/audit/`） -->
+<!-- NOTE 3.1.2 取决于后续版本计划，完善此参考文档 -->
 
-## 审计与统计脚本 {#scripts}
-
-<!-- @see scripts/ -->
-
-项目在 `scripts/` 目录下提供了一组 Python 脚本，用于对项目自身和 Paradox 游戏生态进行多维度的统计分析。这些脚本大部分均可独立运行，无需安装额外依赖（仅使用 Python 标准库，`mod_insights.py` 除外），并支持多种输出模式。
-
-### 通用特性 {#scripts-common}
-
-所有审计脚本共享以下特性：
-
-- **输出模式**：默认输出到控制台；`--summary` 输出精简摘要；`--markdown` 生成完整的 Markdown 报告文件（默认保存到 `tmp/reports/` 下的带时间戳目录）。
-- **输出重定向**：`--output FILE` 可指定输出文件路径。
-- **自动生成文件检测**：部分脚本会识别并单独统计自动生成的文件（如文件名含 `.gen.` 或路径含 `/generated/`）。
-
-### 脚本一览 {#scripts-list}
-
-#### code_stats.py {#script-code-stats}
-
-<!-- @see scripts/code_stats.py -->
-
-**插件代码统计**。遍历 `src/main` 和 `src/test` 下的 Kotlin（`.kt`）和 Java（`.java`）源文件，按目录统计总行数、空行数、注释行数和代码行数，以及每个文件的最小/最大/平均行数。
-
-```shell
-python scripts/code_stats.py [--summary] [--markdown] [--output FILE]
-```
-
-#### code_hotspots.py {#script-code-hotspots}
-
-<!-- @see scripts/code_hotspots.py -->
-
-**插件代码分布与热点审计**。提供两个互补视图：按包统计文件数和行数分布；列出超过阈值（默认 500 行）的大文件热点。
-
-```shell
-python scripts/code_hotspots.py [--threshold N] [--summary] [--markdown] [--output FILE]
-```
-
-#### config_stats.py {#script-config-stats}
-
-<!-- @see scripts/config_stats.py -->
-
-**CWT 规则文件统计**。遍历 `cwt/` 目录下各规则仓库中的 `.cwt` 文件，按仓库统计行数指标。CWT 的注释分类遵循语言规范：行注释（`#`）和文档注释（`###`）计为注释行，选项注释（`##`）计为代码行。
-
-```shell
-python scripts/config_stats.py [--summary] [--markdown] [--output FILE]
-```
-
-#### config_hotspots.py {#script-config-hotspots}
-
-<!-- @see scripts/config_hotspots.py -->
-
-**CWT 规则文件分布与热点审计**。按子目录统计 `.cwt` 文件分布，列出超过阈值（默认 1000 行）的大文件热点，并单独报告自动生成文件的比例。
-
-```shell
-python scripts/config_hotspots.py [--threshold N] [--summary] [--markdown] [--output FILE]
-```
-
-#### game_file_stats.py {#script-game-file-stats}
-
-<!-- @see scripts/game_file_stats.py -->
-
-**游戏文件统计**。自动检测本地安装的 Paradox 游戏（通过 Steam 注册表或默认路径），遍历每个游戏的入口目录，统计脚本文件（`.txt`、`.gfx`、`.gui` 等）、本地化文件（`.yml`）和 CSV 文件（`.csv`）的行数指标。游戏类型、入口信息和路径检测逻辑与插件 Kotlin 源代码同步。
-
-```shell
-python scripts/game_file_stats.py [--summary] [--markdown] [--output FILE]
-```
-
-#### game_file_hotspots.py {#script-game-file-hotspots}
-
-<!-- @see scripts/game_file_hotspots.py -->
-
-**游戏文件分布与热点审计**。按一级子目录统计文件分布，列出超过阈值（默认 10000 行）的大文件热点，并单独报告自动生成文件。
-
-```shell
-python scripts/game_file_hotspots.py [--threshold N] [--summary] [--markdown] [--output FILE]
-```
-
-#### mod_insights.py {#script-mod-insights}
-
-<!-- @see scripts/mod_insights.py -->
-
-**模组生态洞察**。扫描本地安装的 Paradox 游戏的 Steam 创意工坊模组，检测开发环境（IDEA / VSCode / 未知），并通过 Steam 创意工坊公开 API 获取浏览量、订阅数和收藏数等统计信息。
-
-开发环境的检测基于文件系统特征（如 `.idea/`、`.vscode/`、`_cwtools/`、`.config/*.cwt` 等），不保证完全准确——许多模组作者在上传时会排除 IDE 配置目录。
-
-```shell
-python scripts/mod_insights.py [--markdown] [--output FILE]
-```
-
-#### run_reports.py {#script-run-reports}
-
-<!-- @see scripts/run_reports.py -->
-
-**批量报告生成器**。一键运行上述六个审计脚本（不含 `mod_insights.py`），以 `--markdown` 模式生成报告，保存到 `documents/reports/{timestamp}/` 目录下。
-
-```shell
-python scripts/run_reports.py
-```
-
-## 语法高亮定义 {#highlighters}
+## 语法高亮定义文件 {#highlighters}
 
 <!-- @see docs/.vuepress/highlighters/ -->
 

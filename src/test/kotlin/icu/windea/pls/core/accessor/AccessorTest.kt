@@ -27,8 +27,8 @@ class AccessorTest {
 
     @Test
     fun testProperty_set() {
-        AccessorBuilder.property<_, String>(obj, "introduce", AccessorObject::class).set("The dragon knight who with the title of breeze.")
-        Assert.assertEquals("The dragon knight who with the title of breeze.", obj.introduce)
+        AccessorBuilder.property<_, String>(obj, "introduce", AccessorObject::class).set("The dragon knight with the title of breeze.")
+        Assert.assertEquals("The dragon knight with the title of breeze.", obj.introduce)
     }
 
     @Test
@@ -44,8 +44,8 @@ class AccessorTest {
 
     @Test
     fun testMemberProperty_set() {
-        AccessorBuilder.memberProperty<_, String>("introduce", AccessorObject::class).set(obj, "The dragon knight who with the title of breeze.")
-        Assert.assertEquals("The dragon knight who with the title of breeze.", obj.introduce)
+        AccessorBuilder.memberProperty<_, String>("introduce", AccessorObject::class).set(obj, "The dragon knight with the title of breeze.")
+        Assert.assertEquals("The dragon knight with the title of breeze.", obj.introduce)
     }
 
     @Test

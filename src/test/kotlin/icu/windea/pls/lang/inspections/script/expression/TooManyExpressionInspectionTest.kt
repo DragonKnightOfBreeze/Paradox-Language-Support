@@ -54,7 +54,7 @@ class TooManyExpressionInspectionTest : BasePlatformTestCase(), ChronicleTestSco
         myFixture.configureByText("test.txt") {
             val m1 = "Too many key expression `set` (expect at most 1, actual 2)"
             """
-            ${weakWarning(m1)}tsst${weakWarningEnd()} = {
+            ${weakWarning(m1)}test${weakWarningEnd()} = {
                 from = size
                 set = { x = 1 y = 1 }
                 set = { x = 1 y = 1 }
@@ -70,7 +70,7 @@ class TooManyExpressionInspectionTest : BasePlatformTestCase(), ChronicleTestSco
         myFixture.configureByText("test.txt") {
             val m1 = "Too many key expression `set` (expect at most 1, actual 2)"
             """
-            ${weakWarning(m1)}tsst${weakWarningEnd()} = {
+            ${weakWarning(m1)}test${weakWarningEnd()} = {
                 from = size
                 set = { x = 1 y = 1 }
                 set = { x = 2 y = 2 }
@@ -86,7 +86,7 @@ class TooManyExpressionInspectionTest : BasePlatformTestCase(), ChronicleTestSco
         myFixture.configureByText("test.txt") {
             val m1 = "Too many key expression `set` (expect at most 1, actual 2)"
             """
-            ${weakWarning(m1)}tsst${weakWarningEnd()} = {
+            ${weakWarning(m1)}test${weakWarningEnd()} = {
                 from = size
                 set = { x = 1 y = 1 }
                 set = { width = 1 height = 1 }
@@ -229,6 +229,29 @@ class TooManyExpressionInspectionTest : BasePlatformTestCase(), ChronicleTestSco
             """
                 from = size
                 ${weakWarning(m1)}set${weakWarningEnd()} = { x = 1 y = 1 y = 1 }
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
+
+    @Test
+    fun injectedParameterValue_skipForRoot_success() {
+        // 对应 ADR `too-many-expression-inspection-fix`：注入的参数值上下文在顶层跳过过多检查
+        markFileInfo(ParadoxGameType.Stellaris, "common/inline_scripts/param_coord.txt")
+        myFixture.configureByText("param_coord.txt", "\$BODY\$")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/coordinates/test.txt")
+        myFixture.configureByText("test.txt") {
+            """
+            test = {
+                from = size
+                set = { x = 1 y = 1 }
+                inline_script = {
+                    script = param_coord
+                    BODY = "from = size from = location"
+                }
+            }
             """.trimIndent()
         }
         myFixture.checkHighlighting()

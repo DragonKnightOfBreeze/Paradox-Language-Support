@@ -24,10 +24,9 @@ class ReplaceArrayDefineReferenceWithEvaluationResultIntentionTest : BasePlatfor
     fun doSetUp() {
         markIntegrationTest()
         markRootDirectory("features/intentions")
-        markConfigDirectory("chronicle/.config")
-        initConfigGroups(project, ParadoxGameType.Stellaris)
+        markConfigDirectory("features/intentions/.config")
+        initInjectedConfigGroups(project, ParadoxGameType.Stellaris)
     }
-
 
     @After
     fun doTearDown() = clearIntegrationTest()
@@ -35,7 +34,7 @@ class ReplaceArrayDefineReferenceWithEvaluationResultIntentionTest : BasePlatfor
     @Test
     fun smoke_test() {
         markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
-        myFixture.configureByFile("chronicle/common/defines/00_defines.txt")
+        myFixture.configureByFile("features/intentions/common/defines/00_defines.test.txt")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
@@ -51,7 +50,7 @@ class ReplaceArrayDefineReferenceWithEvaluationResultIntentionTest : BasePlatfor
     @Test
     fun unresolved_notAvailable_test() {
         markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
-        myFixture.configureByFile("chronicle/common/defines/00_defines.txt")
+        myFixture.configureByFile("features/intentions/common/defines/00_defines.test.txt")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
@@ -65,7 +64,7 @@ class ReplaceArrayDefineReferenceWithEvaluationResultIntentionTest : BasePlatfor
     @Test
     fun indexNotInt_notAvailable_test() {
         markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
-        myFixture.configureByFile("chronicle/common/defines/00_defines.txt")
+        myFixture.configureByFile("features/intentions/common/defines/00_defines.test.txt")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
@@ -79,7 +78,7 @@ class ReplaceArrayDefineReferenceWithEvaluationResultIntentionTest : BasePlatfor
     @Test
     fun indexOutOfBounds_notAvailable_test() {
         markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
-        myFixture.configureByFile("chronicle/common/defines/00_defines.txt")
+        myFixture.configureByFile("features/intentions/common/defines/00_defines.test.txt")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 

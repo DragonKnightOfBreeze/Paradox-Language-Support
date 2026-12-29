@@ -73,11 +73,11 @@ class ParadoxIncludedDirectoryIndexTest : BasePlatformTestCase(), ChronicleTestS
     @Test
     fun testEdge_HiddenDirectory() {
         // 隐藏目录（名称以点开头）不应出现在索引中
-        val relPath = "common/.hidden.test.txt"
+        val relPath = "common/.hidden.txt"
         markFileInfo(gameType, relPath)
-        myFixture.configureByFile("features/index/common/.hidden.test.txt")
+        myFixture.configureByFile("features/index/common/.hidden.txt")
 
-        // .hidden.test.txt 的父目录是 common，它本身是可见的
+        // .hidden.txt 的父目录是 common，它本身是可见的
         // 但如果存在以点开头的目录，该目录不应在索引中
         val allKeys = FileBasedIndex.getInstance().getAllKeys(ChronicleIndexKeys.IncludedDirectory, project)
         val hiddenDirKey = "${gameType.id}:.hidden"

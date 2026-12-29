@@ -92,7 +92,8 @@ object ParadoxTypeService {
             }
             element is ParadoxScriptExpressionElement -> {
                 if (element is ParadoxScriptPropertyKey) {
-                    return findTypeDeclarations(element.parent)
+                    val fromParent = findTypeDeclarations(element.parent)
+                    if (fromParent.isNotEmpty()) return fromParent
                 } else if (element is ParadoxScriptValue && element.isDefinitionName()) {
                     val definition = selectScope { element.parentDefinition() }
                     if (definition is ParadoxScriptProperty) return findTypeDeclarations(definition)

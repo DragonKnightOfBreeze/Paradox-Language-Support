@@ -1,0 +1,23 @@
+# 商旅账簿动态值与外部引用样本
+ledger_trade_sample = {
+    read_value = wheat_stock
+    write_value = wheat_stock
+    read_shared = caravan_route
+    read_shared = caravan_route
+    write_shared = caravan_route
+    write_shared = coin_mint
+    description = "LEDGER_TITLE"
+    description_parameters = {
+        LEDGER_PARAM = "wheat"
+    }
+    shader = "effects/paradox_test_shader"
+    mesh = "locator_bow"
+}
+
+# 第二组样本
+ledger_archive_sample = {
+    read_value = amber_stock
+    write_value = amber_stock
+    shader = "effects/paradox_test_shader"
+    mesh = "locator_stern"
+}

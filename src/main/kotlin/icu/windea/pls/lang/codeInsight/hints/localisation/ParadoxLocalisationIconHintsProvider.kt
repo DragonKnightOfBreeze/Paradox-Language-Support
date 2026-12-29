@@ -6,12 +6,14 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.endOffset
 import icu.windea.pls.ChronicleBundle
+import icu.windea.pls.ChronicleIcons
 import icu.windea.pls.base.settings.ChroniclePresentationSettings
 import icu.windea.pls.core.createPointer
 import icu.windea.pls.core.util.ImageFrameInfo
 import icu.windea.pls.lang.codeInsight.hints.AsyncIconPresentation
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsContext
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsProvider
+import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsService
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsSettings
 import icu.windea.pls.lang.codeInsight.hints.addInlinePresentation
 import icu.windea.pls.lang.isParameterized
@@ -62,5 +64,11 @@ class ParadoxLocalisationIconHintsProvider : ParadoxHintsProvider() {
             // 点击可以导航到声明处（定义或图片）
             add(AsyncIconPresentation(context, iconResolveResult, maxHeight, pointer))
         }
+    }
+
+    context(context: ParadoxHintsContext)
+    override fun collectForPreview(element: PsiElement, sink: InlayHintsSink) {
+        if (element !is ParadoxLocalisationIcon) return
+        ParadoxHintsService.fillPreviewIconData(element, sink, ChronicleIcons.Nodes.LocalisationIcon)
     }
 }

@@ -31,7 +31,7 @@
 
 ## 最终架构
 
-### 1. 命令行执行
+### 命令行执行
 
 - `ProcessExecutor` 基于 `GeneralCommandLine` / `CapturingProcessHandler`。
 - 支持 `ProgressIndicator`、超时、超时销毁进程和取消。
@@ -39,7 +39,7 @@
 - 在 EDT/readAction 中执行时默认警告；测试可通过 `ChronicleCapabilities.Test.strictContext` 将警告升级为异常。
 - 旧的 `CommandLineExecutor` / `CommandLineService` 已弃用并迁移。
 
-### 2. 图片 IO
+### 图片 IO
 
 - `IoService`：路径/流复制，支持取消检查。
 - `ImageIoService`：图片读写、缩放、切分、格式转换和同格式快速复制。
@@ -49,7 +49,7 @@
   - 专用读取器不可用时回退到通用读取；
   - 提供 `getMetadata`（非空）和 `getMetadataOrNull`（可空）两种语义。
 
-### 3. 图片渲染
+### 图片渲染
 
 - `ImageRenderService` 负责：
   - 磁盘缓存检查；
@@ -74,7 +74,7 @@
   - 不再调用 `ImageMetadataService`、同步 `resolveUrl` 或 URL 懒加载 Icon。
 - 内嵌提示直接使用 `factory.smallScaledIcon(icon)`；快速文档则按文档文本高度缩放文本图标。
 
-### 4. 外部图片工具
+### 外部图片工具
 
 - `ImageToolProvider` 的转换操作是 suspend。
 - `ImageToolService` 负责工具发现、上下文检查、调度、日志和异常传播。
@@ -82,7 +82,7 @@
 - `ImageToolProvider.read` 由于 `ImageReader` SPI 是同步 API，保留同步语义；其外部工具路径通过 `runBlockingCancellable` 桥接。
 - `ConvertImageFormatAction` 将转换放到后台线程，并避免在 writeAction 中直接执行外部命令。
 
-### 5. 设置
+### 设置
 
 `ChronicleImageSettings` 负责图片处理：
 
@@ -167,13 +167,13 @@
 
 ## 待评估与可扩展内容
 
-### 1. 图片物化的架构继续收敛
+### 图片物化的架构继续收敛
 
 - `ImageRenderService` 同时保留同步、异步和会话 API，仍有继续收敛空间。
 - `withRenderSession` 的 ThreadLocal 兼容层可以在所有调用点显式传递 context 后移除。
 - `ParadoxImageResolveResult.resolveUrl` 仍有同步 fallback；未来可以统一为 context + suspend API。
 
-### 2. 内嵌提示的进度与批处理
+### 内嵌提示的进度与批处理
 
 - 当前内嵌提示图片物化默认不显示状态指示。
 - 如果实际使用中出现大量图标，可以考虑：
@@ -182,7 +182,7 @@
   - 基于时间或数量去重/合并请求。
 - `StatefulPresentation` 状态更新的生命周期仍依赖 project 检查；未来可以引入 editor/session 级别的 generation token。
 
-### 3. 内存 icon 缓存
+### 内存 icon 缓存
 
 - 当前没有全局强引用缓存，依赖 presentation 持有 icon。
 - 如果发现频繁重解码或同一图片被大量复用，可以再评估：
@@ -191,7 +191,7 @@
   - 按 editor/project 生命周期清理。
 - 不建议无界全局强引用 `BufferedImage`。
 
-### 4. 外部工具 suspend 化的边界
+### 外部工具 suspend 化的边界
 
 - `ImageToolProvider.read` 受同步 `ImageReader` SPI 限制，不能简单 suspend。
 - 可进一步把外部工具读取路径与 ImageIO 内置实现路径拆分，避免同步桥接。
@@ -200,13 +200,13 @@
   2. writeAction 中只做文件移动、删除和 VFS 刷新；
   3. 避免在 writeAction 中等待外部进程。
 
-### 5. 设置与展示策略
+### 设置与展示策略
 
 - `quickDocMaxImageDisplaySize` 与 `quickDocTextIconHeightLimit` 的边界仍可继续细化。
 - 可以评估是否为快速文档提供“只缩放文本图标，不缩放其他图片”的显式类型标记。
 - `ChronicleSettings` / `ChronicleSettingsConfigurable` 仍包含较多配置，未来可按主题拆分。
 
-### 6. 网络代理问题
+### 网络代理问题
 
 - 外部工具下载依赖网络，测试环境中的系统代理（例如本地代理软件）可能导致：
   - 本地 HTTP 下载测试被代理拦截；

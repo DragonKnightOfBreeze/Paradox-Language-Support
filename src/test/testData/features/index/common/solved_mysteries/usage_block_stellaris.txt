@@ -1,0 +1,6 @@
+# inline_script usage - block form
+inline_script = {
+    script = "solved_mystery_entry"
+    EVENT_ID = l_cluster.parent_event
+    SOME_FLAG = yes
+}

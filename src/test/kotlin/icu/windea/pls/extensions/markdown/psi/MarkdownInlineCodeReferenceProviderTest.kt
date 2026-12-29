@@ -51,23 +51,23 @@ class MarkdownInlineCodeReferenceProviderTest : MarkdownTestBase() {
     @Test
     fun testResolveInlineCode_definition() {
         prepareCommonFixtures()
-        configureMarkdown("`windea`")
+        configureMarkdown("`alice`")
 
         val symbol = findInlineCodeSymbol()
         val element = symbol.element
         assertTrue(element is ParadoxDefinitionElement)
-        assertEquals("windea", (element as ParadoxDefinitionElement).definitionInfo?.name)
+        assertEquals("alice", (element as ParadoxDefinitionElement).definitionInfo?.name)
     }
 
     @Test
     fun testResolveInlineCode_localisation() {
         prepareCommonFixtures()
-        configureMarkdown("`title_windea`")
+        configureMarkdown("`title_alice`")
 
         val symbol = findInlineCodeSymbol()
         val element = symbol.element
         assertTrue(element is ParadoxLocalisationProperty)
-        assertEquals("title_windea", (element as ParadoxLocalisationProperty).name)
+        assertEquals("title_alice", (element as ParadoxLocalisationProperty).name)
         assertEquals("main_l_english.yml", element.containingFile.name)
     }
 
@@ -75,11 +75,11 @@ class MarkdownInlineCodeReferenceProviderTest : MarkdownTestBase() {
     fun testResolveInlineCode_localisation_preferredLocale() {
         prepareCommonFixtures()
         ChronicleSettings.getInstance().state.preferredLocale = "l_simp_chinese"
-        configureMarkdown("`title_windea`")
+        configureMarkdown("`title_alice`")
 
         val symbol = findInlineCodeSymbol()
         val element = symbol.element as ParadoxLocalisationProperty
-        assertEquals("title_windea", element.name)
+        assertEquals("title_alice", element.name)
         assertEquals("main_l_simp_chinese.yml", element.containingFile.name)
     }
 
@@ -87,7 +87,7 @@ class MarkdownInlineCodeReferenceProviderTest : MarkdownTestBase() {
     fun testResolveInlineCode_disabledBySettings() {
         prepareCommonFixtures()
         ChronicleExtensionSettings.getInstance().state.markdown.resolveInlineCodes = false
-        configureMarkdown("`windea`")
+        configureMarkdown("`alice`")
 
         val codeSpan = findCodeSpan()
         assertNull(MarkdownInlineCodeReferenceProvider().getImplicitReference(codeSpan, codeSpan.textLength / 2))
@@ -100,7 +100,7 @@ class MarkdownInlineCodeReferenceProviderTest : MarkdownTestBase() {
     @Test
     fun testInlineCodeSymbol_documentationAndNavigation() {
         prepareCommonFixtures()
-        configureMarkdown("`windea`")
+        configureMarkdown("`alice`")
 
         val symbol = findInlineCodeSymbol()
         val documentationTarget = symbol.documentationTarget
@@ -111,7 +111,7 @@ class MarkdownInlineCodeReferenceProviderTest : MarkdownTestBase() {
         val navigationTargets = symbol.getNavigationTargets(project)
         assertFalse(navigationTargets.isEmpty())
 
-        assertEquals("windea", symbol.targetName)
+        assertEquals("alice", symbol.targetName)
     }
 
     // endregion
@@ -139,38 +139,38 @@ class MarkdownInlineCodeReferenceProviderTest : MarkdownTestBase() {
 
     @Test
     fun testRenameFromInlineCode_definition() {
-        val definitionFile = copyFixture("common/characters/00_characters.txt")
+        val definitionFile = copyFixture("common/characters/00_characters.test.txt")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
-        configureMarkdown("`windea`")
+        configureMarkdown("`alice`")
 
         val symbol = findInlineCodeSymbol()
-        assertEquals("windea", symbol.targetName)
+        assertEquals("alice", symbol.targetName)
         val usages = collectRenameUsages(symbol)
         assertTrue(usages.any { it.declaration })
         assertTrue(usages.any { !it.declaration })
 
-        applyRename(usages, "windea_renamed")
+        applyRename(usages, "alice_renamed")
 
-        assertEquals("`windea_renamed`", myFixture.file.text)
-        assertTrue(textOf(definitionFile).contains("windea_renamed = {"))
+        assertEquals("`alice_renamed`", myFixture.file.text)
+        assertTrue(textOf(definitionFile).contains("alice_renamed = {"))
     }
 
     @Test
     fun testRenameFromInlineCode_localisation() {
         val localisationFile = copyFixture("localisation/main_l_english.yml")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
-        configureMarkdown("`title_windea`")
+        configureMarkdown("`title_alice`")
 
         val symbol = findInlineCodeSymbol()
-        assertEquals("title_windea", symbol.targetName)
+        assertEquals("title_alice", symbol.targetName)
         val usages = collectRenameUsages(symbol)
         assertTrue(usages.any { it.declaration })
         assertTrue(usages.any { !it.declaration })
 
-        applyRename(usages, "title_windea_renamed")
+        applyRename(usages, "title_alice_renamed")
 
-        assertEquals("`title_windea_renamed`", myFixture.file.text)
-        assertTrue(textOf(localisationFile).contains("title_windea_renamed:0"))
+        assertEquals("`title_alice_renamed`", myFixture.file.text)
+        assertTrue(textOf(localisationFile).contains("title_alice_renamed:0"))
     }
 
     // endregion
@@ -195,18 +195,18 @@ class MarkdownInlineCodeReferenceProviderTest : MarkdownTestBase() {
 
     @Test
     fun testRenameFromTargetPsi_definition_updatesInlineCode() {
-        val definitionFile = copyFixture("common/characters/00_characters.txt")
-        val markdownFile = myFixture.addFileToProject("common/tests/reference.md", "`windea`").virtualFile
+        val definitionFile = copyFixture("common/characters/00_characters.test.txt")
+        val markdownFile = myFixture.addFileToProject("common/tests/reference.md", "`alice`").virtualFile
         markdownFile.injectFileInfo(gameType, "common/tests/reference.md", group = ParadoxFileGroup.Other)
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         myFixture.configureFromExistingVirtualFile(definitionFile)
-        val offset = myFixture.file.text.indexOf("windea") + 2
+        val offset = myFixture.file.text.indexOf("alice") + 2
         myFixture.editor.caretModel.moveToOffset(offset)
-        myFixture.renameElementAtCaretUsingHandler("windea_renamed")
+        myFixture.renameElementAtCaretUsingHandler("alice_renamed")
 
-        assertTrue(textOf(definitionFile).contains("windea_renamed = {"))
-        assertEquals("`windea_renamed`", textOf(markdownFile))
+        assertTrue(textOf(definitionFile).contains("alice_renamed = {"))
+        assertEquals("`alice_renamed`", textOf(markdownFile))
     }
 
     // endregion
@@ -245,7 +245,7 @@ class MarkdownInlineCodeReferenceProviderTest : MarkdownTestBase() {
     }
 
     private fun prepareCommonFixtures() {
-        copyFixture("common/characters/00_characters.txt")
+        copyFixture("common/characters/00_characters.test.txt")
         copyFixture("localisation/main_l_english.yml")
         copyFixture("localisation/main_l_simp_chinese.yml")
         addScriptedVariableFile("common/scripted_variables/00_test.txt", "@greeting = \"hello\"")

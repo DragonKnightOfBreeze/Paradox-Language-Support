@@ -1,0 +1,27 @@
+# 小麦
+wheat = {
+    unit = sack
+    base_price = 1.0
+    tag = staple
+}
+
+# 琥珀
+amber = {
+    unit = chest
+    base_price = 5.0
+    tag = luxury
+}
+
+# 貂皮
+marten_pelts = {
+    unit = bundle
+    base_price = 3.5
+    tag = fur
+}
+
+# 特雷尼银币
+trenni_silver = {
+    unit = coin
+    base_price = 1.0
+    tag = currency
+}

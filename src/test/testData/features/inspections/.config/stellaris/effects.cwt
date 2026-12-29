@@ -59,3 +59,12 @@ alias[effect:remove_ship_flag] = value[ship_flag]
 
 ## scopes = any
 alias[effect:pass] = bool
+
+## scopes = any
+alias[effect:inverted_switch] = {
+    trigger = alias_keys_field[trigger]
+    ## cardinality = 0..inf
+    scalar = single_alias_right[effect_clause]
+    ## cardinality = 0..1
+    default = single_alias_right[effect_clause]
+}

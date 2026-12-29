@@ -1,0 +1,5 @@
+l_english:
+ name_alice:0 "Alice"
+ title_alice:0 "The Pioneer"
+ desc_alice:0 "Sample character description for markdown tests."
+ narrative:0 "Narrative"

@@ -68,4 +68,50 @@ class CopyOnElementIntentionsTest : BasePlatformTestCase(), ChronicleTestScope {
         myFixture.launchAction(copyPresentable)
         Assert.assertEquals("Alpha Display", CopyPasteManager.getInstance().getContents<String>(DataFlavor.stringFlavor))
     }
+
+    // region Negative Boundaries
+
+    @Test
+    fun testCopyDefinitionIntentions_unavailableOnHeaderNonRefAndUnresolvedTarget() {
+        val copyNameText = ChronicleIntentionBundle.message("intention.copyDefinitionName")
+        val copyPresentableText = ChronicleIntentionBundle.message("intention.copyDefinitionPresentableName")
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/copy_csv/csv_copy_header.test.csv")
+        myFixture.configureByText(
+            "csv_copy_header.test.csv",
+            """
+            id;<caret>target_ref
+            row_1;alpha_target
+            """.trimIndent(),
+        )
+        val headerTexts = myFixture.availableIntentions.map { it.text }.toSet()
+        Assert.assertFalse(copyNameText in headerTexts)
+        Assert.assertFalse(copyPresentableText in headerTexts)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/copy_csv/csv_copy_non_ref.test.csv")
+        myFixture.configureByText(
+            "csv_copy_non_ref.test.csv",
+            """
+            id;target_ref
+            <caret>row_1;alpha_target
+            """.trimIndent(),
+        )
+        val nonRefTexts = myFixture.availableIntentions.map { it.text }.toSet()
+        Assert.assertFalse(copyNameText in nonRefTexts)
+        Assert.assertFalse(copyPresentableText in nonRefTexts)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/copy_csv/csv_copy_missing.test.csv")
+        myFixture.configureByText(
+            "csv_copy_missing.test.csv",
+            """
+            id;target_ref
+            row_1;<caret>missing_target
+            """.trimIndent(),
+        )
+        val missingTexts = myFixture.availableIntentions.map { it.text }.toSet()
+        Assert.assertFalse(copyNameText in missingTexts)
+        Assert.assertFalse(copyPresentableText in missingTexts)
+    }
+
+    // endregion
 }

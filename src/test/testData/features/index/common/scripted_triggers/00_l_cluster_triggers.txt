@@ -1,0 +1,4 @@
+# 可推断作用域的脚本触发器
+l_cluster_has_gate = {
+    has_country_flag = l_gate_opened
+}

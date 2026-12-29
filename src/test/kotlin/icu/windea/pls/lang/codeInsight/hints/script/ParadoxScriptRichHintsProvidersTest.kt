@@ -17,6 +17,7 @@ import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsProvider
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsSettings
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -146,6 +147,35 @@ class ParadoxScriptRichHintsProvidersTest : BasePlatformTestCase(), ChronicleTes
         assertTrue(hints.single().presentation.toString().contains("Pop Happiness"))
     }
 
+    @Test
+    fun modifierHints_skipsParameterizedNames() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_items/00_param_items.txt")
+        myFixture.configureByText("00_param_items.txt", "item_a = {\n mod_ref = pop_\$TYPE\$\n}")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        assertTrue(collectHints(ParadoxModifierIconHintsProvider()).isEmpty())
+        assertTrue(collectHints(ParadoxModifierPresentableNameHintsProvider()).isEmpty())
+    }
+
+    @Test
+    fun modifierPresentableNameAndScopeContext_multiGameTypesSupported() = collectMatrixFailures {
+        for (gameType in listOf(ParadoxGameType.Stellaris, ParadoxGameType.Vic3)) {
+            runCase(gameType.id) {
+                initInjectedConfigGroups(project, gameType)
+                markFileInfo(gameType, "localisation/english/00_mods_l_english.yml")
+                myFixture.configureByText("00_mods_l_english.yml", "l_english:\n mod_pop_happiness: \"Pop Happiness\"")
+                IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+                markFileInfo(gameType, "common/hint_items/00_items.txt")
+                myFixture.configureByText("00_items.txt", "item_a = {\n mod_ref = pop_happiness\n to_fleet = {\n  fleet_flag = yes\n }\n}")
+                IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+                assertEquals(1, collectHints(ParadoxModifierPresentableNameHintsProvider()).size)
+                assertEquals(2, collectHints(ParadoxScopeContextInfoHintsProvider()).size)
+            }
+        }
+    }
+
     // endregion
 
     // region ScopeContextInfo
@@ -157,6 +187,9 @@ class ParadoxScriptRichHintsProvidersTest : BasePlatformTestCase(), ChronicleTes
             "00_items.txt",
             """
             item_a = {
+                same_scope_block = {
+                    fleet_flag = yes
+                }
                 to_fleet = {
                     fleet_flag = yes
                 }
@@ -168,15 +201,22 @@ class ParadoxScriptRichHintsProvidersTest : BasePlatformTestCase(), ChronicleTes
         val provider = ParadoxScopeContextInfoHintsProvider()
         val settingsAll = provider.createSettings().apply { showScopeContextOnlyIfIsChanged = false }
         val allHints = collectHints(provider, settingsAll)
-        assertEquals(2, allHints.size)
+        assertEquals(3, allHints.size)
         val firstPresentation = allHints[0].presentation.toString()
-        val secondPresentation = allHints[1].presentation.toString()
+        val unchangedPresentation = allHints[1].presentation.toString()
+        val fleetPresentation = allHints[2].presentation.toString()
         assertTrue(firstPresentation, firstPresentation.contains("this") && firstPresentation.contains("country"))
-        assertTrue(secondPresentation, secondPresentation.contains("this") && secondPresentation.contains("fleet"))
+        assertTrue(unchangedPresentation, unchangedPresentation.contains("this") && unchangedPresentation.contains("country"))
+        assertTrue(fleetPresentation, fleetPresentation.contains("this") && fleetPresentation.contains("fleet"))
 
         val settingsChangedOnly = provider.createSettings().apply { showScopeContextOnlyIfIsChanged = true }
         val changedHints = collectHints(provider, settingsChangedOnly)
         assertEquals(2, changedHints.size)
+        assertEquals(listOf(allHints[0].offset, allHints[2].offset), changedHints.map { it.offset })
+        val changedFirst = changedHints[0].presentation.toString()
+        val changedSecond = changedHints[1].presentation.toString()
+        assertTrue(changedFirst, changedFirst.contains("this") && changedFirst.contains("country"))
+        assertTrue(changedSecond, changedSecond.contains("this") && changedSecond.contains("fleet"))
     }
 
     // endregion

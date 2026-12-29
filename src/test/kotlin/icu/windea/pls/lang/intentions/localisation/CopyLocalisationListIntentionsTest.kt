@@ -69,4 +69,80 @@ class CopyLocalisationListIntentionsTest : BasePlatformTestCase(), ChronicleTest
             """.trimIndent(),
         )
     }
+
+    // region Availability Boundaries
+
+    @Test
+    fun isAvailable_negativeBoundaries() {
+        val withLocale = CopyLocalisationListWithLocaleIntention()
+        val withoutLocale = CopyLocalisationListWithoutLocaleIntention()
+
+        myFixture.configureByText("not_loc.test.txt", "a = 1")
+        assertFalse(withLocale.isAvailable(project, myFixture.editor, myFixture.file))
+        assertFalse(withoutLocale.isAvailable(project, myFixture.editor, myFixture.file))
+
+        myFixture.configureByText(
+            "caret_on_comment.yml",
+            """
+            # <caret>Comment
+            l_english:
+             KEY:0 "Some text."
+            """.trimIndent(),
+        )
+        assertFalse(withLocale.isAvailable(project, myFixture.editor, myFixture.file))
+        assertFalse(withoutLocale.isAvailable(project, myFixture.editor, myFixture.file))
+
+        myFixture.configureByText(
+            "caret_on_entry.yml",
+            """
+            l_english:
+             <caret>KEY:0 "Some text."
+            """.trimIndent(),
+        )
+        assertFalse(withLocale.isAvailable(project, myFixture.editor, myFixture.file))
+        assertFalse(withoutLocale.isAvailable(project, myFixture.editor, myFixture.file))
+    }
+
+    @Test
+    fun copy_preservesCommentsAndBlankLines() {
+        myFixture.configureByText(
+            "blank_lines.yml",
+            """
+            # Leading comment
+            <caret>l_english:
+             # Inner comment
+             KEY_1:0 "One"
+
+             # Between entries
+             KEY_2:0 "Two"
+             # Trailing comment
+            """.trimIndent(),
+        )
+
+        // 语法层仅将列表内部的注释和空行归入 `property_list`，文件首尾注释位于列表节点之外
+        myFixture.launchAction(ChronicleIntentionBundle.message("intention.copyLocalisationListWithLocale"))
+        checkClipboard(
+            """
+            l_english:
+             # Inner comment
+             KEY_1:0 "One"
+
+             # Between entries
+             KEY_2:0 "Two"
+            """.trimIndent(),
+        )
+
+        myFixture.launchAction(ChronicleIntentionBundle.message("intention.copyLocalisationListWithoutLocale"))
+        checkClipboard(
+            """
+            # Inner comment
+            KEY_1:0 "One"
+
+            # Between entries
+            KEY_2:0 "Two"
+            """.trimIndent(),
+        )
+    }
+
+    // endregion
 }

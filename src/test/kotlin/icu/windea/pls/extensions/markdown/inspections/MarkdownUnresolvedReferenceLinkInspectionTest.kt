@@ -24,7 +24,7 @@ class MarkdownUnresolvedReferenceLinkInspectionTest : MarkdownTestBase() {
         myFixture.enableInspections(MarkdownUnresolvedReferenceLinkInspection::class.java)
         val message = ChronicleEpBundle.message("reference.link.unresolved.loc", "pdx.l:stellaris:missing")
         val text = highlightingScope {
-            "[valid](pdx.l:stellaris:title_windea) [invalid](${warning(message)}pdx.l:stellaris:missing${warningEnd()})"
+            "[valid](pdx.l:stellaris:title_alice) [invalid](${warning(message)}pdx.l:stellaris:missing${warningEnd()})"
         }
         configureMarkdown(text)
         myFixture.checkHighlighting()
@@ -32,13 +32,13 @@ class MarkdownUnresolvedReferenceLinkInspectionTest : MarkdownTestBase() {
 
     @Test
     fun testInspection_unresolvedDefinitionLink() {
-        copyFixture("common/characters/00_characters.txt")
+        copyFixture("common/characters/00_characters.test.txt")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         myFixture.enableInspections(MarkdownUnresolvedReferenceLinkInspection::class.java)
         val message = ChronicleEpBundle.message("reference.link.unresolved.def", "pdx.d:stellaris:missing_def")
         val text = highlightingScope {
-            "[valid](pdx.d:stellaris:windea) [invalid](${warning(message)}pdx.d:stellaris:missing_def${warningEnd()})"
+            "[valid](pdx.d:stellaris:alice) [invalid](${warning(message)}pdx.d:stellaris:missing_def${warningEnd()})"
         }
         configureMarkdown(text)
         myFixture.checkHighlighting()

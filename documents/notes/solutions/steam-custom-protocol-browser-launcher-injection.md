@@ -15,7 +15,7 @@
 
 ## 根因分析
 
-### 1. 快速文档与平台外部链接链路
+### 快速文档与平台外部链接链路
 
 1. 现代快速文档（`ParadoxDocumentationTarget`、`CwtDocumentationTarget`）点击超链接时进入平台 `com.intellij.lang.documentation.ide.impl.LinksKt.openUrl`：
    - 首先由 `DocumentationLinkHandler`（`ParadoxDocumentationLinkHandler` / `CwtDocumentationLinkHandler`）处理 `psi_element://` 内部链接，对 `steam://` 返回 `null`。
@@ -29,7 +29,7 @@
    - 在 `generalSettings.useDefaultBrowser` 分支下（IDEA `263` 基线 `IU-263.7307.200`），只要 `Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)` 为真，平台便无条件优先调用 `openWithDesktopApi(uri, project)`（即 `Desktop.getDesktop().browse(uri)`）。
    - 在 Windows 下的 IDEA 2026.1+（JDK 21+/25）环境中，`Desktop.getDesktop().browse(uri)` 对 `steam://` 不会抛出异常，而是直接交由默认浏览器打开标签页，从而永远不会进入 `catch` 分支里的 `openWithDefaultBrowserCommand`（`cmd.exe /c start "" <url>`）。
 
-### 2. 为什么无法仅靠平台扩展点解决
+### 为什么无法仅靠平台扩展点解决
 
 - `DocumentationLinkHandler`：只能返回目标跳转（`LinkResolveResult`）或局部内容更新（`ContentUpdater`），无法无副作用地消费外部协议链接并阻止平台继续回退。
 - `ExternalDocumentationHandler`：属于旧版 PSI 文档 API，`LinksKt.handleExternal` 对现代 `ParadoxDocumentationTarget` 与 `CwtDocumentationTarget` 直接短路返回 `false`。
@@ -37,7 +37,7 @@
 
 ## 架构权衡与方案设计
 
-### 1. 注入点选型：`BrowserLauncherAppless.browse(URI, WebBrowser?, Project?)`
+### 注入点选型：`BrowserLauncherAppless.browse(URI, WebBrowser?, Project?)`
 
 - **为何不注入上层 `LinksKt.browseAbsolute`**：仅覆盖新版快速文档一处入口，既遗漏旧版 `DocumentationManager`、通知栏、Tooltip、Markdown 与 `ModCommand.openUrl` 等所有 `BrowserUtil` 入口，也会在 `BEFORE` 抢先截断并绕过 `BrowserLauncherImpl.canBrowse` 安全弹窗、`VfsUtil.toUri` 畸形链接校验与错误提示。
 - **为何不注入下层 `openWithDesktopApi(URI, Project?)`**：
@@ -47,13 +47,13 @@
   - 注入点位于 `SideEffectGuard`、`signUrl(url.trim())`、`BrowserLauncherImpl.canBrowse`（非信任项目确认弹窗）、`VfsUtil.toUri` 校验及 UNC `file://` 检查**之后**，又位于 `processWithUrlOpener`、`openWithDesktopApi` 与自定义浏览器分流**之前**。
   - 这样既一揽子修复了快速文档及全平台所有 `BrowserUtil` 入口，又完整保留平台安全确认与校验机制。
 
-### 2. 类加载时机与降级边界
+### 类加载时机与降级边界
 
 - `CodeInjectorLifecycleListener` 在 `AppLifecycleListener.appFrameCreated` 与 `DynamicPluginListener.pluginLoaded` 时执行注入。
 - `BrowserLauncherImpl` 是延迟加载的应用服务，`BrowserLauncherAppless` 在测试夹具启动完成及常规 IDE 启窗阶段均尚未加载，因此在 `appFrameCreated` 时可完成字节码定义而不触发重复类定义错误。
 - 若用户在同一 IDE 会话中曾点击过链接导致 `BrowserLauncherAppless` 已被加载，之后再动态安装或启用本插件，则字节码注入会按设计由 `CodeInjectorContext.applyCodeInjectors` 捕获并记录警告日志而不抛出致命异常；`SpecialUrlServiceImpl.openUrl` 仍保留对自定义协议的直接分流，作为注入不可用时的兜底。
 
-### 3. `SpecialUrlService` 与 `SpecialUrlServiceImpl` 协同改造
+### `SpecialUrlService` 与 `SpecialUrlServiceImpl` 协同改造
 
 - **保持 `SpecialUrlService` 接口纯净**：不向接口添加默认实现方法，仅为其 `openUrl` 与 `openCustomUrl` 补充可选参数 `project: Project? = null`。
 - **消除重复实现与避免递归**：

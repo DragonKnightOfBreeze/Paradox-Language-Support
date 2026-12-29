@@ -1,0 +1,13 @@
+# 德萨努同盟
+dessanu = {
+    species_name = dessanu_consanguinity
+    homeworld = terminal_egress
+    lifespan = 200
+}
+
+# 灰蛊实体
+gray_entity = {
+    species_name = nanite_entity
+    homeworld = nanite_world
+    lifespan = 800
+}

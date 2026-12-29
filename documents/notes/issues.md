@@ -4,26 +4,28 @@
 
 本目录记录来自日常开发调试、GitHub 仓库反馈以及相关项目仓库的待办问题清单，并对其中的疑难复杂问题（主要涉及 PSI 引用解析、索引一致性、缓存竞态与并发死锁等）进行深度追踪与分析。
 
+元数据与格式约定见 [写作指南](guidelines/writing.md)。
+
 ## 问题记录
 
 ### 来自调试
 
 - [x] 需要兼容整行或多行参数值中对双引号的特别转义
 - [x] 需要兼容本地化文本中对左方括号的转义（`[[`）
-- [ ] 在`PARAM = xxx`后面输入回车会产生不正确的自动缩进（应当与语言注入有关）
-- [ ] `QuoteLiteralIntention`和`UnquoteLiteralIntention`不直接适用于用引号括起的参数值中的那些字面量（例如，`p = "\"v\""`中的`\"v\"`）
-- [ ] 对于用引号括起的参数值中的那些字面量（例如，`p = "\"v\""`中的`\"v\"`），如果用引号括起，由于已被转义一次，会导致中断规则匹配 - IDEA自身BUG或者IDEA设计如此
+- [ ] 在 `PARAM = xxx` 后面输入回车会产生不正确的自动缩进（应当与语言注入有关）
+- [ ] `QuoteLiteralIntention` 和 `UnquoteLiteralIntention` 不直接适用于用引号括起的参数值中的那些字面量（例如，`p = "\"v\""` 中的 `\"v\"`）
+- [ ] 对于用引号括起的参数值中的那些字面量（例如，`p = "\"v\""` 中的 `\"v\"`），如果用引号括起，由于已被转义一次，会导致中断规则匹配 - IDEA自身BUG或者IDEA设计如此
 - [ ] 进行代码补全时，考虑优先补全那些不需要访问索引的，能够比较快速地计算出结果的项
 - [ ] 有时脚本文件中的路径引用会无法解析，不知为何？
 
-### 来自 Github 仓库
+### 来自 GitHub 仓库
 
 - [x] 无法及时检测项目本地的规则文件的更改？ - 基本修复？
-- [x] 无法正确注入`on_action`中事件引用的事件类型？ - 应当已解决
+- [x] 无法正确注入 `on_action` 中事件引用的事件类型？ - 应当已解决
 - [x] 重新打开项目后，IDE无法完成对脚本文件的解析？ - 未复现，不再考虑 
-- [ ] `scope[species]`应当始终可以匹配`this` - 如果无法准确匹配，需要直接匹配同类型的第一个规则 - 待验证
-- [x] 作用域上下文的内嵌提示显示有问题 - 应当显示在`possible = {`后面，且要求`{`之后不存在空白以外的字符
-- [x] `some_trigger = value`中的`value`不应当被特别高亮
+- [ ] `scope[species]` 应当始终可以匹配 `this` - 如果无法准确匹配，需要直接匹配同类型的第一个规则 - 待验证
+- [x] 作用域上下文的内嵌提示显示有问题 - 应当显示在 `possible = {` 后面，且要求 `{` 之后不存在空白以外的字符
+- [x] `some_trigger = value` 中的 `value` 不应当被特别高亮
 - [x] [\[Vic3\] New quote escape construct breaks the localization parser · Issue #451](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/451) - [分析](issues/issue-451-vic3-quote-escape-parser-break.md)
 - [x] [idea堆栈报错 · Issue #459](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/459) - [分析](issues/issue-459-ep-cache-clinit-error.md)
 - [x] [舰船区段本地化链接丢失 · Issue #458](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/458) - [分析](issues/issue-458-section-template-localisation-links-lost.md)
@@ -31,7 +33,7 @@
 - [x] [\[Vic3\] Geographic region short keys and their iterators are broken · Issue #430](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/430) - [分析](issues/issue-468-geographic-region-template-alias.md)（遗留问题）
 - [x] [\[Config\] IDE not recognising geo region short forms · Issue #468](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/468) - [分析](issues/issue-468-geographic-region-template-alias.md)
 
-### 来自 CWTools 的 Github 仓库
+### 来自 CWTools 的 GitHub 仓库
 
 - [x] [The tool cannot recognize in-script flag variables (Vic3) · Issue #76 · cwtools/cwtools-vscode (github.com)](https://github.com/cwtools/cwtools-vscode/issues/76)
 - [x] [\[Stellaris\] Could support tech@level grammar? · Issue #58 · cwtools/cwtools-vscode (github.com)](https://github.com/cwtools/cwtools-vscode/issues/58)

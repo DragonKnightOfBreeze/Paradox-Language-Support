@@ -16,7 +16,7 @@
 
 ## 决策与权衡
 
-### 1. 平台版本与编译目标升级（JDK 25）
+### 平台版本与编译目标升级（JDK 25）
 
 - **最低支持平台基线**：`gradle.properties` 与 `plugin.xml` 声明升级为 `pluginSinceBuild = 263`（`since-build="263"`），不再支持 262 及更早版本；
 - **JDK 工具链与字节码目标提升至 JDK 25**：
@@ -24,20 +24,20 @@
   - 若项目继续维持 `jdkVersion=21`，Kotlin 编译器会触发 `INLINE_FROM_HIGHER_PLATFORM` 错误（无法内联来自更高平台版本的内联函数）；
   - 决策将 `gradle.properties` 中的 `jdkVersion` 明确提升至 `25`，同步更新 CI 工作流与 IDE 配置（`.idea/kotlinc.xml` 对齐 Kotlin 2.4），将全局编译目标与运行时环境完整锚定至 JDK 25。
 
-### 2. JNA 模块插件化分发适配
+### JNA 模块插件化分发适配
 
 在 2026.3 平台中，JetBrains 将 JNA（Java Native Access）及其平台实现从核心根类路径移出，重构成独立的内置插件 `com.intellij.modules.jna`：
 - **编译期引入**：在 `build.gradle.kts` 的 IntelliJ Platform 配置中显式声明 `bundledPlugins("com.intellij.modules.jna")`；
 - **运行期契约**：在 `plugin.xml` 中以可选依赖形式补充 `<depends optional="true" config-file="pls-jna.xml">com.intellij.modules.jna</depends>`，确保在仅分发核心环境的特殊 IDE 变体中也能优雅降级。
 
-### 3. 清理历史兼容分支与过时绕行逻辑
+### 清理历史兼容分支与过时绕行逻辑
 
 彻底清理此前为了跨版本兼容而引入的“自制兼容层”，收敛代码复杂度：
 - **`PathEnvironmentVariableUtil`**：删除 `core/execution/configurations/PathEnvironmentVariableUtil.kt`（此前为 252 版本缺失 `isOnPath` 编写的包装补丁），全仓直连官方 `com.intellij.execution.configurations.PathEnvironmentVariableUtil.isOnPath`；
 - **`SpecialUrlServiceImpl`**：清理 252 遗留的 `hasXdgOpen` 绕行逻辑与条件分支，统一依托平台的 `BrowserUtil.browse` 与系统默认通道；
 - **`isDevVersion` 判断**：改用官方推荐的 `PluginDetailsService` 规范化接口判定开发版本。
 
-### 4. 修复运行时破坏与反射契约变更
+### 修复运行时破坏与反射契约变更
 
 在 2026.3 中，部分基础组件的内部实现发生结构性重构，进行了针对性修复：
 - **`HierarchyBrowserBaseEx` 反射字段破坏**：
@@ -54,7 +54,7 @@
   - 263 中 `copyFileToProject` 对二进制文件不会在复制阶段触发 `getFileInfo`，导致测试中复制的 `.dds` 文件未能及时挂载 `fileInfo`；
   - 决策：在复制完成后显式对返回的 `VirtualFile` 调用 `injectFileInfo`，确保测试契约严谨。
 
-### 5. 迁移现代 IntelliJ 263 API 与弃用治理
+### 迁移现代 IntelliJ 263 API 与弃用治理
 
 系统性治理 40 余处弃用警告与老旧 API：
 - **读锁阻塞式执行**：全仓 `runReadAction` 迁移为现代无死锁风险的 `runReadActionBlocking`；
@@ -65,7 +65,7 @@
 - **缓存弱引用键映射**：使用 Caffeine 原生 `weakKeys()` 替换老旧平台缓存容器，防范内存泄露；
 - **Kotlin 2.4 编译器清理**：清理全仓 12 处已废弃的 `@BuilderInference` 注解。
 
-### 6. 核心内部 API 保留与 Verifier 治理策略
+### 核心内部 API 保留与 Verifier 治理策略
 
 - **保留 `icu.windea.pls.inject` 底层注入**：
   - 插件用于动态拦截与补丁扩展的代码注入框架直接依赖平台内部类，目前 JetBrains 官方尚未开放等效扩展点；

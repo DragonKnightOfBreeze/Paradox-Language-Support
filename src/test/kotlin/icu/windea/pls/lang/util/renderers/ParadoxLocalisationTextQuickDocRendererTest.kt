@@ -173,11 +173,11 @@ class ParadoxLocalisationTextQuickDocRendererTest : BasePlatformTestCase(), Chro
                 Assert.assertTrue(r.contains("key"))
             }
 
-            assertResult("Hello world from Windea", "Hello world from \$name_windea$")
+            assertResult("Hello world from Alice", "Hello world from \$name_alice$")
 
             val blueColor = Color(51, 167, 255)
             val blueHex = ColorUtil.toHex(blueColor, true)
-            assertResult("Windea <span style=\"color: #$blueHex\">The Unfading</span>", "\$name_windea$ \$title_windea|B$")
+            assertResult("Alice <span style=\"color: #$blueHex\">The Pioneer</span>", "\$name_alice$ \$title_alice|B$")
         }
     }
 
@@ -189,7 +189,7 @@ class ParadoxLocalisationTextQuickDocRendererTest : BasePlatformTestCase(), Chro
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
         withColorful(false) {
-            assertResult("Windea The Unfading", "\$name_windea$ \$title_windea|B$")
+            assertResult("Alice The Pioneer", "\$name_alice$ \$title_alice|B$")
         }
     }
 

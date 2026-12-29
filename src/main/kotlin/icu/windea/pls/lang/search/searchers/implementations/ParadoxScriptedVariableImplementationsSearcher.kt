@@ -10,6 +10,7 @@ import icu.windea.pls.core.orNull
 import icu.windea.pls.core.runSmartReadAction
 import icu.windea.pls.lang.search.ParadoxScriptedVariableSearch
 import icu.windea.pls.lang.search.util.withSearchScope
+import icu.windea.pls.lang.selectFile
 import icu.windea.pls.script.psi.ParadoxScriptScriptedVariable
 
 /**
@@ -24,8 +25,9 @@ class ParadoxScriptedVariableImplementationsSearcher : QueryExecutor<PsiElement,
 
         runSmartReadAction(project, inSmartMode = true) action@{
             val name = sourceElement.name?.orNull() ?: return@action null
-            // 这里不进行排序
-            val selector = ParadoxScriptedVariableSearch.selector(project, sourceElement)
+            val file = selectFile(sourceElement)
+            // 这里不进行排序；传入 VirtualFile 以包含源元素自身及同文件中的全部局部封装变量
+            val selector = ParadoxScriptedVariableSearch.selector(project, file)
                 .withSearchScope(GlobalSearchScope.allScope(project)) // 使用全部作用域
             ParadoxScriptedVariableSearch.searchLocal(name, selector).forEach(consumer)
             ParadoxScriptedVariableSearch.searchGlobal(name, selector).forEach(consumer)

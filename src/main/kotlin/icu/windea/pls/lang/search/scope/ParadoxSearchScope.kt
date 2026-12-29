@@ -149,9 +149,9 @@ open class ParadoxSearchScope(
             if (!ProjectFileIndex.getInstance(project).isInContent(contextFile)) return EMPTY_SCOPE // use empty scope here
             val modDirectory = rootInfo.castOrNull<ParadoxRootInfo.Mod>()?.rootFile
             if (modDirectory == null) return ParadoxModWithDependenciesSearchScope(project, contextFile, null, null, emptySet())
-            val settings = ChronicleProfilesSettings.getInstance().state.gameSettings.get(modDirectory.path)
-            val gameDirectory = settings?.gameDirectory?.toVirtualFile()
-            val dependencyDirectories = getDependencyDirectories(settings)
+            val settings = ChronicleProfilesSettings.getInstance().state.modSettings.get(modDirectory.path)
+            val gameDirectory = settings?.finalGameDirectory?.toVirtualFile()
+            val dependencyDirectories = getDependencyDirectories(settings, modDirectory)
             return ParadoxModWithDependenciesSearchScope(project, contextFile, modDirectory, gameDirectory, dependencyDirectories)
         }
 
@@ -163,7 +163,7 @@ open class ParadoxSearchScope(
             if (!ProjectFileIndex.getInstance(project).isInContent(contextFile)) return EMPTY_SCOPE // use empty scope here
             val gameDirectory = rootInfo.castOrNull<ParadoxRootInfo.Game>()?.rootFile
             if (gameDirectory == null) return ParadoxGameWithDependenciesSearchScope(project, contextFile, null, emptySet())
-            val settings = ChronicleProfilesSettings.getInstance().state.modSettings.get(gameDirectory.path)
+            val settings = ChronicleProfilesSettings.getInstance().state.gameSettings.get(gameDirectory.path)
             val dependencyDirectories = getDependencyDirectories(settings)
             return ParadoxGameWithDependenciesSearchScope(project, contextFile, gameDirectory, dependencyDirectories)
         }

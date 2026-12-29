@@ -1,0 +1,100 @@
+types = {
+    type[simple_item] = {
+        path = "common/simple_items"
+        path_extension = .txt
+    }
+
+    type[typed_item] = {
+        path = "common/typed_items"
+        path_extension = .txt
+        subtype[special] = {
+            is_special = yes
+        }
+    }
+
+    type[named_item] = {
+        path = "common/named_items"
+        path_extension = .txt
+        name_field = "title"
+    }
+}
+
+enums = {
+    enum[sample_enum] = {
+        alpha
+        beta
+    }
+
+    complex_enum[sample_complex_enum] = {
+        path = "common/ce_items"
+        start_from_root = yes
+        name = {
+            enum_name = {
+                ## cardinality = 0..1
+                value = int
+            }
+        }
+    }
+
+    complex_enum[sample_csv_enum] = {
+        path = "common/csv_items"
+    }
+}
+
+values = {
+    value[sample_dyn] = {
+        dyn_one
+    }
+}
+
+rows = {
+    row[sample_csv_row] = {
+        path = "common/csv_items"
+        columns = {
+            id = scalar
+            count = int
+            ## declare_complex_enum = sample_csv_enum
+            enum_col = scalar
+        }
+    }
+}
+
+scopes = {
+    Country = {
+        aliases = { country }
+    }
+    Planet = {
+        aliases = { planet }
+    }
+}
+
+## scopes = { country }
+alias[effect:country_flag] = bool
+
+simple_item = {
+    ## cardinality = 0..1
+    flag = bool
+    ## cardinality = 0..1
+    amount = int
+    ## cardinality = 0..1
+    amount = float
+    ## cardinality = 0..1
+    ## replace_scope = { this = country root = country }
+    effect_block = {
+        ## cardinality = 0..inf
+        alias_name[effect] = alias_match_left[effect]
+    }
+}
+
+typed_item = {
+    ## cardinality = 0..1
+    is_special = bool
+}
+
+named_item = {
+    title = scalar
+}
+
+overrides = {
+    "common/simple_items" = fios
+}

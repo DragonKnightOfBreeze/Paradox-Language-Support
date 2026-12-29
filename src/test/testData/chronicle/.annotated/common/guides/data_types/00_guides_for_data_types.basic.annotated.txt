@@ -5,7 +5,7 @@
 guide = {
     ## @type string = string
     ## @config_expression name = scalar
-    name = data_type_lession_1
+    name = data_type_lesson_1
     ## @type string = string
     ## @config_expression category = enum[guide_category]
     category = basic

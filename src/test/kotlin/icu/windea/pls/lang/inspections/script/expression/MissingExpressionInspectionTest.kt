@@ -196,6 +196,28 @@ class MissingExpressionInspectionTest : BasePlatformTestCase(), ChronicleTestSco
         myFixture.checkHighlighting()
     }
 
+    @Test
+    fun injectedParameterValue_skipForRoot_success() {
+        // 对应 ADR `missing-expression-inspection-fix`：注入的参数值上下文在顶层跳过缺失检查
+        markFileInfo(ParadoxGameType.Stellaris, "common/inline_scripts/param_coord.txt")
+        myFixture.configureByText("param_coord.txt", "\$BODY\$")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "common/coordinates/test.txt")
+        myFixture.configureByText("test.txt") {
+            """
+            test = {
+                set = { x = 1 y = 1 }
+                inline_script = {
+                    script = param_coord
+                    BODY = "from = size"
+                }
+            }
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
+
     // endregion
 
     // region ignored

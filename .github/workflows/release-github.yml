@@ -17,7 +17,7 @@ on:
         default: true
         type: boolean
       run_checks:
-        description: "Run check and verifyPlugin before packaging"
+        description: "Run check before packaging a pre-release (stable releases verify Build CI status instead)"
         required: false
         default: true
         type: boolean
@@ -32,6 +32,7 @@ jobs:
     name: Build & Publish GitHub Release
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
 
     steps:
@@ -108,16 +109,23 @@ jobs:
             fi
           fi
 
-      - name: Setup Plugin Verifier IDEs Cache
-        if: ${{ inputs.run_checks }}
-        uses: actions/cache@v6
-        with:
-          path: ~/.pluginVerifier/ides
-          key: plugin-verifier-${{ hashFiles('build/listProductsReleases.txt') }}
+      - name: Verify Build CI Status for Stable Release
+        if: ${{ !inputs.prerelease }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          RUNS_JSON="$(gh run list --commit "${{ github.sha }}" --workflow build.yml --json status,conclusion)"
+          echo "Build CI runs for ${{ github.sha }}: $RUNS_JSON"
+          SUCCESS_COUNT="$(echo "$RUNS_JSON" | jq '[.[] | select(.status == "completed" and .conclusion == "success")] | length')"
+          if [ "$SUCCESS_COUNT" -lt 1 ]; then
+            echo "::error::Build workflow has not succeeded for commit ${{ github.sha }}. Wait for Build CI to pass before creating a stable Draft release."
+            exit 1
+          fi
 
-      - name: Run Checks & Verify Plugin
-        if: ${{ inputs.run_checks }}
-        run: ./gradlew check verifyPlugin -Dplugin.verifier.home.dir=~/.pluginVerifier -Dchronicle.test.include.local.env=false
+      - name: Run Checks (Pre-release)
+        if: ${{ inputs.prerelease && inputs.run_checks }}
+        run: ./gradlew check -Dchronicle.test.include.local.env=false
 
       - name: Build Plugin
         run: ./gradlew buildPlugin

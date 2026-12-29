@@ -1,0 +1,19 @@
+# 风之祝福
+grimoire_weapon = {
+    name = sylphs_blessing
+    kind = sword
+    is_levitating = yes
+    tag = special
+    tag = levitating
+    desc = sylphs_blessing_desc
+}
+
+# 月之剑
+grimoire_weapon = {
+    name = lunar_blade
+    kind = greatsword
+    is_levitating = yes
+    tag = special
+    tag = levitating
+    desc = lunar_blade_desc
+}

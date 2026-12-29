@@ -1,6 +1,6 @@
-# in common/scripted_variables/test.txt
-# @var = 1
+# in common/scripted_variables/00_travel_vars.txt
+# @horizon_distance = 12
 
-# localisation/test_l_default.yml
+# localisation/travel_notes_l_default.yml
 l_default:
- key:0 "value: $@var/*<# => 1 #>*/$"
+ horizon_note:0 "Horizon ahead: $@horizon_distance/*<# => 12 #>*/$ leagues"

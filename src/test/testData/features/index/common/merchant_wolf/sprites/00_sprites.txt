@@ -1,0 +1,9 @@
+# 麦袋贴图
+GFX_wheat_bag = {
+    texture = "gfx/interface/icons/wheat.dds"
+}
+
+# 银币文字贴图
+GFX_text_coin = {
+    texture = "gfx/interface/icons/coin.dds"
+}

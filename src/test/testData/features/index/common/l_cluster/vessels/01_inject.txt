@@ -1,0 +1,33 @@
+INJECT:nanite_scout = {
+    extra_armor = 12
+}
+
+REPLACE:gray_mothership = {
+    hull = 800
+}
+
+TRY_INJECT:shared_name = {
+    echo = yes
+}
+
+# REPLACE_OR_CREATE 模式应被索引为定义
+REPLACE_OR_CREATE:dessanu_courier = {
+    hull = 120
+    speed = 10
+}
+
+INJECT:vessel_scalar = 1
+
+UNKNOWN_MODE:should_be_ignored = {
+    foo = bar
+}
+
+INJECT:A_$PARAM$_B = {
+    foo = bar
+}
+
+wrapper = {
+    INJECT:nested_should_be_ignored = {
+        foo = bar
+    }
+}

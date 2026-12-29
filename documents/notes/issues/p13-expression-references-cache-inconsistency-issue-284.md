@@ -4,7 +4,7 @@
 > - 日期：2026-05-06
 > - 状态：可能已解决
 
-堆栈跟踪：[stack-trace-12](../assets/stack-trace-12.txt)
+堆栈跟踪：[p13.txt](../.assets/stack-traces/p13.txt)
 
 无法稳定复现，需要研究。
 

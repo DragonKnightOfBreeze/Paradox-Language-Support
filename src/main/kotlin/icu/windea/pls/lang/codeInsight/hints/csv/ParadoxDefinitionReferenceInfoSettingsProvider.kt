@@ -15,7 +15,7 @@ import javax.swing.JComponent
 // com.intellij.codeInsight.hints.chain.AbstractDeclarativeCallChainCustomSettingsProvider
 
 /**
- * @see ParadoxDefinitionReferenceHintTextHintsProvider
+ * @see ParadoxDefinitionReferenceInfoHintsProvider
  */
 class ParadoxDefinitionReferenceInfoSettingsProvider : InlayHintsCustomSettingsProvider<Settings> {
     data class Settings(
@@ -51,7 +51,7 @@ class ParadoxDefinitionReferenceInfoSettingsProvider : InlayHintsCustomSettingsP
 
     override fun isDifferentFrom(project: Project, settings: Settings): Boolean {
         return settings.showSubtypes != showSubtypes
-            && settings.truncateSubtypes != truncateSubtypes
+            || settings.truncateSubtypes != truncateSubtypes
     }
 
     override fun getSettingsCopy(): Settings {

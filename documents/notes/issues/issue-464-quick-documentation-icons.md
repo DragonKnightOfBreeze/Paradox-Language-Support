@@ -18,14 +18,14 @@
 
 ## 只读核查
 
-### 1. 规则与数据
+### 规则与数据
 
 - `cwt/cwtools-stellaris-config/config/common/governments.cwt` 中，`type[civic_or_origin]` 的 `images` 先声明直接规则 `icon = icon # filepath`，再在 `subtype[civic]` 下声明推断规则 `icon = "gfx/interface/icons/governments/civics/$.dds" # inferred`。
 - 同一文件中的 `type[councilor]` 则把推断规则 `icon = "gfx/interface/icons/governments/civics/$.dds|$civic"` 放在前面，因此不依赖子类型也能命中。
 - `cwt/cwtools-stellaris-config/config/common/scripted_modifiers.cwt` 中，本地化规则为 `localisation = { subtype[!hidden] = { name = "mod_$" } }`，即 `hidden` 定义不应要求本地化。
 - 截图中的 `civic_TWEO_hospice` 没有显式 `icon` 属性，只能通过 `subtype[civic]` 的推断路径定位到 `civic_TWEO_hospice.dds`。
 
-### 2. 相关链路
+### 相关链路
 
 - 定义 → 相关图片：`ParadoxDefinitionInfo.images` → `ParadoxDefinitionService.resolveRelatedImageInfos(...)` → `CwtTypeImagesConfig.getLocationConfigs(subtypes)`。
 - 定义 → 相关本地化：`ParadoxDefinitionInfo.localisations` → `ParadoxDefinitionService.resolveRelatedLocalisationInfos(...)` → `CwtTypeLocalisationConfig.getLocationConfigs(subtypes)`。
@@ -34,7 +34,7 @@
 
 ## 根因
 
-### 1. 子问题 1 与子问题 3：构造期急切初始化（已由 `f0243c563f` 修复）
+### 子问题 1 与子问题 3：构造期急切初始化（已由 `f0243c563f` 修复）
 
 - 提交 `b16a1a17e3` 曾把 `ParadoxDefinitionInfo` 的 `localisations`、`images`、`modifiers`、`primaryLocalisations`、`primaryImages` 由计算属性改为构造期立即初始化。
 - `ParadoxDefinitionInfo` 的 `element` 由 `ParadoxDefinitionService.resolveInfo(...)` 在构造完成后才赋值，因此这些属性在初始化时基于空 `element` 解析出空子类型并永久缓存。
@@ -43,7 +43,7 @@
 - `councilor` 的推断规则不依赖子类型，因此不受影响，这与截图中 councilor 图标正常、civic 图标缺失的现象一致。
 - `#458` 的修复提交 `f0243c563f` 已把上述派生属性恢复为计算 getter，因此子问题 1 与子问题 3 在规则与代码层面均已修复；本次新增回归测试用于锁定该行为。
 
-### 2. 子问题 2：文本图标缩放误伤普通图片（本次修复）
+### 子问题 2：文本图标缩放误伤普通图片（本次修复）
 
 - `ImageRenderService.applyImageScaling(...)` 原先遍历渲染会话中的所有图片请求，并把高度不超过 `quickDocTextIconHeightLimit`（默认 36）的图片统一按文档文本高度缩放。
 - 快速文档中的定义图标与相关图片也可能低于该阈值（例如 25x25 的 civic `.dds`），于是被误判为内联 `textIcon` 并缩小。

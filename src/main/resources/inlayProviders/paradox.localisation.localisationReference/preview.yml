@@ -1,7 +1,11 @@
-# localisation/comments_l_simp_chinese.yml
+# localisation/travel_journal_l_simp_chinese.yml
 l_simp_chinese:
- the_comment:0 "$comment_from_the_wakers$"
+ travel_note_opening:0 "$travel_note_breeze$"
+ travel_note_trail:0 "$travel_note_detour$ $@horizon_distance$ [Root.GetName]"
+ travel_note_dusk:0 "$travel_note_alpenglow$"
 
-# localisation/comments_l_english.yml
+# localisation/travel_journal_l_english.yml
 l_english:
- the_comment:0 "$comment_from_the_wakers$"
+ travel_note_opening:0 "$travel_note_breeze$"
+ travel_note_trail:0 "$travel_note_detour$ $@horizon_distance$ [Root.GetName]"
+ travel_note_dusk:0 "$travel_note_alpenglow$"

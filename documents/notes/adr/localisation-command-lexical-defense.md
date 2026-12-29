@@ -26,7 +26,7 @@ some_loc_key: "Some text about this [Concept('concept_gate_magic_ethic','$concep
 
 在制定方案时，曾探讨过是否应在 JFlex 内部引入独立的单引号字符串状态机（`IN_COMMAND_STRING`），最终确立了**轻量词法防御 + 状态感知回退**的架构决策：
 
-### 1. 词法层职责边界：保持最简的坚固容器
+### 词法层职责边界：保持最简的坚固容器
 
 词法分析器（Lexer）的核心职责是保证底层 PSI 容器与最基础结构边界绝对不崩溃，绝不应在底层状态机中强行耦合上层复杂的业务语义：
 - **拒绝在 JFlex 内部硬做单引号状态机**：
@@ -34,7 +34,7 @@ some_loc_key: "Some text about this [Concept('concept_gate_magic_ethic','$concep
 - **确立“轻量词法防御”**：
   仅需在 `CommandTextChar` 与 `CommandTextBoundChar` 中明确排除 `$`，即可阻断最长匹配贪婪吞噬，让内嵌参数宏恢复正常的词法状态流转。
 
-### 2. 增强 `getFallbackToken()` 状态感知容错
+### 增强 `getFallbackToken()` 状态感知容错
 
 在遇到非成对出现的孤立单 `$`（如 `[Concept('key', '$')]` 或 `[a $ b]`）时，传统全局回退为 `TEXT_TOKEN` 会破坏 `command_text`（仅接受 `COMMAND_TEXT_TOKEN` 与 `parameter`）的文法约束。
 

@@ -1,6 +1,6 @@
 # 想法记录
 
-## 概述 {#summary}
+## 概述
 
 此文档用于记录随时产生的、主要以待办事项的形式出现的想法。
 
@@ -10,7 +10,7 @@
 - 此文档并不会包括非公开的想法。
 - 此文档中的内容主要按日期分类，且按需标注优先级、标签和预期的版本号。
 
-## 长期 {#long-term}
+## 长期
 
 ### 持续迁移
 
@@ -45,7 +45,7 @@
 - [ ] DELAY 进阶的 AI 集成功能（特定的工作流，而非 AI 代理）
 - [ ] DELAY 提供规范化的 MCP（需要考虑与 官方或第三方的 MCP 插件的集成和兼容）
 
-## 候选 {#candidates}
+## 候选
 
 ### 语言功能支持
 
@@ -95,7 +95,7 @@
 - [ ] P4/DELAY 除了科技树与事件树以外的更多图表类型
   - 主要面向 Stellaris 以外的游戏，可以考虑AI协助。
 
-## 按日期 {#by-date}
+## 按日期
 
 ### 2026-03-10
 
@@ -524,9 +524,6 @@
 - [x] P3 3.0.2 完善字面量的加括号/去括号（quote/unquote）逻辑，进行更严格的检查以避免意外行为
   - 新增 `PsiQuoteAwareElement` 接口，提供方法 canQuote/canUnquote/needQuote 等。
   - 提供更完善的 setName/setValue/elementManipulator/quoteIntention/unquoteIntetion 的实现。
-
-### 2026-08-03
-
 - [x] P2 3.0.1 优化：为合并索引提供专门的上下文对象，直接在其中缓存 expressionReferences，并且跳过不需要的逻辑，
 - [x] P2 3.0.1 优化：为 `ParadoxCompositeLocalisationIconSupport.fromDefinition` 中注册过的定义类型提供单独的索引约束
 - [x] P2 3.0.1 优化：为定义和本地化提供单独的、对应已有的索引约束（`indexConstraint`）的受限索引（`constrainedIndex`）
@@ -565,14 +562,14 @@
   - 模型代码位于 `icu.windea.pls.model.data.annotated` 中。
   - 其他相关代码位于 `icu.windea.pls.lang.data.annotated` 中。
   - 迁移自 `icu.windea.pls.lang.codeInsight.annotated`。
-  - 提供 `ParadoxAnnotatedDataImpls.kt`（一组预定义的模型实现）。
+  - 提供 `ParadoxAnnotatedDataPresets.kt`（一组预定义的模型实现）。
   - 提供 `ParadoxAnnotatedDataFactory`。
   - 这类“注解数据”可用于提取、嵌入、渲染、检查一些关键语法信息和语义信息。
   - 可以用来实现 annotatedRenderer，而这又可用于快照测试。
 - [ ] P2 3.1.0+ 引入 `ParadoxData` `ParadoxDataSource`。
   - 模型代码位于 `icu.windea.pls.model.data` 中。
   - 其他相关代码位于 `icu.windea.pls.lang.data` 中。
-  - 提供 `ParadoxDataImpls.kt`（一组预定义且按需提供的模型实现）。
+  - 提供 `ParadoxDataPresets.kt`（一组预定义且按需提供的模型实现）。
   - 提供 `ParadoxDataService` `ParadoxDataFactory`。
   - 这类数据是基于上下文的，dataSource 作为数据源提供元数据、上下文信息、查询方法等，data 则是各种特定上下文中的数据模型类（比如事件的数据模型）。
   - 可以用来在为前后端代码提供限定的、仅必要的上下文数据。
@@ -806,7 +803,7 @@
   - 这已经可以影响代码检查，但未默认启用
   - 需要评估是否默认启用
 
-## 2026-11-10
+### 2026-11-10
 
 - [ ] P3 为所有 scriptTextRenderer 添加配置项 depth 和 size
 - [ ] P3 为所有 csvTextRenderer 添加配置项 columnSize 和 rowSize
@@ -819,31 +816,31 @@
 - [ ] P3 （快速）基于 `ParadoxDefinitionInheritSupport` 提供对应的装订线图标
   - [ ] 并且，考虑重构 EP 以支持双向导航
 
-## 2026-11-11
+### 2026-11-11
 
 - [ ] 3.1.0+ 初步提取出语义层通用的 `GraphModel` 以及相关的模型类、服务类、EP 等
 - [ ] 3.1.0+ 初步提取出语义层通用的 `PresentationModel` 以及相关的模型类、服务类、EP 等
 - [x] 3.0.6 重构 `extensions.diagram`，提取出通用代码，解决 EDT/RWA 问题
 - [ ] 3.1.0+ 清理和优化AI模块，但保持MVP状态。
 
-## 2026-11-12
+### 2026-11-12
 
 - [ ] 3.1.0+ 完善 GitHub 工作流（Issue 模板、标签模板、PR 模板、自动化规则，等等）
   - [x] 3.1.0 完善仓库标签清单（`.github/labels.yml`）与 YAML Issue 模板（`.github/ISSUE_TEMPLATE/`）
 - [ ] 3.1.0+ 完善 AI 代理工作流（Issue/PR 监听、自动编写维护者文档、规则自动维护，等等）
   - [x] 3.1.0 标准化 `.agents/` 目录、精简 `AGENTS.md`、落地首批项目级 Skill（`release`、`grammar-kit-codegen`、`issue-triage`）
 
-## 2026-11-18
+### 2026-11-18
 
 - [ ] 3.1.0+ 暴露更多工具动作作为 run configuration
 - [ ] 3.1.0+ 重构 `extensions.diagram`：将核心逻辑提取到语义层的 `lang.diagram` `lang.graph` 等，`diagramProvider` 等尽可能仅保留作为门面和桥接
 
-## 2026-11-27
+### 2026-11-27
 
 - [ ] 3.1.0+ 润色和改进代码检查描述（AI协助）
 - [ ] 3.1.0+ 润色和改进参考文档（AI协助）
 
-## 2026-11-29
+### 2026-11-29
 
 - [ ] 3.1.0+ 参考官方 Markdown 插件对表格的支持，增强插件对 CSV 文件的支持
   - 例如，提供特殊的内嵌提示（上边框和左边框）
@@ -852,20 +849,45 @@
   - options 可来自插件设置（生产环境默认）
   - options 也可来自环境变量或注入（测试环境可选）
 
-## 2026-11-30
+### 2026-11-30
 
 - [ ] 3.1.0+ 将大多数插件设置的实现方式改为 `SerializablePersistentStateComponent` + kotlinx-serialization `@Serializable data class`，并提供设置迁移器
-- [ ] 3.1.0+ 将大多数 kt 文件名中的 `Impls` 改为 `Presets`（预设）
-- [ ] 3.1.0+ 提示词的进一步改进（目前仅限本地化的翻译和润色）
-- [ ] 3.1.0+ 改进：让快速文档中的规则来源（如 `Built-in`）可点击导航
-- [x] 3.1.1 遗留问题：无法从快速文档中的链接正确打开 Steam 客户端（通过注入 `BrowserLauncherAppless.browse(URI, WebBrowser?, Project?)` 并协同重构 `SpecialUrlServiceImpl` 解决，参见：[维护者笔记](solutions/steam-custom-protocol-browser-launcher-injection.md)）
+- [x] 3.1.2 将大多数 kt 文件名中的 `Impls` 改为 `Presets`（预设）
+- [x] 3.1.1 提示词的进一步改进（目前仅限本地化的翻译和润色）
+- [x] 3.1.1 遗留问题：无法从快速文档中的链接正确打开 Steam 客户端（通过注入 `BrowserLauncherAppless.browse(URI, WebBrowser?, Project?)` 并协同重构 `SpecialUrlServiceImpl` 解决
+  - 参见：[solutions/steam-custom-protocol-browser-launcher-injection.md](solutions/steam-custom-protocol-browser-launcher-injection.md)
 
-## 2026-12-04
+### 2026-12-04
 
 - [ ] 3.1.1+ P2 需要优化本地化文本的 lexer，以将孤立的 `&` `|` 视为普通文本（居然还还要兼容这个？）
 - [ ] 3.1.1+ P2 需要优化本地化文本的 lexer，评估一些富文本语法的结尾标记（如 `£`）是否可以直接忽略（至少在语法级别 + 可能要区分游戏类型）
 
-## 2026-12-17
+### 2026-12-17
 
 - [ ] 3.1.1+ P3 重构 `ParadoxRootInfo`，让 `ParadoxRootInfo.Injected` 可选传入 `name` 和 `version`，并在相关测试（目前应当仅涉及AI数据集测试）补充相关断言。
 - [ ] 3.1.1+ P2 重构 `ParadoxExpressionService` 中涉及引号处理的通用方法，如 `getExpressionOffset`，评估重构方案，以妥善处理表达式中存在 `\"` 等转义引号的场景。
+
+### 2026-12-18
+
+- [ ] 3.3.x 改进：让快速文档中的规则来源（如 `Built-in`）可点击导航
+- [x] 3.1.2 整理维护者文档中的资源文件（`documents/notes/.assets/`，堆栈/线程转储/图片等）
+  - 评估应集中放到何处。
+  - 重新评估文件命名和归类的子目录。
+- [x] 3.1.2 整理和补充工具脚本（`scripts/`）
+  - 更加妥善的分类（例如，原本位于根目录中的那些审计脚本，可能应考虑移到子目录 `audit` 中）。
+  - 适当补充一些工具脚本（例如，检测空目录、检查悬空引用链接、检查写作规范，或者其他分类的）。
+  - 适当提供“入口脚本/门面脚本”（例如，已存在的 `run_reports.py`）。
+  - 暂不考虑封装为内置的 skill/linting。
+- [x] 3.1.2 继续完善 GitHub 工作流
+  - 将 Release Notes 中给出的 roadmap 链接，替换为（或者额外给出）对应版本的 roadmap 链接。
+  - 由于正式发布前必须经过 PR，PR 本身就会经过 build CI，正式发布时经过的 build CI 应当是不必要的，移除后可以加快发布流程。
+  - 必须确认 CI 中的工作流状态。
+  - 应当通过后台监听或前台等待，一次性地完成整个流程，例如发布流程。
+- [x] 3.1.2 明确写作指南
+- [x] 3.1.2 明确注释、文档、提交信息的风格、格式和哲学
+
+### 2026-12-23
+
+- [ ] 3.3.x `inspectionDescriptions` 中可以直接使用md文件（而非仅限html）？如果可行则应考虑迁移。可能也有其他可以直接用md替代html的地方，一并评估并按需落实。
+- [x] ~~3.1.2 将 `DESCRIPTION.md` 也拆分为中文和英文两个文件~~（保留单文件，首尾存在赞赏与社区公共链接等共用区域）。
+- [x] 3.1.2 将 `guidelines.md` 中关于“排序”的内容也单独拆分为一个单独的代码规范笔记。这是一个需要记录，但不太重要的部分。

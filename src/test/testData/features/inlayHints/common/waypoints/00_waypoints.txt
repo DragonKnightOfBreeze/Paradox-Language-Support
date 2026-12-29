@@ -1,0 +1,24 @@
+sylvan_blessing = {
+    name = name_sylvan_blessing
+    title = title_sylvan_blessing
+    desc = desc_sylvan_blessing
+
+    route = scenic_outskirts
+    next_stop = elven_meadow
+    moods = { spiraling_gales azure_skies }
+    blessing = travel_blessing
+
+    on_arrival = {
+        from = {
+            save_global_event_target_as = dawn_bazaar
+        }
+        take_note = yes
+    }
+    on_departure = {
+        if = {
+            limit = { always = yes }
+            save_global_event_target_as = paper_compass
+        }
+        follow_breeze = yes
+    }
+}

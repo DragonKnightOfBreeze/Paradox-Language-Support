@@ -1,24 +1,25 @@
-# common/characters/00_characters.txt
-windea/*<# : character #>*/ = {
-    name = name_windea
-    title = title_windea
-    desc = desc_windea
+# common/waypoints/00_waypoints.txt
+sylvan_blessing/*<# : waypoint #>*/ = {
+    name = name_sylvan_blessing
+    title = title_sylvan_blessing
+    desc = desc_sylvan_blessing
 
-    gender = female
-    species = unknown
-    tags = { creation }
+    route = scenic_outskirts
+    next_stop = elven_meadow
+    moods = { spiraling_gales azure_skies }
+    blessing = travel_blessing
 
-    on_awakened = {
+    on_arrival = {
         from = {
-            save_global_event_target_as = the_waker
+            save_global_event_target_as = dawn_bazaar
         }
-        pass = yes
+        take_note = yes
     }
-    on_abandoned = {
+    on_departure = {
         if = {
             limit = { always = yes }
-            save_global_event_target_as = the_waked
+            save_global_event_target_as = paper_compass
         }
-        revival = yes
+        follow_breeze = yes
     }
 }

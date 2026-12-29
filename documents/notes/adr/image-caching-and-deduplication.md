@@ -18,7 +18,7 @@
 
 ## 决策与权衡
 
-### 1. `ImageDescriptor` 参数收敛
+### `ImageDescriptor` 参数收敛
 
 - 移除 `maxWidth` / `maxHeight`，将模型简化为 `(sourcePath, targetPath, frameInfo)`：
   - 二者在生产代码中没有调用方，属于预留但未落地的参数；
@@ -26,7 +26,7 @@
   - 缩放需求已在展示层通过 `Icon.resize` 与 `DocumentationBuilder.resizeImage` 表达，无需在描述符中重复承载。
 - **保留** `ImageIoService.scaleImage` 作为通用底层工具：它是与领域无关的 `BufferedImage` 缩放能力，仍可供其他调用方按需使用，不随描述符收敛一并删除。
 
-### 2. 内存级缓存与 `JBImageIcon` 复用（避免重复物化）
+### 内存级缓存与 `JBImageIcon` 复用（避免重复物化）
 
 在 `ImageRenderService` 中引入两级实例缓存，并统一走 Single-flight：
 
@@ -48,7 +48,7 @@
 - `createImage` 仅在 `heightLimit != null` **且**内存缓存未命中时才读取 `ImageMetadataService`，命中缓存时完全跳过元数据与磁盘访问；
 - `applyImageScaling` 优先读取内存缓存图像的宽高，未命中时才回退到元数据读取，避免快速文档场景的重复 IO。
 
-### 3. 磁盘缓存原子落位、合法性校验与节流保活
+### 磁盘缓存原子落位、合法性校验与节流保活
 
 #### 3.1 采用风格 1：全链路信任模型对称
 

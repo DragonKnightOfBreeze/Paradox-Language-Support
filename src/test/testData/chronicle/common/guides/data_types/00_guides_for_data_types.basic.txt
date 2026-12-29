@@ -1,5 +1,5 @@
 guide = {
-    name = data_type_lession_1
+    name = data_type_lesson_1
     category = basic
 
     # start

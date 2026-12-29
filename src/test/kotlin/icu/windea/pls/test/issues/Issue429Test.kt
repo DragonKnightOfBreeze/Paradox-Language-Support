@@ -13,16 +13,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#429](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/429)
+ * [#429](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/429) 的回归测试。
  *
- * In parameterized scripted effects, the unused-parameter inspection reported "Parameter is set but not
- * used" for all passed parameters, even though the definition does read them. The expected parameters were
- * still detected correctly (failed required parameters were still reported).
+ * 在参数化 scripted effect 中，未使用参数检查会将所有传入参数误报为“已设置但未使用”，尽管定义内部实际读取了这些参数，而必填参数检测仍正常。
  *
- * Cause: in the parameter support factory, the definition name was obtained via `context.name`, which is
- * wrong when the definition is an injection (e.g., `REPLACE_OR_CREATE:x = {...}`), since the context name
- * is the injection key rather than the definition name. The definition name should be obtained via
- * `definitionInfo.name`. This is a defect related to definition injections, rather than a regression.
+ * 原因：参数支持工厂通过 `context.name` 获取定义名，但当定义为注入形式（如 `REPLACE_OR_CREATE:x = {...}`）时，`context.name` 是注入键而非定义名，应改用 `definitionInfo.name`。该问题属于定义注入相关缺陷，并非回归。
  *
  * @see icu.windea.pls.lang.inspections.script.common.UnusedParameterInspection
  * @see icu.windea.pls.lang.resolve.util.ParadoxParameterSupportFactory.resolveParameterForDefinition

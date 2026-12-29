@@ -46,6 +46,8 @@ object ChronicleInspections {
         const val UnsetDynamicValue = "ParadoxScriptUnsetDynamicValue"
         /** @see icu.windea.pls.lang.inspections.script.common.IncorrectSyntaxInspection */
         const val IncorrectSyntax = "ParadoxScriptIncorrectSyntax"
+        /** @see icu.windea.pls.lang.inspections.script.common.UnsupportedScriptedVariableInspection */
+        const val UnsupportedScriptedVariable = "ParadoxScriptUnsupportedScriptedVariable"
         /** @see icu.windea.pls.lang.inspections.script.common.UnsupportedParameterInspection */
         const val UnsupportedParameter = "ParadoxScriptUnsupportedParameter"
         /** @see icu.windea.pls.lang.inspections.script.common.UnsupportedConditionalBlockInspection */
@@ -72,15 +74,15 @@ object ChronicleInspections {
 
         // Paradox Script/Expressions
 
+        /** @see icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspection */
         const val UnresolvedExpression = "ParadoxScriptUnresolvedExpression"
         /** @see icu.windea.pls.lang.inspections.script.expression.IncorrectExpressionInspection */
         const val IncorrectExpression = "ParadoxScriptIncorrectExpression"
-        /** @see icu.windea.pls.lang.inspections.script.expression.ConflictingExpressionInspection */
         /** @see icu.windea.pls.lang.inspections.script.expression.MissingExpressionInspection */
         const val MissingExpression = "ParadoxScriptMissingExpression"
         /** @see icu.windea.pls.lang.inspections.script.expression.TooManyExpressionInspection */
         const val TooManyExpression = "ParadoxScriptTooManyExpression"
-        /** @see icu.windea.pls.lang.inspections.script.expression.UnresolvedExpressionInspection */
+        /** @see icu.windea.pls.lang.inspections.script.expression.ConflictingExpressionInspection */
         const val ConflictingExpression = "ParadoxScriptConflictingExpression"
         /** @see icu.windea.pls.lang.inspections.script.expression.UnresolvedPathReferenceInspection */
         const val UnresolvedPathReference = "ParadoxScriptUnresolvedPathReference"
@@ -174,14 +176,14 @@ object ChronicleInspections {
         const val UnresolvedColor = "ParadoxLocalisationUnresolvedColor"
         /** @see icu.windea.pls.lang.inspections.localisation.common.UnresolvedScriptedVariableInspection */
         const val UnresolvedScriptedVariable = "ParadoxLocalisationUnresolvedScriptedVariable"
-        /** @see icu.windea.pls.lang.inspections.localisation.common.UnresolvedIconInspection */
-        const val UnresolvedIcon = "ParadoxLocalisationUnresolvedIcon"
         /** @see icu.windea.pls.lang.inspections.localisation.common.UnresolvedConceptInspection */
         const val UnresolvedConcept = "ParadoxLocalisationUnresolvedConcept"
-        /** @see icu.windea.pls.lang.inspections.localisation.common.UnresolvedTextFormatInspection */
-        const val UnresolvedTextFormat = "ParadoxLocalisationUnresolvedTextFormat"
+        /** @see icu.windea.pls.lang.inspections.localisation.common.UnresolvedIconInspection */
+        const val UnresolvedIcon = "ParadoxLocalisationUnresolvedIcon"
         /** @see icu.windea.pls.lang.inspections.localisation.common.UnresolvedTextIconInspection */
         const val UnresolvedTextIcon = "ParadoxLocalisationUnresolvedTextIcon"
+        /** @see icu.windea.pls.lang.inspections.localisation.common.UnresolvedTextFormatInspection */
+        const val UnresolvedTextFormat = "ParadoxLocalisationUnresolvedTextFormat"
         /** @see icu.windea.pls.lang.inspections.localisation.common.IncorrectSyntaxInspection */
         const val IncorrectSyntax = "ParadoxLocalisationIncorrectSyntax"
         /** @see icu.windea.pls.lang.inspections.localisation.common.UnsupportedRecursionInspection */

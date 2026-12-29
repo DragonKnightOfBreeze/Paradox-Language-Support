@@ -46,7 +46,7 @@ class ParadoxDefineReferenceResultSettingsProvider : InlayHintsCustomSettingsPro
 
     override fun isDifferentFrom(project: Project, settings: Settings): Boolean {
         return settings.showArrayValue != showArrayValue
-            && settings.truncateArrayValue != truncateArrayValue
+            || settings.truncateArrayValue != truncateArrayValue
     }
 
     override fun getSettingsCopy(): Settings {

@@ -1,0 +1,11 @@
+# 维格尔村
+wygol_village = {
+    region = countryside
+    rooms = 8
+}
+
+# 德古拉城
+dracula_castle = {
+    region = castle
+    rooms = 30
+}

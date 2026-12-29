@@ -25,7 +25,7 @@ class ParadoxComplexEnumValueInfoHintsProviderTest : DeclarativeInlayHintsProvid
     fun doSetUp() {
         markIntegrationTest()
         markRootDirectory("features/inlayHints")
-        markConfigDirectory("chronicle/.config")
+        markConfigDirectory("features/inlayHints/.config")
         initConfigGroups(project, ParadoxGameType.Stellaris)
     }
 
@@ -34,10 +34,10 @@ class ParadoxComplexEnumValueInfoHintsProviderTest : DeclarativeInlayHintsProvid
 
     @Test
     fun preview() {
-        markFileInfo(ParadoxGameType.Stellaris, "common/characters/tags/00_character_tags.txt")
-        myFixture.configureByFile("features/inlayHints/common/characters/tags/00_character_tags.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/mood_tags/00_mood_tags.txt")
+        myFixture.configureByFile("features/inlayHints/common/mood_tags/00_mood_tags.txt")
 
-        markFileInfo(ParadoxGameType.Stellaris, "common/characters/00_characters.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/waypoints/00_waypoints.txt")
         val text = loadText("/inlayProviders/paradox.script.complexEnumValueInfo/preview.txt")
         doTest(text)
     }

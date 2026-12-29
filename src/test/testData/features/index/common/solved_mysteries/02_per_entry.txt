@@ -1,0 +1,10 @@
+# 第一条：如何穿越时间？
+how_to_time_travel = {
+    keyword = alpha
+}
+
+# 第二条：如何进行星际旅行？
+interstellar_voyage = {
+    keyword = alpha
+    keyword = beta_$PARAM$
+}

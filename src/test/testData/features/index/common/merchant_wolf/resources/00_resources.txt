@@ -1,0 +1,4 @@
+# 特雷尼银币
+trenni_coin = {
+    category = other
+}

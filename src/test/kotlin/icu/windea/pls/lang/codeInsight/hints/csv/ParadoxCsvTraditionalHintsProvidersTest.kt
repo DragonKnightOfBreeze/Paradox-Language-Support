@@ -10,6 +10,7 @@ import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsProvider
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsSettings
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -129,6 +130,35 @@ class ParadoxCsvTraditionalHintsProvidersTest : BasePlatformTestCase(), Chronicl
         val hints = collectHints(ParadoxDynamicValueHintTextHintsProvider())
         assertEquals(1, hints.size)
         assertTrue(hints.single().presentation.toString().contains("Dynamic Alpha"))
+    }
+
+    @Test
+    fun csvHintTextProviders_multiGameTypesSupported() = collectMatrixFailures {
+        for (gameType in listOf(ParadoxGameType.Stellaris, ParadoxGameType.Vic3, ParadoxGameType.Ck3)) {
+            runCase(gameType.id) {
+                initInjectedConfigGroups(project, gameType)
+                markFileInfo(gameType, "common/hint_tags/00_tags.txt")
+                myFixture.configureByText("00_tags.txt", "tag_alpha")
+                markFileInfo(gameType, "common/hint_targets/00_targets.txt")
+                myFixture.configureByText("00_targets.txt", "target_one = { is_s1 = yes }")
+                markFileInfo(gameType, "common/hint_items/00_items.txt")
+                myFixture.configureByText("00_items.txt", "item_a = { dyn_set = dyn_alpha }")
+                markFileInfo(gameType, "localisation/english/00_matrix_l_english.yml")
+                myFixture.configureByText(
+                    "00_matrix_l_english.yml",
+                    "l_english:\n tag_alpha: \"Alpha Tag\"\n target_one: \"Target One\"\n dyn_alpha: \"Dynamic Alpha\"",
+                )
+                IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+                markFileInfo(gameType, "common/hint_csv/00_rows.csv")
+                myFixture.configureByText("00_rows.csv", "id;target_ref;enum_ref;dyn_ref\nr1;target_one;tag_alpha;dyn_alpha")
+                IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+                assertEquals(1, collectHints(ParadoxDefinitionReferenceHintTextHintsProvider()).size)
+                assertEquals(1, collectHints(ParadoxComplexEnumValueHintTextHintsProvider()).size)
+                assertEquals(1, collectHints(ParadoxDynamicValueHintTextHintsProvider()).size)
+            }
+        }
     }
 
     // endregion

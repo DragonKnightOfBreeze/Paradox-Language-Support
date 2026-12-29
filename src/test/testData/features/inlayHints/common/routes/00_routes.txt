@@ -1,0 +1,7 @@
+scenic_outskirts = {
+    name = route_scenic_outskirts
+}
+
+elven_meadow = {
+    name = route_elven_meadow
+}

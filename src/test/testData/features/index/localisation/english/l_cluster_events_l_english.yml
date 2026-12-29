@@ -1,0 +1,6 @@
+﻿l_english:
+ l_cluster.1.name:0 "Gateway Signal"
+ l_cluster.10.desc:0 "Echoes beyond the L-Gate."
+ l_cluster.sub.2:0 "Sub-event Entry"
+ l_cluster.parent_event.title:0 "Parent Event Title"
+ plain_label:0 "Plain Label"

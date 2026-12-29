@@ -56,4 +56,28 @@ class IncorrectScopeInspectionTest : BasePlatformTestCase(), ChronicleTestScope 
         }
         myFixture.checkHighlighting()
     }
+
+    @Test
+    fun anyScopeCommandField_noWarning() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/test_l_english.yml")
+        myFixture.configureByText("test_l_english.yml") {
+            """
+            l_english:
+             key: "[test_country_scope.GetName]"
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
+
+    @Test
+    fun validChainedScopeSwitchBeforeCommandField_noWarning() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/test_l_english.yml")
+        myFixture.configureByText("test_l_english.yml") {
+            """
+            l_english:
+             key: "[test_country_scope.test_fleet_scope.GetFleetStatus]"
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
 }

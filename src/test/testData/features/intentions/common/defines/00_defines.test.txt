@@ -1,0 +1,4 @@
+NEntrance = {
+    INTRODUCE = here_we_introduce
+    WELCOMES = { here_we_send_greetings here_we_guide }
+}

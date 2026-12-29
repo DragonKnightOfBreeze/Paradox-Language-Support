@@ -34,15 +34,11 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#383](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/383)
+ * [#383](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/383) 的回归测试。
  *
- * For a `complex_trigger_modifier` block, the required type of the trigger parameters spilled into all
- * properties of the block: every property (including `trigger`) was reported as expecting a block with the
- * trigger parameters. The bug is not present in 3.0.0.
+ * 在 `complex_trigger_modifier` 块中，触发器参数的预期类型会泄漏到块内所有属性：包括 `trigger` 在内的每个属性都被误报为期望包含触发器参数的块。该问题在 `3.0.0` 中不存在。
  *
- * Cause: the config context is dynamic when with overridden configs.
- * However, `context.dynamic` in `ParadoxConfigService.getConfigsForConfigContext` is changed during `provider.getConfigs(context, options)`,
- * so should not introduce it as a local variable previously.
+ * 原因：存在覆写规则时，规则上下文处于动态状态。而 `ParadoxConfigService.getConfigsForConfigContext` 中的 `context.dynamic` 会在 `provider.getConfigs(context, options)` 执行期间被修改，因此不应提前将其缓存为局部变量。
  *
  * @see icu.windea.pls.ep.resolve.config.CwtTriggerWithParametersAwareOverriddenConfigProvider
  * @see icu.windea.pls.lang.resolve.ParadoxConfigService.getConfigsForConfigContext

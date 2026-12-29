@@ -1,0 +1,17 @@
+# 风暴舰队
+fleet_tempest = {
+    size = 30
+    formation = aggressive
+}
+
+# 巡逻舰队
+fleet_patrol = {
+    size = 10
+    formation = defensive
+}
+
+# 独行侦察艇
+solo_scout = {
+    size = 1
+    formation = none
+}

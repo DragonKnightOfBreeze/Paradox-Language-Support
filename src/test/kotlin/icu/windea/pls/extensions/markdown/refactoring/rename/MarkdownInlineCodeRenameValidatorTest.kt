@@ -88,14 +88,14 @@ class MarkdownInlineCodeRenameValidatorTest : MarkdownTestBase() {
     fun testDefinition_validName() {
         val target = findDefinition()
 
-        assertEquals(RenameValidationResult.ok(), validator(target).validate("windea_renamed"))
+        assertEquals(RenameValidationResult.ok(), validator(target).validate("alice_renamed"))
     }
 
     @Test
     fun testDefinition_validNameWithExtraChars() {
         val target = findDefinition()
 
-        assertEquals(RenameValidationResult.ok(), validator(target).validate("windea-renamed.v2"))
+        assertEquals(RenameValidationResult.ok(), validator(target).validate("alice-renamed.v2"))
     }
 
     @Test
@@ -109,7 +109,7 @@ class MarkdownInlineCodeRenameValidatorTest : MarkdownTestBase() {
     fun testDefinition_nameWithUnsupportedChar() {
         val target = findDefinition()
 
-        assertEquals(RenameValidationResult.invalid(), validator(target).validate("windea!"))
+        assertEquals(RenameValidationResult.invalid(), validator(target).validate("alice!"))
     }
 
     // endregion
@@ -132,12 +132,12 @@ class MarkdownInlineCodeRenameValidatorTest : MarkdownTestBase() {
     @Test
     fun testSymbolValidator() {
         prepareInlineCodeTargets()
-        configureMarkdown("`windea`")
+        configureMarkdown("`alice`")
 
         val validator = findInlineCodeSymbol().validator()
         assertTrue(validator is MarkdownInlineCodeRenameValidator)
-        assertEquals(RenameValidationResult.ok(), validator.validate("windea_renamed"))
-        assertEquals(RenameValidationResult.invalid(), validator.validate("windea!"))
+        assertEquals(RenameValidationResult.ok(), validator.validate("alice_renamed"))
+        assertEquals(RenameValidationResult.invalid(), validator.validate("alice!"))
     }
 
     // endregion
@@ -159,7 +159,7 @@ class MarkdownInlineCodeRenameValidatorTest : MarkdownTestBase() {
     }
 
     private fun findDefinition(): ParadoxDefinitionElement {
-        val file = copyFixture("common/characters/00_characters.txt")
+        val file = copyFixture("common/characters/00_characters.test.txt")
         val psiFile = PsiManager.getInstance(project).findFile(file) ?: error("Expected a PSI file")
         return PsiTreeUtil.findChildOfType(psiFile, ParadoxDefinitionElement::class.java)
             ?: error("Expected a definition")

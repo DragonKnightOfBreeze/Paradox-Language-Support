@@ -1,0 +1,30 @@
+types = {
+    type[merged_sample] = {
+        path = "common/merged_samples"
+        path_extension = .txt
+    }
+}
+
+merged_sample = {
+    ## cardinality = 0..inf
+    read_value = value[merchant_ledger_tag]
+    ## cardinality = 0..inf
+    write_value = value_set[merchant_ledger_tag]
+    ## cardinality = 0..inf
+    read_shared = value[merchant_shared_tag]
+    ## cardinality = 0..inf
+    write_shared = value_set[merchant_shared_tag]
+    ## cardinality = 0..1
+    description = localisation
+    ## cardinality = 0..1
+    description_parameters = {
+        ## cardinality = 0..inf
+        $localisation_parameter = scalar
+    }
+    ## cardinality = 0..inf
+    param_arg = $parameter
+    ## cardinality = 0..inf
+    shader = $shader_effect
+    ## cardinality = 0..inf
+    mesh = $mesh_locator
+}

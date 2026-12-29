@@ -26,7 +26,7 @@ class ParadoxDefinitionInjectionInfoHintsProviderTest : DeclarativeInlayHintsPro
     fun doSetUp() {
         markIntegrationTest()
         markRootDirectory("features/inlayHints")
-        markConfigDirectory("chronicle/.config")
+        markConfigDirectory("features/inlayHints/.config")
         initConfigGroups(project, ParadoxGameType.Vic3)
     }
 
@@ -35,7 +35,7 @@ class ParadoxDefinitionInjectionInfoHintsProviderTest : DeclarativeInlayHintsPro
 
     @Test
     fun preview() {
-        markFileInfo(ParadoxGameType.Vic3, "common/characters/00_characters.txt")
+        markFileInfo(ParadoxGameType.Vic3, "common/waypoints/00_waypoints.txt")
         val text = loadText("/inlayProviders/paradox.script.definitionInjectionInfo/preview.txt")
         doTest(text)
     }

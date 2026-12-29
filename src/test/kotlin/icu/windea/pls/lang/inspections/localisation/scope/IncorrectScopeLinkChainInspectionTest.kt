@@ -61,4 +61,28 @@ class IncorrectScopeLinkChainInspectionTest : BasePlatformTestCase(), ChronicleT
         }
         myFixture.checkHighlighting()
     }
+
+    @Test
+    fun commandFieldWithoutScopeLink_noWarning() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/test_l_english.yml")
+        myFixture.configureByText("test_l_english.yml") {
+            """
+            l_english:
+             key: "[GetName]"
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
+
+    @Test
+    fun databaseObjectExpression_noWarning() {
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/test_l_english.yml")
+        myFixture.configureByText("test_l_english.yml") {
+            """
+            l_english:
+             key: "['civic:my_civic']"
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
 }

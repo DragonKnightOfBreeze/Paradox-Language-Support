@@ -61,14 +61,14 @@ class MarkdownInlineCodeReferencesSearcherTest : MarkdownTestBase() {
 
     @Test
     fun testFindsDefinitionInlineCode() {
-        val definitionFile = copyFixture("common/characters/00_characters.txt")
+        val definitionFile = copyFixture("common/characters/00_characters.test.txt")
         IndexingTestUtil.waitUntilIndexesAreReady(project)
-        configureMarkdown("`windea`")
+        configureMarkdown("`alice`")
 
-        val target = findElement(definitionFile, ParadoxDefinitionElement::class.java, "windea")
+        val target = findElement(definitionFile, ParadoxDefinitionElement::class.java, "alice")
         val references = searchMarkdownReferences(target)
         assertEquals(1, references.size)
-        assertEquals("`windea`", references.single().element.text)
+        assertEquals("`alice`", references.single().element.text)
     }
 
     private fun searchMarkdownReferences(target: com.intellij.psi.PsiElement): List<MarkdownInlineCodeReference> {

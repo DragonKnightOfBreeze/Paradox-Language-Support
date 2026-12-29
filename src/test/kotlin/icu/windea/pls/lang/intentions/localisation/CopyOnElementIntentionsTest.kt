@@ -121,4 +121,52 @@ class CopyOnElementIntentionsTest : BasePlatformTestCase(), ChronicleTestScope {
         launchAndAssertClipboard("intention.copyLocalisationTextAsPlain", "Sub Text [Root.GetName]")
         launchAndAssertClipboard("intention.copyLocalisationTextAsHtml", "", assertHtml = true)
     }
+
+    // region Negative Boundaries
+
+    @Test
+    fun testCopyIntentions_unavailableOnPlainTextAndUnresolvedReferences() {
+        val svName = ChronicleIntentionBundle.message("intention.copyScriptedVariableName")
+        val svPresentable = ChronicleIntentionBundle.message("intention.copyScriptedVariablePresentableName")
+        val defName = ChronicleIntentionBundle.message("intention.copyDefinitionName")
+        val defPresentable = ChronicleIntentionBundle.message("intention.copyDefinitionPresentableName")
+        val locName = ChronicleIntentionBundle.message("intention.copyLocalisationName")
+
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/loc_copy_neg_l_english.test.yml")
+        myFixture.configureByText(
+            "loc_copy_neg_l_english.test.yml",
+            """
+            l_english:
+             k1: "Plain <caret>text"
+            """.trimIndent(),
+        )
+        val plainTexts = myFixture.availableIntentions.map { it.text }.toSet()
+        Assert.assertFalse(svName in plainTexts)
+        Assert.assertFalse(defName in plainTexts)
+        Assert.assertFalse(locName in plainTexts)
+
+        myFixture.configureByText(
+            "loc_copy_unresolved_sv_l_english.test.yml",
+            """
+            l_english:
+             k1: "Value ${'$'}@<caret>missing_var${'$'}"
+            """.trimIndent(),
+        )
+        val svTexts = myFixture.availableIntentions.map { it.text }.toSet()
+        Assert.assertFalse(svName in svTexts)
+        Assert.assertFalse(svPresentable in svTexts)
+
+        myFixture.configureByText(
+            "loc_copy_unresolved_icon_l_english.test.yml",
+            """
+            l_english:
+             k1: "Icon £<caret>missing_sprite£"
+            """.trimIndent(),
+        )
+        val iconTexts = myFixture.availableIntentions.map { it.text }.toSet()
+        Assert.assertFalse(defName in iconTexts)
+        Assert.assertFalse(defPresentable in iconTexts)
+    }
+
+    // endregion
 }

@@ -49,6 +49,7 @@ class IncorrectScopeSwitchInspection : ScopeInspectionBase() {
                 is ParadoxCommandScopeNode -> {
                     val supportedScopes = ParadoxScopeManager.getSupportedScopes(element, node, inputScopeContext)
                     val matched = ParadoxScopeMatchService.matchesScope(inputScopeContext, supportedScopes, configGroup)
+                    val currentScope = inputScopeContext.scope
                     val outputScopeContext = ParadoxScopeManager.getScopeContext(element, node, inputScopeContext)
                     inputScopeContext = outputScopeContext
 
@@ -58,7 +59,7 @@ class IncorrectScopeSwitchInspection : ScopeInspectionBase() {
                     val startOffset = offset + node.rangeInExpression.startOffset
                     val endOffset = offset + node.rangeInExpression.endOffset
                     val range = TextRange.create(startOffset, endOffset)
-                    val description = ChronicleInspectionBundle.message("localisation.incorrectScopeSwitch.desc.1", node.text, supportedScopes.joinToString(), outputScopeContext.scope)
+                    val description = ChronicleInspectionBundle.message("localisation.incorrectScopeSwitch.desc.1", node.text, supportedScopes.joinToString(), currentScope.id)
                     holder.registerProblem(element, range, description)
                     return // only reports first problem per complex expression
                 }

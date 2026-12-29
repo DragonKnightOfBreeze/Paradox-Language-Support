@@ -20,17 +20,13 @@ import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
 /**
- * See: [#451](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/451)
+ * [#451](https://github.com/DragonKnightOfBreeze/Paradox-Language-Support/issues/451) 的回归测试。
  *
- * Victoria 3 introduced the quote escape modifier `|q` for localisation parameters used inside
- * localisation commands (e.g. `Concept` data functions). The lexer greedily consumed the parameter
- * start marker as command text, so the whole expression failed to parse and broke syntax highlighting.
+ * Victoria 3 为本地化命令（如 `Concept` 数据函数）中的本地化参数引入了引号转义修饰符 `|q`。词法分析器会贪婪地将参数起始标记吞并进命令文本，导致整个表达式解析失败并破坏语法高亮。
  *
- * Cause: `CommandTextChar` / `CommandTextBoundChar` did not exclude `$`, so `{CommandTextToken}` won
- * the longest-match race against the parameter start rule. The fallback token was also always
- * `TEXT_TOKEN`, which could make recovery harder inside command states.
+ * 原因：`CommandTextChar` / `CommandTextBoundChar` 未排除 `$`，使 `{CommandTextToken}` 在最长匹配中胜过参数起始规则。此外，兜底词元始终为 `TEXT_TOKEN`，也会增加命令状态下的错误恢复难度。
  *
- * see:
+ * 参见：
  * - `src/main/kotlin/icu/windea/pls/localisation/ParadoxLocalisation.flex`
  * - `src/main/kotlin/icu/windea/pls/localisation/ParadoxLocalisation.Text.flex`
  *

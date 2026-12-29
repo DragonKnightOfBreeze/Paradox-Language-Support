@@ -1,0 +1,48 @@
+﻿l_english:
+ breeze_speed:0 "Breeze speed"
+ horizon_distance:0 "Horizon distance"
+
+ name_sylvan_blessing:0 "Sylvan Blessing"
+ title_sylvan_blessing:0 "Clear Skies Ahead"
+ desc_sylvan_blessing:0 "Still humming a tune nobody wrote down, a curious traveller followed the wind out past the ridge."
+ title_sylvan_blessing_revisit:0 "Along the Parade"
+ desc_sylvan_blessing_revisit:0 "Travelling alone became yesterday's footnote; the laughter along the road turned out to be louder than the silence."
+
+ route_scenic_outskirts:0 "Scenic Outskirts"
+ route_elven_meadow:0 "Elven Meadow"
+
+ entry_empyreal_light:0 "Empyreal Light"
+ entry_pine_ridge:0 "Pine Ridge"
+ entry_dawn_bazaar:0 "Dawn in the Kingdom's Bazaar"
+ entry_hearth_inn:0 "Hearth Inn"
+ entry_river_pier:0 "River Pier"
+ entry_alpenglow_camp:0 "Alpenglow"
+
+ spiraling_gales:0 "Spiraling Gales"
+ morning_mist:0 "Morning Mist"
+ sunny_breeze:0 "Sunny Breeze"
+ quiet_dusk:0 "Quiet Dusk"
+ azure_skies:0 "Breath of Azure Skies"
+ alpenglow:0 "Alpenglow"
+ travel_blessing:0 "Sylvan Blessing"
+
+ pressed_leaf:0 "Pressed Leaf"
+ stone_bridge:0 "Old Stone Bridge"
+ warm_bread:0 "Warm Bread"
+ inn_receipt:0 "Inn Receipt"
+ paper_compass:0 "Paper Compass"
+ extra_detour:0 "Extra Detour"
+ dawn_bazaar:0 "Dawn in the Kingdom's Bazaar"
+ hearth_inn:0 "Hearth Inn"
+
+ opening_note:0 "A breeze, a blank page, and plenty of curiosity."
+ greet_breeze:0 "Follow the gentle breeze"
+ greet_horizon:0 "Beyond the flourishing reflection"
+
+ entry_note_icon:0 "£travel_blessing£ The breeze tucked the next signpost into the journal."
+ travel_note_opening:0 "$travel_note_breeze$"
+ travel_note_trail:0 "$travel_note_detour$ $@horizon_distance$ [Root.GetName]"
+ travel_note_dusk:0 "$travel_note_alpenglow$"
+ travel_note_breeze:0 "A curious traveller sets off where the gentle breeze leads."
+ travel_note_detour:0 "If the clues stay vague, good—that leaves room for a second detour."
+ travel_note_alpenglow:0 "Beyond the windy plains, alpenglow still finds the edge of the page."

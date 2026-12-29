@@ -96,6 +96,7 @@ private class ParadoxQueryImpl<T : Any, P : ParadoxSearchParameters<T>>(
 
     override fun find(): T? {
         val selector = searchParameters.selector
+        selector.resetDefaultValue()
         var result: T? = null
         delegateProcessResults(original) {
             ProgressManager.checkCanceled()

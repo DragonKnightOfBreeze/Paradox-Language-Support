@@ -25,7 +25,7 @@
 
 根据“文法层负责坚固容器，内部微观语义交由上层复杂表达式”的架构分工，决策**不在 JFlex/BNF 底层文法中过度特化单引号状态机，而是将 Jomini 数据函数及其单引号字符串实参抽象为进阶的复杂表达式节点（Complex Expression Node）**。
 
-### 1. 架构分层模型
+### 架构分层模型
 
 ```text
 PSI / AST 语法层 (BNF & Lexer) ── 保持稳定扁平
@@ -42,7 +42,7 @@ PSI / AST 语法层 (BNF & Lexer) ── 保持稳定扁平
                  └─ ParadoxLocalisationParameterExpression (穿透参数宏)
 ```
 
-### 2. 单引号字面量节点的语义隔离与容错优势
+### 单引号字面量节点的语义隔离与容错优势
 
 1. **彻底解耦文法风险**：
    单引号内部即使出现未配对的方括号 `[` / `]` 或管道符 `|`，也只作为 `ParadoxLocalisationStringLiteralExpression` 的内容流，由纯 Kotlin 编写的高层解析器消费，绝不干扰底层 PSI 树的闭合；

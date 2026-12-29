@@ -1,5 +1,5 @@
 guide = {
-    name = data_type_lession_3
+    name = data_type_lesson_3
     category = complex
 
     # start
@@ -26,7 +26,7 @@ guide = {
 }
 
 guide = {
-    name = data_type_lession_4
+    name = data_type_lesson_4
     category = complex
 
     # start
@@ -40,7 +40,7 @@ guide = {
 }
 
 guide = {
-    name = data_type_lession_ex_union
+    name = data_type_lesson_ex_union
     category = complex
 
     # start
@@ -52,7 +52,7 @@ guide = {
 }
 
 guide = {
-    name = data_type_lession_ex_snippet
+    name = data_type_lesson_ex_snippet
     category = complex
 
     # start

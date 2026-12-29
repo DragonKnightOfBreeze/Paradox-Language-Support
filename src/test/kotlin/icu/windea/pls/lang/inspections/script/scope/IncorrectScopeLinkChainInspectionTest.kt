@@ -62,4 +62,31 @@ class IncorrectScopeLinkChainInspectionTest : BasePlatformTestCase(), ChronicleT
         }
         myFixture.checkHighlighting()
     }
+
+    @Test
+    fun exactlyAtLimit_noWarning() {
+        val chain = List(ParadoxScopeManager.maxScopeLinkSize) { "root" }.joinToString(".")
+        markFileInfo(ParadoxGameType.Stellaris, "common/test_complex_exps/test.txt")
+        myFixture.configureByText("test.txt") {
+            """
+            item_1 = {
+                scope_field_prop = $chain
+            }
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
+
+    @Test
+    fun nonScopeProperty_noWarning() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/test_mechs/test.txt")
+        myFixture.configureByText("test.txt") {
+            """
+            mech_1 = {
+                hp = 10
+            }
+            """.trimIndent()
+        }
+        myFixture.checkHighlighting()
+    }
 }
