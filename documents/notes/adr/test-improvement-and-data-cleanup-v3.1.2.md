@@ -113,6 +113,21 @@
 - **`ParadoxSearchSelector` 默认回退值的并发锁边界（已修复）**：原实现中 `selectOne()` 在 `defaultValueLock` 保护下更新 `defaultValue` 与 `defaultValuePriority`，而 `resetDefaultValue()` 与 `getDefaultValue()` 未加锁；现已统一改为基于 `AtomicReference<DefaultValue<T>?>` 的无锁原子更新（`updateAndGet` / `get` / `set`），并在 `ParadoxSearchSelectorAndQueryTest` 中补充优先级覆盖、同优先级保留与重置用例。
 - **`ParadoxScriptDataResolver` 默认 `conditional = false` 的影响（已评估，后续版本关注）**：第 1 类修复后，`ParadoxTechnologyService`、`ParadoxBaseDefinitionDataProvider` 与 `ParadoxRootMetadataUtil` 不再默认展开条件化块；经核查，这些场景通常不应也不能使用条件化块，因此对真实游戏与模组文件无实际影响，后续版本如确有需求再重新评估与设计。
 
+## 后续评估和改进
+
+### 非声明式内嵌提示预览偏移注入与探测机制
+
+经调研核查（详见 [report-inlay-hints-preview-injection-v3.1.2.md](../reports/report-inlay-hints-preview-injection-v3.1.2.md)），当前目标平台 `IU-2026.3` 不为传统 `InlayHintsProvider` 提供预览标记剥离钩子，且仅 `ParadoxScopeContextInfoHintsProvider`（1/14）可在不损失图标与片段级颜色的前提下迁至声明式 API。
+
+对于替代 `{providerId}.{offset}` 偏移映射的若干方向，经评估后暂不采用：
+
+- 语义锚点键只是将维护数字偏移转为维护自定义键推导规则与重复出现序号，并未从根本上消除映射成本，反而会将集中于 `properties` 的坐标分散到 14 个 `collectForPreview` 实现中。
+- 拦截 `NewInlayProviderSettingsModel` 的代码注入强耦合平台内部实现与调用时序，跨 IDE 大版本维护脆弱性过高。
+- 构建期资源剥离与偏移生成脚本需额外处理 `.csv` / `.yml` 引号、编码边界与双语映射，复杂度高于当前收益（偏移漂移已由 `PreviewOffsetAnchorTest` 在单测层兜底）。
+- 虽然 `preview.properties` 与 `preview_zh.properties` 存在一定冗余（每个偏移对应一条条目，且部分图标路径、作用域文本与双语混合示例在两份文件中重复），但中英双语资源是必要的：部分内嵌提示对语言环境敏感（locale-sensitive），需要随用户 IDE 界面语言在中文与英文之间切换；从这一角度看，声明式内嵌提示那种将提示文本写进单一预览文件的“特殊注释注入”方式同样不太合适。
+
+本轮仅落地低风险的官方 API 加固：`ParadoxHintsService` 新增基于 `UserData` 的 `markPreview` / `isPreview` 替代堆栈帧探测 `detectPreview(file, 4)`，由 `ParadoxHintsProvider.preparePreview` 标记预览文件；同时将 `ParadoxHintsProvider` 中原 `protected` 的 `isAvailable`、`collectFromElement` 与 `collectForPreview` 调整为公开，消除预览测试中的反射调用并直接覆盖 `preparePreview` → `getCollectorFor` 链路。
+
 ## 实施状态汇总
 
 本 ADR 所列 3 项实施类任务均已落地并完成验收（第 4 类 `chronicle/` 快照维持冻结）：
@@ -128,3 +143,4 @@
 - `2026-12-26`：根据审查结果修复 `ChronicleIndexKeys.DefinitionForLocalisationIconResolvable` 拼写并递增 `ChronicleIndexVersions.Definition`、`ParadoxScriptedVariableImplementationsSearcher` 改为 `selector(project, file)`（`VirtualFile`）以包含自身与同文件后续局部封装变量、`ParadoxSearchSelector` 默认回退值改为 `AtomicReference`；保留 `ParadoxQueryImpl.find` 备注与 `ParadoxScriptDataResolver` 评估结论，移除已处理 review 注释。
 - `2026-12-26`：移除 `features/index/` 中测试数据文件的文件名中的 `.test` 后缀（约定主题化的测试数据统一不使用）。
 - `2026-12-29`：归档第 2 类 `inlayHints/` 夹具解耦、27 个预览文件与 `collectForPreview` 补齐、DDS 图标解码及中性边界补测结果（`40bd778a7c`–`8188ca1259`，83/83 通过），状态更新为已完成。
+- `2026-12-29`：补充非声明式内嵌提示预览偏移注入调研报告与「后续评估和改进」小节；记录 `ParadoxHintsService.markPreview` / `isPreview`、`ParadoxHintsProvider.preparePreview` 与成员可见性公开化加固结论。
