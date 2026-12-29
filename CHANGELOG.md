@@ -12,12 +12,22 @@
 ## 3.1.2
 
 - [x] Improve the workflow (AI agent, GitHub, writing)
-- [ ] Improve test data (semantics and language features)
-- [ ] Add test cases (semantics and language features)
-- [x] Split writing conventions into `documents/notes/guidelines/writing.md`, adopt Conventional Commits by default, and align `AGENTS.md`, `testing.md`, and `issue-triage` guidance
+- [x] Improve test data (semantics and language features)
+- [x] Add test cases (semantics and language features)
+- [x] Split writing, naming, and ordering conventions into dedicated documents under `documents/notes/guidelines/`, adopt Conventional Commits by default, and align contributor and agent guidance
 - [x] Split `CHANGELOG.md` and `CHANGELOG_zh.md` into separate single-language files with a bilingual release-notes pipeline and a dedicated `changelog` skill
-- [x] Streamline project skills under `.agents/skills/` and move detailed reference tables into `references/` subdirectories
-- [x] Standardize KDoc on historical `Issue<N>Test` regression tests to Simplified Chinese
+- [x] Streamline project skills under `.agents/skills/` by moving detailed references into `references/` subdirectories, and reorganize maintainer notes, roadmaps, and `.assets/` attachments
+- [x] Optimize `release-github.yml` to reuse passing `build.yml` checks on stable releases, add versioned roadmap links to release notes, and reorganize `scripts/` into `audit/`, `check/`, and `util/` with a unified `run_checks.py` runner
+- [x] Fix the invalid `eof=lf` attribute and directory pattern for `.opencode/**` and `src/*/resources/**` in `.gitattributes`
+- [x] Support preview rendering and cached DDS icon loading for modifier and localisation icon inlay hint providers, and align `paradox.script.localisationReference` preview resources and i18n keys
+- [x] Refactor inlay hint preview detection to mark preview files via `ParadoxHintsProvider.preparePreview` and `UserData` instead of stack-trace inspection, and open provider hooks for direct preview collection
+- [x] Fix several inlay hint defects: detect single-field changes in `InlayHintsCustomSettingsProvider.isDifferentFrom`, route `ParadoxDefinitionHintTextHintsProvider` through `ParadoxHintsService.getHintLocalisation`, preserve cancellation in define reference result hints, and fix array value truncation when formatting define arrays
+- [x] Fix `ParadoxScriptDataResolver.resolveBlock` ignoring constructor flags (`forward`, `conditional`, `inline`), and fix `ParadoxTypeService.findTypeDeclarations` returning early on property keys before checking complex enum values
+- [x] Fix `ParadoxPsiService.inlineInlineScript` throwing on empty files or blank post-substitution text, and fix `ReplaceScriptedVariableReferenceWithResolvedValueIntention` stripping quotes from string values containing spaces
+- [x] Fix `DeleteStringByElementTypeFix` removing the trailing `$` in `UnsupportedParameterInspection`, extend `EscapeCommandFix` to support `ParadoxLocalisationConceptCommand`, and report the pre-switch scope ID in localisation `IncorrectScopeSwitchInspection`
+- [x] Fix copy-paste bugs in `ParadoxMeshLocatorMergedIndexSupport` and `ParadoxOnActionInEventMergedIndexSupport`, and fix the persisted index ID typo in `ChronicleIndexKeys.DefinitionForLocalisationIconResolvable` (bumping `ChronicleIndexVersions.Definition` from `104` to `105`)
+- [x] Fix swapped settings lookups in `ParadoxSearchScope`, reset default fallback values before `ParadoxQueryImpl.find`, manage `ParadoxSearchSelector` fallback updates atomically, and include the source element and trailing locals in `ParadoxScriptedVariableImplementationsSearcher`
+- [x] Reorganize test fixtures and expand regression coverage across `lang` semantics, `index`/`search`, and `inlayHints/` preview anchor checks
 
 ## 3.1.1 - 2026-12-18
 

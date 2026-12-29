@@ -12,12 +12,22 @@
 ## 3.1.2
 
 - [x] 完善工作流（AI 代理，GitHub，写作）
-- [ ] 改进测试数据（语义和语言功能）
-- [ ] 补充测试用例（语义和语言功能）
-- [x] 切分独立写作规范 `documents/notes/guidelines/writing.md`，明确默认使用约定式提交（Conventional Commits），并对齐 `AGENTS.md`、`testing.md` 与 `issue-triage` 指引
+- [x] 改进测试数据（语义和语言功能）
+- [x] 补充测试用例（语义和语言功能）
+- [x] 将写作、命名与排序规范切分为 `documents/notes/guidelines/` 下的独立文档，明确默认使用约定式提交（Conventional Commits），并对齐贡献者与代理指引
 - [x] 将更新日志拆分为纯英文 `CHANGELOG.md` 与纯中文 `CHANGELOG_zh.md`，配套双语发布说明构建管线与独立的 `changelog` Skill
-- [x] 精简 `.agents/skills/` 下的项目 Skill 文档，并将深层参考表与排障细则下沉至 `references/` 目录
-- [x] 批量统一历史 `Issue<N>Test` 回归测试类的简体中文 KDoc 格式
+- [x] 精简 `.agents/skills/` 下的项目 Skill 文档并将深层参考内容下沉至 `references/` 目录，同时重组维护者笔记、路线图与 `.assets/` 资源目录
+- [x] 优化 `release-github.yml`（正式发布复用已通过的 `build.yml` 检查），为发布说明补充版本化路线图链接，并将 `scripts/` 重构为 `audit/`、`check/` 与 `util/` 三类并新增统一检查入口 `run_checks.py`
+- [x] 修复 `.gitattributes` 中针对 `.opencode/**` 与 `src/*/resources/**` 的无效属性 `eof=lf` 及目录匹配模式
+- [x] 支持修正与本地化图标内嵌提示提供器的预览渲染与带缓存 DDS 图标加载，并对齐 `paradox.script.localisationReference` 的预览资源与 i18n 键
+- [x] 重构内嵌提示预览识别机制，改由 `ParadoxHintsProvider.preparePreview` 通过 `UserData` 标记预览文件以替代堆栈帧探测，并公开提供器钩子以支持直接预览收集
+- [x] 修复若干内嵌提示缺陷：修正 `InlayHintsCustomSettingsProvider.isDifferentFrom` 单字段变更检测、将 `ParadoxDefinitionHintTextHintsProvider` 接入 `ParadoxHintsService.getHintLocalisation`、在定值引用结果提示中保留取消传播，并修复定值数组格式化截断问题
+- [x] 修复 `ParadoxScriptDataResolver.resolveBlock` 忽略构造参数（`forward`、`conditional`、`inline`）以及 `ParadoxTypeService.findTypeDeclarations` 处理属性键时提前返回导致漏查复杂枚举值的问题
+- [x] 修复 `ParadoxPsiService.inlineInlineScript` 在空文件或替换后仅剩空白文本时抛异常，以及 `ReplaceScriptedVariableReferenceWithResolvedValueIntention` 去引号破坏带空格字符串的问题
+- [x] 修复 `DeleteStringByElementTypeFix` 在 `UnsupportedParameterInspection` 中误删结尾 `$`、扩展 `EscapeCommandFix` 支持 `ParadoxLocalisationConceptCommand`，并修正本地化 `IncorrectScopeSwitchInspection` 报错作用域为切换前作用域 ID
+- [x] 修复 `ParadoxMeshLocatorMergedIndexSupport` 与 `ParadoxOnActionInEventMergedIndexSupport` 中的复制粘贴缺陷，并修正 `ChronicleIndexKeys.DefinitionForLocalisationIconResolvable` 索引 ID 拼写（将 `ChronicleIndexVersions.Definition` 自 `104` 递增至 `105`）
+- [x] 修复 `ParadoxSearchScope` 中设置读取对调、在 `ParadoxQueryImpl.find` 前重置默认回退值、将 `ParadoxSearchSelector` 默认回退值改为原子更新，并使 `ParadoxScriptedVariableImplementationsSearcher` 包含源元素自身与同文件后续局部封装变量
+- [x] 重组测试夹具并扩充 `lang` 语义模块、`index`/`search` 与 `inlayHints/` 预览偏移锚点的回归测试覆盖
 
 ## 3.1.1 - 2026-12-18
 
