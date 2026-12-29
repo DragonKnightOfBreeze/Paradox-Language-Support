@@ -5,6 +5,7 @@ import com.intellij.codeInsight.hints.SettingsKey
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.endOffset
 import icu.windea.pls.ChronicleBundle
+import icu.windea.pls.ChronicleIcons
 import icu.windea.pls.base.settings.ChroniclePresentationSettings
 import icu.windea.pls.config.CwtDataTypes
 import icu.windea.pls.core.createPointer
@@ -12,6 +13,7 @@ import icu.windea.pls.core.toPsiFile
 import icu.windea.pls.lang.codeInsight.hints.AsyncIconPresentation
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsContext
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsProvider
+import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsService
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsSettings
 import icu.windea.pls.lang.codeInsight.hints.addInlinePresentation
 import icu.windea.pls.lang.isParameterized
@@ -64,5 +66,12 @@ class ParadoxModifierIconHintsProvider : ParadoxHintsProvider() {
             // 点击可以导航到声明处（图片）
             add(AsyncIconPresentation(context, iconResolveResult, maxHeight, pointer))
         }
+    }
+
+    context(context: ParadoxHintsContext)
+    override fun collectForPreview(element: PsiElement, sink: InlayHintsSink) {
+        if (element !is ParadoxScriptStringExpressionElement) return
+        if (!element.isDataExpression()) return
+        ParadoxHintsService.fillPreviewIconData(element, sink, ChronicleIcons.Nodes.Modifier)
     }
 }

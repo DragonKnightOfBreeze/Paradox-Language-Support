@@ -6,15 +6,22 @@ import com.intellij.psi.util.endOffset
 import com.intellij.testFramework.LightVirtualFile
 import icu.windea.pls.core.collections.forEachFast
 import icu.windea.pls.core.orNull
+import icu.windea.pls.core.runCatchingCancellable
+import icu.windea.pls.core.ui.toIcon
+import icu.windea.pls.core.util.io.ImageIoService
 import icu.windea.pls.core.util.recursion.RecursionService
 import icu.windea.pls.ep.codeInsight.hints.ParadoxHintTextProvider
 import icu.windea.pls.lang.psi.ParadoxFile
 import icu.windea.pls.lang.selectGameType
 import icu.windea.pls.localisation.psi.ParadoxLocalisationProperty
 import icu.windea.pls.model.orSpecific
+import java.util.Optional
+import java.util.concurrent.ConcurrentHashMap
+import javax.swing.Icon
 
 @Suppress("UnstableApiUsage")
 object ParadoxHintsService {
+    private val previewIconCache = ConcurrentHashMap<String, Optional<Icon>>()
     /**
      * @see ParadoxHintTextProvider.getHintText
      */
@@ -59,5 +66,30 @@ object ParadoxHintsService {
         val offset = element.endOffset
         val text = ParadoxHintsPreviewBundle.get(providerId, offset) ?: return
         sink.addInlinePresentation(offset) { text(text) }
+    }
+
+    context(provider: ParadoxHintsProvider, context: ParadoxHintsContext)
+    fun fillPreviewIconData(element: PsiElement, sink: InlayHintsSink, fallbackIcon: Icon) {
+        val providerId = provider.key.id
+        val offset = element.endOffset
+        val marker = ParadoxHintsPreviewBundle.get(providerId, offset) ?: return
+        val icon = loadPreviewIcon(marker) ?: fallbackIcon
+        sink.addInlinePresentation(offset, smallInset = true) { icon(icon) }
+    }
+
+    internal fun loadPreviewIcon(resourcePath: String): Icon? {
+        if (!resourcePath.startsWith("/")) return null
+        return previewIconCache.computeIfAbsent(resourcePath) { path ->
+            val loaded = runCatchingCancellable {
+                javaClass.getResourceAsStream(path)?.use { stream ->
+                    ImageIoService.readImage(stream).toIcon()
+                }
+            }.getOrNull()
+            Optional.ofNullable(loaded)
+        }.orElse(null)
+    }
+
+    internal fun clearPreviewIconCacheForTests() {
+        previewIconCache.clear()
     }
 }
