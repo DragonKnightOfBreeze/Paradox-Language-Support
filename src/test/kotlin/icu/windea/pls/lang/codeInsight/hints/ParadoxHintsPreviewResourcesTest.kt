@@ -51,6 +51,7 @@ class ParadoxHintsPreviewResourcesTest {
         val previewRoot: Path = Path.of("src/main/resources/inlayProviders")
         val pluginXml: Path = Path.of("src/main/resources/META-INF/chronicle-lang.xml")
 
+        // 传统 `InlayHintsProvider` 不在 `codeInsight.declarativeInlayProvider` 注册项中，此处显式列出以与预览资源对齐
         fun createTraditionalProviders(): List<ParadoxHintsProvider> = listOf(
             ParadoxScriptedVariableHintTextHintsProvider(),
             ParadoxDefinitionHintTextHintsProvider(),
@@ -99,6 +100,7 @@ class ParadoxHintsPreviewResourcesTest {
                 .map { it.name }
                 .toSet()
 
+            // 静态校验预览目录与声明式/传统 Provider ID 一一对应，防止重命名后遗留孤儿目录或漏建目录
             val orphanedDirs = previewDirs - allKnownIds
             val missingDeclarativeDirs = declarativeIds - previewDirs
             val missingTraditionalDirs = traditionalIds - previewDirs
@@ -109,6 +111,7 @@ class ParadoxHintsPreviewResourcesTest {
 
         @Test
         fun previewBundles_haveMatchingKeysValidOffsetsAndCoverAllTraditionalProviders() {
+            // 静态校验中英键一致、键格式合法、值非空且 LF 归一化后不越界，但不验证偏移是否真正命中目标 PSI 锚点
             val enProps = loadProperties(previewRoot.resolve("preview.properties"))
             val zhProps = loadProperties(previewRoot.resolve("preview_zh.properties"))
             assertEquals("preview.properties and preview_zh.properties keys should match", enProps.stringPropertyNames(), zhProps.stringPropertyNames())
@@ -147,6 +150,7 @@ class ParadoxHintsPreviewResourcesTest {
     class PreviewOffsetAnchorTest : BasePlatformTestCase(), ChronicleTestScope {
         @Before
         fun doSetUp() {
+            // 预览图标通过 DDS ImageIO SPI 直接解码并带缓存，前置注册与清缓存以保证用例独立
             ImageContext.registerImageIOSpi()
             ParadoxHintsService.clearPreviewIconCacheForTests()
             markIntegrationTest()
@@ -164,6 +168,10 @@ class ParadoxHintsPreviewResourcesTest {
 
         @Test
         fun previewBundleOffsets_matchExactPsiAnchorsCollectedForPreview() {
+            // 动态校验 `preview.properties` 中每个偏移都能被对应 Provider 的 `collectForPreview` 实际收集到
+            //  相比静态 `offset <= length` 检查，可捕获改写预览文件后的未越界偏移漂移以及 PSI 过滤条件失配
+            //  注意：`fillPreview*` 本身按偏移反查 `preview.properties`，故本测试实际仅验证偏移落在候选 PSI 的 `endOffset` 集合内
+            //  它不校验文案是否挂错同类型元素、`preview_zh.properties` 文案语义、真实 `collectFromElement` 条件或 `detectPreview` 栈帧
             val enProps = loadProperties(previewRoot.resolve("preview.properties"))
             val expectedOffsetsByProvider = enProps.stringPropertyNames()
                 .groupBy(
@@ -176,6 +184,7 @@ class ParadoxHintsPreviewResourcesTest {
                 val providerId = provider.key.id
                 val dir = previewRoot.resolve(providerId)
                 val previewFile = dir.listDirectoryEntries().first { Files.isRegularFile(it) }
+                // 编辑器文档统一使用 LF，归一化后再比对 PSI `endOffset`，避免 CRLF 导致偏移错位
                 val normalizedText = previewFile.readText().replace("\r\n", "\n")
 
                 val virtualPath = when (previewFile.extension) {
@@ -183,9 +192,11 @@ class ParadoxHintsPreviewResourcesTest {
                     "csv" -> "common/preview.csv"
                     else -> "common/preview.txt"
                 }
+                // 按扩展名挂载虚拟路径元数据；当前各 `collectForPreview` 仅做纯 PSI 类型判断，未消费 `fileInfo` 或 `gameType`
                 markFileInfo(ParadoxGameType.Stellaris, virtualPath)
                 val psiFile = myFixture.configureByText(previewFile.name, normalizedText)
                 val collectedOffsets = mutableSetOf<Int>()
+                // 用动态代理拦截 `addInlineElement`，仅记录真正产出了 `InlayPresentation` 的偏移
                 val sink = Proxy.newProxyInstance(
                     InlayHintsSink::class.java.classLoader,
                     arrayOf(InlayHintsSink::class.java),
@@ -198,6 +209,7 @@ class ParadoxHintsPreviewResourcesTest {
                     Unit
                 } as InlayHintsSink
                 val context = ParadoxHintsContext(psiFile, myFixture.editor, provider.createSettings(), sink, PresentationFactory(myFixture.editor))
+                // 反射直调受保护的 `collectForPreview`，会绕过 `getCollectorFor` 里的 `detectPreview(file, 4)` 栈帧检测
                 val collectMethod = provider.javaClass.getDeclaredMethod(
                     "collectForPreview",
                     ParadoxHintsContext::class.java,
@@ -209,6 +221,7 @@ class ParadoxHintsPreviewResourcesTest {
                     collectMethod.invoke(provider, context, element, sink)
                 }
 
+                // 任一偏移未命中候选 PSI 的 `endOffset` 或未能成功构建 presentation 时，集合对比即会失败
                 val expectedOffsets = expectedOffsetsByProvider[providerId].orEmpty()
                 assertEquals(
                     "Preview offset anchors drifted for `$providerId` (${previewFile.name})",
