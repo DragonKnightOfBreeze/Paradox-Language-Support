@@ -1,22 +1,20 @@
-# `TextValidator` 引入与 `core.text` 策略体系重构
+# `TextValidator` 引入与语义层文本校验重构
 
 > - 模块：后端 > 通用基础设施与语义层
-> - 版本：v3.1.2+
-> - 日期：2026-12-28
+> - 版本：`v3.1.2+`
+> - 日期：`2026-12-29`
 > - 状态：孵化中
-> - 标签：`core` / `text` / `validator` / `refactor`
+> - 标签：`core` / `lang` / `text` / `validator` / `refactor`
 
 ## 概述
 
-本提案记录围绕 `TextValidator` 抽象引入与 `icu.windea.pls.core.text` 策略体系重构的阶段性预研与探讨结论。
+本提案记录围绕 `TextValidator` 抽象引入与 Paradox 语义层文本校验体系重构的阶段性预研与分层规划。
 
-`v3.1.1` 在 `icu.windea.pls.lang.text` 中引入了 `ParadoxTextValidator` 与 `ParadoxResolutionTextValidator`，初步收敛了部分重命名与参数解析场景的文本合法性校验。随着适用场景扩大，现有静态门面对象的设计暴露出语义漂移、逻辑重复与职责边界模糊等问题；同时，将 `TextValidator` 下沉至 `icu.windea.pls.core.text` 时，也有必要连带审视该包中既有的 `QuotePattern`、`EscapePattern`、`ColorPattern` 与 `TextPattern` 的命名、设计模式与功能边界。
+`v3.1.1` 在 `icu.windea.pls.lang.text` 中引入了 `ParadoxTextValidator` 与 `ParadoxResolutionTextValidator`，初步收敛了部分重命名与参数解析场景的文本合法性校验。随着适用场景扩大，现有静态门面对象的设计暴露出语义漂移、逻辑重复与职责边界模糊等问题。
 
-本课题涉及跨模块抽象设计与存量调用面评估，暂不在 `v3.1.2` 直接定案或实施代码修改，先以本提案沉淀共识与待决问题，后续继续迭代收敛。
+本提案遵循 [core-strategy-refactor.md](core-strategy-refactor.md) 确立的策略接口通用范式，并将实施范围划分为**第一层（API 形态重构）**与**第二层（实现细节完善与存量代码迁移）**。当前仅沉淀共识与待决问题，不计划在 `v3.1.2` 实施代码修改，具体落地版本待后续结合排期确定。
 
 ## 背景与现状
-
-### 现有校验器与散落的校验逻辑
 
 当前 `icu.windea.pls.lang.text` 下存在两个无状态单例验证器：
 
@@ -32,82 +30,66 @@
   - 宽松级守卫：全仓存在 200 余处 `isParameterized()` 调用，索引构建（`ParadoxDefinitionIndex`、`ParadoxDefinitionInjectionIndex`、`ParadoxComplexEnumValueIndex`）、内联支持（`ParadoxInlineSupports`）、快速文档（`ParadoxQuickDocTextProviderBase`）及本地化上下文工厂等多处重复编写 `isEmpty() || isParameterized()` 风格的前置判断。
   - 参数感知的逐字符校验：`ParadoxExpressionManager.isParameterAwareIdentifier(extraChars)` 广泛用于 10 余个复杂表达式校验器，其额外字符集（如 `"."`、`".-'"`）与严格级规则存在隐式同源关系。
 
-### `icu.windea.pls.core.text` 现有策略类盘点
-
-当前 `icu.windea.pls.core.text` 包含四套名称均带 `Pattern` 后缀的抽象，各自的实际定位并不统一：
-
-| 抽象 | 实际定位 | 是否携带元数据 | 现状特征 |
-| :--- | :--- | :--- | :--- |
-| `TextPattern<R>` | 结构化文本匹配与提取模式（配 `TextPatternResult` / `Provider` / `Builder`） | 是（字面量、前后缀、分隔符、优先级） | 实现带参数，天然适合 `data class`，兼具匹配与提取职能，不适合归入 `core.match` |
-| `QuotePattern` | 引号断言与增删策略（配 `QuotePatterns` 与 `TextExtensions.kt`） | 是（`quoteChar`、`lenient`） | 通过 `PsiQuoteAwareElement.quotePattern` 渗透至四门语言生成 PSI，已形成跨模块挂载范式 |
-| `EscapePattern` | 纯转义与反转义策略（配 `EscapePatterns` 与 `TextExtensions.kt`） | 否（`Base` 为空抽象类） | 逻辑包含上下文相关的特殊处理，难以抽象为纯静态映射表 |
-| `ColorPattern<T>` | 颜色格式校验（`isAvailable` vs `isValid`）与 `Color` 双向转换（配 `ColorPatterns`） | 是（`name`） | 兼具格式标识、两级合法性校验与编解码职能 |
-
-横向对照 `icu.windea.pls.core` 中的其他能力组件（如 `DateMatcher`、`SimilarityMatcher`、`MathExpressionEvaluator`、`Optimizer`、`Accessor`、`HtmlBuilder`），纯行为策略普遍采用 `-er` / `-or` 角色名词。早先引入 `QuotePattern`、`EscapePattern`、`ColorPattern` 时，出于与 `TextPattern` 对齐及“策略模型”设想沿用了 `Pattern` 后缀；但随着演进，后三者已更偏向行为策略而非匹配模式，元数据本身往往次要甚至缺失，`Pattern` 命名逐渐显得别扭。
+关于 `icu.windea.pls.core.text` 既有策略接口的重命名与通用范式设计，参见独立提案 [core-strategy-refactor.md](core-strategy-refactor.md)。
 
 ## 已基本确定的方向与共识
 
-- **`TextValidator` 的命名与基础设施定位**：采用 `TextValidator` 作为策略接口命名（不采用 `TextValidatorPattern` 或 `TextValidationPattern` 等冗余形态），放置于 `icu.windea.pls.core.text` 作为通用基础设施。当前阶段先不急于扩展非语义层的其他模块校验器，但架构上应自然支持后续按需新增（例如针对特定字符串参数或字符串选项的校验）。
-- **语义层两级尺度的并列分层**：宽松级别（检查非空与是否携带参数）与严格级别（检查非空与逐字符合法性）本质上是语义级别的两种尺度，应并列放置于 `icu.windea.pls.lang.text` 中，沿用类似 `QuotePattern` 的跨模块分层方式。
-- **语义目标的显式区分**：在语义层中，不同领域目标（如 `scriptedVariableName` 与 `definitionName`）必须保持显式区分，即使当前底层校验逻辑完全一致，以便后续按具体语义独立调整严格程度与规则细节。
-- **严格级别默认排除 `$`**：严格级别默认不应允许 `$` 字符，除非显式声明为 `parameterAware` 场景。
-- **`core.text` 命名排除项与 `TextPattern` 定位**：
-  - `TextPattern` 与 `Regex` / `Pattern` 同源，承担带参数的匹配与提取职责，其命名与在 `core.text` 中的位置均保持合理。
-  - 对于其余偏向行为策略的抽象，`Pattern` 语义不够贴切；同时排除 `Type`（偏向枚举）、`Strategy`（过长且不便拼写）与 `Policy`（项目已在 `icu.windea.pls.model.policies` 中约定该词专指用户可配置策略）。
+- 基础设施定位与统一入口：在 `icu.windea.pls.core.text` 中定义纯接口 `TextValidator`（不设嵌套 `Base` 及公开基类）与极简复数入口单例 `object TextValidators`。不另行设立带 `Paradox` 前缀的中间入口，语义层扩展方法直接挂载在 `icu.windea.pls.lang.text` 包内的 `TextValidators` 上，通过包作用域与精确的 `camelCase` 方法名（如 `TextValidators.definitionName(...)`）消歧。
+- 反转式扩展 API：在 `icu.windea.pls.core.TextExtensions.kt` 中提供 `text.validate(validator): Boolean`（不加 `By` 后缀）与 `text.validated(validator): String?`（相当于 `takeIf` 封装），不强求 `infix` 形式以保留后续补充参数的弹性。
+- 选取机制与底层实现：统一使用小写 `camelCase` 方法式入口，并通过带默认值的可选参数选取目标策略，底层静态分派至预定义单例（零运行时分配）。具体实现默认私有隐藏，按需混用 `private object` 与 `private class` 搭配文件级 `private val` 预定义实例。
+- 语义层两级尺度与目标显式区分：宽松级别（检查非空与是否携带参数）与严格级别（检查非空与逐字符合法性）本质上是语义级别的两种尺度，并列归属 `icu.windea.pls.lang.text`。不同领域目标（如 `scriptedVariableName` 与 `definitionName`）必须保持显式区分，即使当前底层校验逻辑完全一致，以便后续独立调整严格程度与规则细节。
+- 严格级别默认排除 `$`：严格级别默认不应允许 `$` 字符，除非显式指定 `parameterAware` 语义。
+- 按需扩展非语义场景：当前阶段先不急于扩展非语义层的其他模块校验器，但架构上应自然支持后续按需新增（例如针对特定字符串参数或字符串选项的校验）。
+
+## 重构分层规划
+
+本课题拆分为两个相对独立的层次，便于控制单次变更风险并按阶段定案落地。
+
+### 第一层：API 形态重构
+
+- 在 `icu.windea.pls.core.text` 引入 `interface TextValidator`、`object TextValidators`，并在 `TextExtensions.kt` 补充 `validate` 与 `validated` 扩展函数。
+- 在 `icu.windea.pls.lang.text` 基于 `TextValidators` 的 `camelCase` 扩展方法与可选参数重塑语义校验入口，消除 `ParadoxTextValidator` 与 `ParadoxResolutionTextValidator` 之间的命名漂移（修正 `scriptVariableName` 与 `scriptedVariableName`）及方法集合不对称。
+- 将 `TextValidator` 策略对象作为一等公民接入 5 个 `ParadoxRenameInputValidator` 子类、`MarkdownInlineCodeRenameValidator`、重构对话框及现有 `ParadoxResolutionTextValidator` 调用点，收敛重复分派样板代码。
+- 该层次聚焦接口形态迁移与低风险替换，可独立于第二层的行为收紧与大规模存量迁移率先定案落地。
+
+### 第二层：实现细节完善与存量代码迁移
+
+- 落实严格级别默认排除 `$` 的行为收紧，并同步厘清 `Char.isIdentifierChar`、`String.isIdentifier` 与 `ParadoxExpressionManager.isParameterAwareIdentifier` 的底层语义边界及对应单测。
+- 明确 `parameterAware` 作为第三种语义尺度的落位方式，与严格级共享底层额外字符集定义。
+- 分批迁移散落的存量校验逻辑：
+  - 优先收敛 `ParadoxScriptExpressionMatchers.Core`、`ParadoxCsvExpressionMatchers.Core`、`ParadoxDynamicValueManager` 与 `ParadoxEventManager` 等处重复维护的 `isIdentifier(extraChars)` 魔术字符集。
+  - 评估索引构建、内联支持、快速文档与补全路径中的 `isEmpty() || isParameterized()` 守卫，确定哪些属于语义实体合法性校验（应切换为宽松级 `TextValidator`），哪些属于纯语法或流程短路判断（保持直接调用 `isParameterized()`）。
 
 ## 待进一步探讨的问题
 
-### `TextValidator` 接口契约与扩展 API
+### `TextValidator` 接口契约细节
 
-- **接口签名与空值语义**：
-  - 是否定义为 `fun interface TextValidator`，以便同时支持具名单例对象与轻量 lambda 实现。
-  - 核心方法入参采用 `validate(text: String): Boolean` 还是 `validate(text: String?): Boolean`：前者可避免具体实现反复判空，由扩展方法统一对 `null` 返回 `false`；后者允许个别策略自定义 `null` 语义。
-- **扩展方法命名与返回类型**：
-  - 基本形态已考虑 `validator.validate(text)`、`text.validateBy(validator)` 与 `text.validated(validator): Boolean`。
-  - 需进一步权衡 `validated(validator): Boolean` 的语义清晰度：在 Kotlin 惯例中过去分词易被误解为返回变换后的值，需对比 `isValid(validator)` / `validateBy(validator)` 返回 `Boolean`、以及是否需要 `validatedOrNull(validator): String?` 等衍生扩展。
-- **组合能力与性能边界**：是否需要 `and` / `or` 等组合运算与内置通用策略（如 `NotEmpty`、`Identifier`），同时确保索引构建与表达式匹配等热路径上不引入多余的临时对象分配。
+- 是否声明为 `fun interface TextValidator`，以便同时支持具名私有单例与轻量 lambda 实现。
+- 核心方法入参采用 `validate(text: String): Boolean` 还是 `validate(text: String?): Boolean`：前者可避免具体实现反复判空，由扩展方法统一对 `null` 返回 `false`，而后者允许个别策略自定义 `null` 语义。
+- 是否需要 `and` / `or` 等组合能力与通用内置策略（如 `notEmpty`、`identifier`），同时确保索引构建与表达式匹配等热路径上不引入多余的临时对象分配。
 
-### `lang.text` 的策略组织方式与 `parameterAware` 边界
+### 语义尺度在统一入口下的参数表达与互斥约束
 
-- **策略容器与调用风格对比**：
-  - 方案 A（扩展属性挂载）：在 `core.text` 定义 `TextValidators` 容器对象，在 `lang.text` 挂载 `TextValidators.Paradox` 与 `TextValidators.ParadoxResolution`（或对应分组），风格最贴近 `QuotePatterns` / `EscapePatterns`，但调用链相对较长。
-  - 方案 B（独立顶层容器）：在 `lang.text` 中提供 `ParadoxTextValidators` 与 `ParadoxResolutionTextValidators`（或 `ParadoxTextValidators.Strict` / `Lenient`），调用更简短，便于直接作为值注入 `ParadoxRenameInputValidator` 基类以消除子类样板代码。
-  - 方案 C（按目标实体聚合多级策略）：以目标实体为主轴（例如同一目标对象同时暴露严格级与宽松级策略），从结构上杜绝 `scriptedVariableName` 与 `scriptVariableName` 这类跨级命名漂移。
-- **特例参数建模**：现有 `ParadoxResolutionTextValidator.parameterName(text, forInlineScript = true)` 额外排除 `"script"`，转为策略对象后需决定是拆分为独立策略（如 `InlineScriptParameterName`），还是采用工厂/带参构造。
-- **第三种尺度（`parameterAware`）的归属**：复杂表达式校验器广泛使用的 `isParameterAwareIdentifier(extraChars)` 与严格级校验共享同一套 `extraChars`，需讨论是否将其作为第三种语义尺度纳入 `TextValidator` 体系，或是通过共享底层字符集定义保持独立。
+- 在统一使用 `TextValidators` 作为入口的前提下，需进一步敲定严格级、宽松级与 `parameterAware` 三种尺度的具体方法签名形式（例如通过可选参数选取还是对称方法名区分）。
+- 需特别规避互斥布尔开关同时生效的非法组合：例如宽松级要求 `!isParameterized()`，而 `parameterAware` 允许参数，两者互斥，不宜在同一函数上同时暴露两个可并立为 `true` 的布尔参数，必要时应拆分为独立模式枚举或仅在同一尺度内挂载正交开关（如 `forInlineScript: Boolean = false`）。
 
 ### `$` 字符与 `isIdentifier` 的收敛边界
 
-- 需要评估是在 `StdlibExtensions.kt` 的 `Char.isIdentifierChar` / `String.isIdentifier` 源头收紧对 `$` 的放行（仅在确需 `$` 的调用点显式传入 `extraChars`），还是保留 `StdlibExtensions` 既有行为并仅在 `TextValidator` 层隔离 `$`。
+- 需评估是在 `StdlibExtensions.kt` 的 `Char.isIdentifierChar` / `String.isIdentifier` 源头收紧对 `$` 的放行（仅在确需 `$` 的调用点显式传入 `extraChars`），还是保留 `StdlibExtensions` 既有行为并仅在 `TextValidator` 层隔离 `$`。
 - 需同步核查 `ParadoxExpressionManager.isParameterAwareIdentifier` 因 `isIdentifierChar` 放行 `$` 而带来的孤立 `"$"` 与未闭合参数放行行为，以及严格级字符校验对非 ASCII Unicode 字母的预期策略（`isJavaIdentifierPart` vs ASCII 单词字符）。
-
-### `core.text` 既有 `*Pattern` 类的命名与改造取舍
-
-结合 `core` 层的 `-er` / `-or` 角色命名惯例，后续需逐一评估是否重命名以及改造时机：
-
-- `EscapePattern` → 候选 `TextEscaper` / `Escaper`（全仓约 22 处引用且不涉及生成代码，改造成本最低）。
-- `ColorPattern` → 候选 `ColorFormat` / `ColorCodec`（更贴合 `hex` / `rgb` / `hsv` / `hsv360` 的格式标识、校验与双向转换定位）。
-- `QuotePattern` → 候选 `TextQuoter` / `Quoter`（需避开平台已占用的 `QuoteHandler`；因涉及 `PsiQuoteAwareElement` 与四门语言 `src/main/gen/` 下的生成 PSI 及设计文档，改动面较大，需审慎权衡收益与时机）。
-
-### 存量调用点的推广优先级
-
-在抽象定型后，还需排定分阶段推广范围，避免一次性铺开过大改动面：
-
-- 优先收敛 `ParadoxScriptExpressionMatchers.Core`、`ParadoxCsvExpressionMatchers.Core` 与 `ParadoxDynamicValueManager` 等处重复维护的 `isIdentifier(extraChars)` 魔术字符集。
-- 利用 `TextValidator` 策略对象简化 5 个 `ParadoxRenameInputValidator` 子类与 `MarkdownInlineCodeRenameValidator` 的分派样板。
-- 评估索引构建、内联支持、快速文档与补全路径中的 `isEmpty() || isParameterized()` 守卫，确定哪些适合切换为宽松级 `TextValidator`，哪些属于纯语法判断应保持直接调用 `isParameterized()`。
 
 ## 关联代码与参考
 
 - `src/main/kotlin/icu/windea/pls/lang/text/ParadoxTextValidator.kt`
 - `src/main/kotlin/icu/windea/pls/lang/text/ParadoxResolutionTextValidator.kt`
+- `src/main/kotlin/icu/windea/pls/lang/refactoring/rename/validators/ParadoxRenameInputValidator.kt`
+- `src/main/kotlin/icu/windea/pls/lang/util/ParadoxExpressionManager.kt`
 - `src/main/kotlin/icu/windea/pls/core/TextExtensions.kt`
 - `src/main/kotlin/icu/windea/pls/core/StdlibExtensions.kt`
-- `src/main/kotlin/icu/windea/pls/core/text/TextPattern.kt`
-- `src/main/kotlin/icu/windea/pls/core/text/QuotePattern.kt`
-- `src/main/kotlin/icu/windea/pls/core/text/EscapePattern.kt`
-- `src/main/kotlin/icu/windea/pls/core/text/ColorPattern.kt`
-- [adr/quote-pattern.md](../adr/quote-pattern.md)
-- [adr/escape-pattern.md](../adr/escape-pattern.md)
-- [adr/color-pattern.md](../adr/color-pattern.md)
+- [core-strategy-refactor.md](core-strategy-refactor.md)
 - [roadmap/v3.1.2.md](../roadmap/v3.1.2.md)
+
+## 修订记录
+
+- `2026-12-28`：创建提案，记录 `TextValidator` 引入与 `core.text` 策略体系重构的阶段性预研。
+- `2026-12-29`：将通用策略范式与 `core.text` / `core.optimizer` 重构拆分至 [core-strategy-refactor.md](core-strategy-refactor.md)，本提案聚焦 `TextValidator` 并按 API 形态重构与实现细节完善/存量迁移两层重组，同时更新 `validate` / `validated` 扩展 API 与统一 `TextValidators` 方法式入口定论。
