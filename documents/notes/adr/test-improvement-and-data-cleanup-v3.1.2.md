@@ -3,7 +3,7 @@
 > - 模块：测试 > 通用
 > - 版本：`v3.1.2`
 > - 日期：`2026-12-25`
-> - 状态：进行中（第 1、3 类已落地，第 2 类待后续补充，第 4 类暂不纳入本版本）
+> - 状态：已完成（第 1、2、3 类已落地，第 4 类暂不纳入本版本）
 > - 标签：`testing` / `fixtures` / `lang` / `bugfix` / `v3.1.2`
 > - 现行规范：[testing.md](../guidelines/testing.md)
 > - 承接档案：[测试体系治理、规范校准与覆盖率提升规划（v3.1.1）](test-improvement-and-coverage-v3.1.1.md)
@@ -20,7 +20,7 @@
 结合夹具耦合度与版本控制边界，将 `v3.1.2` 的测试数据清理与补测工作拆分为四类渐进推进：
 
 - **第 1 类：外围夹具脱钩中性化与 `lang` 补测（已落地）**：完成外围模块与 `chronicle/` 根挂载解耦及占位名中性化，补齐 `type/`、`data/`、`overrides/`、表达式检查、`psi/`、`complexExpression/`、意向动作与检查快速修复等板块的测试与回归用例，并通过对抗性复核收口。
-- **第 2 类：`inlayHints/` 主题化测试数据整理与同步（待后续补充）**：聚焦内嵌提示既有特征夹具的主题整理与对应断言校准，不与第 1 类混合改动。
+- **第 2 类：`inlayHints/` 主题化测试数据整理与同步（已落地）**：完成 `features/inlayHints/` 与 `chronicle/` 夹具解耦、全部 27 个预览文件与 `collectForPreview` 补齐（含 DDS 图标资源解码）、偏移锚点校验加固与中性边界测试补充。
 - **第 3 类：索引夹具整理与 `index`/`search` 补测（已落地）**：将 `features/index/` 重构为以 `common/grimoires/` 与附属目录为中心的两层夹具，清理旧混合目录并补齐 `lang/index/` 受约束索引、`ParadoxMergedIndex`、`ParadoxDefinitionInjection*` 以及 `lang/search/` 及其子包的测试与回归用例，并通过对抗性复核收口。
 - **第 4 类：`chronicle/` 快照（暂不纳入本版本）**：维持既有展示快照目录只读冻结，不在 `v3.1.2` 中调整其结构与内容。
 
@@ -35,6 +35,14 @@
 - **意向动作补测与负向边界加固（`5162b536ca`）**：新增 `ReplaceLocalisationFromLocaleIntentionTest`，加固 `CopyLocalisationListIntentionsTest`、`CopyOnElementIntentionsTest`（`csv`/`localisation`/`script`）与值替换类意向动作的负向边界。
 - **代码检查快速修复验证与边界补强（`f535d2cd76`）**：验证 `UnsupportedParameterInspection`、`IncorrectSyntaxInspection`、`IncorrectCommandExpressionInspection` 与 `IncorrectDatabaseObjectExpressionInspection` 的快速修复应用效果，并补充作用域、脚本变量与颜色检查的负向边界。
 - **对抗性复核收口（`059f7148f3`）**：补齐 `inlineInlineScript` 参数替换后仅剩空白文本的守卫与回归用例；补充 `EscapeCommandFix` 概念命令、本地化三步链式作用域切换、`DeleteStringByElementTypeFix` 仅管道符与反向区间及内联数学/行尾注释场景的边界测试；取消 `ReplaceLocalisationFromLocaleIntentionTest` 超时协程任务，在 `ParadoxScriptDataExtensionsTest` 拆卸阶段重置 `NestedData` 计数器，并同步将 `missing-expression-inspection-fix.md`、`too-many-expression-inspection-fix.md`、`unresolved-expression-inspection-fix.md` 状态标记为已实施。
+
+## 第 2 类实施结果
+
+第 2 类在前置缺陷修复与预览资源对齐（`fd09147a13`–`251fe7b96d`、`0a7d173142`）基础上，收口为 3 个提交落地（对应 `dev/3.1.2-dev` 上 `40bd778a7c`–`8188ca1259`）：
+
+- **图标提示预览与 DDS 资源解码（`40bd778a7c`）**：在 `ParadoxHintsService` 中新增 `fillPreviewIconData` 与带缓存的 `loadPreviewIcon`，通过 `ImageIoService` 直接解码 `preview{,_zh}.properties` 指定的 DDS 资源路径（失败时回退至 `ChronicleIcons.Nodes.*`）；为 `ParadoxModifierIconHintsProvider`、`ParadoxModifierPresentableNameHintsProvider` 与 `ParadoxLocalisationIconHintsProvider` 补齐 `collectForPreview`。
+- **夹具解耦与全部 27 个预览同步（`02db95cf9a`）**：为 `src/test/testData/features/inlayHints/` 建立自包含 `.config/`（`core/travel_journal.cwt` 及 `stellaris/` 子目录）、独立 `00_journal_defines.txt`、脚本、`00_entry_pages.csv`（含 6 行数据与末列 `fallback` 未解析引用）、双语 UTF-8 BOM 本地化文件与复用的 `mod_unknown.dds` 图标拷贝（`travel_blessing.dds` / `mod_travel_blessing.dds`）；清理 `features/inlayHints/` 内旧 `chronicle/` 副本（不改动 `src/test/testData/chronicle/`）；同步更新全部 27 个 `inlayProviders/` 预览文件与 42 项 `preview{,_zh}.properties` 偏移锚点，并将 10 个声明式测试类切换至 `features/inlayHints/.config`。
+- **偏移锚点精确校验与中性边界补测（`8188ca1259`）**：将 `ParadoxHintsPreviewResourcesTest` 升级为结构校验与 `PreviewOffsetAnchorTest`（校验全部 27 个预览目录、解析 14 个非声明式预览文件并调用 `collectForPreview` 比对精确 PSI `endOffset`，同时断言 DDS 资源可直接解码）；新增 `ParadoxHintsProviderErrorHandlingTest` 验证 `ProcessCanceledException` 与 `IndexNotReadyException` 正常传播；在 `features/codeInsight_hints/` 补充 `type[sprite]` 多帧图标、`game_rules` / `on_actions`（含 `## event_type`）/ `scripted_variables` / `complex_enum_values` / `dynamic_values` 扩展规则优先级、`isParameterized()` 跳过、非纯数字封装变量引用及多游戏矩阵测试。定向执行 `icu.windea.pls.lang.codeInsight.hints.*`，共 21 个测试套件、83 条用例全部通过（0 失败、0 错误、0 跳过）。
 
 ## 第 3 类实施结果
 
@@ -105,11 +113,11 @@
 - **`ParadoxSearchSelector` 默认回退值的并发锁边界（已修复）**：原实现中 `selectOne()` 在 `defaultValueLock` 保护下更新 `defaultValue` 与 `defaultValuePriority`，而 `resetDefaultValue()` 与 `getDefaultValue()` 未加锁；现已统一改为基于 `AtomicReference<DefaultValue<T>?>` 的无锁原子更新（`updateAndGet` / `get` / `set`），并在 `ParadoxSearchSelectorAndQueryTest` 中补充优先级覆盖、同优先级保留与重置用例。
 - **`ParadoxScriptDataResolver` 默认 `conditional = false` 的影响（已评估，后续版本关注）**：第 1 类修复后，`ParadoxTechnologyService`、`ParadoxBaseDefinitionDataProvider` 与 `ParadoxRootMetadataUtil` 不再默认展开条件化块；经核查，这些场景通常不应也不能使用条件化块，因此对真实游戏与模组文件无实际影响，后续版本如确有需求再重新评估与设计。
 
-## 后续预留（第 2 类）
+## 实施状态汇总
 
-本 ADR 维持进行中状态，待第 2 类完成后按同结构补充实施记录与关联缺陷：
+本 ADR 所列 3 项实施类任务均已落地并完成验收（第 4 类 `chronicle/` 快照维持冻结）：
 
-- [ ] **第 2 类：`inlayHints/` 主题化测试数据整理与同步**（完成后补充夹具清单、改动提交与验证结果）。
+- [x] **第 2 类：`inlayHints/` 主题化测试数据整理与同步**（已按 `40bd778a7c`–`8188ca1259` 落地，定向测试 83/83 通过）。
 - [x] **第 3 类：索引夹具整理与 `index`/`search` 补测**（已按 `00ddf7d4dc`–`2d7fd3a89b` 落地并通过审查验收）。
 - [x] **复核结论落实**：已完成上方 3 项代码修复与对应测试更新（`lang.index` 25 类 233 条、`lang.search` 23 类 57 条，共 48 类 290 条用例全部通过），并归档 `ParadoxScriptDataResolver` 评估结论（后续版本按需重评）。
 
@@ -119,3 +127,4 @@
 - `2026-12-26`：归档第 3 类 `features/index/` 夹具重构、`lang/index/` 与 `lang/search/` 补测、顺带修复的 4 处生产代码缺陷（编号 8–11）、对抗性复核收口（`2d7fd3a89b`）及 3 项新增待评估提示。
 - `2026-12-26`：根据审查结果修复 `ChronicleIndexKeys.DefinitionForLocalisationIconResolvable` 拼写并递增 `ChronicleIndexVersions.Definition`、`ParadoxScriptedVariableImplementationsSearcher` 改为 `selector(project, file)`（`VirtualFile`）以包含自身与同文件后续局部封装变量、`ParadoxSearchSelector` 默认回退值改为 `AtomicReference`；保留 `ParadoxQueryImpl.find` 备注与 `ParadoxScriptDataResolver` 评估结论，移除已处理 review 注释。
 - `2026-12-26`：移除 `features/index/` 中测试数据文件的文件名中的 `.test` 后缀（约定主题化的测试数据统一不使用）。
+- `2026-12-29`：归档第 2 类 `inlayHints/` 夹具解耦、27 个预览文件与 `collectForPreview` 补齐、DDS 图标解码及中性边界补测结果（`40bd778a7c`–`8188ca1259`，83/83 通过），状态更新为已完成。
