@@ -9,7 +9,7 @@
 - [ ] Analyze and optimize performance and memory during indexing
 - [ ] Analyze and optimize performance and memory after finishing project analysis
 
-## 3.1.2
+## 3.1.2 - 2026-12-29
 
 - [x] Improve the workflow (AI agent, GitHub, writing)
 - [x] Improve test data (semantics and language features)
