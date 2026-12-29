@@ -34,3 +34,4 @@
 - [报告：待评估与后续改进事项侦查与定案（v3.1.1）](reports/report-deferred-evaluations-v3.1.1.md)
 - [报告：行尾、尾随空格与仓库配置现状（v3.1.2）](reports/report-eol-and-whitespace-config-v3.1.2.md)
 - [报告：非声明式内嵌提示预览偏移注入方案调研（v3.1.2）](reports/report-inlay-hints-preview-injection-v3.1.2.md)
+- [报告：待评估与后续改进事项汇总（v3.1.2）](reports/report-deferred-evaluations-v3.1.2.md)
