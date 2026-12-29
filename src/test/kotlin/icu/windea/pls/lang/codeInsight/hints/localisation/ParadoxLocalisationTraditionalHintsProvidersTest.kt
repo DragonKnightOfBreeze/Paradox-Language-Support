@@ -17,6 +17,7 @@ import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsProvider
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsSettings
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -117,6 +118,53 @@ class ParadoxLocalisationTraditionalHintsProvidersTest : BasePlatformTestCase(),
         assertTrue(hints.single().presentation.toString().contains("AsyncIconPresentation("))
     }
 
+    @Test
+    fun localisationIconHints_resolvesSpriteDefinitionWithFrameInfo() {
+        val iconFilePath = localIconRoot.resolve("gfx/interface/icons/sprite_strip.png")
+        Files.createDirectories(iconFilePath.parent)
+        Files.copy(Path.of("src/test/testData/images/mod_unknown.png"), iconFilePath)
+        val rootVFile = ApplicationManager.getApplication().runWriteAction<VirtualFile> {
+            LocalFileSystem.getInstance().refreshAndFindFileByNioFile(localIconRoot)!!
+        }
+        val iconVFile = ApplicationManager.getApplication().runWriteAction<VirtualFile> {
+            LocalFileSystem.getInstance().refreshAndFindFileByNioFile(iconFilePath)!!
+        }
+        iconVFile.injectFileInfo(ParadoxGameType.Stellaris, "gfx/interface/icons/sprite_strip.png")
+        PsiTestUtil.addContentRoot(myFixture.module, rootVFile)
+        addedContentRoot = rootVFile
+        FileContentUtilCore.reparseFiles(iconVFile)
+
+        markFileInfo(ParadoxGameType.Stellaris, "interface/00_sprites.gfx")
+        myFixture.configureByText(
+            "00_sprites.gfx",
+            """
+            spriteTypes = {
+                spriteType = {
+                    name = "GFX_text_framed_icon"
+                    texturefile = "gfx/interface/icons/sprite_strip.png"
+                    noOfFrames = 2
+                }
+            }
+            """.trimIndent(),
+        )
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/english/00_sprite_icons_l_english.yml")
+        myFixture.configureByText(
+            "00_sprite_icons_l_english.yml",
+            """
+            l_english:
+             KEY_FRAMED: "£framed_icon|2£"
+            """.trimIndent(),
+        )
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        val hints = collectHints(ParadoxLocalisationIconHintsProvider())
+        assertEquals(1, hints.size)
+        val text = hints.single().presentation.toString()
+        assertTrue(text, text.contains("AsyncIconPresentation("))
+    }
+
     // endregion
 
     // region LocalisationReference
@@ -141,6 +189,29 @@ class ParadoxLocalisationTraditionalHintsProvidersTest : BasePlatformTestCase(),
         val hints = collectHints(ParadoxLocalisationReferenceHintsProvider())
         assertEquals(1, hints.size)
         assertTrue(hints.single().presentation.toString().contains("Referenced Hello"))
+    }
+
+    @Test
+    fun localisationReferenceHints_multiGameTypesSupported() = collectMatrixFailures {
+        for (gameType in listOf(ParadoxGameType.Stellaris, ParadoxGameType.Vic3, ParadoxGameType.Ck3)) {
+            runCase(gameType.id) {
+                initInjectedConfigGroups(project, gameType)
+                markFileInfo(gameType, "localisation/english/00_matrix_l_english.yml")
+                myFixture.configureByText(
+                    "00_matrix_l_english.yml",
+                    $$"""
+                    l_english:
+                     BASE_KEY: "Matrix Hello"
+                     USE_KEY: "$BASE_KEY$"
+                    """.trimIndent(),
+                )
+                IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+                val hints = collectHints(ParadoxLocalisationReferenceHintsProvider())
+                assertEquals(1, hints.size)
+                assertTrue(hints.single().presentation.toString().contains("Matrix Hello"))
+            }
+        }
     }
 
     // endregion

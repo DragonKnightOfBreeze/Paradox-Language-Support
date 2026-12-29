@@ -17,6 +17,7 @@ import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsProvider
 import icu.windea.pls.lang.codeInsight.hints.ParadoxHintsSettings
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
+import icu.windea.pls.test.collectMatrixFailures
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -144,6 +145,35 @@ class ParadoxScriptRichHintsProvidersTest : BasePlatformTestCase(), ChronicleTes
         val hints = collectHints(ParadoxModifierPresentableNameHintsProvider())
         assertEquals(1, hints.size)
         assertTrue(hints.single().presentation.toString().contains("Pop Happiness"))
+    }
+
+    @Test
+    fun modifierHints_skipsParameterizedNames() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/hint_items/00_param_items.txt")
+        myFixture.configureByText("00_param_items.txt", "item_a = {\n mod_ref = pop_\$TYPE\$\n}")
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        assertTrue(collectHints(ParadoxModifierIconHintsProvider()).isEmpty())
+        assertTrue(collectHints(ParadoxModifierPresentableNameHintsProvider()).isEmpty())
+    }
+
+    @Test
+    fun modifierPresentableNameAndScopeContext_multiGameTypesSupported() = collectMatrixFailures {
+        for (gameType in listOf(ParadoxGameType.Stellaris, ParadoxGameType.Vic3)) {
+            runCase(gameType.id) {
+                initInjectedConfigGroups(project, gameType)
+                markFileInfo(gameType, "localisation/english/00_mods_l_english.yml")
+                myFixture.configureByText("00_mods_l_english.yml", "l_english:\n mod_pop_happiness: \"Pop Happiness\"")
+                IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+                markFileInfo(gameType, "common/hint_items/00_items.txt")
+                myFixture.configureByText("00_items.txt", "item_a = {\n mod_ref = pop_happiness\n to_fleet = {\n  fleet_flag = yes\n }\n}")
+                IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+                assertEquals(1, collectHints(ParadoxModifierPresentableNameHintsProvider()).size)
+                assertEquals(2, collectHints(ParadoxScopeContextInfoHintsProvider()).size)
+            }
+        }
     }
 
     // endregion

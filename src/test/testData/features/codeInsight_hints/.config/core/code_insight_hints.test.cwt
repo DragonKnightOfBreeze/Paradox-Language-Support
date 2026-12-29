@@ -38,6 +38,18 @@ types = {
         path_extension = .gfx
         skip_root_key = spriteTypes
         name_field = name
+        images = {
+            ## primary
+            texture = texturefile
+        }
+    }
+    type[game_rule] = {
+        path = "common/game_rules"
+        path_extension = .txt
+    }
+    type[on_action] = {
+        path = "common/on_actions"
+        path_extension = .txt
     }
 }
 
@@ -137,4 +149,41 @@ definitions = {
     ## type = hint_item
     ## hint = "Extended Hint Label"
     item_ext
+}
+
+game_rules = {
+    ## hint = "Extended Game Rule Hint"
+    rule_ext
+}
+
+on_actions = {
+    ## event_type = country
+    ## hint = "Extended On Action Hint"
+    on_action_ext
+}
+
+scripted_variables = {
+    ## hint = "Extended Scripted Var Hint"
+    sv_ext
+}
+
+complex_enum_values = {
+    hint_tag = {
+        ## hint = "Extended Enum Tag Hint"
+        tag_ext
+    }
+}
+
+dynamic_values = {
+    hint_dyn = {
+        ## hint = "Extended Dynamic Value Hint"
+        dyn_ext
+    }
+}
+
+sprite = {
+    name = scalar
+    texturefile = filepath
+    ## cardinality = 0..1
+    noOfFrames = int
 }

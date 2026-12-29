@@ -29,10 +29,10 @@ class ParadoxScriptedVariableReferenceValueHintsProviderTest : DeclarativeInlayH
 
     @Test
     fun preview() {
-        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_variables/global.txt")
-        myFixture.configureByText("global.txt", "@var = 1")
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_variables/00_travel_vars.txt")
+        myFixture.configureByText("00_travel_vars.txt", "@horizon_distance = 12")
 
-        markFileInfo(ParadoxGameType.Stellaris, "common/test.yml")
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/travel_notes_l_default.yml")
         val text = loadText("/inlayProviders/paradox.localisation.scriptedVariableReferenceValue/preview.yml")
         doTest(text)
     }
@@ -57,6 +57,19 @@ l_default:
 // NO_HINTS
 l_default:
  key:0 "value: $@var$"
+        """.trimIndent()
+        doTest(text)
+    }
+
+    @Test
+    fun nonNumericScriptedVariable_showsFormattedValue() {
+        markFileInfo(ParadoxGameType.Stellaris, "common/scripted_variables/global.txt")
+        myFixture.configureByText("global.txt", "@label = \"quoted_label\"")
+
+        markFileInfo(ParadoxGameType.Stellaris, "localisation/test.yml")
+        val text = """
+l_default:
+ key:0 "value: $@label/*<# => quoted_label #>*/$"
         """.trimIndent()
         doTest(text)
     }
