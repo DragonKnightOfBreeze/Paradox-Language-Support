@@ -1,0 +1,48 @@
+﻿l_simp_chinese:
+ breeze_speed:0 "微风速度"
+ horizon_distance:0 "地平线里程"
+
+ name_sylvan_blessing:0 "森之祝福"
+ title_sylvan_blessing:0 "晴空之下"
+ desc_sylvan_blessing:0 "哼着没人记下的小调，好奇的旅人顺着微风越过山脊。"
+ title_sylvan_blessing_revisit:0 "巡游之路"
+ desc_sylvan_blessing_revisit:0 "独行的日子成了昨天的注脚，沿途的笑声比原野的寂静更喧闹。"
+
+ route_scenic_outskirts:0 "景致郊外"
+ route_elven_meadow:0 "精灵的栖隐草原"
+
+ entry_empyreal_light:0 "苍穹之光"
+ entry_pine_ridge:0 "松林山脊"
+ entry_dawn_bazaar:0 "王国集市的黎明"
+ entry_hearth_inn:0 "壁炉旅馆"
+ entry_river_pier:0 "河边渡口"
+ entry_alpenglow_camp:0 "映峰之霞"
+
+ spiraling_gales:0 "盘旋狂风"
+ morning_mist:0 "山间晨雾"
+ sunny_breeze:0 "晴朗微风"
+ quiet_dusk:0 "静谧黄昏"
+ azure_skies:0 "碧空的呼吸"
+ alpenglow:0 "映峰之霞"
+ travel_blessing:0 "森之祝福"
+
+ pressed_leaf:0 "夹书的落叶"
+ stone_bridge:0 "老石桥"
+ warm_bread:0 "刚出炉的面包"
+ inn_receipt:0 "旅馆账单"
+ paper_compass:0 "纸折罗盘"
+ extra_detour:0 "计划外的绕路"
+ dawn_bazaar:0 "王国集市的黎明"
+ hearth_inn:0 "壁炉旅馆"
+
+ opening_note:0 "一阵微风，一页空白，外加满口袋的好奇心。"
+ greet_breeze:0 "顺着和风前行"
+ greet_horizon:0 "繁华倒影之外"
+
+ entry_note_icon:0 "£travel_blessing£ 风把下一段路标吹进了手记。"
+ travel_note_opening:0 "$travel_note_breeze$"
+ travel_note_trail:0 "$travel_note_detour$ $@horizon_distance$ [Root.GetName]"
+ travel_note_dusk:0 "$travel_note_alpenglow$"
+ travel_note_breeze:0 "好奇的旅人循着微风，踏上眼前这段漫长的风景。"
+ travel_note_detour:0 "线索含糊也没关系，正好留出多绕一次远路的借口。"
+ travel_note_alpenglow:0 "越过起风的高原，映峰之霞依然落在书页边缘。"

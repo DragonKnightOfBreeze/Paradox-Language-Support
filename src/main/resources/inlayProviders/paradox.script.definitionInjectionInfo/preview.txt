@@ -1,19 +1,19 @@
-# common/characters/99_characters_injected.txt
-REPLACE:windea/*<# : character #>*/ = {
-    title = title_windea_1
-    desc = desc_windea_1
+# common/waypoints/99_waypoints_injected.txt
+INJECT:sylvan_blessing/*<# : waypoint #>*/ = {
+    title = title_sylvan_blessing_revisit
+    desc = desc_sylvan_blessing_revisit
 
-    on_awakened = {
+    on_arrival = {
         from = {
-            save_global_event_target_as = the_waker
+            save_global_event_target_as = hearth_inn
         }
-        say_hello_world = yes
+        record_laughter = yes
     }
-    on_abandoned = {
+    on_departure = {
         if = {
             limit = { always = yes }
-            save_global_event_target_as = the_waked
+            save_global_event_target_as = alpenglow
         }
-        revival = yes
+        follow_breeze = yes
     }
 }

@@ -25,7 +25,7 @@ class ParadoxComplexEnumValueInfoHintsProviderTest : DeclarativeInlayHintsProvid
     fun doSetUp() {
         markIntegrationTest()
         markRootDirectory("features/inlayHints")
-        markConfigDirectory("chronicle/.config")
+        markConfigDirectory("features/inlayHints/.config")
         initConfigGroups(project, ParadoxGameType.Stellaris)
     }
 
@@ -34,12 +34,12 @@ class ParadoxComplexEnumValueInfoHintsProviderTest : DeclarativeInlayHintsProvid
 
     @Test
     fun preview() {
-        markFileInfo(ParadoxGameType.Stellaris, "common/chapters/00_chapters.txt")
-        myFixture.configureByFile("features/inlayHints/common/chapters/00_chapters.txt")
-        markFileInfo(ParadoxGameType.Stellaris, "common/chapters/categories/00_chapter_categories.txt")
-        myFixture.configureByFile("features/inlayHints/common/chapters/categories/00_chapter_categories.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/entries/00_entries.txt")
+        myFixture.configureByFile("features/inlayHints/common/entries/00_entries.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/mood_tags/00_mood_tags.txt")
+        myFixture.configureByFile("features/inlayHints/common/mood_tags/00_mood_tags.txt")
 
-        markFileInfo(ParadoxGameType.Stellaris, "common/chapters/00_chapter_pages.csv")
+        markFileInfo(ParadoxGameType.Stellaris, "common/entries/00_entry_pages.csv")
         val text = loadText("/inlayProviders/paradox.csv.complexEnumValueInfo/preview.csv")
         doTest(text)
     }

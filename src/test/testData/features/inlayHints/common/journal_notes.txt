@@ -1,0 +1,6 @@
+opening = define:NJournal|OPENING_NOTE
+opening = define:NJournal|MISSING_NOTE
+greeting = array_define:NJournal|GREETINGS|0
+greeting = array_define:NJournal|GREETINGS_MISSING|0
+greeting = array_define:NJournal|GREETINGS|breeze_speed
+greeting = array_define:NJournal|GREETINGS|-1

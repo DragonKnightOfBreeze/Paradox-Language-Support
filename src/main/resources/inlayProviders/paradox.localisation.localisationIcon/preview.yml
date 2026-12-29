@@ -1,0 +1,7 @@
+# localisation/travel_journal_l_simp_chinese.yml
+l_simp_chinese:
+ entry_note_icon:0 "£travel_blessing£ 风把下一段路标吹进了手记。"
+
+# localisation/travel_journal_l_english.yml
+l_english:
+ entry_note_icon:0 "£travel_blessing£ The breeze tucked the next signpost into the journal."

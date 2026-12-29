@@ -1,4 +1,8 @@
-# common/chapters/00_chapter_pages.csv
-name;page;category;tag
-awakening;1;narrative/*<# : chapter_category #>*/;hello_world
-guidance;2;narrative/*<# : chapter_category #>*/;on_the_way
+# common/entries/00_entry_pages.csv
+name;page;mood;clue;fallback
+empyreal_light;1;spiraling_gales/*<# : mood_tag #>*/;pressed_leaf;
+pine_ridge;2;morning_mist/*<# : mood_tag #>*/;stone_bridge;
+dawn_bazaar;3;sunny_breeze/*<# : mood_tag #>*/;warm_bread;
+hearth_inn;4;quiet_dusk/*<# : mood_tag #>*/;inn_receipt;
+river_pier;5;azure_skies/*<# : mood_tag #>*/;paper_compass;
+alpenglow_camp;6;alpenglow/*<# : mood_tag #>*/;extra_detour;unmapped_stop

@@ -26,7 +26,7 @@ class ParadoxDefineReferenceResultHintsProviderTest : DeclarativeInlayHintsProvi
     fun doSetUp() {
         markIntegrationTest()
         markRootDirectory("features/inlayHints")
-        markConfigDirectory("chronicle/.config")
+        markConfigDirectory("features/inlayHints/.config")
         initConfigGroups(project, ParadoxGameType.Stellaris)
     }
 
@@ -35,47 +35,47 @@ class ParadoxDefineReferenceResultHintsProviderTest : DeclarativeInlayHintsProvi
 
     @Test
     fun preview() {
-        markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
-        myFixture.configureByFile("chronicle/common/defines/00_defines.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_journal_defines.txt")
+        myFixture.configureByFile("features/inlayHints/common/defines/00_journal_defines.txt")
 
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
-        markFileInfo(ParadoxGameType.Stellaris, "common/entrance.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/journal_notes.txt")
         val text = loadText("/inlayProviders/paradox.script.defineReferenceResult/preview.txt")
         doTest(text)
     }
 
     @Test
     fun scalarAndUnresolvedDefineReferences() {
-        markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_journal_defines.txt")
         myFixture.configureByText(
-            "00_defines.txt",
+            "00_journal_defines.txt",
             """
-            NEntrance = {
-                INTRODUCE = "Welcome"
+            NJournal = {
+                OPENING_NOTE = "Welcome"
             }
             """.trimIndent(),
         )
         IndexingTestUtil.waitUntilIndexesAreReady(project)
 
-        markFileInfo(ParadoxGameType.Stellaris, "common/entrance.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/journal_notes.txt")
         doTest(
             """
-            description = define:NEntrance|INTRODUCE/*<# => Welcome #>*/
-            description = define:NEntrance|MISSING_KEY
+            opening = define:NJournal|OPENING_NOTE/*<# => Welcome #>*/
+            opening = define:NJournal|MISSING_KEY
             """.trimIndent(),
         )
     }
 
     @Test
     fun arrayDefineTruncationAndEmptyOptions() {
-        markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_defines.txt")
+        markFileInfo(ParadoxGameType.Stellaris, "common/defines/00_journal_defines.txt")
         myFixture.configureByText(
-            "00_defines.txt",
+            "00_journal_defines.txt",
             """
-            NEntrance = {
-                EMPTY = {}
-                ITEMS = { "A" "B" "C" }
+            NJournal = {
+                BAGGAGE = {}
+                GREETINGS = { "A" "B" "C" }
             }
             """.trimIndent(),
         )
@@ -85,24 +85,24 @@ class ParadoxDefineReferenceResultHintsProviderTest : DeclarativeInlayHintsProvi
         val prevShow = settings.showArrayValueForDefines
         val prevTruncate = settings.truncateArrayValueForDefines
         try {
-            markFileInfo(ParadoxGameType.Stellaris, "common/entrance.txt")
+            markFileInfo(ParadoxGameType.Stellaris, "common/journal_notes.txt")
             settings.showArrayValueForDefines = true
             settings.truncateArrayValueForDefines = -1
-            doTest("description = define:NEntrance|ITEMS/*<# => { A B C } #>*/")
-            doTest("description = define:NEntrance|EMPTY/*<# => {} #>*/")
+            doTest("opening = define:NJournal|GREETINGS/*<# => { A B C } #>*/")
+            doTest("opening = define:NJournal|BAGGAGE/*<# => {} #>*/")
 
             settings.truncateArrayValueForDefines = 2
-            doTest("description = define:NEntrance|ITEMS/*<# => { A B ... } #>*/")
+            doTest("opening = define:NJournal|GREETINGS/*<# => { A B ... } #>*/")
 
             settings.truncateArrayValueForDefines = 0
-            doTest("description = define:NEntrance|ITEMS/*<# => { ... } #>*/")
-            doTest("description = define:NEntrance|EMPTY/*<# => {} #>*/")
+            doTest("opening = define:NJournal|GREETINGS/*<# => { ... } #>*/")
+            doTest("opening = define:NJournal|BAGGAGE/*<# => {} #>*/")
 
             settings.truncateArrayValueForDefines = 3
-            doTest("description = define:NEntrance|ITEMS/*<# => { A B C } #>*/")
+            doTest("opening = define:NJournal|GREETINGS/*<# => { A B C } #>*/")
 
             settings.showArrayValueForDefines = false
-            doTest("// NO_HINTS\ndescription = define:NEntrance|ITEMS")
+            doTest("// NO_HINTS\nopening = define:NJournal|GREETINGS")
         } finally {
             settings.showArrayValueForDefines = prevShow
             settings.truncateArrayValueForDefines = prevTruncate
@@ -114,12 +114,12 @@ class ParadoxDefineReferenceResultHintsProviderTest : DeclarativeInlayHintsProvi
         for (gameType in listOf(ParadoxGameType.Stellaris, ParadoxGameType.Vic3)) {
             runCase(gameType.id) {
                 initConfigGroups(project, gameType)
-                markFileInfo(gameType, "common/defines/00_defines.txt")
-                myFixture.configureByText("00_defines.txt", "NEntrance = { INTRODUCE = \"Hello\" }")
+                markFileInfo(gameType, "common/defines/00_journal_defines.txt")
+                myFixture.configureByText("00_journal_defines.txt", "NJournal = { OPENING_NOTE = \"Hello\" }")
                 IndexingTestUtil.waitUntilIndexesAreReady(project)
 
-                markFileInfo(gameType, "common/entrance.txt")
-                doTest("description = define:NEntrance|INTRODUCE/*<# => Hello #>*/")
+                markFileInfo(gameType, "common/journal_notes.txt")
+                doTest("opening = define:NJournal|OPENING_NOTE/*<# => Hello #>*/")
             }
         }
     }

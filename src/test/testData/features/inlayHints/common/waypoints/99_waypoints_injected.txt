@@ -1,0 +1,18 @@
+INJECT:sylvan_blessing = {
+    title = title_sylvan_blessing_revisit
+    desc = desc_sylvan_blessing_revisit
+
+    on_arrival = {
+        from = {
+            save_global_event_target_as = hearth_inn
+        }
+        record_laughter = yes
+    }
+    on_departure = {
+        if = {
+            limit = { always = yes }
+            save_global_event_target_as = alpenglow
+        }
+        follow_breeze = yes
+    }
+}
