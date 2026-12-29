@@ -1,12 +1,15 @@
 package icu.windea.pls.lang.codeInsight.hints
 
 import com.intellij.codeInsight.hints.InlayHintsSink
+import com.intellij.codeInsight.hints.SettingsKey
 import com.intellij.codeInsight.hints.presentation.InlayPresentation
-import com.intellij.codeInsight.hints.presentation.PresentationFactory
+import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
 import com.intellij.psi.SyntaxTraverser
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import icu.windea.pls.images.ImageContext
+import icu.windea.pls.lang.psi.ParadoxFile
 import icu.windea.pls.model.ParadoxGameType
 import icu.windea.pls.test.ChronicleTestScope
 import icu.windea.pls.lang.codeInsight.hints.csv.ParadoxComplexEnumValueHintTextHintsProvider as CsvComplexEnumValueHintTextHintsProvider
@@ -167,11 +170,53 @@ class ParadoxHintsPreviewResourcesTest {
         }
 
         @Test
+        fun preparePreview_marksFileAndRoutesCollectorToCollectForPreview() {
+            markFileInfo(ParadoxGameType.Stellaris, "common/preview.txt")
+            val psiFile = myFixture.configureByText("preview.txt", "key = value") as ParadoxFile
+            var collectFromElementCalled = false
+            var collectForPreviewCalled = false
+            val provider = object : ParadoxHintsProvider() {
+                override val name = "Test"
+                override val description = "Test"
+                override val key = SettingsKey<ParadoxHintsSettings>("test.hints.preview")
+
+                override fun isAvailable(file: PsiFile, editor: Editor): Boolean = false
+
+                context(context: ParadoxHintsContext)
+                override fun collectFromElement(element: PsiElement, sink: InlayHintsSink) {
+                    collectFromElementCalled = true
+                }
+
+                context(context: ParadoxHintsContext)
+                override fun collectForPreview(element: PsiElement, sink: InlayHintsSink) {
+                    collectForPreviewCalled = true
+                }
+            }
+            val settings = provider.createSettings()
+            val sink = Proxy.newProxyInstance(
+                InlayHintsSink::class.java.classLoader,
+                arrayOf(InlayHintsSink::class.java),
+            ) { _, _, _ -> Unit } as InlayHintsSink
+
+            assertTrue("Expected file not to be marked as preview initially", !ParadoxHintsService.isPreview(psiFile))
+            assertTrue("Expected non-preview collector to respect isAvailable() == false", provider.getCollectorFor(psiFile, myFixture.editor, settings, sink) == null)
+
+            provider.preparePreview(myFixture.editor, psiFile, settings)
+            assertTrue("Expected preparePreview to mark file via userData", ParadoxHintsService.isPreview(psiFile))
+
+            val collector = provider.getCollectorFor(psiFile, myFixture.editor, settings, sink)
+            assertTrue("Expected preview collector to bypass isAvailable()", collector != null)
+            collector!!.collect(psiFile, myFixture.editor, sink)
+            assertTrue("Expected collectForPreview to be called", collectForPreviewCalled)
+            assertTrue("Expected collectFromElement not to be called in preview mode", !collectFromElementCalled)
+        }
+
+        @Test
         fun previewBundleOffsets_matchExactPsiAnchorsCollectedForPreview() {
-            // 动态校验 `preview.properties` 中每个偏移都能被对应 Provider 的 `collectForPreview` 实际收集到
+            // 动态校验 `preview.properties` 中每个偏移都能经 `preparePreview` → `getCollectorFor` → `collectForPreview` 实际收集到
             //  相比静态 `offset <= length` 检查，可捕获改写预览文件后的未越界偏移漂移以及 PSI 过滤条件失配
             //  注意：`fillPreview*` 本身按偏移反查 `preview.properties`，故本测试实际仅验证偏移落在候选 PSI 的 `endOffset` 集合内
-            //  它不校验文案是否挂错同类型元素、`preview_zh.properties` 文案语义、真实 `collectFromElement` 条件或 `detectPreview` 栈帧
+            //  它不校验文案是否挂错同类型元素、`preview_zh.properties` 文案语义或真实 `collectFromElement` 条件
             val enProps = loadProperties(previewRoot.resolve("preview.properties"))
             val expectedOffsetsByProvider = enProps.stringPropertyNames()
                 .groupBy(
@@ -208,17 +253,13 @@ class ParadoxHintsPreviewResourcesTest {
                     }
                     Unit
                 } as InlayHintsSink
-                val context = ParadoxHintsContext(psiFile, myFixture.editor, provider.createSettings(), sink, PresentationFactory(myFixture.editor))
-                // 反射直调受保护的 `collectForPreview`，会绕过 `getCollectorFor` 里的 `detectPreview(file, 4)` 栈帧检测
-                val collectMethod = provider.javaClass.getDeclaredMethod(
-                    "collectForPreview",
-                    ParadoxHintsContext::class.java,
-                    PsiElement::class.java,
-                    InlayHintsSink::class.java,
-                ).apply { isAccessible = true }
+                val settings = provider.createSettings()
+                provider.preparePreview(myFixture.editor, psiFile, settings)
+                val collector = provider.getCollectorFor(psiFile, myFixture.editor, settings, sink)
+                assertTrue("Expected preview collector for `$providerId`", collector != null)
 
                 SyntaxTraverser.psiTraverser(psiFile).forEach { element ->
-                    collectMethod.invoke(provider, context, element, sink)
+                    collector!!.collect(element, myFixture.editor, sink)
                 }
 
                 // 任一偏移未命中候选 PSI 的 `endOffset` 或未能成功构建 presentation 时，集合对比即会失败
