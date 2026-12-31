@@ -204,7 +204,7 @@ dependencies {
     testImplementation("net.bytebuddy:byte-buddy-agent:1.18.17")
 
     // jte - https://github.com/casid/jte
-    testImplementation("gg.jte:jte:3.2.5")
+    testImplementation("gg.jte:jte:3.3.0")
     testCompileOnly("gg.jte:jte-kotlin:3.2.5")
 
     // pebble - https://github.com/PebbleTemplates/pebble
